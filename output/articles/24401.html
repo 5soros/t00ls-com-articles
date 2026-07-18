@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>拿MYHACK社工库图解</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>拿MYHACK社工库图解</h1>
+
+<div class="meta">
+
+作者：Odays村长
+
+<br>
+
+发布时间：2013-09-26 12:27:12
+
+<br>
+
+浏览：12087
+
+&nbsp;&nbsp;
+
+评论：87
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">拿MYHACK社工库图解</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-09-26 12:27:12</span>
+<span class="meta_comments"><a href="articles-24401.html#comments">87</a></span>
+                        <span class="meta_author"><a href="members-profile-5376.html" title="Odays村长" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Odays村长</a></span>
+                        <span class="meta_eyes">12087</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+截止发帖，已经搞坏了他的BLOG，博主如何看到了，只能说抱歉了，重新复制一份wp-include 下的 pluggable.php 即可，这里没录像，只有过程中的一部分截图，没技术可言，当水帖看吧<br>
+<br>
+1. 首先探测网站上有哪些信息，发现共两套程序，一套供数据查询的PHP框架 和 用wordpress搭建的BLOG<br>
+<br>
+2.使用工具wpscan扫描了一翻博客，查看是否有利用资料，通过扫描出的信息，去下载源码分析，最后搞定了BLOG<br>
+<br>
+3. 通过主题修改搞SHELL时，发现服务器安装了360网站卫士和安全狗…网上发布的过什么安全狗的都被拦截了，加密大马能写入主题PHP，访问又被拦截，只能自己重写一份，访问正常<br>
+<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309261218a031d42b80e8b8d4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309261218a031d42b80e8b8d4.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309261219839325a47ae5ec60.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309261219839325a47ae5ec60.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+ <br>
+<br>
+4．重写php代码 链接数据库，收集信息中，wp_users中的密码解密不了,唉<br>
+<br>
+5.重写php代码 打包文件回来继续分析，网站和BLOG数据库各一份，分析发现查询数据库使用的solr-4.3.0 进行的索引，里面文件太多，打包不了<br>
+<br>
+6.重写PHP代码 ，用上了以前写的自己写的打包工具，配置好后，开始一个一个下载中<br>
+<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/130926121912127926076236d5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/130926121912127926076236d5.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309261219373ebdf59d67c968.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309261219373ebdf59d67c968.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+<br>
+下载回来后，真心坑，论坛里截图上的大部分都没有，一定是我打开的方式不对<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309261219e176ab1c16b36277.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309261219e176ab1c16b36277.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+于是重新修改本地的downpath.php 下载了整个D盘和E盘的目录结构图，查看到d:\迅雷下载很多data.rar文件，难道是已经打包好了？那就都下在一份吧<br>
+<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13092612195a9bdf399f938237.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13092612195a9bdf399f938237.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309261219dedf5f865affdb45.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309261219dedf5f865affdb45.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+下载回来时，发现很多大文件都没下载，才发现被拦截了，那就重写代码，复制大文件到WEB目录，这样下载才正常了<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309261219063997eef6e16cdb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309261219063997eef6e16cdb.png" class="size-full visible animated" width="402px"></a></div><br>
+<br>
+查看下载回来时的数据，发现真心坑，那些文件之所以那么大，是打包整个数据库的原因，33M的data(1).rar 里面会员就800多条…<br>
+<br>
+这里还是没有论坛截图上那些截图涉及的，同时想过一个问题，这个数据库和网站都是在卖的，那之前的那种读取文件下载又不能用，WEB目录也没找到那些数据库，只能证明卖的数据库已经是在网盘里了，之前看到D盘有个目录baiduyundownload&nbsp;&nbsp;这不是百度云吗，我本地下载一个百度云安装测试，发现默认百度云帐号是保存在本地的<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13092612198e99390c45256b47.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13092612198e99390c45256b47.png" class="size-full visible animated" width="264px"></a></div><br>
+<br>
+好吧，上去翻翻发现在C:\Program Files 下&nbsp;&nbsp;由于之前的打包代码被删除了，就直接BLOG后台安装了一个文件管理插件，去打包了一份百度云回来，点击EXE直接来惊喜<br>
+<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309261219d293a5ba3dc0b78b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309261219d293a5ba3dc0b78b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+猜测下面的这张图就应该是拿来卖的吧，不清楚。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13092612191f29bb15e14f0e8c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13092612191f29bb15e14f0e8c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+最后想到ADMIN密码破解不了，去修改pluggable.php 发现被拦截了，那就一部分一部分的检测，看看哪里出问题了，好吧，一时没想过来，等到点击时，才想到这样的话，那我不是不能访问了，果断点击浏览器上的X，不过来不及了，BLOG毁了<br>
+<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309261219989292a209b192d2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309261219989292a209b192d2.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+博主看到了，自己修复吧，拒绝报复，呵呵<br>
+<br>
+支持下:<br>
+<br>
+<a href="https://www.t00ls.com/" target="_blank">http://www.xiyv.net</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/53/76_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5376.html"><span>Odays村长</span></a><span class="posts">15篇文章</span><span class="posts">308篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

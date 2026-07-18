@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>VB打造QQ批量登陆器</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>VB打造QQ批量登陆器</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2008-08-07 10:10:59
+
+<br>
+
+浏览：3268
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">VB打造QQ批量登陆器</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2008-08-07 10:10:59</span>
+<span class="meta_comments"><a href="articles-1279.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">3268</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">QQ太多，每天要输入真的很麻烦，网上有一些批量的登录器，可是谁也不知道有没有在登录的同时也往作者的邮箱里发一封包含qq号与密码的邮件~<br>
+<br>
+于是想自己写，因为asp比较熟，所以选择VB，网上找了2个模块，于是可以直接写程序了，以前没写过application，第一次写，遇到不少困难，不过最后还是搞定了～<br>
+<br>
+下面放主代码，主要是ACCESS数据库的操作：<div id="code0"><pre><code class="php">Private Sub form_Load()<br>
+Dim i As Integer<br>
+Dim mdbpath As String<br>
+Dim strqqpath As String<br>
+<br>
+getvalue strqqpath<br>
+<br>
+If strqqpath = "" Then<br>
+qqpath.Text = "未检测到QQ目录，请自行设置！"<br>
+Else<br>
+qqpath.Text = strqqpath<br>
+End If<br>
+&nbsp; &nbsp;&nbsp; &nbsp; <br>
+appdisk = Trim(App.Path)<br>
+If Right(appdisk, 1) &lt;&gt; "\" Then appdisk = appdisk &amp; "\"<br>
+mdbpath = appdisk<br>
+If Dir(mdbpath &amp; "qqlogin.mdb") = "" Then<br>
+<br>
+Dim pstr As String<br>
+pstr = "Provider=Microsoft.Jet.OLEDB.4.0;" '不能把这里的4.0改为3.51<br>
+pstr = pstr &amp; "Data Source=" &amp; mdbpath &amp; "qqlogin.mdb"<br>
+cat.Create pstr '创建数据库<br>
+Dim tbl As New Table<br>
+cat.ActiveConnection = pstr<br>
+tbl.Name = "qq" '表的名称<br>
+tbl.Columns.Append "id", adInteger, 4 '表的第一个字段<br>
+tbl.Columns.Append "qq", adVarWChar, 100 '表的第二个字段<br>
+tbl.Columns.Append "passwd", adVarWChar, 100 '表的第三个字段<br>
+cat.Tables.Append tbl '建立数据表<br>
+conn.Open pstr<br>
+conn.Execute "ALTER TABLE qq ADD Primary KEY(ID)"<br>
+conn.Execute "ALTER TABLE qq ALTER id int identity(1,1)"<br>
+rs.CursorLocation = adUseClient<br>
+rs.Open "qq", conn, adOpenKeyset, adLockPessimistic<br>
+For i = 1 To 10<br>
+rs.AddNew '往表中添加新记录<br>
+rs.Fields(1).Value = ""<br>
+rs.Fields(2).Value = ""<br>
+rs.Update<br>
+Next<br>
+rs.Close<br>
+Set rs = Nothing<br>
+'MsgBox "成功创建新数据库qqlogin.mdb！", vbCritical, "恭喜"<br>
+<br>
+End If<br>
+<br>
+Dim strCN As String<br>
+'声明存放连接串的字符串变量<br>
+Set conn = New Connection<br>
+'实例化Connection对象<br>
+'生成连接串（ConnectionString）<br>
+strCN = "Provider=Microsoft.Jet.OLEDB.4.0;<br>
+Persist Security Info=False;Data Source=" <br>
+&amp; mdbpath &amp; "qqlogin.mdb"<br>
+conn.Open strCN '调用Connection对象的方法Open连接数据源<br>
+If Err.Number &lt;&gt; 0 Then<br>
+MsgBox Err.Number<br>
+Unload Me<br>
+End If<br>
+Dim sql As String<br>
+Set rs = New ADODB.Recordset<br>
+sql = "select * from qq"<br>
+rs.Open sql, conn, 1, 1<br>
+<br>
+i = 0<br>
+Do While Not rs.EOF And i &lt; 10 '判断EOF标记属性（Endoffile）<br>
+If Not IsNull(rs("qq")) Then qq(i).Text = rs("qq")<br>
+If Not IsNull(rs("passwd")) Then password(i).Text = rs("passwd")<br>
+i = i + 1<br>
+rs.MoveNext '将游标指针移到下一条记录<br>
+Loop<br>
+<br>
+rs.Close<br>
+Set rs = Nothing<br>
+End Sub</code></pre></div>给个截图：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/170511154221bf739dcc61a6d8.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/170511154221bf739dcc61a6d8.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+软件说明：<br>
+<br>
+<div class="quote"><blockquote>1.V1.0版本目前只支持10账户。<br>
+<br>
+2.使用说明：先在QQ帐号与密码框里输入QQ号码与密码（可以输入10个以下的QQ账户），然后点击保存。最后点击登录！下次使用，直接打开软件点击登录即可！<br>
+<br>
+3.如果检测到的QQ安装路径错误，请手动输入！</blockquote></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

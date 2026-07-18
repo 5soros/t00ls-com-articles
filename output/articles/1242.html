@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>php下使用file_get_contents函数轻松采集html数据</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>php下使用file_get_contents函数轻松采集html数据</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2008-05-05 17:40:56
+
+<br>
+
+浏览：2946
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">php下使用file_get_contents函数轻松采集html数据</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2008-05-05 17:40:56</span>
+<span class="meta_comments"><a href="articles-1242.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">2946</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">这本来是群里一位朋友提出的问题，然后他给出他的代码，我感觉很好玩，于是继续研究了下，成功把一个天气预报站：<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fqq.ip138.com%2Fweather" target="_blank">http://qq.ip138.com/weather</a>采集到我网站下了：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.oldjun.com%2Ftq.php" target="_blank">http://www.oldjun.com/tq.php</a><br>
+<br>
+PHP手册里是这么解释的：file_get_contents — 将整个文件读入一个字符串，于是可以很容易的获取其他站的信息，再用正则加以变换，再做一些判断和设定，就OK了，不多说了，放代码，我基本都做了解释的。<div id="code0"><pre><code class="php">&lt;?php<br>
+//全国，判断条件是$REQUEST_URI是否含有html<br>
+if (!strpos($_SERVER["REQUEST_URI"],".html"))<br>
+{<br>
+$page="http://qq.ip138.com/weather/";<br>
+$html = file_get_contents($page,'r');<br>
+$pattern="/&lt;B&gt;全国主要城市、县当天和未来五天天气趋势预报在线查询&lt;\/B&gt;(.*?)&lt;center style=\"padding\:3px\"&gt;/si";<br>
+//正则匹配之间的html<br>
+preg_match($pattern,$html,$pg);<br>
+echo "";<br>
+//正则替换远程地址为本地地址<br>
+$p=preg_replace('/\/weather\/(\w+)\/index.htm/', 'tq.php/$1.html', $pg[1]);<br>
+echo $p;<br>
+}<br>
+//省，判断条件是$REQUEST_URI是否含有？<br>
+else if(!strpos($_SERVER["REQUEST_URI"],"?")){<br>
+//yoyo推荐的使用分割获得数据，这里是获得省份名称<br>
+$province=explode("/",$_SERVER["REQUEST_URI"]);<br>
+$province=explode(".",$province[count($province)-1]);<br>
+$province=$province[0];<br>
+//被注释掉的是我自己写出来的正则，感觉写的不好，但效果等同上面<br>
+//preg_match('/[^\/]+[\.(html)]$/',$_SERVER["REQUEST_URI"],$pro);<br>
+//$province=preg_replace('/\.html/','',$pro[0]);<br>
+$page="http://qq.ip138.com/weather/".$province."/index.htm";<br>
+//获取html数据之前先尝试打开页面，防止恶意输入地址导致出错<br>
+if (!@fopen($page, "r")) {<br>
+die("对不起，该地址不存在!&lt;a href=javascript:history.back(1)&gt;点击这里返回&lt;/a&gt;");<br>
+exit(0);<br>
+}<br>
+$html = file_get_contents($page,'r');<br>
+$pattern="/五天天气趋势预报&lt;\/B&gt;(.*?)请输入输入市/si";<br>
+preg_match($pattern,$html,$pg);<br>
+echo "";<br>
+//正则替换，获取省份，城市<br>
+$p=preg_replace('/\/weather\/(\w+)\/(\w+).htm/', '$2.html?pro=$1', $pg[1]);<br>
+echo $p;<br>
+}<br>
+else {<br>
+//市，通过get传递省份<br>
+$pro=$_REQUEST['pro'];<br>
+$city=explode("/",$_SERVER["REQUEST_URI"]);<br>
+$city=explode(".",$city[count($city)-1]);<br>
+$city=$city[0];<br>
+//preg_match('/[^\/]+[\.(html)]+[\?]/',$_SERVER["REQUEST_URI"],$cit);<br>
+//$city=preg_replace('/\.html\?/','',$cit[0]);<br>
+$page="http://qq.ip138.com/weather/".$pro."/".$city.".htm";<br>
+if (!@fopen($page, "r")) {<br>
+die("对不起，该地址不存在!&lt;a href=javascript:history.back(1)&gt;点击这里返回&lt;/a&gt;");<br>
+exit(0);<br>
+}<br>
+$html = file_get_contents($page,'r');<br>
+$pattern="/五天天气趋势预报&lt;\/B&gt;(.*?)请输入输入市/si";<br>
+preg_match($pattern,$html,$pg);<br>
+echo "";<br>
+//获取真实的图片地址<br>
+$p=preg_replace('/\/image\//', 'http://qq.ip138.com/image/', $pg[1]);<br>
+echo $p;<br>
+}<br>
+?&gt;</code></pre></div>测试地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.oldjun.com%2Ftq.php" target="_blank">http://www.oldjun.com/tq.php</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

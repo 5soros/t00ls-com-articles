@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>[转]Tomcat的8009端口AJP的利用</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>[转]Tomcat的8009端口AJP的利用</h1>
+
+<div class="meta">
+
+作者：Cond0r
+
+<br>
+
+发布时间：2013-11-21 20:52:52
+
+<br>
+
+浏览：14062
+
+&nbsp;&nbsp;
+
+评论：15
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">[转]Tomcat的8009端口AJP的利用</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-11-21 20:52:52</span>
+<span class="meta_comments"><a href="articles-24962.html#comments">15</a></span>
+                        <span class="meta_author"><a href="members-profile-5210.html" title="Cond0r" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Cond0r</a></span>
+                        <span class="meta_eyes">14062</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+Tomcat在安装的时候会有下面的界面，我们通常部署war，用的最多的是默认的8080端口。<br>
+<br>
+可是当8080端口被防火墙封闭的时候，是否还有办法利用呢？<br>
+<br>
+答案是可以的，可以通过AJP的8009端口，下面是step by step。<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/13112120517a481599372243a3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/13112120517a481599372243a3.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+下面是实验环境：<div id="code0"><pre><code>192.168.0.102&nbsp; &nbsp;装有Tomcat 7的虚拟主机，防火墙封闭8080端口 <br>
+192.168.0.103&nbsp; &nbsp;装有BT5系统的渗透主机 </code></pre></div>首先nmap扫描，发现8009端口开放<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/13112120518236e79a4bc5f013.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/13112120518236e79a4bc5f013.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+BT5默认apache2是安装的，我们仅需要安装mod-jk<div id="code1"><pre><code>root:mickey:~# apt-get install libapache2-mod-jk </code></pre></div>jk.conf的配置文件如下：<div id="code2"><pre><code>root:mickey:/etc/apache2/mods-available# cat jk.conf&nbsp;&nbsp;<br>
+ <br>
+# Update this path to match your conf directory location <br>
+ <br>
+JkWorkersFile /etc/apache2/jk_workers.properties <br>
+ <br>
+# Where to put jk logs <br>
+ <br>
+# Update this path to match your logs directory location <br>
+ <br>
+JkLogFile /var/log/apache2/mod_jk.log <br>
+ <br>
+# Set the jk log level [debug/error/info] <br>
+ <br>
+JkLogLevel info <br>
+ <br>
+# Select the log format <br>
+ <br>
+JkLogStampFormat "[%a %b %d %H:%M:%S %Y]"<br>
+ <br>
+# JkOptions indicate to send SSL KEY SIZE, <br>
+ <br>
+JkOptions +ForwardKeySize +ForwardURICompat -ForwardDirectories <br>
+ <br>
+# JkRequestLogFormat set the request format <br>
+ <br>
+JkRequestLogFormat "%w %V %T"<br>
+ <br>
+# Shm log file <br>
+ <br>
+JkShmFile /var/log/apache2/jk-runtime-status</code></pre></div>jk.conf软连接到/etc/apache2/mods-enabled/目录<div id="code3"><pre><code>ln -s /etc/apache2/mods-available/jk.conf /etc/apache2/mods-enabled/jk.conf</code></pre></div>配置 jk_workers.properties<div id="code4"><pre><code>root:mickey:/etc/apache2# cat jk_workers.properties&nbsp;&nbsp;<br>
+ <br>
+worker.list=ajp13 <br>
+ <br>
+# Set properties for worker named ajp13 to use ajp13 protocol, <br>
+ <br>
+# and run on port 8009 <br>
+ <br>
+worker.ajp13.type=ajp13 <br>
+ <br>
+worker.ajp13.host=192.168.0.102&nbsp; &nbsp;&nbsp; &nbsp; &lt;\---|这里是要目标主机的IP地址 <br>
+ <br>
+worker.ajp13.port=8009 <br>
+ <br>
+worker.ajp13.lbfactor=50 <br>
+ <br>
+worker.ajp13.cachesize=10 <br>
+ <br>
+worker.ajp13.cache_timeout=600 <br>
+ <br>
+worker.ajp13.socket_keepalive=1 <br>
+ <br>
+worker.ajp13.socket_timeout=300 </code></pre></div>默认站点的配置<br>
+<br>
+图3<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/1311212051658fa740f6a08cd2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/1311212051658fa740f6a08cd2.png" class="size-full visible animated" width="480px"></a></div><br>
+重启apache<div id="code5"><pre><code>sudo a2enmod proxy_ajp <br>
+ <br>
+sudo a2enmod proxy_http <br>
+ <br>
+sudo /etc/init.d/apache2 restart </code></pre></div>现在apache的mod_jk模块就配置好了，访问192.168.0.103的80端口，就被重定向到192.168.0.102的8009端口了，然后就可以部署war了。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/131121205138b53ede811faa5f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/131121205138b53ede811faa5f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+转自WOOYUN DROP<br>
+原文地址 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fdrops.wooyun.org%2Ftips%2F737" target="_blank">http://drops.wooyun.org/tips/737</a><br>
+作者 mickey</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/52/10_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5210.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Cond0r</span></a><span class="posts">136篇文章</span><span class="posts">1277篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

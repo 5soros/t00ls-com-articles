@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>PowerShell设置右键快捷方式</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>PowerShell设置右键快捷方式</h1>
+
+<div class="meta">
+
+作者：nmask
+
+<br>
+
+发布时间：2017-03-27 14:10:27
+
+<br>
+
+浏览：5475
+
+&nbsp;&nbsp;
+
+评论：8
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">PowerShell设置右键快捷方式</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-03-27 14:10:27</span>
+<span class="meta_comments"><a href="articles-38908.html#comments">8</a></span>
+                        <span class="meta_author"><a href="members-profile-9849.html" title="nmask" rel="author" class="article-meta-data"><i class="fa fa-user"></i>nmask</a></span>
+                        <span class="meta_eyes">5475</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+如题，操作如下：<br>
+<br>
+<strong>文件夹上右键打开Powershell</strong><br>
+<br>
+打开注册表<br>
+win+R：regedit<br>
+进入：HKEY_CLASSES_ROOT\Folder\shell 或者 HKEY_CLASSES_ROOT\Directory\shell目录下。<br>
+右击新建–项：open_powershell（名称随便取）<br>
+再在该项中新建–项：command（名称固定）<br>
+双击默认，填写值：C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe<br>
+注意：如果是设置cmd的，可以填写：cmd.exe<br>
+最终效果：<br>
+选择一个文件夹，右键可以看到open_powershell，选择后便会在此目录下打开一个powershell。<br>
+<br>
+<strong>文件上右键打开Powershell</strong><br>
+同样是打开注册表，进入：HKEY_CLASSES_ROOT*\shell目录下。<br>
+新建–项：open_powershell（随便取）<br>
+再在该项中新建–项：command（固定）<br>
+双击默认，填写值：C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe<br>
+最终效果：<br>
+选择一个文件，右键可以看到open_powershell，选择后便会在此目录下打开一个powershell。<br>
+<br>
+效果截图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1703/1703271409f18d603350a07d0d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1703/1703271409f18d603350a07d0d.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1703/1703271409ed56213853605924.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1703/1703271409ed56213853605924.png" class="size-full visible animated" width="457px"></a></div><br>
+文件夹上右键快捷方式效果一样。<br>
+<br>
+------------------------------------补充下各位的建议，嫌麻烦的可以执行批处理程序---------------------------<br>
+感谢：<br>
+xiaodi<br>
+xiaocheng<div id="code0"><pre><code>reg add HKEY_CLASSES_ROOT\Directory\shell\powershell\command /t REG_EXPAND_SZ /d "C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe"<br>
+reg add HKEY_CLASSES_ROOT\Folder\shell\powershell\command /t REG_EXPAND_SZ /d "C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe"<br>
+reg add HKEY_CLASSES_ROOT\*\shell\powershell\command /t REG_EXPAND_SZ /d "C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe"</code></pre></div><div id="code1"><pre><code>@echo off<br>
+reg add "HKCR\*\shell\ms-dos" /ve /d 打开DOS命令 /f<br>
+reg add "HKCR\*\shell\ms-dos\command" /ve /d "cmd.exe /k cd %%1" /f<br>
+reg add "HKCR\Folder\shell\ms-dos" /ve /d 打开DOS命令 /f<br>
+reg add "HKCR\Folder\shell\ms-dos\command" /ve /d "cmd.exe /k cd %%1" /f</code></pre></div>来自博客：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fthief.one%2F2017%2F03%2F27%2FPowershell-Shortcuts%2F" target="_blank"><strong>Powershell Shortcuts | nMask'Blog</strong></a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/98/49_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-9849.html"><span>nmask</span></a><span class="posts">24篇文章</span><span class="posts">136篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">nmask<br>
+<a href="http://thief.one" target="_blank">http://thief.one</a> 那一年，风陵渡口</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>天龙八部辅助打怪工具（VB模拟按键）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>天龙八部辅助打怪工具（VB模拟按键）</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2009-12-18 21:27:53
+
+<br>
+
+浏览：5830
+
+&nbsp;&nbsp;
+
+评论：1
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">天龙八部辅助打怪工具（VB模拟按键）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2009-12-18 21:27:53</span>
+<span class="meta_comments"><a href="articles-1331.html#comments">1</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">5830</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">某人想一边游戏一边看小说，总是按键点鼠标打怪太累了；用了下按键精灵效果还行，不过一来找按键精灵的免费版本太麻烦了，二来怕游戏识别进程有按键精灵而被封，于是决定帮她用vb写个简单的按键挂。<br>
+<br>
+百度了下VB模拟键盘按键，一般三种方法：局部模拟、全局模拟以及驱动模拟，都是顾名思义的，全局模拟最为通用，所以窗体都发送了，不过在天龙八部没测试成功，改成驱动的，但测试时没加载的了WinIo.dll，最终我才尝试PostMessage，我一直以为这个方法被封了的，结果却没有，于是小辅助工具就可以诞生了。<br>
+<br>
+选怪快捷键设置为：F2，打怪快捷键设置为F1，测试通过。<br>
+<br>
+源码：<div id="code0"><pre><code class="vb">Private Declare Function FindWindow Lib "user32" Alias "FindWindowA" (ByVal lpClassName As String, ByVal lpWindowName As String) As Long<br>
+Private Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)<br>
+Private Declare Function PostMessage Lib "user32" Alias "PostMessageA" (ByVal hwnd As Long, ByVal wMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long<br>
+<br>
+Const GameTitle As String = "天龙八部 1.10.0600 (南部电信二区:烟雨轩)" '这里修改成自己所在的区服<br>
+Dim Status As Boolean ' 挂机状态<br>
+Const WM_KEYDOWN = &amp;H100<br>
+Const WM_KEYUP = &amp;H101<br>
+Const VK_F1 = &amp;H70<br>
+Const VK_F2 = &amp;H71<br>
+<br>
+Sub SendKey(KStr As String)<br>
+DoEvents<br>
+Dim hwnd As Long ' 储存 FindWindow 函数返回的句柄<br>
+hwnd = FindWindow(vbNullString, GameTitle)<br>
+Select Case KStr<br>
+Case "F1" '游戏中设置为F1为打怪快捷键<br>
+PostMessage hwnd, WM_KEYDOWN, VK_F1, 0&amp;<br>
+PostMessage hwnd, WM_KEYUP, VK_F1, 0&amp;<br>
+Case "F2" '游戏中设置为F2为选怪快捷键<br>
+PostMessage hwnd, WM_KEYDOWN, VK_F2, 0&amp;<br>
+PostMessage hwnd, WM_KEYUP, VK_F2, 0&amp;<br>
+End Select<br>
+End Sub<br>
+<br>
+Sub Delay(Tnum As Long)<br>
+Sleep Tnum<br>
+End Sub<br>
+<br>
+'判断游戏是否正在运行<br>
+Function IsRun() As Boolean<br>
+IsRun = False<br>
+Dim hwnd As Long '储存 FindWindow 函数返回的句柄<br>
+hwnd = FindWindow(vbNullString, GameTitle)<br>
+If hwnd = 0 Then<br>
+IsRun = False<br>
+Else<br>
+IsRun = True<br>
+End If<br>
+End Function<br>
+<br>
+'开始按钮<br>
+Private Sub Command1_Click()<br>
+If IsRun = False Then<br>
+MsgBox "游戏没有运行，让我怎么挂？", 16<br>
+Exit Sub<br>
+Else<br>
+MsgBox "开始挂机，设置打怪时间为" &amp; Text1.Text &amp; "秒！"<br>
+End If<br>
+Status = True<br>
+GuaJiStatus.Caption = "挂机中"<br>
+End Sub<br>
+<br>
+'停止按钮<br>
+Private Sub Command2_Click()<br>
+Status = False<br>
+GuaJiStatus.Caption = "休息中"<br>
+End Sub<br>
+<br>
+Private Sub Form_Load()<br>
+Status = False<br>
+End Sub<br>
+<br>
+Private Sub Form_Unload(Cancel As Integer)<br>
+End<br>
+End Sub<br>
+<br>
+'Timer控件<br>
+Private Sub TimerGuaJi_Timer()<br>
+DoEvents<br>
+If Status = False Then Exit Sub<br>
+SendKey ("F2")<br>
+Delay 100<br>
+SendKey ("F1")<br>
+Delay Text1.Text * 1000 'Text1.Text为设置的打怪间隔<br>
+End Sub</code></pre></div>截图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/17051210469525630f17659a37.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/17051210469525630f17659a37.jpg" class="size-full visible animated" width="320px"></a></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

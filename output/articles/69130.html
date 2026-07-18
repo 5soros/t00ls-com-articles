@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>简书游戏广告分析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>简书游戏广告分析</h1>
+
+<div class="meta">
+
+作者：f1ame
+
+<br>
+
+发布时间：2023-04-21 01:01:39
+
+<br>
+
+浏览：9635
+
+&nbsp;&nbsp;
+
+评论：28
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">简书游戏广告分析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2023-04-21 01:01:39</span>
+<span class="meta_comments"><a href="articles-69130.html#comments">28</a></span>
+                        <span class="meta_author"><a href="members-profile-15607.html" title="f1ame" rel="author" class="article-meta-data"><i class="fa fa-user"></i>f1ame</a></span>
+                        <span class="meta_eyes">9635</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>[TCV: 中]</p>
+<h2>问题引出</h2>
+<p>今天上网时无意间打开简书，发现简书中直接插入了游戏广告：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/2304210046c5a5649946105b73.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/2304210046c5a5649946105b73.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>好奇心驱使下，分析了一下广告是怎么插进去的，并把过程分享一下（url中的.均用_代替）</p>
+<h2>目录</h2>
+<ul>
+<li>
+<p>抓包</p>
+</li>
+<li>
+<p>分析js依赖关系</p>
+</li>
+<li>
+<p>分析代码</p>
+</li>
+<li>
+<p>自动关闭广告</p>
+</li>
+</ul>
+<h3>一、抓包</h3>
+<p>清除Cookie，清除缓存，抓包</p>
+<p>找广告比较好找，可以从这些图片入手</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/2304210046771c6768b0cb85bf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/2304210046771c6768b0cb85bf.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/2304210046a9076b56f9a324e0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/2304210046a9076b56f9a324e0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>很快就找到了图片链接，查看调用栈，发现了两个可疑文件</p>
+<p>https://4698_chushoushijian_cn/alikes_php?id=8273</p>
+<p>https://4698_chushoushijian_cn/musics_php?id=8275</p>
+<p>访问了一下 https://4698_chushoushijian_cn，是动力广告，专门投放游戏广告的</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/23042100460e5af8aa761422a3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/23042100460e5af8aa761422a3.jpg" class="size-full visible animated" width="480px"></a></div>
+右键选择按domain排序，可以发现更多的可疑链接<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/230421004647137de195d8192b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/230421004647137de195d8192b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>二、js依赖关系</h3>
+<p>分析一下加载流程</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/230421004645e0ce1ffa64e78d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/230421004645e0ce1ffa64e78d.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/2304210046ebcf6fe2f41dd368.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/2304210046ebcf6fe2f41dd368.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/230421004657fada74a2432c81.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/230421004657fada74a2432c81.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>整个加载过程非常复杂</p>
+<p>总的来看罪魁祸首是[slug].js，而[slug].js由简书直接加载的</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/230421004685357bf3450ccd28.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/230421004685357bf3450ccd28.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>要么是广告商给钱，要么是cdn被投毒了</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/230421004623b147404a7da190.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/230421004623b147404a7da190.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>三、分析代码</h3>
+<h4>[slug].js</h4>
+<p>分析一下[slug].js，19858行代码</p>
+<p>代码中也有大量的业务逻辑，直接搜索一下关键字"chushoushijian"</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/2304210046191d2855f07d9ab4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/2304210046191d2855f07d9ab4.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/23042100463817902578b181cd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/23042100463817902578b181cd.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>这里创建了script标签，将两个脚本引入了</p>
+<p>下个断点看看，这个函数是怎么被调用的</p>
+<p>没有详细去分析，大概看了看，这个函数被加入了一个链表，最终被调用</p>
+<h4>alikes.php</h4>
+<p>接下来分析musics.php和alikes.php</p>
+<p>先看alikes.php</p>
+<p><strong>1. 创建了好几个大对象</strong></p>
+<pre><code class="language-js">os = {
+    "name": "win10",
+    "is_mobile": "n"
+}</code></pre>
+<pre><code class="language-js">ads = [{
+    "headline": "",
+    "description": "",
+    "dispurl": "",
+    "imageurl": null,
+    "alt": "",
+    "url": "https://pp.chuzushijian.cn/c.php?s=JnpvbmVpZD04MjczJnNpdGVpZD03MjQwJnVpZD00Njk4JmFkc2lkPTYmcGxhbmlkPTMwJnBsYW50eXBlPWNwdiZ1cmw9aHR0cHMlM0ElMkYlMkZ5eHRnLnRhb2ppa2UuY29tLmNuJTJGdGclMkZ0dGZjLmh0bWwlM0ZzYyUzRG1NMmlvWmx2d1omdnRpbWU9MjAyMy0wNC0xMSAxOTo0MjowMCZpcD0xMTUuMTcxLjIwLjE0Nw==;5b1dae569c2f22ddf1c291302ae7a738;",
+    "adsid": "6",
+    "planid": "30",
+    "htmlcode": "https://cdn-file-ssl-wan.ludashi.com/wan/newswf/dlgglm/10.gif",
+    "htmlcontrol": "",
+    "c2_url": "https://pp.chuzushijian.cn/effect.php?type=ecv&amp;planid=30&amp;adsid=6&amp;zoneid=8273&amp;uid=4698&amp;adtplid=1000&amp;plantype=cpv"
+}]</code></pre>
+<pre><code class="language-js">z = {
+    "zoneid": "8273",
+    "uid": "4698",
+    "plantype": "cpv",
+    "sitetype": null,
+    "site": {
+        "www.jianshu.com": {
+            "siteurl": "www.jianshu.com,*.jianshu.com",
+            "sitetype": "177",
+            "siteid": "7240"
+        }
+    },
+    "adtplid": "1000",
+    "width": "320",
+    "height": "270",
+    "adstyleid": "1000",
+    "viewtype": "1",
+    "viewadsid": "",
+    "codestyle": '{"border":"FFFFFF","headline":"0000FF","background":"FFFFFF","description":"444444","dispurl":"008000","width":"320","height":"270","zoneid":"8273","plantype":"cpv","htmlcontrol":""}',
+    "applyplanid": null,
+    "userstatus": "2",
+    "adstyle": null,
+    "insite": "2",
+    "pvstep": "0",
+    "ckh": "24",
+    "ckht": "1",
+    "ckm": "1",
+    "ckmt": "1",
+    "wapckh": "24",
+    "wapckht": "1",
+    "wapckm": "1",
+    "wapckmt": "1",
+    "refs": "www.baidu.com,www.sogou.com,www.so.com,www.so.com,cn.bing.com",
+    "waprefs": "so.m.sm.cn,m.baidu.com,m.sogou.com,wap.sogou.com,m.so.com",
+    "refallowed": "1",
+    "waprefallowed": "0",
+    "checkuser": "a:2:{s:4:"week";a:1:{s:5:"isacl";s:3:"all";}s:4:"city";a:2:{s:5:"isacl";s:4:"acls";s:10:"comparison";s:2:"==";}}",
+    "baiducheckuser": "a:2:{s:4:"week";a:1:{s:5:"isacl";s:3:"all";}s:4:"city";a:2:{s:5:"isacl";s:3:"all";s:10:"comparison";s:2:"==";}}",
+    "jdcheckuser": "a:1:{s:4:"city";a:2:{s:5:"isacl";s:3:"all";s:10:"comparison";s:2:"==";}}",
+    "webtitle": "请输入网站标题内容……,",
+    "countdown": "15",
+    "browser": "0",
+    "browser_types": "s:0:"";",
+    "uset": "0",
+    "wapset": "0",
+    "dlset": "1",
+    "dl_width": "1200",
+    "wapdl_width": "0",
+    "wap_webtitle": "背投无效，请输入网站标题,"
+}</code></pre>
+<pre><code class="language-js">v = {
+    "tpl": {
+        "tplid": "1000",
+        "adtypeid": "1000",
+        "tplname": "PC端",
+        "tpltype": "script",
+        "viewjs": "",
+        "iframejs": "",
+        "customspecs": "1",
+        "customcolor": "1",
+        "description": "",
+        "sort": "1",
+        "status": "y",
+        "addtime": "2015-05-25 17:21:43",
+        "adnum": "1"
+    },
+    "style": {
+        "styleid": "1000",
+        "tplid": "1000",
+        "stylename": "\u53f3\u4e0b\u89d2",
+        "htmlcontrol": "",
+        "specs": "320x270",
+        "viewjs": "pvid.aid.push(ads[0].adsid); \r\npvid.pid.push(ads[0].planid);\r\npvstas(pvid);",
+        "iframejs": "var ext= ads[0].htmlcode.substr(ads[0].htmlcode.lastIndexOf(\".\")).toLowerCase();\r\nif (ext=='.html'){\r\n\tvar str = '&lt;div style=\"position:absolute;z-index:10000;background-color:#fff;opacity:0.01;filter:alpha(opacity:1);\"&gt;&lt;a href=\"'+ads[0].url+'\" target=\"_blank\" style=\"display:block;width:'+config.width+'px;height:'+ config.height+'px;\"&gt;&lt;\/a&gt;&lt;\/div&gt;&lt;iframe src=\"' + ads[0].htmlcode + '\" width=\"' + config.width + '\" height=\"' + config.height + '\"  marginheight=\"0\" scrolling=\"no\" frameborder=\"0\" allowtransparency=\"true\"&gt;&lt;\/iframe&gt;';\r\n} else if(ext=='.gif'){\r\n \tvar str = '&lt;a target=\"_blank\" href=\"'+ads[0].url+'\" style=\"display: block;\"&gt;&lt;img src=\"' + ads[0].htmlcode + '\" width=\"320\" &gt;&lt;\/a&gt;';\r\n}  else if(ext=='.png'){\r\n \tvar str = '&lt;a target=\"_blank\" href=\"'+ads[0].url+'\" style=\"display: block;\"&gt;&lt;img src=\"' + ads[0].htmlcode + '\" width=\"' + config.width + '\" height=\"' + config.height + '\"&gt;&lt;\/a&gt;';\r\n}\r\n else if(ext=='!'){\r\n \tvar str = '&lt;img style=\"display:block;position:absolute;left:5px;width:auto;border:none;\" src=\"\/\/img.dlads.cn\/images\/laba.gif\"&gt;&lt;a target=\"_blank\" href=\"'+ads[0].url+'\" style=\"display:block;text-align:center;line-height:25px;color:#fff;font-size:15px;text-decoration:none;\"&gt;' + ads[0].htmlcode + '&lt;\/a&gt;';\r\n} else if(ext=='.jpg'){\r\n\tvar str = '&lt;a target=\"_blank\" href=\"'+ads[0].url+'\" style=\"display: block;\"&gt;&lt;img src=\"' + ads[0].htmlcode + '\" width=\"320\" height=\"270\"&gt;&lt;\/a&gt;';\r\n}else{\r\n\t var str = \"\"+ads[0].htmlcode+\" \";\r\n}\r\ndocument.writeln(str);\r\nvar C_pv=new Image();\r\nvar m;\r\nvar o=0;\r\nvar iframes=document.getElementsByTagName(\"iframe\"); \r\nfunction a(){\r\nfor(var i=0;i&lt;iframes.length;i++){\r\n   var str = iframes&lt;i&gt;.id;\r\n   var o = iframes&lt;i&gt;;\r\n   if(1){\r\n   m= setInterval(function() { \r\n        a = document.activeElement; \r\n        if(a === o){   v(); }}, \r\n      1);}}\r\n}\r\nfunction v(){\r\n  if(o){ return; }\r\n   setTimeout(function(){\r\n     C_pv.src=ads[0].url+\"&amp;a=\"+Math.random();\r\n   },1000);\r\n   o=1;\r\n   setTimeout(function()  {  o=0; }, 1000*360);\r\n   clearInterval(m);\r\n __cb(ads[0]);\r\n}\r\nif(\"ActiveXObject\" in window){ \r\n\t\/\/str.indexOf(\"proIframe\") &gt; 0\r\n\tsetTimeout(function(){for(var i=0;i&lt;iframes.length;i++){var str = iframes&lt;i&gt;.id;if(1)  {  __A(iframes&lt;i&gt;,\"focus\",v); }  }}, 1000);  \t\r\n}else{setTimeout(a, 500);}\r\n\r\npvid.aid.push(ads[0].adsid); \r\npvid.pid.push(ads[0].planid);\r\npvstas(pvid);",
+        "adnum": "1",
+        "description": "",
+        "status": "y",
+        "addtime": "2015-05-25 17:22:19"
+    }
+}</code></pre>
+<pre><code class="language-js">zone = {
+    "border": "FFFFFF",
+    "headline": "0000FF",
+    "background": "FFFFFF",
+    "description": "444444",
+    "dispurl": "008000",
+    "width": "320",
+    "height": "270",
+    "zoneid": "8273",
+    "plantype": "cpv",
+    "htmlcontrol": ""
+}</code></pre>
+<p><strong>2. 判断是否为手机</strong></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/230421004616eae1948d673251.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/230421004616eae1948d673251.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>查找是否有name为viewport的meta标签</p>
+<p>如果不存在，就新建一个meta标签，如下：</p>
+<pre><code class="language-html">&lt;meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no"&gt;
+width=device-width 表示将视口的宽度设置为设备的宽度，即以设备宽度作为视口宽度，以便更好地适配不同分辨率和屏幕尺寸的设备。
+initial-scale=1.0 表示页面初始缩放比例为 1，即不进行缩放，这个值可以根据需要进行修改。
+maximum-scale=1.0 表示用户最大缩放比例为 1，即不允许用户对页面进行缩放。
+minimum-scale=1.0 表示用户最小缩放比例为 1，即不允许用户对页面进行缩放。
+user-scalable=no 表示不允许用户对页面进行缩放。</code></pre>
+<p><code>viewport</code> 的 <code>meta</code> 标签用于设置网页在移动设备中的显示效果，可以通过 <code>width</code>、<code>height</code>、<code>initial-scale</code>、<code>maximum-scale</code>、<code>minimum-scale</code>、<code>user-scalable</code> 等属性进行控制。在移动端浏览器中，由于屏幕尺寸、分辨率和像素密度等因素的不同，网页显示效果可能会出现问题，例如字体太小、排版混乱等。为了解决这个问题，开发者可以通过设置 <code>viewport</code> 的 <code>meta</code> 标签来调整网页在移动设备上的显示效果，从而更好地适配不同的手机屏幕。</p>
+<p>具体来说， <code>viewport</code> 的 <code>meta</code> 标签通过设置 <code>content</code> 属性来指定一些参数，例如 <code>width</code> 表示视口宽度， <code>initial-scale</code> 表示初始缩放比例，<code>user-scalable</code> 表示是否允许用户缩放页面等等。通过调整这些参数，可以使网页在不同的设备上呈现出更为统一和美观的视觉效果。</p>
+<p><strong>3. 接着定义了一个domain，存放了两个地址</strong></p>
+<pre><code class="language-js">domain = {
+    jsurl: 'https://pp.chuzushijian.cn/',
+    imgurl: 'https://pp.chuzushijian.cn/',
+}</code></pre>
+<p><strong>4. 获取浏览器UA，并从中正则提取出一些有用信息存入__B中</strong></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/23042100467a8d1d99faef59e8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/23042100467a8d1d99faef59e8.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>包括当前浏览器的版本，种类</p>
+<p><strong>5. 构造两个链接</strong></p>
+<pre><code class="language-js">var ifsrc_cpc = 'https://pp.chuzushijian.cn/v2.php?id=' + (zone.zoneid - 1) + '&amp;p=' + __P() + '&amp;l=' + __LC() + '&amp;t=' + 1681214767
+var ifsrc_adx = 'https://pp.chuzushijian.cn/news/33.html?id=' + (zone.zoneid - 1) + '&amp;p=' + __P() + '&amp;l=' + __LC() + '&amp;t=' + 1681214767</code></pre>
+<p>先看__P方法，是一个大类，经过测试，每次运行的结果都一样，下面仔细分析一下</p>
+<pre><code class="language-js">function __P() {
+    var win = window
+      , doc = document
+      , p = [];
+    function r() {
+        var c;
+        try {
+            c = win.opener ? win.opener.document.location.href : doc.referrer
+        } catch (e) {
+            c = doc.referrer
+        }
+        function K(r) {
+            var s = ['wd', 'p', 'q', 'keyword', 'kw', 'w', 'key', 'word', 'query', 'q1', 'name'];
+            if (r != '' &amp;&amp; r != null) {
+                for (var i = 0; i &lt; s.length; i++) {
+                    var re = new RegExp('[^1-9a-zA-Z]' + s&lt;i&gt; + '=\([^&amp;]*\)');
+                    var kk = r.match(re);
+                    if (kk != null) {
+                        return kk[1]
+                    }
+                }
+            }
+            return ''
+        }
+        c = c ? {
+            r: encodeURIComponent(c),
+            k: encodeURIComponent(K(c))
+        } : {
+            r: encodeURIComponent(c)
+        };
+        return c;
+    }
+
+    function u() {
+        var c;
+        try {
+            c = win.top.document.location.href;
+        } catch (e) {
+            c = doc.location.href;
+        }
+        return {
+            u: encodeURIComponent(c)
+        };
+    }
+    function sE() {
+        var e = 0, m = navigator.mimeTypes, i;
+        if (navigator.mimeTypes != null &amp;&amp; navigator.mimeTypes.length &gt; 0) {
+            for (i in m) {
+                if (m&lt;i&gt;['type'] == 'application/vnd.chromium.remoting-viewer') {
+                    e = '1';
+                }
+            }
+        }
+        if (e != '1') {
+            var _tk = 'track'in document.createElement('track')
+              , _se = 'scoped'in document.createElement('style')
+              , _vl = 'v8Locale'in window;
+            if (_tk &amp;&amp; !_se &amp;&amp; !_vl) {
+                e = '2';
+            }
+            if (_tk &amp;&amp; _se &amp;&amp; _vl) {
+                e = '3';
+            }
+        }
+        return {
+            se: e
+        };
+    }
+    function j() {
+        return {
+            j: navigator.javaEnabled() ? 1 : 0
+        };
+    }
+
+    function pl() {
+        return {
+            pl: navigator.plugins.length
+        };
+    }
+
+    function m() {
+        return {
+            m: navigator.mimeTypes.length
+        };
+    }
+
+    function f() {
+        var v = 0;
+        if (navigator.plugins &amp;&amp; navigator.mimeTypes.length) {
+            var b = navigator.plugins['Shockwave Flash'];
+            if (b &amp;&amp; b.description)
+                v = b.description.replace(/([a-zA-Z]|\s)+/, '').replace(/(\s)+r/, '.')
+        } else if (__B.ie &amp;&amp; !window.opera) {
+            var c = null;
+            try {
+                c = new ActiveXObject('ShockwaveFlash.ShockwaveFlash.7')
+            } catch (e) {
+                var a = 0;
+                try {
+                    c = new ActiveXObject('ShockwaveFlash.ShockwaveFlash.6');
+                    a = 6;
+                    c.AllowScriptAccess = 'always'
+                } catch (e) {
+                    if (a == 6)
+                        return a.toString()
+                }
+                try {
+                    c = new ActiveXObject('ShockwaveFlash.ShockwaveFlash')
+                } catch (e) {
+                }
+            }
+            if (c != null) {
+                var a = c.GetVariable('$version').split(' ')[1];
+                v = a.replace(/,/g, '.')
+            }
+        }
+        return {
+            f: v
+        }
+    }
+
+    function res() {
+        var D = screen
+          , v = D.width + 'x' + D.height;
+        return {
+            res: v
+        }
+    }
+
+    function t() {
+        var v = document.title;
+        return {
+            t: encodeURIComponent(v)
+        }
+    }
+
+    function l() {
+        var v = navigator.browserLanguage || navigator.language;
+        return {
+            l: v
+        }
+    }
+
+    function c() {
+        var v = navigator.cookieEnabled;
+        v = v ? 1 : 0;
+        return {
+            c: v
+        }
+    }
+
+    function H() {
+        return document.body &amp;&amp; {
+            h: document.body.clientHeight
+        };
+    }
+
+    var b = {};
+    __E([j, pl, m, f, r, u, res, t, l, c, H, sE], function(a) {
+        __M(b, a)
+    });
+    for (var e in b) {
+        p.push(e + '=' + b[e]);
+    }
+    return Base64.encode(p.join('&amp;'));
+}</code></pre>
+<p>很容易分析出来，依次调用j, pl, m, f, r, u, res, t, l, c, H, sE函数，将其执行结果（均为字典）的键值全部存入b字典中</p>
+<p>下面依次分析这些函数</p>
+<p>j函数:返回是否启用了java</p>
+<pre><code class="language-js">function j() {
+    return {
+        j: navigator.javaEnabled() ? 1 : 0
+    };
+}</code></pre>
+<p>pl函数:返回浏览器安装的插件数量</p>
+<pre><code class="language-js">function pl() {
+    return {
+        pl: navigator.plugins.length
+    };
+}</code></pre>
+<p>m函数:返回浏览器支持的mime类型</p>
+<pre><code class="language-js">function m() {
+    return {
+        m: navigator.mimeTypes.length
+    };
+}</code></pre>
+<p>f函数:检测当前浏览器是否支持 Adobe Flash 插件，并返回其版本号</p>
+<pre><code class="language-js">function f() {
+    var v = 0;
+    if (navigator.plugins &amp;&amp; navigator.mimeTypes.length) {
+        var b = navigator.plugins['Shockwave Flash'];
+        if (b &amp;&amp; b.description)
+            v = b.description.replace(/([a-zA-Z]|\s)+/, '').replace(/(\s)+r/, '.')
+    } else if (__B.ie &amp;&amp; !window.opera) {
+        var c = null;
+        try {
+            c = new ActiveXObject('ShockwaveFlash.ShockwaveFlash.7')
+        } catch (e) {
+            var a = 0;
+            try {
+                c = new ActiveXObject('ShockwaveFlash.ShockwaveFlash.6');
+                a = 6;
+                c.AllowScriptAccess = 'always'
+            } catch (e) {
+                if (a == 6)
+                    return a.toString()
+            }
+            try {
+                c = new ActiveXObject('ShockwaveFlash.ShockwaveFlash')
+            } catch (e) {
+            }
+        }
+        if (c != null) {
+            var a = c.GetVariable('$version').split(' ')[1];
+            v = a.replace(/,/g, '.')
+        }
+    }
+    return {
+        f: v
+    }
+}</code></pre>
+<p>r函数:获取当前页面的来源信息和可能包含在来源信息中的关键词</p>
+<pre><code class="language-js">function r() {
+    var c;
+    try {
+        c = win.opener ? win.opener.document.location.href : doc.referrer
+    } catch (e) {
+        c = doc.referrer
+    }
+    function K(r) {
+        var s = ['wd', 'p', 'q', 'keyword', 'kw', 'w', 'key', 'word', 'query', 'q1', 'name'];
+        if (r != '' &amp;&amp; r != null) {
+            for (var i = 0; i &lt; s.length; i++) {
+                var re = new RegExp('[^1-9a-zA-Z]' + s&lt;i&gt; + '=\([^&amp;]*\)');
+                var kk = r.match(re);
+                if (kk != null) {
+                    return kk[1]
+                }
+            }
+        }
+        return ''
+    }
+    c = c ? {
+        r: encodeURIComponent(c),
+        k: encodeURIComponent(K(c))
+    } : {
+        r: encodeURIComponent(c)
+    };
+    return c;
+}</code></pre>
+<p>u函数:获取当前页面的顶层窗口的 URL 地址</p>
+<pre><code class="language-js">function u() {
+    var c;
+    try {
+        c = win.top.document.location.href;
+    } catch (e) {
+        c = doc.location.href;
+    }
+    return {
+        u: encodeURIComponent(c)
+    };
+}</code></pre>
+<p>res函数:获取当前屏幕的分辨率(例如:1494x934)</p>
+<pre><code class="language-js">function res() {
+    var D = screen
+      , v = D.width + 'x' + D.height;
+    return {
+        res: v
+    }
+}</code></pre>
+<p>t函数:获取当前页面的标题</p>
+<pre><code class="language-js">function t() {
+    var v = document.title;
+    return {
+        t: encodeURIComponent(v)
+    }
+}</code></pre>
+<p>l函数:获取浏览器的语言设置</p>
+<pre><code class="language-js">function l() {
+    var v = navigator.browserLanguage || navigator.language;
+    return {
+        l: v
+    }
+}</code></pre>
+<p>c函数:检测浏览器是否支持 Cookie</p>
+<pre><code class="language-js">function c() {
+    var v = navigator.cookieEnabled;
+    v = v ? 1 : 0;
+    return {
+        c: v
+    }
+}</code></pre>
+<p>H函数:获取当前页面的文档高度</p>
+<pre><code class="language-js">function H() {
+    return document.body &amp;&amp; {
+        h: document.body.clientHeight
+    };
+}</code></pre>
+<p>sE函数:检测当前浏览器是否支持某些特定的技术（如 WebRTC 和 CSS Scoped Styles）</p>
+<pre><code class="language-js">function sE() {
+    var e = 0, m = navigator.mimeTypes, i;
+    if (navigator.mimeTypes != null &amp;&amp; navigator.mimeTypes.length &gt; 0) {
+        for (i in m) {
+            if (m&lt;i&gt;['type'] == 'application/vnd.chromium.remoting-viewer') {
+                e = '1';
+            }
+        }
+    }
+    if (e != '1') {
+        var _tk = 'track'in document.createElement('track')
+          , _se = 'scoped'in document.createElement('style')
+          , _vl = 'v8Locale'in window;
+        if (_tk &amp;&amp; !_se &amp;&amp; !_vl) {
+            e = '2';
+        }
+        if (_tk &amp;&amp; _se &amp;&amp; _vl) {
+            e = '3';
+        }
+    }
+    return {
+        se: e
+    };
+}</code></pre>
+<p>最终生成了b，b包含了浏览器的一些特征，我的浏览器当前状态下的b如下：</p>
+<pre><code class="language-js">b = {
+    j =  0,
+    pl =  5,
+    m =  2,
+    f =  0,
+    r =  "https%3A%2F%2Fwww.baidu.com%2Flink%3Furl%3DxgtwhmaJd433Do_UUtcdd7fq1K02GypeMRyLUlIu0vD0CAkiZ9jtqa1kBQZsSvvq%26wd%3D%26eqid%3De2cfa4250000035600000003643510ba",
+    k =  "",
+    u =  "https%3A%2F%2Fwww.jianshu.com%2Fp%2Fad9d30ee0d1d",
+    res =  "1494x934",
+    t =  "%5BEIS%202019%5DEzPOP%20-%20%E7%AE%80%E4%B9%A6",
+    l =  "zh-CN",
+    c =  1,
+    h =  815,
+    se =  "2"
+}</code></pre>
+<p>接着将b变成<code>键=值</code>并用&amp;连接起来，base64一下</p>
+<p>接下来看__LC函数,获取当前页面所在的顶层文档（或者当前文档）的主机地址，并进行 Base64 编码处理</p>
+<pre><code class="language-js">function __LC() {
+    var c;
+    try {
+        c = window.top.document.location.host;
+    } catch (e) {
+        c = document.location.host;
+    }
+    return Base64.encode(c);
+}</code></pre>
+<p><strong>6. 接下来调用__S函数，分析其流程</strong></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/230421004652af9c8a31a16f6c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/230421004652af9c8a31a16f6c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>(1) 看<strong>I和</strong>J函数</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/23042100464b79b915074c4dac.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/23042100464b79b915074c4dac.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>新建了两个标签</p>
+<pre><code class="language-html">&lt;div style="display: block; padding: 0px; margin: 0px; z-index:2147483648; position: fixed; right: 0px; bottom: auto; left: auto; bottom: 0px; width: 320px; height: 270px;"&gt;
+    &lt;img class="btnclose" src="https://pp.chuzushijian.cn/images/close01.png" style="display:block;position:absolute;top:1px;right:2px;cursor:pointer;width:27px;height:18px;z-index:2147483648;padding:0 0 0 0;" id="close1"&gt;
+    &lt;img class="btnclose" src="https://pp.chuzushijian.cn/images/close02.png" style="display:none;position:absolute;top:1px;right:29px;cursor:pointer;width:15px;height:18px;z-index:2147483648;padding:0 0 0 0;" id="close"&gt;
+    &lt;a href="#" target="_blank" title="动力广告"&gt;&lt;img src="https://pp.chuzushijian.cn/images/bj1.png" style="position:absolute;bottom:0px;left:0px;width:25px;z-index:2147483648;padding:0 0 0 0;"&gt;&lt;/a&gt;
+    &lt;a href="https://pp.chuzushijian.cn/c.php?s=JnpvbmVpZD04MjczJnNpdGVpZD03MjQwJnVpZD00Njk4JmFkc2lkPTgmcGxhbmlkPTMwJnBsYW50eXBlPWNwdiZ1cmw9aHR0cHMlM0ElMkYlMkZ5eHRnLnRhb2ppa2UuY29tLmNuJTJGdGclMkZ0dGZjLmh0bWwlM0ZzYyUzRFJVWDQ1T2V0R3ImdnRpbWU9MjAyMy0wNC0xMSAyMDozODo0MSZpcD0xMTUuMTcxLjIwLjE0Nw==;03c8963a79ad640355e73402a148db11; +&amp;do2click=true" target="_blank" style="display:block;width:100%;height:100%;"&gt;
+    &lt;img src="https://cdn-file-ssl-wan.ludashi.com/wan/newswf/dlgglm/18dl.gif " style="display:block;width:100%;height:100%;max-height: none;"&gt;&lt;/a&gt;
+&lt;/div&gt;
+&lt;div id="note" style="display: block; padding: 0px; margin: 0px; position: fixed; width:320px; height: 25px; overflow: hidden; z-index:2147483648;opacity:1;background:#4F4F4F;bottom:270px; left: auto; right:0px;"&gt;
+    &lt;img class="btnclose" src="https://pp.chuzushijian.cn/images/closetb.png" style="display:block;padding:0px;position:absolute;right:5px;top:7px;width:11px;height:11px;cursor:pointer;z-index:2147483648" id="closetb"&gt;
+    &lt;iframe src="https://pp.chuzushijian.cn/v2.php?id=8272&amp;p=aj0wJnBsPTUmbT0yJmY9MCZyPWh0dHBzJTNBJTJGJTJGd3d3LmJhaWR1LmNvbSUyRmxpbmslM0Z1cmwlM0R4Z3R3aG1hSmQ0MzNEb19VVXRjZGQ3ZnExSzAyR3lwZU1SeUxVbEl1MHZEMENBa2laOWp0cWExa0JRWnNTdnZxJTI2d2QlM0QlMjZlcWlkJTNEZTJjZmE0MjUwMDAwMDM1NjAwMDAwMDAzNjQzNTEwYmEmaz0mdT1odHRwcyUzQSUyRiUyRnd3dy5qaWFuc2h1LmNvbSUyRnAlMkZhZDlkMzBlZTBkMWQmcmVzPTE0OTR4OTM0JnQ9JTVCRUlTJTIwMjAxOSU1REV6UE9QJTIwLSUyMCVFNyVBRSU4MCVFNCVCOSVBNiZsPXpoLUNOJmM9MSZoPTgxNSZzZT0y&amp;l=d3d3LmppYW5zaHUuY29t&amp;t=1681216721" width="320" height="25" marginheight="0" scrolling="no" frameborder="0" id="iFrameshow" allowtransparency="true"&gt;&lt;/iframe&gt;
+    &lt;input type="text" id="btnshow" style="width: 0; height: 0; position: relative; right: -100000px; text-indent: -9999"&gt;
+&lt;/div&gt;</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/2304210046ca39389040c1f400.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/2304210046ca39389040c1f400.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>分为两部分，看一下iframe这个请求</p>
+<p>https://pp_chuzushijian_cn/v2_php</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/230421004632ca81a4dcfa53ea.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/230421004632ca81a4dcfa53ea.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>判断当前广告的htmlcode后缀名（在html中的显示类型），这里是gif</p>
+<p>于是创建一个a标签</p>
+<pre><code class="language-html">&lt;a target="_blank"  style="display: block;"&gt;
+    &lt;img src="https://cdn-file-ssl-wan.ludashi.com/wan/newswf/dlgglm/14dl.gif" width="320" &gt;
+&lt;/a&gt;</code></pre>
+<p>展示效果如下图所示：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/23042100475d9a58626ad1e763.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/23042100475d9a58626ad1e763.png" class="size-full visible animated" width="471px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/23042100470c59886160622a57.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/23042100470c59886160622a57.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>接着给图片添加click和mousemove事件</p>
+<p>(2) 给ads(advertisement:广告)的url加上p参数</p>
+<p>接着调用pvstas函数</p>
+<pre><code class="language-js">function pvstas(pvid) {
+    var aid, pid;
+    if (pvid.aid.length &gt; 1) {
+        aid = pvid.aid.join(',').match(/([^,]+)(?!.*\1)/ig);
+        pid = pvid.pid.join(',').match(/([^,]+)(?!.*\1)/ig);
+    } else {
+        aid = pvid.aid;
+        pid = pvid.pid;
+    }
+
+    var pv_step = '10'
+    var runm = z['pv_step'] || pv_step
+    var rand = parseInt(Math.random() * runm + 1)
+    if (rand === 1 &amp;&amp; pv_step) {
+        var url = domain.jsurl + 'stats.php?adsid=' + aid + '&amp;planid=' + pid + '&amp;uid=' + z['uid'] + '&amp;siteid=&amp;plantype=' + z['plantype'] + '&amp;zoneid=' + z['zoneid'] + '&amp;adtplid=' + z['adtplid'] + '&amp;sep=' + runm
+        __L(url)
+    }
+}</code></pre>
+<p>pvstas随机执行<strong>L函数，</strong>L函数里面创建了一个script标签，其src就是这个url，向服务器发送数据</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/230421004798ed7cab8aaef56a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/230421004798ed7cab8aaef56a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>创建一个script标签，其src为百度的一个链接</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/23042100476242adb971c378bc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/23042100476242adb971c378bc.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>判断来源是不是以下几个</p>
+<p>www_baidu_com,www_sogou_com,www_so_com,www_so_com,cn_bing_com</p>
+<p>(3) 为关闭按钮绑定click事件，只要一点击，立马先跳转到广告页面</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/23042100476f17e0e08130aed6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/23042100476f17e0e08130aed6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>alikes.php主要负责右下角的广告，musics_php负责两边的广告</p>
+<p><strong>7. 广告是如何跳转的</strong></p>
+<p>这是广告的链接，很明显是这个投放公司的域名</p>
+<pre><code>https://pp_chuzushijian_cn/c_php?s=JnpvbmVpZD04Mjc1JnNpdGVpZD03MjQwJnVpZD00Njk4JmFkc2lkPTIwNSZwbGFuaWQ9MzUmcGxhbnR5cGU9Y3B2JnVybD1odHRwcyUzQSUyRiUyRnl4dGcudGFvamlrZS5jb20uY24lMkZ0ZyUyRnR0ZmMuaHRtbCUzRnNjJTNEcmtnN0pFWUJadSZ2dGltZT0yMDIzLTA0LTEyIDA5OjE4OjI1JmlwPTExNS4xNzEuMjAuMTQ3;b999ce64be4fd695e65ea594a8e904e8;&amp;p=aj0wJm09MiZmPTAmcj0mdT1odHRwcyUzQSUyRiUyRnd3dy5qaWFuc2h1LmNvbSUyRnAlMkYzZDA2OTQxZjM5MzYmcmVzPTE0OTR4OTM0JnQ9JUUzJTgwJThBJUU1JThDJTg1JUU2JUIzJTk1JUU1JTg4JUE5JUU1JUE0JUFCJUU0JUJBJUJBJUUzJTgwJThCJUVGJUJDJTlBJUU1JUE5JTlBJUU1JUE0JTk2JUU3JTlBJTg0JUU1JTg1JUIzJUU3JUIzJUJCJUVGJUJDJThDJUU3JTlEJUExJUU4JUJGJTg3JUU1JUIwJUIxJUU3JUJCJTkzJUU2JTlEJTlGJUU0JUJBJTg2JUVGJUJDJThDJUU1JThFJTlGJUU1JTlCJUEwJUU1JUJFJTg4JUU3JThFJUIwJUU1JUFFJTlFJTIwLSUyMCVFNyVBRSU4MCVFNCVCOSVBNiZsPXpoLUNOJmM9MSZoPTgxNSZzZT0y&amp;do2click=true</code></pre>
+<p>有几个参数：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/23042100475ca9e0b72f018c2c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/23042100475ca9e0b72f018c2c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>他会重定向到游戏的真实网页</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2304/2304210047f5ab2453f9aa4578.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2304/2304210047f5ab2453f9aa4578.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>其中p参数为浏览器环境，之前分析了</p>
+<p>这个s参数就是目标广告的信息，但是这是直接写死的，也无法分析具体是怎么加密的</p>
+<h3>四、自动关闭广告</h3>
+<p>大致分为以下几种方法</p>
+<ul>
+<li>
+<p>拦截该广告公司的请求</p>
+</li>
+<li>
+<p>删除创建的广告标签</p>
+</li>
+</ul></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-15607.html"><span>f1ame</span></a><span class="posts">3篇文章</span><span class="posts">21篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

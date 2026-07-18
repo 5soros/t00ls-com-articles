@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>对母校的一次渗透测试</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>对母校的一次渗透测试</h1>
+
+<div class="meta">
+
+作者：风之传说
+
+<br>
+
+发布时间：2013-05-16 00:33:59
+
+<br>
+
+浏览：5753
+
+&nbsp;&nbsp;
+
+评论：38
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">对母校的一次渗透测试</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-16 00:33:59</span>
+<span class="meta_comments"><a href="articles-22858.html#comments">38</a></span>
+                        <span class="meta_author"><a href="members-profile-5282.html" title="风之传说" rel="author" class="article-meta-data"><i class="fa fa-user"></i>风之传说</a></span>
+                        <span class="meta_eyes">5753</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">BY：风之传说<br>
+　　<br>
+先声明下，后面的域名用 <a href="https://www.t00ls.com/" target="_blank">www.hacker.com</a> 代替<br>
+<br>
+主站 <a href="https://www.t00ls.com/" target="_blank">www.hacker.com</a> ，由于分站比较多。<br>
+<br>
+于是用jsky扫扫。。扫到如下信息。当然你也可以用别的扫扫。<br>
+<br>
+<a href="https://www.t00ls.com/" target="_blank">http://www.hacker.com:80/rsc/guestbook/write.asp?Nsortid=9</a>&nbsp; &nbsp;可尝试XSS<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.hacker.com%2Fservice%2Fwall%2Fdefault.asp" target="_blank">http://www.hacker.com/service/wall/default.asp</a>&nbsp; &nbsp;留言墙可尝试XSS<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fjdx.hacker.com%2Fshowinfo.asp%3Fname%3D%25D7%25EE%25D0%25C2%25B9%25AB%25B8%25E6%26amp%3Bid%3D486" target="_blank">http://jdx.hacker.com/showinfo.asp?name=%D7%EE%D0%C2%B9%AB%B8%E6&amp;id=486'</a>&nbsp;&nbsp;（机电系）<br>
+<a href="https://www.t00ls.com/" target="_blank">http://jy.hacker.com:80/onews.asp?id=189'</a>&nbsp; &nbsp;&nbsp; &nbsp;（就业）<br>
+<a href="https://www.t00ls.com/" target="_blank">http://pj.hacker.com:80/onews.asp?id=182'</a>&nbsp;&nbsp;(评促建网)<br>
+<a href="https://www.t00ls.com/" target="_blank">http://wyx.hacker.com:80/onews.asp?id=199'</a>&nbsp;&nbsp;（外语系） 三个貌似是一个系统<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fbbs.hacker.com%2F" target="_blank">http://bbs.hacker.com/</a>&nbsp;&nbsp;论坛。 aspx的&nbsp;&nbsp;下面版本显示DZ<br>
+<br>
+哎，不扫不知道，一扫。。就发现这么多注入，尼玛的这么多年过去了，安全竟然还这么经不起考验啊。。看来我们学校的那些计算机的娃子，技术都不咋样呢。。还好我不是计算机系的，不然脸丢大了。。<br>
+<br>
+上面有如此多的信息，我们先看哪一个呢，先来看<br>
+<a href="https://www.t00ls.com/" target="_blank">http://jy.hacker.com:80/onews.asp?id=189'</a> <br>
+（就业）的吧。这个貌似是第一个扫到的。<br>
+<br>
+好吧，来看看这个注入点。。在看注入的同时我也在扫。。<br>
+<br>
+PS：啊D出马，天下无敌，哈哈，不过这次啊D失利了。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028c832465ef843b5e0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028c832465ef843b5e0.png" class="size-full visible animated" width="381px"></a></div><br>
+<br>
+没有猜出任何表来。。当然有人肯定要说啊D字典不全，用别的可能扫的出来。在这里我也尝试过其他工具结果一样。后面我们会看到他改的表名。<br>
+<br>
+那么我们来看看都扫出一些什么？<br>
+<br>
+扫出来了如下信息。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028da30fa10d8dd5a78.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028da30fa10d8dd5a78.png" class="size-full visible animated" width="376px"></a></div><br>
+<br>
+其实还扫出来一个。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028d25162257d3ad4e3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028d25162257d3ad4e3.png" class="size-full visible animated" width="295px"></a></div><br>
+<br>
+大家看到神马？有人会说，这不是大马里面的探测是否支持aspx的页面么。。答对了。。一看就被人入侵了。。于是，打开扫出来的 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fjy.hacker.com%2Fsimple.asp" target="_blank">http://jy.hacker.com/simple.asp</a> 看到如下页面。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028857b69957aeb937e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028857b69957aeb937e.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+挖，gesong大黑客，虽然木见过面，但是早有耳闻啊。于是，在膜拜大牛的同时，在感慨学校网站安全的同时，也得想办法进去不是。。有一丝线索就不要放弃，而且这样直接拿SHELL的机会，我们可不能放过。<br>
+<br>
+于是，拿着溯雪，直接载入字典，开扫。。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/130516002857feee72b62fd167.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/130516002857feee72b62fd167.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+我的字典，都是一些常用的，就十几K吧，所以一会结果扫出来了。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/130516002885b13d77610f8f48.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/130516002885b13d77610f8f48.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+结果出来了，爆破失败。。哎，蛋疼，放弃又太可惜了。。<br>
+<br>
+于是不甘心啊，继续尝试，看到他的后缀为 simple.asp 又看到，马的标题为 gesong ..&nbsp;&nbsp;又一次提到歌颂大黑客，N年前就听过的黑阔啊。 <br>
+<br>
+尝试了密码&nbsp;&nbsp;spmple,gesong,ge,song,s,p,m,p,l,e，只要是单子，双字，三字，都试试了，最后想到。<br>
+<br>
+黑客的密码一般都不复杂，因为自己要进去，没必要这么复杂，于是，最后 尝试 gs（gesong）成功进入。。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028fb9c2b613a82ac4c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028fb9c2b613a82ac4c.png" class="size-full visible animated" width="411px"></a></div><br>
+<br>
+嗦嘎寺内。。好吧，搞进去了。。那么第一件事，就是做好事，帮学校清理木马。。<br>
+<br>
+但后来又想了下，花这个时间清理马，还不如看看能不能搞下主站。。因为2年前，我是没搞下主站的。那时候只支持asp并且，执行不了命令，而且还不在一个服务器。。<br>
+<br>
+与此同时，想到刚才注入点注不出东西，啊D神器不管用了，于是跑数据库来看看。。<br>
+<br>
+看到那个B把管理表名改成 ：nnnnnn<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028d58b6432c558147c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028d58b6432c558147c.png" class="size-full visible animated" width="282px"></a></div><br>
+<br>
+好吧，虽然表很简单，但是尼玛的，也是非人类能才出来的。坑货。<br>
+<br>
+好了，好了，吐完槽了，继续搞站。。<br>
+<br>
+不习惯别人的马，于是传上自己的马。。刚才看到了，支持aspx直接上大马吧。。<br>
+一进来就看到<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028194b7ea14795a944.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028194b7ea14795a944.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+Sseru +&nbsp;&nbsp;sql&nbsp;&nbsp;估计是mssql。等下扫一扫。。然后查看 IISspy<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028352a0a42c641026c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028352a0a42c641026c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+我操。。这么严重。。。神马机电系，计算机系，团委，外语系，各种系都在一个服务器上。。。看到这里我内心堪忧啊。。。我们学校那些货拿工资不办事啊。安全啊安全。<br>
+<br>
+然后试着访问下主站的目录。。。想染不到的是，竟然直接跨目录。。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028be4cbf2400bbe5e4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028be4cbf2400bbe5e4.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+然后怀着万分激动的心情，试试可不可以写东东？ 你没有看错，随便写，各种跨。于是shell成功写入。。挂个txt装下B。于是不得不感慨，2年前的我，跟现在还是有点差距的。。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028e7531db27e6332e8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028e7531db27e6332e8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+到此。。主站就拿下了。。哎。。完全木挑战。。。这就一个简单的突破口，其他的还有XSS神马注入的各种都没看。。。<br>
+<br>
+扫下端口。。<br>
+127.0.0.1 : 21 ................................. Close<br>
+127.0.0.1 : 80 ................................. Open<br>
+127.0.0.1 : 1433 ................................. Open<br>
+127.0.0.1 : 3306 ................................. Open<br>
+127.0.0.1 : 3389 ................................. Close<br>
+127.0.0.1 : 4899 ................................. Close<br>
+127.0.0.1 : 5631 ................................. Close<br>
+127.0.0.1 : 43958 ................................. Open<br>
+80&nbsp;&nbsp;1433&nbsp;&nbsp;3306&nbsp;&nbsp;43958 <br>
+<br>
+我们的猜测果然没错，mssql.+su。那么，提权思路基本就来了。。1.sueru&nbsp;&nbsp;2.mssql&nbsp;&nbsp;3.mysql&nbsp;&nbsp;4.溢出提权。。<br>
+<br>
+这个配置这么差，估计安全也好不到哪里去，就不提权了。。<br>
+<br>
+后来想了下，貌似其实，要是我不是通过爆破拿到webshell的话，别人注入也注不出什么东西。其他的地方看都没看，主站就拿下了。那么，身为学校的一员，我还是做点好事帮他清理下木马吧。。<br>
+<br>
+清理了大概5，6个左右的马。。擦擦。。然后碰到一个大马。。如下图：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/130516002810cbac9f1552cb44.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/130516002810cbac9f1552cb44.png" class="size-full visible animated" width="436px"></a></div><br>
+<br>
+没有权限。。Aspx都没权限删除asp的马，那么可能性如下：<br>
+<br>
+他是用管理权限，上传的木马。。他吗的，有必要入侵了服务器还要去特别上传一个大马？<br>
+<br>
+看到这里，我决定，提权把这个马干掉。。于是。。<br>
+<br>
+找可写，上传，exp，然后执行，开始找个目录不可执行，后来换了个目录成功突破。。<br>
+<br>
+截个图。。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/130516002835999adcce7099e6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/130516002835999adcce7099e6.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+然后删除他的木马。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305160028412a82f7c6857fb5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305160028412a82f7c6857fb5.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+然后访问了看下，竟然删不掉。。系统权限都删不掉，哥怒了。。不搞定你，我不信邪了。<br>
+因为是学校的网站，又是内网，我登陆会有日志，我不想引来不必要的麻烦，所以决定命令行下干掉他，没进服务器。。<br>
+<br>
+于是，我去询问了很多大牛，然后在吐司翻看老帖子。。。尝试了各种办法。。无果。<br>
+<br>
+首先，主流的一些畸形目录，畸形文件。。但是这个在根目录，如果他改成畸形目录的话，估计iis都没法识别，另外文件名没任何的出奇之处，也不是系统自带的一些不能删除的后缀。。畸形文件也排除了。。<br>
+<br>
+<font color="Red">经过和sincoder大牛的探讨之后，问题解决了。。他的方法是，直接进那人的shell，然后删除他的大马。。擦擦。。自己的马，有权限删除。。系统权限都没。。感觉比较坑。。以后大家遇到删不掉的马，这也是一种方法吧。。</font><br>
+<br>
+当然还有一种方法删除此马，sincoder大牛没发言，我不敢放出。。<br>
+<br>
+好了，到此我们学校的网站的马，就此清理完成。。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/52/82_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5282.html"><span>风之传说</span></a><span class="posts">28篇文章</span><span class="posts">1890篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

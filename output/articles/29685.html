@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>未知攻焉知防——XXE漏洞攻防</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>未知攻焉知防——XXE漏洞攻防</h1>
+
+<div class="meta">
+
+作者：godblack
+
+<br>
+
+发布时间：2015-04-12 19:49:02
+
+<br>
+
+浏览：6423
+
+&nbsp;&nbsp;
+
+评论：8
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">未知攻焉知防——XXE漏洞攻防</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-04-12 19:49:02</span>
+<span class="meta_comments"><a href="articles-29685.html#comments">8</a></span>
+                        <span class="meta_author"><a href="members-profile-4976.html" title="godblack" rel="author" class="article-meta-data"><i class="fa fa-user"></i>godblack</a></span>
+                        <span class="meta_eyes">6423</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><div class="quote"><blockquote>From：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fsecurity.tencent.com%2Findex.php%2Fblog%2Fmsg%2F69" target="_blank">http://security.tencent.com/index.php/blog/msg/69</a><br>
+作者：Mark4z5<br>
+好文章要转到T00ls</blockquote></div><br>
+
+<br>
+<font size="5"><strong>一、XML基础知识</strong></font><br>
+<br>
+XML用于标记电子文件使其具有结构性的标记语言，可以用来标记数据、定义数据类型，是一种允许用户对自己的标记语言进行定义的源语言。XML文档结构包括XML声明、DTD文档类型定义（可选）、文档元素。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121933a53a3f6c1d0f4165.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121933a53a3f6c1d0f4165.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+DTD（文档类型定义）的作用是定义 XML 文档的合法构建模块。DTD 可以在 XML 文档内声明，也可以外部引用。<br>
+<br>
+<strong>内部声明DTD</strong><br>
+<br>
+&lt;!DOCTYPE 根元素 [元素声明]&gt;<br>
+<br>
+<strong>引用外部DTD</strong><br>
+<br>
+&lt;!DOCTYPE 根元素 SYSTEM "文件名"&gt;<br>
+<br>
+或者<br>
+<br>
+&lt;!DOCTYPE 根元素 PUBLIC "public_ID" "文件名"&gt;<br>
+<br>
+DTD实体是用于定义引用普通文本或特殊字符的快捷方式的变量，可以内部声明或外部引用。<br>
+<br>
+<strong>内部声明实体</strong><br>
+<br>
+&lt;!ENTITY 实体名称 "实体的值"&gt;<br>
+<br>
+<strong>引用外部实体</strong><br>
+<br>
+&lt;!ENTITY 实体名称 SYSTEM "URI"&gt;<br>
+<br>
+或者<br>
+<br>
+&lt;!ENTITY 实体名称 PUBLIC "public_ID" "URI"&gt;<br>
+<br>
+<font size="5"><strong>二、XML外部实体注入(XML External Entity)</strong></font><br>
+<br>
+当允许引用外部实体时，通过构造恶意内容，可导致读取任意文件、执行系统命令、探测内网端口、攻击内网网站等危害。<br>
+<br>
+引入外部实体方式有多种，比如：<br>
+<br>
+<strong>恶意引入外部实体方式1：</strong><br>
+XML内容：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937a7e4250d4686fb64.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937a7e4250d4686fb64.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>恶意引入外部实体方式2：</strong><br>
+XML内容：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937e5148a0a6fbe34a4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937e5148a0a6fbe34a4.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+DTD文件(evil.dtd)内容：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937a1cf19408196a03b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937a1cf19408196a03b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>恶意引入外部实体方式3：</strong><br>
+XML内容：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937f61d35707e10f0f9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937f61d35707e10f0f9.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+DTD文件(evil.dtd)内容：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937310437f54d192186.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937310437f54d192186.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+另外，不同程序支持的协议不一样，<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15041219370c9a76cbf078d6ec.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15041219370c9a76cbf078d6ec.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+上图是默认支持协议，还可以支持其他，如PHP支持的扩展协议有<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937abb8cecbd17151ad.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937abb8cecbd17151ad.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+以下举例说明XXE危害，当然XXE不止这些危害。<br>
+<br>
+<strong>XXE危害1：读取任意文件</strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15041219375c7a52402939bc5c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15041219375c7a52402939bc5c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937965044a142a015b7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937965044a142a015b7.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+该CASE是读取/etc/passwd，有些XML解析库支持列目录，攻击者通过列目录、读文件，获取帐号密码后进一步攻击，如读取tomcat-users.xml得到帐号密码后登录tomcat的manager部署webshell。<br>
+<br>
+另外，数据不回显就没有问题了吗？如下图，<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/150412193739eea2b6def42edb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/150412193739eea2b6def42edb.png" class="size-full visible animated" width="449px"></a></div><br>
+<br>
+不，可以把数据发送到远程服务器，<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937ebfcb7a932057695.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937ebfcb7a932057695.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+远程evil.dtd文件内容如下：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15041219375e99ae0a96993e41.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15041219375e99ae0a96993e41.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+触发XXE攻击后，服务器会把文件内容发送到攻击者网站<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937d52fb365928a5a6f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937d52fb365928a5a6f.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937cbeeaaf5daa5324e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937cbeeaaf5daa5324e.png" class="size-full visible animated" width="465px"></a></div><br>
+<br>
+<strong>XXE危害2：执行系统命令</strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15041219379d0512d9222c38bc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15041219379d0512d9222c38bc.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15041219375ca7692f60c259a3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15041219375ca7692f60c259a3.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+该CASE是在安装expect扩展的PHP环境里执行系统命令，其他协议也有可能可以执行系统命令。<br>
+<br>
+<strong>XXE危害3：探测内网端口</strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/150412193749fc70e0385976d0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/150412193749fc70e0385976d0.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/150412193723639dba8f2a9db3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/150412193723639dba8f2a9db3.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+该CASE是探测192.168.1.1的80、81端口，通过返回的“Connection refused”可以知道该81端口是closed的，而80端口是open的。<br>
+<br>
+<strong>XXE危害4：攻击内网网站</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15041219378f5410c59d43fc9d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15041219378f5410c59d43fc9d.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121937a72d2ea7fbc73ec0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121937a72d2ea7fbc73ec0.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+该CASE是攻击内网struts2网站，远程执行系统命令。<br>
+<br>
+三、客户端XXE案例<br>
+<br>
+日前，某office文档转换软件被爆存在XXE漏洞（PS:感谢TSRC平台白帽子Titans`报告漏洞），某一应用场景为：Web程序调用该office软件来获取office文档内容后提供在线预览。由于该软件在处理office文档时，读取xml文件且允许引用外部实体，当用户上传恶意文档并预览时触发XXE攻击。详情如下：<br>
+新建一个正常文档，内容为Hi TSRC，<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121948d813dbef8ecc8f09.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121948d813dbef8ecc8f09.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+使用该软件转换后可以得到文本格式的文档内容，<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121948a842c686fd02b452.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121948a842c686fd02b452.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121948a4cf55a50fd53520.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121948a4cf55a50fd53520.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+当往该docx的xml文件注入恶意代码（引用外部实体）时，可进行XXE攻击。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504121948ff92429c2fbffc41.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504121948ff92429c2fbffc41.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15041219481e37f47073f297a3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15041219481e37f47073f297a3.png" class="size-full visible animated" width="466px"></a></div><br>
+<br>
+<font size="5"><strong>四、防御XXE攻击</strong></font><br>
+<strong>方案一、使用开发语言提供的禁用外部实体的方法</strong><br>
+<br>
+PHP：<div id="code0"><pre><code class="php">libxml_disable_entity_loader(true);</code></pre></div>JAVA:<div id="code1"><pre><code class="java">DocumentBuilderFactory dbf =DocumentBuilderFactory.newInstance();<br>
+dbf.setExpandEntityReferences(false);</code></pre></div>Python：<div id="code2"><pre><code class="python">from lxml import etree<br>
+xmlData = etree.parse(xmlSource,etree.XMLParser(resolve_entities=False))</code></pre></div><strong>方案二、过滤用户提交的XML数据</strong><br>
+关键词：&lt;!DOCTYPE和&lt;!ENTITY，或者，SYSTEM和PUBLIC。<br>
+<br>
+<font size="5"><strong>【最后】</strong></font><br>
+无论是WEB程序，还是PC程序，只要处理用户可控的XML都可能存在危害极大的XXE漏洞，开发人员在处理XML时需谨慎，在用户可控的XML数据里禁止引用外部实体。<br>
+文中涉及到的代码和技术细节，只限用于技术交流，切勿用于非法用途。欢迎探讨交流，行文仓促，不足之处，敬请不吝批评指正。<br>
+<br>
+<font size="5"><strong>【参考】</strong></font><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.vsecurity.com%2Fdownload%2Fpapers%2FXMLDTDEntityAttacks.pdf" target="_blank">http://www.vsecurity.com/download/papers/XMLDTDEntityAttacks.pdf</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F2013.appsecusa.org%2F2013%2Fwp-content%2Fuploads%2F2013%2F12%2FWhatYouDidntKnowAboutXXEAttacks.pdf" target="_blank">http://2013.appsecusa.org/2013/wp-content/uploads/2013/12/WhatYouDidntKnowAboutXXEAttacks.pdf</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.owasp.org%2Fimages%2F5%2F5d%2FXML_Exteral_Entity_Attack.pdf" target="_blank">https://www.owasp.org/images/5/5d/XML_Exteral_Entity_Attack.pdf</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dj2cfebNEfic" target="_blank">https://www.youtube.com/watch?v=j2cfebNEfic</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/49/76_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4976.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">godblack</span></a><span class="posts">494篇文章</span><span class="posts">1209篇回复</span><span class="verify"><img src="/images/certification.png" alt="T00ls认证专家。" title="T00ls认证专家。"></span>
+        <p><span class="vcard author"><span class="fn">一个高尚的人，一个纯粹的人，一个有道德的人，一个脱离了低级趣味的人，一个有益于人民的人。</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

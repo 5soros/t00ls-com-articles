@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>支付宝com组件分析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>支付宝com组件分析</h1>
+
+<div class="meta">
+
+作者：easycode
+
+<br>
+
+发布时间：2014-11-15 17:06:33
+
+<br>
+
+浏览：22275
+
+&nbsp;&nbsp;
+
+评论：41
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">支付宝com组件分析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-11-15 17:06:33</span>
+<span class="meta_comments"><a href="articles-28514.html#comments">41</a></span>
+                        <span class="meta_author"><a href="members-profile-6920.html" title="easycode" rel="author" class="article-meta-data"><i class="fa fa-user"></i>easycode</a></span>
+                        <span class="meta_eyes">22275</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">所需基础请阅读&lt;&lt;COM本质论&gt;&gt;<br>
+如果你此前从未玩过COM.<br>
+<br>
+那么首先运行&nbsp;&nbsp;Install.bat 安装COM<br>
+<br>
+然后运行 HtmlCom.htm&nbsp;&nbsp;(如果不能打开程序,尝试使用IE浏览器)<br>
+<br>
+每次运行都会加载COM组件,浏览器都会有个提示<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411162205c23eaa045ab09e45.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411162205c23eaa045ab09e45.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+打开后,你就能看到CM程序了<br>
+工具: ie 6.0&nbsp;&nbsp;od1.0 支付宝<br>
+环境:xp sp3 <br>
+<br>
+在Ddv群里面有个朋友问我怎样给淘宝的密码框发送诸如wm_settext之类的消息. 心想现在也没工作了,反正闲着也是闲着,就看看.首先直接打开<a href="https://www.t00ls.com/" target="_blank">www.支付宝.com</a> 可以看到,密码框处会提示 请先安装控件. 然后浏览器上方会显示 需要下载的文件. <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411151658a92464117845c41b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411151658a92464117845c41b.png" class="size-full visible animated" width="480px"></a></div><br>
+我们只要点击下载文件然后安装,安装后,直接刷新或者重新打开浏览器即可.<br>
+印象中,安装控件有的时候下载是exe文件,有的时候是直接下载com组件(非exe)<br>
+<br>
+安装好了之后,我们就可以正常的登录了.我们来写一个发消息的,看看是否如那位朋友所说.<br>
+<br>
+代码:<br>
+Private Sub Command1_Click()<br>
+&nbsp; &nbsp; SendMessage &amp;H10B90, WM_SETTEXT, 0, "bjbl"<br>
+End Sub<br>
+点了按钮之后果真没有反映.<br>
+我们首先要确定消息是否有到达.<br>
+可以打开spy来看看.<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411151658a489fd2324505c69.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411151658a489fd2324505c69.png" class="size-full visible animated" width="480px"></a></div><br>
+通过spy回显,我们可以知道消息是已经到达了.<br>
+但是 fSucceeded:False 的提示.我们现在知道消息是到达的.<br>
+只是支付宝处理(过滤掉)了.<br>
+<br>
+那么我们就来看看支付宝做了哪些”手脚”.<br>
+<br>
+我们大家都知道支付宝是b/s框架的.(好像也有c/s的,本文只讲b/s).<br>
+我们来打开一个browser 然后看一下他用了哪些模块.<br>
+这里browser我用的ie 6.0&nbsp;&nbsp;模块查看工具用的 xuetr(它支持直接显示非系统模块)<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411151658cdc064ad5554344a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411151658cdc064ad5554344a.png" class="size-full visible animated" width="480px"></a></div><br>
+我们可以直观的看出目录为 3.6.0.0 的模块是可疑的.<br>
+既然是b/s那这些模块肯定就是com程序.<br>
+下面我们直接用od 加载 ie . 看看它的导出函数.<br>
+我们随便找个aliedit.dll 模块看看.<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14111516589981deb4b92c902f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14111516589981deb4b92c902f.png" class="size-full visible animated" width="361px"></a></div><br>
+通过那四个 DLLxxxxx 的导出函数名,我们就能基本判定这个是com了.<br>
+Com的程序怎么分析? 看雪有一篇贴子有详细的介绍如何分析.<br>
+<br>
+链接:跟踪调试COM组件的接口<br>
+<br>
+文中的方法大致就是对oleaut32.dispcallfunc 下断点.然后com里面调用了哪些函数就都会断下来.<br>
+<br>
+我自己写了一个com程序,用了这个方法试了一下,并没有断下来 :(<br>
+而支付宝断是会断下来,但并不是响应我们想要他断下来的消息.当我们输入密码的时候.它并不会断下来. 所以这个贴子的方法,对于我们来说,是没有用的 :(<br>
+<br>
+这里给出另一种可用的方法.<br>
+首先go到 user32.getwindowthreadprocessid 这个函数下.<div id="code0"><pre><code class="cpp">77D18A80 user32.&gt; $&nbsp;&nbsp;8BFF&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov edi,edi<br>
+77D18A82&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;55&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push ebp<br>
+77D18A83&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;8BEC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov ebp,esp<br>
+77D18A85&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;56&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push esi<br>
+77D18A86&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;FF75 08&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ss:[ebp+8]<br>
+77D18A89&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;E8 38000000&nbsp; &nbsp;call user32.77D18AC6<br>
+77D18A8E&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;8BF0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov esi,eax<br>
+77D18A90&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;85F6&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; test esi,esi<br>
+77D18A92&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;74 28&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;je short user32.77D18ABC<br>
+77D18A94&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;E8 BCFBFFFF&nbsp; &nbsp;call user32.77D18655<br>
+77D18A99&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;3BF0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; cmp esi,eax<br>
+77D18A9B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .^ 0F85 49FCFFFF jnz user32.77D186EA<br>
+77D18AA1&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;8B4D 0C&nbsp; &nbsp;&nbsp; &nbsp; mov ecx,dword ptr ss:[ebp+C]<br>
+77D18AA4&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;85C9&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; test ecx,ecx<br>
+77D18AA6&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;74 0B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;je short user32.77D18AB3<br>
+77D18AA8&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;64:A1 1800000&gt;mov eax,dword ptr fs:[18]<br>
+77D18AAE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;8B40 20&nbsp; &nbsp;&nbsp; &nbsp; mov eax,dword ptr ds:[eax+20]<br>
+77D18AB1&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;8901&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov dword ptr ds:[ecx],eax<br>
+77D18AB3&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &gt;&nbsp;&nbsp;64:A1 1800000&gt;mov eax,dword ptr fs:[18]<br>
+77D18AB9&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;8B40 24&nbsp; &nbsp;&nbsp; &nbsp; mov eax,dword ptr ds:[eax+24]<br>
+77D18ABC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &gt;&nbsp;&nbsp;5E&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pop esi<br>
+77D18ABD&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;5D&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pop ebp<br>
+77D18ABE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .&nbsp;&nbsp;C2 0800&nbsp; &nbsp;&nbsp; &nbsp; retn 8</code></pre></div>其中<div id="code1"><pre><code class="cpp">77D18A9B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; .^\0F85 49FCFFFF jnz user32.77D186EA</code></pre></div>这里就是关键.<br>
+<br>
+我们在go到 77D186EA 处<div id="code2"><pre><code class="cpp">77D186EA&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &gt; /8B75 0C&nbsp; &nbsp;&nbsp; &nbsp; mov esi,dword ptr ss:[ebp+C]<br>
+77D186ED&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |85F6&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; test esi,esi<br>
+77D186EF&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |74 0C&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;je short user32.77D186FD<br>
+77D186F1&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |6A 00&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push 0<br>
+77D186F3&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |FF75 08&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ss:[ebp+8]<br>
+77D186F6&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |E8 E0FFFFFF&nbsp; &nbsp;call user32.77D186DB<br>
+77D186FB&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |8906&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov dword ptr ds:[esi],eax<br>
+77D186FD&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &gt; |6A 01&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push 1<br>
+77D186FF&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |FF75 08&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ss:[ebp+8]<br>
+77D18702&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |E8 D4FFFFFF&nbsp; &nbsp;call user32.77D186DB<br>
+77D18707&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |E9 B0030000&nbsp; &nbsp;jmp user32.77D18ABC<br>
+77D1870C&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $ |55&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push ebp<br>
+77D1870D&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |8BEC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov ebp,esp<br>
+77D1870F&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |56&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push esi<br>
+77D18710&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |57&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push edi<br>
+77D18711&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |53&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push ebx<br>
+77D18712&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |68 CDABBADC&nbsp; &nbsp;push DCBAABCD<br>
+77D18717&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |56&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push esi<br>
+77D18718&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |FF75 18&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ss:[ebp+18]<br>
+77D1871B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |FF75 14&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ss:[ebp+14]<br>
+77D1871E&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |FF75 10&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ss:[ebp+10]<br>
+77D18721&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |FF75 0C&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ss:[ebp+C]<br>
+77D18724&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |64:A1 1800000&gt;mov eax,dword ptr fs:[18]<br>
+77D1872A&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |8088 B40F0000&gt;or byte ptr ds:[eax+FB4],1<br>
+77D18731&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |FF55 08&nbsp; &nbsp;&nbsp; &nbsp; call near dword ptr ss:[ebp+8]<br>
+77D18734&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |64:8B0D 18000&gt;mov ecx,dword ptr fs:[18]<br>
+77D1873B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |80A1 B40F0000&gt;and byte ptr ds:[ecx+FB4],0<br>
+77D18742&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |817C24 04 CDA&gt;cmp dword ptr ss:[esp+4],DCBAABCD<br>
+77D1874A&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |0F85 607C0200 jnz user32.77D403B0<br>
+77D18750&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &gt; |83C4 08&nbsp; &nbsp;&nbsp; &nbsp; add esp,8<br>
+77D18753&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |5B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pop ebx<br>
+77D18754&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |5F&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pop edi<br>
+77D18755&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |5E&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pop esi<br>
+77D18756&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |5D&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pop ebp<br>
+77D18757&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |C2 1400&nbsp; &nbsp;&nbsp; &nbsp; retn 14</code></pre></div>其中下面这句就是com的毕竟桥梁.我们在这里下个f2断点即可.<div id="code3"><pre><code class="cpp">77D18731&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; . |FF55 08&nbsp; &nbsp;&nbsp; &nbsp; call near dword ptr ss:[ebp+8]</code></pre></div>我们还可以用另外一个方法.直接搜索这个数值: 0xDCBAABCD.<div id="code4"><pre><code class="cpp">References in user32:.text to constant DCBAABCD<br>
+Address&nbsp; &nbsp; Disassembly&nbsp;&nbsp;<br>
+77D186F3&nbsp; &nbsp;push dword ptr ss:[ebp+8]<br>
+77D18712&nbsp; &nbsp;push DCBAABCD<br>
+77D18742&nbsp; &nbsp;cmp dword ptr ss:[esp+4],DCBAABCD<br>
+77D403B0&nbsp; &nbsp;cmp dword ptr ss:[esp],DCBAABCD</code></pre></div>会有上面四个结果, 双击 cmp dword ptr ss:[esp+4],DCBAABCD 这一句进去.<br>
+这样就会看到和上面一个方法一样的结果了.<br>
+<br>
+我们在刚刚 77D18731&nbsp;&nbsp;com必经桥梁下好断点后.现在就可以去输入密码.<br>
+我们会发现还没有等我们输入密码,od就已经断下来了.<br>
+断下来我们可以看信息窗口显示.<div id="code5"><pre><code class="cpp">Stack ss:[0013EA90]=06740FB0</code></pre></div>我们go到 06740FB0 处.<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411151658591f87450a18b1c8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411151658591f87450a18b1c8.png" class="size-full visible animated" width="480px"></a></div><br>
+从图中我们可以看出,当前是主线程.<br>
+而在06740FB8 处 可以看到,将要跳向flash32 这个com.<br>
+那么我们就可以认为这个是和我们无关的,我们直接f9.<br>
+<br>
+又断下来了,我们接着看信息窗口.<div id="code6"><pre><code class="cpp">Stack ss:[0013E464]=75F4348B (BROWSEUI.75F4348B)</code></pre></div>这下,我们直接从信息窗口中可以看出是 browseui 这个模块.<br>
+我们一直f9 会发现一直中断在这几个无关的模块下.<br>
+那么我们可以用条件断点过滤掉.<br>
+<br>
+我们首先看一下我们判断的那几个模块的地址.<div id="code7"><pre><code class="cpp">Executable modules<br>
+Base&nbsp; &nbsp;&nbsp; &nbsp; Size&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Entry&nbsp; &nbsp;&nbsp; &nbsp; Name<br>
+07BF0000&nbsp; &nbsp;00098000&nbsp; &nbsp;07C852D0&nbsp; &nbsp;Alidcp.dll<br>
+07A30000&nbsp; &nbsp;000BC000&nbsp; &nbsp;07AE90E0&nbsp; &nbsp;aliedit.dll<br>
+07070000&nbsp; &nbsp;0001D000&nbsp; &nbsp;0707820C&nbsp; &nbsp;itrusenroll.dll<br>
+10000000&nbsp; &nbsp;000C5000&nbsp; &nbsp;100C2640&nbsp; &nbsp;npAliSecCtrl.dll<br>
+070A0000&nbsp; &nbsp;00021000&nbsp; &nbsp;070B19AB&nbsp; &nbsp;pta.dll<br>
+00400000&nbsp; &nbsp;00019000&nbsp; &nbsp;00402451&nbsp; &nbsp;IEXPLORE.EXE</code></pre></div>知道地址后,我们可以对着必经桥梁按下shift+f2 写入下面的条件断点.<br>
+<br>
+因为这几个模块地址的跨度比较大,为了省时间就不写复杂的条件语句了.<br>
+我们就一个一个的试过去.<br>
+<br>
+aliedit.dll<div id="code11"><pre><code>[ebp+8]&gt;=7a30000&amp;[ebp+8]&lt;=7AEC000</code></pre></div>Alidcp.dll<div id="code12"><pre><code>[ebp+8]&gt;=7bf0000&amp;[ebp+8]&lt;=7C88000</code></pre></div>itrusenroll.dll<div id="code13"><pre><code>[ebp+8]&gt;=7070000&amp;[ebp+8]&lt;=708D000</code></pre></div>npAliSecCtrl.dll<div id="code14"><pre><code>[ebp+8]&gt;=10000000&amp;[ebp+8]&lt;=100C5000</code></pre></div>pta.dll<div id="code15"><pre><code>[ebp+8]&gt;=70A0000&amp;[ebp+8]&lt;=70C1000</code></pre></div>IEXPLORE.EXE<div id="code16"><pre><code>[ebp+8]&gt;=400000&amp;[ebp+8]&lt;=419000</code></pre></div>全部试下来,发现都没有中断.这是哪里的问题?<br>
+大家还记得刚刚中断的时候,是在主线程里面吧?所以我们这样写是不行的.<br>
+应该像下面这样.<div id="code17"><pre><code>[ebp+8]!=06740FB0&amp;[ebp+8]&lt;=7a30000</code></pre></div>断下来了,看信息窗口.<div id="code18"><pre><code>Stack ss:[0013E77C]=06660F90</code></pre></div>GO过去看反汇编.<div id="code19"><pre><code>06660F90&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;C74424 04 104BE&gt;mov dword ptr ss:[esp+4],2E44B10<br>
+06660F98&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;- E9 D8529A09&nbsp; &nbsp;&nbsp;&nbsp;jmp npAliSec.10006275</code></pre></div>可以看到这时才是jmp 到 支付宝的模块里面了.<br>
+用此方法可以方便的定位到支付宝的com组件处理流程里面.<br>
+此方法我也测试过我写的com demo,也是可以轻松定位到的 :)<br>
+<br>
+剩下的我们就是直接到 10006275分析即可.<br>
+之前的条件断点取消掉,在 10006275处下断点. F9运行.<div id="code8"><pre><code class="cpp">10006275&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;/.&nbsp;&nbsp;55&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push ebp<br>
+10006276&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8BEC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov ebp,esp<br>
+10006278&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;83EC 24&nbsp; &nbsp;&nbsp; &nbsp; sub esp,24<br>
+1000627B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;56&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push esi<br>
+1000627C&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8B75 08&nbsp; &nbsp;&nbsp; &nbsp; mov esi,[arg.1]<br>
+1000627F&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;85F6&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; test esi,esi<br>
+10006281&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;0F84 C1000000 je npAliSec.10006348<br>
+10006287&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8B06&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov eax,dword ptr ds:[esi]<br>
+10006289&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;85C0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; test eax,eax<br>
+1000628B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;0F84 B7000000 je npAliSec.10006348<br>
+10006291&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;837E 1C 00&nbsp; &nbsp; cmp dword ptr ds:[esi+1C],0<br>
+10006295&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;0F84 AD000000 je npAliSec.10006348<br>
+1000629B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;57&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push edi<br>
+1000629C&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;6A 01&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push 1<br>
+1000629E&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 14&nbsp; &nbsp;&nbsp; &nbsp; push [arg.4]<br>
+100062A1&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8D4D DC&nbsp; &nbsp;&nbsp; &nbsp; lea ecx,[local.9]<br>
+100062A4&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 10&nbsp; &nbsp;&nbsp; &nbsp; push [arg.3]<br>
+100062A7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 0C&nbsp; &nbsp;&nbsp; &nbsp; push [arg.2]<br>
+100062AA&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;50&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push eax<br>
+100062AB&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;E8 B8F4FFFF&nbsp; &nbsp;call npAliSec.10005768<br>
+100062B0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF76 20&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ds:[esi+20]<br>
+100062B3&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8B7E 24&nbsp; &nbsp;&nbsp; &nbsp; mov edi,dword ptr ds:[esi+24]<br>
+100062B6&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8B4E 1C&nbsp; &nbsp;&nbsp; &nbsp; mov ecx,dword ptr ds:[esi+1C]<br>
+100062B9&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8D55 08&nbsp; &nbsp;&nbsp; &nbsp; lea edx,[arg.1]<br>
+100062BC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;52&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push edx<br>
+100062BD&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 14&nbsp; &nbsp;&nbsp; &nbsp; push [arg.4]<br>
+100062C0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8D45 DC&nbsp; &nbsp;&nbsp; &nbsp; lea eax,[local.9]<br>
+100062C3&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 10&nbsp; &nbsp;&nbsp; &nbsp; push [arg.3]<br>
+100062C6&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8946 24&nbsp; &nbsp;&nbsp; &nbsp; mov dword ptr ds:[esi+24],eax<br>
+100062C9&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 0C&nbsp; &nbsp;&nbsp; &nbsp; push [arg.2]<br>
+100062CC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8B01&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov eax,dword ptr ds:[ecx]<br>
+100062CE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF36&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ds:[esi]<br>
+100062D0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF10&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; call near dword ptr ds:[eax]<br>
+100062D2&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;897E 24&nbsp; &nbsp;&nbsp; &nbsp; mov dword ptr ds:[esi+24],edi<br>
+100062D5&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;85C0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; test eax,eax<br>
+100062D7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;75 69&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;jnz short npAliSec.10006342<br>
+100062D9&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;53&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push ebx<br>
+100062DA&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;BB 82000000&nbsp; &nbsp;mov ebx,82<br>
+100062DF&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;395D 0C&nbsp; &nbsp;&nbsp; &nbsp; cmp [arg.2],ebx<br>
+100062E2&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;74 15&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;je short npAliSec.100062F9<br>
+100062E4&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 14&nbsp; &nbsp;&nbsp; &nbsp; push [arg.4]<br>
+100062E7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8BCE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov ecx,esi<br>
+100062E9&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 10&nbsp; &nbsp;&nbsp; &nbsp; push [arg.3]<br>
+100062EC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 0C&nbsp; &nbsp;&nbsp; &nbsp; push [arg.2]<br>
+100062EF&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;E8 B5F3FFFF&nbsp; &nbsp;call npAliSec.100056A9<br>
+100062F4&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8945 08&nbsp; &nbsp;&nbsp; &nbsp; mov [arg.1],eax<br>
+100062F7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;EB 48&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;jmp short npAliSec.10006341<br>
+100062F9&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|&gt;&nbsp;&nbsp;8B06&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov eax,dword ptr ds:[esi]<br>
+100062FB&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8B3D ECF20710 mov edi,dword ptr ds:[1007F2EC]<br>
+10006301&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;6A FC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push -4<br>
+10006303&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;50&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push eax<br>
+10006304&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FFD7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; call near edi<br>
+10006306&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 14&nbsp; &nbsp;&nbsp; &nbsp; push [arg.4]<br>
+10006309&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8BCE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov ecx,esi<br>
+1000630B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF75 10&nbsp; &nbsp;&nbsp; &nbsp; push [arg.3]<br>
+1000630E&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8945 0C&nbsp; &nbsp;&nbsp; &nbsp; mov [arg.2],eax<br>
+10006311&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;53&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push ebx<br>
+10006312&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;E8 92F3FFFF&nbsp; &nbsp;call npAliSec.100056A9<br>
+10006317&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8945 08&nbsp; &nbsp;&nbsp; &nbsp; mov [arg.1],eax<br>
+1000631A&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8B46 18&nbsp; &nbsp;&nbsp; &nbsp; mov eax,dword ptr ds:[esi+18]<br>
+1000631D&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;3B05 D4F20710 cmp eax,dword ptr ds:[1007F2D4]<br>
+10006323&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;74 19&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;je short npAliSec.1000633E<br>
+10006325&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;8B06&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov eax,dword ptr ds:[esi]<br>
+10006327&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;6A FC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push -4<br>
+10006329&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;50&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push eax<br>
+1000632A&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FFD7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; call near edi<br>
+1000632C&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;3B45 0C&nbsp; &nbsp;&nbsp; &nbsp; cmp eax,[arg.2]<br>
+1000632F&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;75 0D&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;jnz short npAliSec.1000633E<br>
+10006331&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF76 18&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ds:[esi+18]<br>
+10006334&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;6A FC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push -4<br>
+10006336&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF36&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; push dword ptr ds:[esi]<br>
+10006338&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;FF15 E8F20710 call near dword ptr ds:[1007F2E8]<br>
+1000633E&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|&gt;&nbsp;&nbsp;8326 00&nbsp; &nbsp;&nbsp; &nbsp; and dword ptr ds:[esi],0<br>
+10006341&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|&gt;&nbsp;&nbsp;5B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pop ebx<br>
+10006342&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|&gt;&nbsp;&nbsp;8B45 08&nbsp; &nbsp;&nbsp; &nbsp; mov eax,[arg.1]<br>
+10006345&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;5F&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pop edi<br>
+10006346&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;EB 02&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;jmp short npAliSec.1000634A<br>
+10006348&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|&gt;&nbsp;&nbsp;33C0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; xor eax,eax<br>
+1000634A&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|&gt;&nbsp;&nbsp;5E&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pop esi<br>
+1000634B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|.&nbsp;&nbsp;C9&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;leave<br>
+1000634C&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;\.&nbsp;&nbsp;C2 1000&nbsp; &nbsp;&nbsp; &nbsp; retn 10</code></pre></div>立马中断, 再F9运行,又中断, 如是重复, 再通过堆栈观察不难看出是下面四个参数.<div id="code9"><pre><code class="cpp">BOOL IsDealMsg( <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; LPMSG lpMsg,&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;// message information <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; HWND&nbsp;&nbsp;hWnd,&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;// handle to window <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; UINT&nbsp;&nbsp;wMsgFilterMin,// first message <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; UINT&nbsp;&nbsp;wMsgFilterMax // last message);</code></pre></div>我们把里面的msg都纪录一下.大概有如下一些消息.<div id="code10"><pre><code class="cpp">#define WM_SETFOCUS&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x0007<br>
+#define WM_KILLFOCUS&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x0008<br>
+#define WM_SETTEXT&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x000C<br>
+#define WM_GETTEXT&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x000D<br>
+#define WM_PAINT&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x000F<br>
+#define WM_ERASEBKGND&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x0014<br>
+#define WM_CANCELMODE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x001F<br>
+#define WM_SETCURSOR&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x0020<br>
+#define WM_MOUSEACTIVATE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x0021<br>
+#define WM_WINDOWPOSCHANGING&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x0046<br>
+#define WM_WINDOWPOSCHANGED&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x0047<br>
+#define WM_NCCALCSIZE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x0083<br>
+#define WM_NCHITTEST&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x0084<br>
+#define WM_NCPAINT&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x0085<br>
+#define WM_NCMOUSEMOVE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x00A0<br>
+#define WM_CTLCOLOREDIT&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x0133<br>
+#define WM_MOUSEFIRST&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x0200<br>
+#define WM_LBUTTONDOWN&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x0201<br>
+#define WM_LBUTTONUP&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x0202<br>
+#define WM_CAPTURECHANGED&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x0215<br>
+#define WM_IME_SETCONTEXT&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x0281<br>
+#define WM_IME_NOTIFY&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x0282<br>
+<br>
+#define EM_GETSEL&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x00B0<br>
+#define EM_SETSEL&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0x00B1</code></pre></div>我们自己发的消息是wm_settext 对应的值是 0xc<br>
+那么我们直接在函数首下个条件断点 [esp+8]==0xc 即可<br>
+<br>
+断下来后我们单步,走到这里的时候不该跳的,他却跳了.所以,我们只要把这句nop掉即可<div id="code20"><pre><code>100062D7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;|. /75 69&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;jnz short npAliSec.10006342</code></pre></div>Nop 后, 我们来用工具测试一下.<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/141115165883f93e8bdc91f7a4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/141115165883f93e8bdc91f7a4.png" class="size-full visible animated" width="292px"></a></div><br>
+测试是okay的.我们的目的就达到了 :)<br>
+<br>
+但是大家应该能看出好像哪里还有问题.<br>
+没错,问题就出现在密码是明文的了.我们点登录测试,<br>
+也是不成功的,会提示 “系统忙,请稍候再试” 的字样.<br>
+<br>
+当我们再在 10006275 处下好wm_settext 条件断点.<br>
+然后直接运行, 在密码框处 输入 “b”<br>
+然后中断看 lparam 这个参数. 里面直接显示的是 “*”<br>
+<br>
+同样用工具测试的时候,查看 lparam 而是显示 “bjbl”<br>
+<br>
+说明在wm_settext 之前还做了些手脚.就okay了.<br>
+考虑到有些童鞋拿去做坏事,剩下的,就不写了.后面的分析方法和前面讲的都差不多.<br>
+<br>
+那位朋友又问我, 如果不patch 可以实现吗?<br>
+方法还是有很多的. 比如 patch com文件 ,(当然也可能会有Crc 文件完整性效验)<br>
+<br>
+甚至我们重写一份 edit 的 com 程序,也是可以的.<br>
+<br>
+本文主要还是讲解com组件的调试分析方法、就讲到这里、谢谢支持!<img src="images/smilies/default/bq76.gif" smilieid="448" border="0" alt=""> <br>
+<font color="Red"><font size="4">请管理于本帖发表后的一个小时内升级阅读权限为20。谢谢。</font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Reverse-articles.html">逆向破解</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6920.html"><span>easycode</span></a><span class="posts">篇文章</span><span class="posts">篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

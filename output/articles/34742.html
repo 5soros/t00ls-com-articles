@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【新兵申请转正】一个小游戏的分析和注入</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【新兵申请转正】一个小游戏的分析和注入</h1>
+
+<div class="meta">
+
+作者：Jacob
+
+<br>
+
+发布时间：2016-07-22 14:36:34
+
+<br>
+
+浏览：3967
+
+&nbsp;&nbsp;
+
+评论：11
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【新兵申请转正】一个小游戏的分析和注入</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2016-07-22 14:36:34</span>
+<span class="meta_comments"><a href="articles-34742.html#comments">11</a></span>
+                        <span class="meta_author"><a href="members-profile-8073.html" title="Jacob" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Jacob</a></span>
+                        <span class="meta_eyes">3967</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607221403e0b0523174ecb198.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607221403e0b0523174ecb198.png" class="size-full visible animated" width="282px"></a></div><br>
+经典游戏<br>
+分析：<br>
+1.&nbsp; &nbsp; &nbsp; &nbsp; 玩游戏,背后操作的API<br>
+定时器函数: SetTimer&nbsp; &nbsp;KillTimer<br>
+窗口大小变化:MoveWindow&nbsp; &nbsp;SetWindowPos<br>
+自定义设置: 弹出对话框 DialogBoxParam CreateDialog<br>
+窗口回调函数: CreateWindowEx WindowProc<br>
+随机函数: rand<br>
+<br>
+API分析<br>
+工具: OD/IDA<br>
+方法:下各种断点分析<br>
+&nbsp; &nbsp;&nbsp;&nbsp;API断点 (可疑API)<br>
+&nbsp; &nbsp;&nbsp;&nbsp;条件断点 (回调函数过滤信息)<br>
+&nbsp; &nbsp;&nbsp;&nbsp;访问断点 (可疑数据)<br>
+<br>
+2.&nbsp; &nbsp; &nbsp; &nbsp; 游戏中的数据(变量\数组\....)<br>
+高度,宽度,雷数, 扫雷数组<br>
+表现形式: 全局变量,局部变量, new出来的缓冲区<br>
+一般小程序为全局变量: 扫雷\俄罗斯方块\连连看 <br>
+全局变量的特点,固定大小,或者是一个有穷的空间<br>
+<br>
+工具: CE(Cheat Engine) OD<br>
+方法: 猜 - 查找数据,调试分析数据<br>
+&nbsp; &nbsp;&nbsp; &nbsp;猜 数据类型,数据范围<br>
+&nbsp; &nbsp;&nbsp; &nbsp;根据特定值,找到值所在的地址<br>
+&nbsp; &nbsp;&nbsp; &nbsp;例如: 扫雷数组的高度等<br>
+<br>
+<br>
+CE中指针寻址<br>
+<br>
+指针3 = 指针2<br>
+指针2 = 指针1<br>
+指针1 = 地址<br>
+地址 = 值<br>
+Int num = 100;<br>
+Int* pNum = &amp;num;<br>
+Int** ppNum = &amp;pNum;<br>
+Int*** pppNum = &amp;ppNum;<br>
+<br>
+Step 8<br>
+i386.exe"+231390=631390<br>
+[631390] = 018C6AB8<br>
+[018C6AB8+0C] = 018912A0<br>
+[018912A0+14] = 035C3008<br>
+[035C3008] = 01827520<br>
+[01827520+18]=942<br>
+<br>
+<br>
+分析步骤<br>
+1.&nbsp; &nbsp; &nbsp; &nbsp; 使用CE分析扫雷程序中的数据<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16072214032eeba744feb1591c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16072214032eeba744feb1591c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+2.&nbsp; &nbsp; &nbsp; &nbsp; 根据在CE中查找的数据,在OD查看内存<br>
+发现了看似很像数组的一块缓冲区,通过修改宽度\高度,观察内存,最终分析出内存中标记所代表的意思<br>
+01005330&nbsp;&nbsp;0A 00 00 00 0E 00 00 00 0E 00 00 00 00 00 00 00&nbsp;&nbsp;......<br>
+01005340&nbsp;&nbsp;10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10&nbsp;&nbsp;တတတတတတတတ<br>
+01005350&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+01005360&nbsp;&nbsp;10 0F 0F 0F 8F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏ྏ༏༏༏༏ဏ<br>
+01005370&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+01005380&nbsp;&nbsp;10 0F 0F 8F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐輏༏༏༏༏༏ဏ<br>
+01005390&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+010053A0&nbsp;&nbsp;10 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏༏༏༏༏༏ဏ<br>
+010053B0&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+010053C0&nbsp;&nbsp;10 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏༏༏༏༏༏ဏ<br>
+010053D0&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+010053E0&nbsp;&nbsp;10 0F 0F 0F 0F 0F 0F 0F 0F 0F 8F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏༏༏༏ྏ༏ဏ<br>
+010053F0&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+01005400&nbsp;&nbsp;10 0F 0F 0F 8F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏ྏ༏༏༏༏ဏ<br>
+01005410&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+01005420&nbsp;&nbsp;10 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏༏༏༏༏༏ဏ<br>
+01005430&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+01005440&nbsp;&nbsp;10 0F 0F 0F 0F 8F 0F 0F 0F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏輏༏༏༏༏ဏ<br>
+01005450&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+01005460&nbsp;&nbsp;10 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 8F 0F 0F 10&nbsp;&nbsp;༐༏༏༏༏༏ྏဏ<br>
+01005470&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+01005480&nbsp;&nbsp;10 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏༏༏༏༏༏ဏ<br>
+01005490&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+010054A0&nbsp;&nbsp;10 0F 0F 0F 0F 8F 0F 0F 0F 0F 8F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏輏༏༏ྏ༏ဏ<br>
+010054B0&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+010054C0&nbsp;&nbsp;10 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏༏༏༏༏༏ဏ<br>
+010054D0&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+010054E0&nbsp;&nbsp;10 0F 0F 0F 0F 0F 0F 0F 8F 0F 0F 0F 0F 0F 0F 10&nbsp;&nbsp;༐༏༏༏ྏ༏༏ဏ<br>
+010054F0&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+01005500&nbsp;&nbsp;10 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 8F 0F 10&nbsp;&nbsp;༐༏༏༏༏༏輏ဏ<br>
+01005510&nbsp;&nbsp;0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F 0F&nbsp;&nbsp;༏༏༏༏༏༏༏༏<br>
+01005520&nbsp;&nbsp;10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10&nbsp;&nbsp;တတတတတတတတ<br>
+缓冲区的值:<br>
+10 边界<br>
+0F 填充值,初始化之后的默认值<br>
+8F 雷<br>
+40-48 表示当前位置周围的雷数<br>
+<br>
+3.&nbsp; &nbsp; &nbsp; &nbsp; 在扫雷数组上下写入断点,可以断到初始化数组的地方,进一步分析<br>
+4.&nbsp; &nbsp; &nbsp; &nbsp; 01002ED5 &gt;mov eax,0x360<br>
+5.&nbsp; &nbsp; &nbsp; &nbsp; 01002EDA&nbsp;&nbsp;dec eax<br>
+6.&nbsp; &nbsp; &nbsp; &nbsp; 01002EDB&nbsp;&nbsp;mov byte ptr ds:[eax+&lt;扫雷数组&gt;],0xF<br>
+7.&nbsp; &nbsp; &nbsp; &nbsp; 01002EE2&nbsp;&nbsp;jnz short winmine.01002EDA<br>
+8.&nbsp; &nbsp; &nbsp; &nbsp; 01002EE4&nbsp;&nbsp;mov ecx,dword ptr ds:[&lt;高度&gt;]<br>
+9.&nbsp; &nbsp; &nbsp; &nbsp; 01002EEA&nbsp;&nbsp;mov edx,dword ptr ds:[&lt;宽度&gt;]<br>
+10.&nbsp; &nbsp; &nbsp; &nbsp; 01002EF0&nbsp;&nbsp;lea eax,dword ptr ds:[ecx+0x2]<br>
+11.&nbsp; &nbsp; &nbsp; &nbsp; 01002EF3&nbsp;&nbsp;test eax,eax<br>
+12.&nbsp; &nbsp; &nbsp; &nbsp; 01002EF5&nbsp;&nbsp;push esi<br>
+13.&nbsp; &nbsp; &nbsp; &nbsp; 01002EF6&nbsp;&nbsp;je short winmine.01002F11<br>
+14.&nbsp; &nbsp; &nbsp; &nbsp; 01002EF8&nbsp;&nbsp;mov esi,edx&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;; 高度<br>
+15.&nbsp; &nbsp; &nbsp; &nbsp; 01002EFA&nbsp;&nbsp;shl esi,0x5<br>
+16.&nbsp; &nbsp; &nbsp; &nbsp; 01002EFD&nbsp;&nbsp;lea esi,dword ptr ds:[esi+0x1005360]<br>
+17.&nbsp; &nbsp; &nbsp; &nbsp; 01002F03&nbsp;&nbsp;dec eax<br>
+18.&nbsp; &nbsp; &nbsp; &nbsp; 01002F04&nbsp;&nbsp;mov byte ptr ds:[eax+&lt;扫雷数组&gt;],0x10&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;; 填充边界<br>
+19.&nbsp; &nbsp; &nbsp; &nbsp; 01002F0B&nbsp;&nbsp;mov byte ptr ds:[esi+eax],0x10&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;; 填充边界<br>
+20.&nbsp; &nbsp; &nbsp; &nbsp; 01002F0F&nbsp;&nbsp;jnz short winmine.01002F03<br>
+21.&nbsp; &nbsp; &nbsp; &nbsp; 01002F11&nbsp;&nbsp;lea esi,dword ptr ds:[edx+0x2]<br>
+22.&nbsp; &nbsp; &nbsp; &nbsp; 01002F14&nbsp;&nbsp;test esi,esi<br>
+23.&nbsp; &nbsp; &nbsp; &nbsp; 01002F16&nbsp;&nbsp;je short winmine.01002F39<br>
+24.&nbsp; &nbsp; &nbsp; &nbsp; 01002F18&nbsp;&nbsp;mov eax,esi<br>
+25.&nbsp; &nbsp; &nbsp; &nbsp; 01002F1A&nbsp;&nbsp;shl eax,0x5<br>
+26.&nbsp; &nbsp; &nbsp; &nbsp; 01002F1D&nbsp;&nbsp;lea edx,dword ptr ds:[eax+&lt;扫雷数组&gt;]<br>
+27.&nbsp; &nbsp; &nbsp; &nbsp; 01002F23&nbsp;&nbsp;lea eax,dword ptr ds:[eax+ecx+0x1005341]<br>
+28.&nbsp; &nbsp; &nbsp; &nbsp; 01002F2A&nbsp;&nbsp;sub edx,0x20<br>
+29.&nbsp; &nbsp; &nbsp; &nbsp; 01002F2D&nbsp;&nbsp;sub eax,0x20<br>
+30.&nbsp; &nbsp; &nbsp; &nbsp; 01002F30&nbsp;&nbsp;dec esi<br>
+31.&nbsp; &nbsp; &nbsp; &nbsp; 01002F31&nbsp;&nbsp;mov byte ptr ds:[edx],0x10&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;; 填充边界<br>
+32.&nbsp; &nbsp; &nbsp; &nbsp; 01002F34&nbsp;&nbsp;mov byte ptr ds:[eax],0x10&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;; 填充边界<br>
+33.&nbsp; &nbsp; &nbsp; &nbsp; 01002F37&nbsp;&nbsp;jnz short winmine.01002F2A<br>
+34.&nbsp; &nbsp; &nbsp; &nbsp; 01002F39&nbsp;&nbsp;pop esi<br>
+35.&nbsp; &nbsp; &nbsp; &nbsp; 01002F3A&nbsp;&nbsp;retn36.&nbsp; &nbsp; &nbsp; &nbsp; <br>
+跟踪到初始化扫雷数组函数的上一层,可以找到生成雷的地方<br>
+010036B7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;mov eax,dword ptr ds:[&lt;雷数&gt;]<br>
+010036BC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;mov dword ptr ds:[0x1005160],edi<br>
+010036C2&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;mov dword ptr ds:[&lt;雷数&gt;],eax<br>
+010036C7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push dword ptr ds:[&lt;高度&gt;]&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;; 循环开始随机生成雷---------------<br>
+010036CD&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;call &lt;winmine.生成随机数&gt;<br>
+010036D2&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push dword ptr ds:[&lt;宽度&gt;]<br>
+010036D8&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;mov esi,eax<br>
+010036DA&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;inc esi<br>
+010036DB&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;call &lt;winmine.生成随机数&gt;<br>
+010036E0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;inc eax<br>
+010036E1&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;mov ecx,eax<br>
+010036E3&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;shl ecx,0x5<br>
+010036E6&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;test byte ptr ds:[ecx+esi+&lt;扫雷数组&gt;],0x80<br>
+010036EE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;jnz short winmine.010036C7<br>
+010036F0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;shl eax,0x5<br>
+010036F3&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;lea eax,dword ptr ds:[eax+esi+&lt;扫雷数组&gt;]<br>
+010036FA&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;or byte ptr ds:[eax],0x80&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; 设置雷标记<br>
+010036FD&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;dec dword ptr ds:[&lt;雷数&gt;]<br>
+01003703&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;jnz short winmine.010036C7&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;; 循环结束--------------<br>
+01003705&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;mov ecx,dword ptr ds:[&lt;宽度&gt;]<br>
+0100370B&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;imul ecx,dword ptr ds:[&lt;高度&gt;]<br>
+01003712&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;mov eax,dword ptr ds:[&lt;雷数&gt;]<br>
+3.&nbsp; &nbsp; &nbsp; &nbsp; 要完成在界面能判断鼠标所在的位置下方的扫雷数组数据,需要一个转换函数<br>
+经过下写入断点,找到转换坐标的代码<br>
+01002099&nbsp;&nbsp;8B45 14&nbsp;&nbsp;mov eax,dword ptr ss:[ebp+0x14]&nbsp; &nbsp;&nbsp;&nbsp;; 获取lParam,低位x,高位y<br>
+0100209C&nbsp;&nbsp;C1E8 10&nbsp;&nbsp;shr eax,0x10&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;; 清除低位,获取高位,Y坐标<br>
+0100209F&nbsp;&nbsp;83E8 27&nbsp;&nbsp;sub eax,0x27&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;; 减去界面多余的高度<br>
+010020A2&nbsp;&nbsp;C1F8 04&nbsp;&nbsp;sar eax,0x4&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; 转换为数组下标<br>
+010020A5&nbsp;&nbsp;50&nbsp; &nbsp;&nbsp; &nbsp;push eax&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; y<br>
+010020A6&nbsp;&nbsp;0FB745 14&nbsp; &nbsp;&nbsp;&nbsp;movzx eax,word ptr ss:[ebp+0x14]&nbsp; &nbsp; ; 获取低位<br>
+010020AA&nbsp;&nbsp;83C0 04&nbsp;&nbsp;add eax,0x4<br>
+010020AD&nbsp;&nbsp;C1F8 04&nbsp; &nbsp;&nbsp; &nbsp; sar eax,0x4&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; 转换为数组下标<br>
+010020B0&nbsp;&nbsp;50&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push eax&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; x<br>
+010020B1&nbsp;&nbsp;E8 1E110000&nbsp; &nbsp;call winmine.010031D4<br>
+<br>
+4.&nbsp; &nbsp; &nbsp; &nbsp; 代码编写<br>
+在DLL中编写代码<br>
+如果用MFCDLL编写代码<br>
+创建MFCDLL工程,在生成app类中的InitInstance函数中编写代码DLL注入<br>
+注入之后再游戏里面可以随便玩<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607221435ed2db47671d2da7a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607221435ed2db47671d2da7a.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607221435fd8f3dca758304b6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607221435fd8f3dca758304b6.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607221435dcf64cfd5db2e6c3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607221435dcf64cfd5db2e6c3.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16072214358096b39bc0034b25.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16072214358096b39bc0034b25.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16072214352c30490ad7905d43.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16072214352c30490ad7905d43.png" class="size-full visible animated" width="480px"></a></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/80/73_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-8073.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Jacob</span></a><span class="posts">10篇文章</span><span class="posts">489篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">一切皆有可能</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

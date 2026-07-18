@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>内网渗透之PC控制及完美过杀毒!!!</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>内网渗透之PC控制及完美过杀毒!!!</h1>
+
+<div class="meta">
+
+作者：loversorry
+
+<br>
+
+发布时间：2015-04-20 10:13:26
+
+<br>
+
+浏览：19629
+
+&nbsp;&nbsp;
+
+评论：81
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">内网渗透之PC控制及完美过杀毒!!!</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-04-20 10:13:26</span>
+<span class="meta_comments"><a href="articles-29769.html#comments">81</a></span>
+                        <span class="meta_author"><a href="members-profile-6294.html" title="loversorry" rel="author" class="article-meta-data"><i class="fa fa-user"></i>loversorry</a></span>
+                        <span class="meta_eyes">19629</span>
+                        <span class="meta_thumbs_up">8</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font size="5"><strong>一、PC控制篇</strong></font><br>
+<br>
+在内网渗透的过程中,我们为了达到目标的长期控制,常会选择在目标PC上种植木马，此篇中主要讲述如何在目标下载exe及zip文件的时候在zip文件及exe程序当中插入我们的后门代码。这样，只要目标运行了下载的程序就能顺利将木马植入目标主机。<br>
+<br>
+<strong>（一）用到的工具：</strong><br>
+1.kali<br>
+2.ettercap<br>
+3.BDFProxy<br>
+4.msf<br>
+其中BDFProxy在kali里面默认没有安装，安装请参考：<a href="https://github.com/secretsquirrel/BDFProxy.git" target="_blank">https://github.com/secretsquirrel/BDFProxy.git</a><br>
+<br>
+<strong>（二）实现步骤：</strong><br>
+0.在成功安装好BDFProxy之后首先要进行一些配置，它的配置文件在/BDFProxy/bdfproxy.cfg，其中要注意修改以下两处：图-1、图-2<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15042009487c1af6edc7a647c6.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15042009487c1af6edc7a647c6.jpg" class="size-full visible animated" width="325px"></a></div><br>
+图-1，BDFProxy默认监听的端口<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15042009486f6fc4ea5ae078f7.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15042009486f6fc4ea5ae078f7.jpg" class="size-full visible animated" width="422px"></a></div><br>
+图-2，后门代码反弹的主机及使用的playload<br>
+<br>
+1.以上配置好之后我们来启动BDFProxy。图-3<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15042010284fc491f40d3b9e27.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15042010284fc491f40d3b9e27.jpg" class="size-full visible animated" width="480px"></a></div> <br>
+图-3，启动BDFProxy<br>
+<br>
+2.打开日志，方便我们时时查看执行情况。图-4<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504200953cf8e94c2b059038f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504200953cf8e94c2b059038f.jpg" class="size-full visible animated" width="385px"></a></div><br>
+图-4，打开BDFProxy日志<br>
+<br>
+3.启动msfconsole，注意这里我们用BDFProxy生成的配置文件来启动msfconsole。图-5<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504200953ef82715dc16d2bda.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504200953ef82715dc16d2bda.jpg" class="size-full visible animated" width="480px"></a></div><br>
+图-5，启动msfconsole<br>
+<br>
+4.启动ettercap 来执行arp欺骗，具体的arp欺骗不在本篇的讨论范围,请自行查阅相关资料.<br>
+<br>
+5.添加一条iptables的转发规则，将80端口的数据转发到8080端口上去，因为BDFProxy在8080端口上监听。图-6<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504200953822a65e3b0695ee4.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504200953822a65e3b0695ee4.jpg" class="size-full visible animated" width="480px"></a></div><br>
+图-6，添加转发规则<br>
+<br>
+6.当目标下载exe或zip文件的时候，日志文件会有提示。图-7<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/150420095363073df70ee597e1.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/150420095363073df70ee597e1.jpg" class="size-full visible animated" width="480px"></a></div><br>
+图-7，成功植入后门的日志显示<br>
+<br>
+7.目标运行程序后，msf收到反弹。图-8 9 10<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504200953dc5d013c8b8b6fa9.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504200953dc5d013c8b8b6fa9.jpg" class="size-full visible animated" width="458px"></a></div><br>
+图-8，目标运行下载的exe程序<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504200953b2ed50cd2c599c80.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504200953b2ed50cd2c599c80.jpg" class="size-full visible animated" width="480px"></a></div><br>
+图-9，接收到目标的反弹<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504200953442a5dccc8461829.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504200953442a5dccc8461829.jpg" class="size-full visible animated" width="480px"></a></div> <br>
+图-10，反弹执行命令<br>
+<br>
+<font size="5"><strong>二、完美过杀毒篇</strong></font><br>
+<br>
+通过上篇我们已经可以顺利将后门代码插入到目标下载的exe和zip文件当中，并且可以正常接收到目标的反弹，但在实际使用当中我们会发现，这些插入了后门的exe程序360等杀毒软件会将exe程序的特征码上传到云服务器进行云鉴定，很快我们的后门程序就会被查杀，在这一篇中，将实现拦截杀毒软件的云鉴定，使后门程序永久免杀。<br>
+<br>
+<strong>（一）使用到的工具：</strong><br>
+<br>
+1.上篇中所使用的工具<br>
+2.arpspoof<br>
+3.dnsspoof<br>
+4.wireshark<br>
+<br>
+<strong>（二）实现步骤：</strong><br>
+<br>
+1.首先来看看之前的exe程序，发现已经被360云鉴定为木马病毒。图-11<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504201006aabe1a9d590c5fc0.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504201006aabe1a9d590c5fc0.jpg" class="size-full visible animated" width="376px"></a></div><br>
+图-11，exe被360查杀<br>
+<br>
+2.用wireshark来抓包看看360是如何上传云鉴定的。图-12<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15042010289886e94e16580eb4.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15042010289886e94e16580eb4.jpg" class="size-full visible animated" width="480px"></a></div><br>
+图-12，360云查杀抓包分析<br>
+<br>
+3.经过多组抓包分析，发现180.97.63.0/24、54.251.107.25/24 、54.251.107.25/24、*.*.131.0/24这4个段的ip和360的云查杀有关(连蒙带猜)，这里我们将这四个段用iptables进行阻拦：<div id="code0"><pre><code>iptables -A OUTPUT -d 180.97.63.0/24 -j DROP <br>
+iptables -A OUTPUT -d 54.251.107.25/24 -j DROP <br>
+iptables -A FORWARD -d 54.251.107.25/24 -j DROP<br>
+iptables -A OUTPUT -d *.*.131.0/24 -j DROP </code></pre></div>再将360.cn这个dns请求指向一个无效的地址，使用ettercap的插件dns_spoof 来实现。图-13<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15042010065e5808610f82a7e6.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15042010065e5808610f82a7e6.jpg" class="size-full visible animated" width="472px"></a></div><br>
+图-13，编辑etter.dns配置文件<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/150420100663e0c0593f265135.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/150420100663e0c0593f265135.jpg" class="size-full visible animated" width="365px"></a></div><br>
+图-14，添加两条dns指向，将360的域名指向修改为不存在的ip<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/150420100690a47a761e50d498.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/150420100690a47a761e50d498.jpg" class="size-full visible animated" width="480px"></a></div><br>
+图-15，启动dns_spoof插件<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/150420102989622ff769facac3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/150420102989622ff769facac3.jpg" class="size-full visible animated" width="480px"></a></div><br>
+图-16，添加四条iptables规则，阻止360云鉴定的发包<br>
+<br>
+4.这时候360的云鉴定发包情况变成了这样。图-17<br>
+<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/1504201029f54028bbe0cdf8bc.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/1504201029f54028bbe0cdf8bc.jpg" class="size-full visible animated" width="480px"></a></div><br>
+图-17，360云鉴定发包<br>
+<br>
+5.经过拦截360云查杀后，360就无法检测出病毒。图-18<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1504/15042010061fde7c35151225c9.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1504/15042010061fde7c35151225c9.jpg" class="size-full visible animated" width="348px"></a></div><br>
+图-18，拦截360云查杀后的杀毒结果<br>
+<br>
+6.要免杀其它杀毒软件也可以使用该方法进行。<br>
+<br>
+话说,排版不容易啊,求打赏,求各种!!!!!!</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/62/94_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6294.html"><span>loversorry</span></a><span class="posts">22篇文章</span><span class="posts">574篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

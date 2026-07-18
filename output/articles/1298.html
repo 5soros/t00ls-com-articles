@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>小脚本全面封杀WVS扫描器</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>小脚本全面封杀WVS扫描器</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2009-01-20 10:40:28
+
+<br>
+
+浏览：3420
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">小脚本全面封杀WVS扫描器</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2009-01-20 10:40:28</span>
+<span class="meta_comments"><a href="articles-1298.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">3420</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">最近发现很多同仁对我的网站比较青睐，同事帮我分析网站log时，惊讶的发现：2M的log居然有将近1M都是测试我网站的安全性的，其中至少0.5M的log来自WVS。<br>
+<br>
+Acunetix Web Vulnerability Scanner 是一款国外产的及其优秀的扫描工具，可以帮忙挖掘网站内的诸多漏洞，包括常见的SQLinjection，XSS（很多自认为牛人的就喜欢用WVS扫站发现XSS就公布说是他发现的...）。既然WVS这么牛，那咱们就不给他访问网站的机会，像堵SQL注入一样来堵住它。<br>
+<br>
+分析了一下WVS扫描时候的头文件，基本都包含它网站的英文名称：acunetix，于是我们从这个名称下手了。以下是三个版本的代码：<br>
+<br>
+1.ASP（JScript）版，对于LBS的用户，可以用这个（添加或包含到_common.asp文件里）：<div id="code0"><pre><code class="vb">&lt;%<br>
+var StopScan="== WVS PLS GO AWAY！BY oldjun！ ==";<br>
+var requestServer=String(Request.ServerVariables("All_Raw")).toLowerCase();<br>
+if(Session("stopscan")==1){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Response.Write(StopScan);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Response.End;<br>
+}<br>
+if(requestServer.indexOf("acunetix")&gt;0){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Response.Write(StopScan);<br>
+&nbsp; &nbsp; Session("stopscan")=1;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Response.End;<br>
+}<br>
+%&gt;</code></pre></div>2.ASP（VBscript）版，一般的asp用户可以用这个，包含到conn.asp即可：<div id="code1"><pre><code class="vb">&lt;%<br>
+Dim StopScan,RequestServer<br>
+StopScan="== WVS PLS GO AWAY！BY oldjun！ =="<br>
+RequestServer=Lcase(Request.ServerVariables("All_Raw"))<br>
+If Session("stopscan")=1 Then<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Response.Write(StopScan)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Response.End<br>
+End If<br>
+If instr(RequestServer,"acunetix") Then<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Response.Write(StopScan)<br>
+&nbsp; &nbsp; Session("stopscan")=1<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Response.End<br>
+End If<br>
+%&gt;</code></pre></div>3.PHP版：<div id="code2"><pre><code class="php">&lt;?php<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $http=$_SERVER["ALL_HTTP"];<br>
+&nbsp; &nbsp; &nbsp; &nbsp; If(isset($_COOKIE["StopScan"]) &amp;&amp; $_COOKIE["StopScan"]){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; die("== WVS PLS GO AWAY！BY oldjun！ ==");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; If(strpos(strtolower($http),"acunetix")){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; setcookie("StopScan", 1);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; die("== WVS PLS GO AWAY！BY oldjun！ ==");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+?&gt;</code></pre></div>代码很简单，本文只是提供个思路，对于一般的WVS扫描均可以拦截，如果头部信息可以自己定义或者遇到zwell的JSKY，大家找最匹配的即可~~~From oldjun(<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.oldjun.com%2F" target="_blank">http://www.oldjun.com/</a>)</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

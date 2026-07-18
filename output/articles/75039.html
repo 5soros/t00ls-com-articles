@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>简单撸一个文件上传接口测试小工具</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>简单撸一个文件上传接口测试小工具</h1>
+
+<div class="meta">
+
+作者：danran1
+
+<br>
+
+发布时间：2026-03-31 16:43:14
+
+<br>
+
+浏览：1463
+
+&nbsp;&nbsp;
+
+评论：11
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">简单撸一个文件上传接口测试小工具</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2026-03-31 16:43:14</span>
+<span class="meta_comments"><a href="articles-75039.html#comments">11</a></span>
+                        <span class="meta_author"><a href="members-profile-14756.html" title="danran1" rel="author" class="article-meta-data"><i class="fa fa-user"></i>danran1</a></span>
+                        <span class="meta_eyes">1463</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">0x01 <br>
+<br>
+在日常渗透测试或 SRC 挖掘时，常会遇到这样的情况：通过 JS 泄露或微服务架构发现了一个上传接口（如 http://ip:port/api/v1/common/upload），但前端没有对应的功能页面。<br>
+<br>
+手动在 Burp Repeater 里构造 multipart/form-data 报文比较繁琐，尤其是 boundary 的闭合、CRLF 换行符以及 Content-Length 的计算，稍有差错后端就可能不响应。<br>
+<br>
+为了提高效率，减少重复操作，写了这个 Java 版的小工具。经过几个小版本的迭代，目前使用起来比较稳定，分享给各位老哥，供大家参考交流。<br>
+<br>
+0x02 核心功能<br>
+<br>
+ISO-8859-1 字节级保护：<br>
+<br>
+实战中部分工具在载入图片马进行编辑时，会因编码转换导致二进制流损坏。本工具底层采用单字节编码，载入 JPG/PNG 后在末尾添加代码，发送的数据包不会损坏图片本身的 getimagesize 结构。<br>
+<br>
+Bypass 策略组合：<br>
+<br>
+针对常见 WAF，工具支持“点、空格、大小写、%00、IIS分号、路径穿越、ADS”等策略的自由组合，预览框会实时更新勾选后的效果，发包前可查看文件名变形情况。<br>
+<br>
+内置混淆版 PDF Payload：<br>
+<br>
+集成了针对部分主流 WAF 的混淆 Payload，利用 PDF 名称混淆（Name Obfuscation），将 /JavaScript 转换为十六进制形式，在实际测试中可用于绕过深度包检测。<br>
+<br>
+[Fuzz] 变体爆破：<br>
+<br>
+添加了简单的变体爆破功能，支持 PHP/JSP/ASPX 后缀的自动变体爆破，点击按钮会弹出监控表，实时显示各后缀的状态码和返回包长度。<br>
+<br>
+Raw 发送模式：<br>
+<br>
+勾选后预览框可直接手动编辑，可修改 Boundary、删减 Header、插入干扰参数，工具会原样发送编辑后的内容，适配自定义上传场景。<br>
+<br>
+性能小优化：<br>
+<br>
+显式指定了 Proxy.NO_PROXY 逻辑，不开启代理时发包无明显延迟，不会探测系统全局代理设置。<br>
+<br>
+0x03 界面预览<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2603/2603311639b5a8194f89129bb5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2603/2603311639b5a8194f89129bb5.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+0x04 简要使用说明<br>
+<br>
+环境：本地有 JRE 1.8 即可。<br>
+<br>
+运行：java -jar Modern-Upload-Tester-v1.0.jar<br>
+<br>
+联动：建议配合 Burp 代理 127.0.0.1:8080 进行二次确认，确保请求无误。<br>
+<br>
+0x05 总结<br>
+<br>
+工具比较轻量，主要用于孤立 API 上传请求的快速构造，方便测试。代码中还有一些不完善的地方，欢迎各位老哥提出建议和指正。<br>
+<br>
+下载地址：<br>
+<a href="https://github.com/danran12/upload-v61" target="_blank">https://github.com/danran12/upload-v61</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="OSINT-articles.html">开源工具</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-14756.html"><span>danran1</span></a><span class="posts">3篇文章</span><span class="posts">132篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">111111111111111111</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

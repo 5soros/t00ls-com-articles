@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：从挖掘任意用户注册学习BurpSuite</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：从挖掘任意用户注册学习BurpSuite</h1>
+
+<div class="meta">
+
+作者：ur10ser
+
+<br>
+
+发布时间：2018-10-18 16:15:49
+
+<br>
+
+浏览：4163
+
+&nbsp;&nbsp;
+
+评论：6
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：从挖掘任意用户注册学习BurpSuite</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-10-18 16:15:49</span>
+<span class="meta_comments"><a href="articles-48144.html#comments">6</a></span>
+                        <span class="meta_author"><a href="members-profile-12503.html" title="ur10ser" rel="author" class="article-meta-data"><i class="fa fa-user"></i>ur10ser</a></span>
+                        <span class="meta_eyes">4163</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>在一次任意用户注册漏洞挖掘过程中，通过解决一个小问题使我学习了burpsuite新的技巧，遂记录之。</p>
+<p><strong>任意用户注册</strong>
+通过抓包发现，某网站存在设计缺陷，将用户注册验证码或者密码找回的验证码下发到了客户端。如下图</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/1810081715e229eb1ce34b36b2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/1810081715e229eb1ce34b36b2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>此时，拿到验证码正当我兴高采烈的去注册这个土豪手机号的时候，系统提示我验证码错误。根据我多年的挖洞(吹牛)经验我觉得问题出在我将服务器返回的验证码通过burpsuite拦截以后并未将这段json数据返回给ajax（网页异步刷新）。查看前端代码发现确是如此。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/18100817161fcfd9776ac91bd7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/18100817161fcfd9776ac91bd7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>那么问题就来了，如果直接使用Forward的话我们的json数据确实是传给了前端，但是如何拦截并且查看它的验证码？@xz小妹妹给我了一种方法就是在Proxy的options里面有一个replace的功能，它可以匹配到我们设置好的正则表达式然后去替换。因为burp我没有发现可以直接在response增加语句的功能，所以暂且使用这种方法。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/181008171612cecfd0e9918d30.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/181008171612cecfd0e9918d30.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>这个功能还是很强大的，以前竟然没发现- -
+针对这个漏洞，这里我们只需要将服务器返回的reponse中的关键代码给替换了，使其从response获取到json的内容，并且通过操纵dom数，输出验证码到指定位置。通过观察代码，我们只需要如下设置：
+匹配</p>
+<pre><code class="language-javascript">Response body</code></pre>
+<p>模块，然后：</p>
+<pre><code class="language-javascript">//Match: json['mobileCode']
+Replace: json['mobileCode']); document.getElementsByClassName('btn-set-code')[0].textContent = json['mobileCode'];//</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/181008171758182d33a82a2e23.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/181008171758182d33a82a2e23.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>可以看到更改后的代码</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/1810081717c0270909b607b118.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/1810081717c0270909b607b118.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p><strong>任意用户密码重置</strong></p>
+<p>在挖到任意用户注册以后，本能的去看了下它的找回密码功能，是通过获取验证码来重置的，不出我所料，这个点也是把验证码下发到了客户端。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/1810081718aaa9609e612af385.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/1810081718aaa9609e612af385.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>但是让我奇怪的是这里它的一行关键代码竟然加了注释符号。不过无关紧要，我们照样使用这种方法，最终将验证码输出到前端以便于我们利用。</p>
+<pre><code class="language-javascript">//Match：//$
+Replace：$("#mobilecode").val(json['mobileCode']);document.getElementsByClassName('btn-set-code2')[0].textContent = json['mobileCode'];//</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/181008171916bb3c57ec92e6d6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/181008171916bb3c57ec92e6d6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>后面成功重置密码XD</p>
+<p><strong>总结</strong>
+burpsuite堪称渗透测试一大神器，自己用了快几年了也没把它玩转实在是不应该= =!.
+最近挖洞悟出来的道理就是 心细则挖天下。现在挖src和众测基本都是逻辑漏洞，设计缺陷，信息泄露，撞库，上传文件可暴破等一类居多，应该多关注。
+有空的时候多看看乌云，能学到好多挖洞技巧=w=!</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12503.html"><span>ur10ser</span></a><span class="posts">2篇文章</span><span class="posts">26篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

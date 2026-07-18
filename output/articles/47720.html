@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【T00ls十年庆】Spring视图注入</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【T00ls十年庆】Spring视图注入</h1>
+
+<div class="meta">
+
+作者：LonelyRain
+
+<br>
+
+发布时间：2018-09-18 22:01:00
+
+<br>
+
+浏览：20951
+
+&nbsp;&nbsp;
+
+评论：17
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【T00ls十年庆】Spring视图注入</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-09-18 22:01:00</span>
+<span class="meta_comments"><a href="articles-47720.html#comments">17</a></span>
+                        <span class="meta_author"><a href="members-profile-7987.html" title="LonelyRain" rel="author" class="article-meta-data"><i class="fa fa-user"></i>LonelyRain</a></span>
+                        <span class="meta_eyes">20951</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>首先恭喜T00LS十周年 :)</p>
+<h3>背景</h3>
+<p>在一次对某客户的检测过程中，发现了一个由Spring应用开发程序员错误书写代码导致的安全问题。过后对该漏洞进行相应的研究，了解此漏洞背景知识是要先了解基础的MVC开发模式。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1809/18091821561f1b53af8b5fa117.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1809/18091821561f1b53af8b5fa117.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>具体相关依赖知识在此就不进行赘述。</p>
+<h3>1. Spring MVC 的报错页面</h3>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1809/1809182156a4a200c06673d977.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1809/1809182156a4a200c06673d977.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>在对客户网站的参数进行常规异常输入时，遇见了一个非常让人困惑的HTTP 500错误页面。
+为什么一个参数能导致/Spring提供View的功能错误？</p>
+<h3>2. Debug回溯</h3>
+<p>以下为Exception回溯内容：</p>
+<pre><code>HTTP Status 500 - Could not resolve view with name 'test' in servlet with name 'action'
+
+javax.servlet.ServletException: Could not resolve view with name 'test' in servlet with name 'action'
+    org.springframework.web.servlet.DispatcherServlet.render(DispatcherServlet.java:1190)
+    org.springframework.web.servlet.DispatcherServlet.processDispatchResult(DispatcherServlet.java:992)
+    org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:939)
+    org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:856)
+    org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:920)
+    org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:816)
+    javax.servlet.http.HttpServlet.service(HttpServlet.java:624)
+    org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:801)
+    javax.servlet.http.HttpServlet.service(HttpServlet.java:731)
+    filter.CompanyFilter.doFilter(CompanyFilter.java:50)
+    filter.LoginFilter.doFilter(LoginFilter.java:89)
+    filter.HttpRequestFilter.doFilter(HttpRequestFilter.java:24)
+    com.eall.hr.web.SetCharacterEncodingFilter.doFilter(SetCharacterEncodingFilter.java:73)
+    org.apache.shiro.web.servlet.AbstractShiroFilter.executeChain(AbstractShiroFilter.java:449)
+    org.apache.shiro.web.servlet.AbstractShiroFilter$1.call(AbstractShiroFilter.java:365)
+    org.apache.shiro.subject.support.SubjectCallable.doCall(SubjectCallable.java:90)
+    org.apache.shiro.subject.support.SubjectCallable.call(SubjectCallable.java:83)
+    org.apache.shiro.subject.support.DelegatingSubject.execute(DelegatingSubject.java:383)
+    org.apache.shiro.web.servlet.AbstractShiroFilter.doFilterInternal(AbstractShiroFilter.java:362)
+    org.apache.shiro.web.servlet.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:125)
+    org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:346)
+    org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:259)</code></pre>
+<p>于是下载了Spring的源代码进行分析，<code>Could not resolve view with name</code>此串字符在Spring中只有3至4次出现的地方，所以较好定位报错地点。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1809/180918215680df6af0a65e1906.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1809/180918215680df6af0a65e1906.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>而且报错页面没有被关闭，所以通过上图也能直接找到引发错误的原因为以下代码行。</p>
+<p><code>org.springframework.web.servlet.DispatcherServlet.render(DispatcherServlet.java:1190)</code></p>
+<p>render()函数源代码：</p>
+<pre><code class="language-java">protected void render(ModelAndView mv, HttpServletRequest request, HttpServletResponse response) throws Exception {
+  // Determine locale for request and apply it to the response.
+  Locale locale =
+      (this.localeResolver != null ? this.localeResolver.resolveLocale(request) : request.getLocale());
+  response.setLocale(locale);
+
+  View view;
+  String viewName = mv.getViewName();
+  if (viewName != null) {
+    // We need to resolve the view name.
+    view = resolveViewName(viewName, mv.getModelInternal(), locale, request);
+    if (view == null) {
+      throw new ServletException("Could not resolve view with name '" + mv.getViewName() +
+          "' in servlet with name '" + getServletName() + "'");
+    }
+  }
+  else {
+    // No need to lookup: the ModelAndView object contains the actual View object.
+    view = mv.getView();
+    if (view == null) {
+      throw new ServletException("ModelAndView [" + mv + "] neither contains a view name nor a " +
+          "View object in servlet with name '" + getServletName() + "'");
+    }
+  }
+
+  // Delegate to the View object for rendering.
+  if (logger.isTraceEnabled()) {
+    logger.trace("Rendering view [" + view + "] ");
+  }
+  try {
+    if (mv.getStatus() != null) {
+      response.setStatus(mv.getStatus().value());
+    }
+    view.render(mv.getModelInternal(), request, response);
+  }
+  catch (Exception ex) {
+    if (logger.isDebugEnabled()) {
+      logger.debug("Error rendering view [" + view + "]", ex);
+    }
+    throw ex;
+  }
+}</code></pre>
+<p>最终调用到的就是render函数。</p>
+<p>先需要了解一下Spring MVC的整个调用流程。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1809/1809182156feb7a5637f82a654.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1809/1809182156feb7a5637f82a654.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p><code>doGet() -&gt; processRequest() -&gt; doService() -&gt; doDispatch() -&gt; processDispatcheRequestResult() -&gt; render()</code></p>
+<p>在render()函数中，最终会追踪到函数createView()。</p>
+<p>createView()函数原型：</p>
+<pre><code class="language-java">protected View createView(String viewName, Locale locale) throws Exception {
+  // If this resolver is not supposed to handle the given view,
+  // return null to pass on to the next resolver in the chain.
+  if (!canHandle(viewName, locale)) {
+    return null;
+  }
+
+  // Check for special "redirect:" prefix.
+  if (viewName.startsWith(REDIRECT_URL_PREFIX)) {
+    String redirectUrl = viewName.substring(REDIRECT_URL_PREFIX.length());
+    RedirectView view = new RedirectView(redirectUrl,
+        isRedirectContextRelative(), isRedirectHttp10Compatible());
+    String[] hosts = getRedirectHosts();
+    if (hosts != null) {
+      view.setHosts(hosts);
+    }
+    return applyLifecycleMethods(REDIRECT_URL_PREFIX, view);
+  }
+
+  // Check for special "forward:" prefix.
+  if (viewName.startsWith(FORWARD_URL_PREFIX)) {
+    String forwardUrl = viewName.substring(FORWARD_URL_PREFIX.length());
+    InternalResourceView view = new InternalResourceView(forwardUrl);
+    return applyLifecycleMethods(FORWARD_URL_PREFIX, view);
+  }
+
+  // Else fall back to superclass implementation: calling loadView.
+  return super.createView(viewName, locale);
+}</code></pre>
+<p>可以看到Spring对两种前缀(forward:与redirect)进行了特殊处理。</p>
+<hr>
+<p>：</p>
+<p>根据视图名到指定的位置获取对应的模板文件</p>
+<p>：</p>
+<p>根据视图名跳转</p>
+<hr>
+<p>在处理<code>forward:</code>时会再调用一次InternalResourceView，而InternalResourceView是Spring中用来加载Jar包中内部资源用的，所以可以用来做Jar包内的任意文件读取。</p>
+<p>不过以上InternalResourceView受配置影响：</p>
+<p>例：</p>
+<pre><code>&lt;bean id="viewResolver" class="org.springframework.web.servlet.view.InternalResourceViewResolver"&gt;
+   &lt;property name="prefix" value="/WEB-INF/"/&gt;
+&lt;/bean&gt;</code></pre>
+<p>如果此时调用InternalResourceView实际上会在前面加上前缀<code>/WEB-INF/</code>，所以在配置suffix的情况下，可能就不能读取任意Jar包内的文件了。</p>
+<h3>3. 危害</h3>
+<p>所以如上所述的这些东西到底能造成什么危害呢？</p>
+<p>初步想法为：</p>
+<pre><code>1. 权限认证Bypass
+2. 文件读取
+3. 重定向
+4. HTTP Header Injection</code></pre>
+<p>写了一个本地测试有漏洞的代码Demo验证以上想法。</p>
+<pre><code>package chaitin;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.servlet.ModelAndView;
+
+import java.util.Map;
+
+import javax.servlet.http.Cookie;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+@Controller
+public class UserLoginController {
+
+    @GetMapping("/login")
+    public ModelAndView login(HttpServletResponse response,
+         @RequestParam(name = "username", required = true, defaultValue = "admin") String username,
+         @RequestParam(name = "password", required = true, defaultValue = "******") String password,
+         @RequestParam(name = "view", required = true, defaultValue = "UsersLogin") String view, Model user) {
+       user.addAttribute("username", username);
+       user.addAttribute("password", password);
+        System.out.println(Class.class.getClass().getResource("/").getPath());
+
+
+       if (username.equals("admin") &amp;&amp; password.equals("123123")) {
+         response.addCookie(new Cookie("AdminStatus", "true"));
+       }
+
+       return new ModelAndView(view);
+
+    }
+
+}</code></pre>
+<h5>(1) 权限认证Bypass [成功]</h5>
+<p>假设采用了装饰器（Decorator）来进行敏感功能的统一权限认证，直接使用view的<code>forward:</code>是能够直接绕过权限认证装饰器，对敏感功能进行直接访问。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1809/1809182156cb66acc64dbfef19.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1809/1809182156cb66acc64dbfef19.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<h5>(2) 文件读取 [成功]</h5>
+<p>测试URL：
+<a href="https://www.t00ls.com/" target="_blank">http://127.0.0.1:8080/login?username=admin&amp;amp;password=111&amp;amp;view=forward:/database.properties</a></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1809/180918215676912f3c9f5e012c.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1809/180918215676912f3c9f5e012c.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<h5>(3) HTTP Header Injection [失败]</h5>
+<p>由于Spring对传入程序的CRLF进行了处理。将其转化为了空格，所以该漏洞没有成功实现。</p>
+<h3>4. 限制</h3>
+<p>该漏洞有以下两点限制</p>
+<ol>
+<li>无法读取Jar外的文件</li>
+<li>如果加了suffix可能，无法读取想要的文件</li>
+</ol>
+<p>对于第1点限制，有一个未经验证的想法。是否能组合CVE-2018-1271在Windows环境下对目录外的文件进行读取呢？但是由于手头边Windows环境还没有搭建好，可能需要过段时间才能进行测试:p</p>
+<pre><code>/resources/%5c%5c..%5c/..%5c/..%5c/..%5c/..%5c/..%5c/..%5c/..%5c/..%5c/windows/win.ini</code></pre>
+<h3>5. Exploit!</h3>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1809/180918215659f17bd0ea79117e.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1809/180918215659f17bd0ea79117e.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>References</h3>
+<p><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fo2platform.files.wordpress.com%2F2011%2F07%2Founce_springframework_vulnerabilities.pdf" target="_blank">https://o2platform.files.wordpress.com/2011/07/ounce_springframework_vulnerabilities.pdf</a></p>
+<p><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fdanielmiessler.com%2Fstudy%2Fmvc%2F" target="_blank">https://danielmiessler.com/study/mvc/</a></p>
+<p>TCV：1</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/79/87_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7987.html"><span>LonelyRain</span></a><span class="posts">18篇文章</span><span class="posts">171篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">多多交流</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>sqlmap _dns注入配置方法</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>sqlmap _dns注入配置方法</h1>
+
+<div class="meta">
+
+作者：cacker
+
+<br>
+
+发布时间：2020-06-24 09:23:42
+
+<br>
+
+浏览：7181
+
+&nbsp;&nbsp;
+
+评论：27
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">sqlmap _dns注入配置方法</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-06-24 09:23:42</span>
+<span class="meta_comments"><a href="articles-56850.html#comments">27</a></span>
+                        <span class="meta_author"><a href="members-profile-9588.html" title="cacker" rel="author" class="article-meta-data"><i class="fa fa-user"></i>cacker</a></span>
+                        <span class="meta_eyes">7181</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">网上针对sqlmap进行dns注入的相关文章太少，只是简单介绍了下--dns-domain参数，相关的实战文章要么就写的模糊或者一笔带过，搞的云里雾里（主要是菜，关键还没大佬带）。然后自己参考网上的方法自己重新搞了一遍。<br>
+需要准备的东西，sqlmap、windows盲注一个、两个域名、一台外网服务器。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/2006240915e30c48ab02edc940.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/2006240915e30c48ab02edc940.png" class="size-full visible animated" width="480px"></a></div><br>
+某次搞事情的时候碰到一个时间盲注，碰巧是台windows的，想起dns注入的方法。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/20062409160a1ca060c409059e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/20062409160a1ca060c409059e.png" class="size-full visible animated" width="480px"></a></div><br>
+在开始前我准备先用sqlmap的--sql-shell 命令进行dns注入payload的测试<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/200624091649ce39e9052917b4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/200624091649ce39e9052917b4.png" class="size-full visible animated" width="480px"></a></div><br>
+先到burpsuite中的collaborator client中复制出burp给我们安排的域名<br>
+在利用sqlmap执行sql语句<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/20062409177156fe6facd9232b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/20062409177156fe6facd9232b.png" class="size-full visible animated" width="480px"></a></div><br>
+Sqlmap还在跑的过程中burpsuite中已经接收到请求了。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/200624091879877613ac32bca7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/200624091879877613ac32bca7.png" class="size-full visible animated" width="480px"></a></div><br>
+352E362E3134.9hreqpopru1xgf9skq473yo14sajy8.burpcollaborator.net.<br>
+中的352E362E3134就是执行version()后返回的结果。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/20062409187fe38f4776959774.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/20062409187fe38f4776959774.png" class="size-full visible animated" width="421px"></a></div><br>
+解码获取到mysql的版本。好了至此这个点进行dns注入是没毛病的。<br>
+准备配置域名2个，网上有些文章说一个也行，但是总感觉较为麻烦，很多域名服务器商也并未提供某些高级功能，所以还是准备两个的简单些。<br>
+<a href="https://www.t00ls.com/" target="_blank">www.a.com</a>&nbsp;&nbsp;<br>
+<a href="https://www.t00ls.com/" target="_blank">www.b.com</a><br>
+首先我们来配置域名a-&gt; a.com<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/20062409199de03addc0a86497.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/20062409199de03addc0a86497.png" class="size-full visible animated" width="480px"></a></div><br>
+只需要添加*进行泛解析指向我们的外网服务器的ip就可以了。<br>
+在来配置我们的域名b-&gt;b.com<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/2006240920c6de487254c2f45f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/2006240920c6de487254c2f45f.png" class="size-full visible animated" width="432px"></a></div><br>
+这个就更简单了，直接修改域名的dns，就填入ns1.a.com ns2.a.com 就行了其他的都不用搞，照着填写就行了。<br>
+然后等待域名生效。我们在到外网服务器上来测试下看是否解析成功<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/2006240920f233e1bf2435e96a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/2006240920f233e1bf2435e96a.png" class="size-full visible animated" width="480px"></a></div><br>
+服务器上开始监听53端口<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/200624092156bf864d88f9e973.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/200624092156bf864d88f9e973.png" class="size-full visible animated" width="480px"></a></div><br>
+然后本机ping hello.b.com 在外网服务器上发我们已经能接受到hello.b.com的请求，并且本机提示是找不到主机不用管，因为我们没有设置解析。已经都配置完毕我们使用sqlmap进行dns注入即可。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/2006240922aa4e241e95464cdd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/2006240922aa4e241e95464cdd.png" class="size-full visible animated" width="480px"></a></div><br>
+Sqlmap中加入参数--dns-domain=b.com --hex即可<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/20062409223306e70bcec0a9a9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/20062409223306e70bcec0a9a9.png" class="size-full visible animated" width="480px"></a></div><br>
+来到这一步sqlmap会卡住提示设置DNS服务器实例<br>
+直接ctrl+c<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/200624092228432f560d20929f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/200624092228432f560d20929f.png" class="size-full visible animated" width="480px"></a></div><br>
+ 提示通过DNS通道的数据检索成功。<br>
+注入的速度就跟报错和联合一样快了，再也不用忍受龟速了。<br>
+<br>
+TCV:0.000001</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/95/88_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-9588.html"><span>cacker</span></a><span class="posts">21篇文章</span><span class="posts">558篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+            <a href="SCT64150TAjyC5sghqI9bzOFRfn6S45SV" target="_blank"></a><li><a href="SCT64150TAjyC5sghqI9bzOFRfn6S45SV" target="_blank"><img src="/images/share/ico_sina.gif" alt="SCT64150TAjyC5sghqI9bzOFRfn6S45SV" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

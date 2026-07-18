@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>疑似主机被入侵，发现存疑文件，望师傅们分析分析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>疑似主机被入侵，发现存疑文件，望师傅们分析分析</h1>
+
+<div class="meta">
+
+作者：Anonymous
+
+<br>
+
+发布时间：2023-04-11 17:46:15
+
+<br>
+
+浏览：11126
+
+&nbsp;&nbsp;
+
+评论：55
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">疑似主机被入侵，发现存疑文件，望师傅们分析分析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2023-04-11 17:46:15</span>
+<span class="meta_comments"><a href="articles-69041.html#comments">55</a></span>
+                        <span class="meta_author"><a href="members-profile-888.html" title="Anonymous" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Anonymous</a></span>
+                        <span class="meta_eyes">11126</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">事情的起因是，在进程中发现了一个NSecRTS.exe的进程，怎么也杀不掉，并且pid一直在变换，网上搜了一下，发现了几个几年前的文章《彻底解决NSEC病毒》《NSecRTS.exe可疑程序操作,进程无法关闭》等，于是怀疑自己安乱七八糟的工具被上线了；<br>
+追到目录后发现可疑文件目录被设置了隐藏属性，之后在进程的路径，执行“attrib -s -h -r Nsec”，将隐藏的文件显示出来，着急忙慌的就给删除了，忘了留个完整的副本；<br>
+目录中还有一个NSecHW.exe文件，还以为是哪位师傅护网期间钓鱼的作品，之后分析出应该是HardWare的缩写；<br>
+上传了其中三个文件到微步，发现在我上传之前就已经存在：<br>
+（1）<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fs.threatbook.com%2Freport%2Ffile%2Facb4b14bf9ec8ccb929bc2543de57cfec12699b6e86ce3300e8a8dbd2c5622b5" target="_blank">https://s.threatbook.com/report/file/acb4b14bf9ec8ccb929bc2543de57cfec12699b6e86ce3300e8a8dbd2c5622b5</a><br>
+（2）<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fs.threatbook.com%2Freport%2Ffile%2F2af4234cb3beb048a48e7e32a751c8c788c8d60cdb8968ffd9683251d27709be" target="_blank">https://s.threatbook.com/report/file/2af4234cb3beb048a48e7e32a751c8c788c8d60cdb8968ffd9683251d27709be</a><br>
+（3）<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fs.threatbook.com%2Freport%2Ffile%2F6ef901dee4d10bab732c23e318008f01fe2f593df2ac225fad8c90512c7905ab" target="_blank">https://s.threatbook.com/report/file/6ef901dee4d10bab732c23e318008f01fe2f593df2ac225fad8c90512c7905ab</a><br>
+-----------------------------------------------------------------<br>
+简单分析出几点：<br>
+（1）在C盘各种地方释放了大量文件，并且全部都是隐藏属性；<br>
+（2）进行了识别杀软、防删除、自启动、信息搜集、释放文件、注入explorer进程、读取终端服务密钥等行为，疑似使用腾讯云存储隐藏恶意ip；<br>
+（3）从2023-02-17存在于我的电脑中，一直存活到2023-03-22才被我发现（平时不注意防护和检查）；<br>
+（4）获取了我主机的大量信息，包括安装的软件、运行的进程、连接过的wifi、我访问过的一些网站等大量信息（保存在了C:/ProgramFile(x86)/CommonFiles/NSEC/data/下）；<br>
+（5）操作了我的微信文件，但并不知道具体操作了哪些（在C:\NSEC\Debug\Log\目录下发现了WeChat.exe-user_2023-03-22.xml日志文件，两个dll文件在我电脑中执行成功&lt;imCed.dll、imDec2.dll&gt;）；<br>
+（6）C盘一直在生成一个NSec文件，追踪到注册表后发现NSecsoft值（安在软件？，我记忆里应该没安装过他们的软件）；<br>
+（7）事件在网上已经有过案例，但关注的不多，奇安信威胁情报中心曾经有过事件描述（<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fti.qianxin.com%2Fblog%2Farticles%2Fgenuine-surveillance-software-used-by-hackers%2F" target="_blank">https://ti.qianxin.com/blog/articles/genuine-surveillance-software-used-by-hackers/</a>）；<br>
+（8）发现恶意ip：124.222.15.51，（微步评论：利用NSecRTS进行远控，并远程窃取信息。每3s截图一次上传）；<br>
+-----------------------------------------------------------------<br>
+至今我也不知道这是从哪个原始程序释放出来的，也不是很清楚具体收集了哪些信息，师傅们感兴趣可以分析一下，大部分文件都放在样本附件里了（删除了一些被存储的主机信息和db文件）；<br>
+百度云链接：<a href="https://pan.baidu.com/s/1uScwavbbkjZdr2CSBxbxgQ?pwd=0411" target="_blank">https://pan.baidu.com/s/1uScwavbbkjZdr2CSBxbxgQ?pwd=0411</a> <br>
+upload.ee链接：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.upload.ee%2Ffiles%2F15107426%2FNSec__.rar.html" target="_blank">https://www.upload.ee/files/15107426/NSec__.rar.html</a><br>
+-----------------------------------------------------------------<br>
+如果也有类似的情况，可以排查以下目录：<div id="code0"><pre><code>C:\NSEC<br>
+C:\NSFiles<br>
+C:\NSST<br>
+C:\Program Files (x86)\Common Files\NSEC<br>
+C:\Program Files\Common Files\NSEC<br>
+C:\Program Files ( x86)\Cached Backup<br>
+C:\Program Files (x86)\Microsoft\NSEC<br>
+C:\Windows\System32\drivers\nFsFlt64.sys<br>
+C:\Windows\System32\drivers\nsprotocolfilter.sys</code></pre></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/08/88_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-888.html"><span>Anonymous</span></a><span class="posts">0篇文章</span><span class="posts">0篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">We are Anonymous!</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

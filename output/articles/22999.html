@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>discuz x2-3 后台拿shell简要分析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>discuz x2-3 后台拿shell简要分析</h1>
+
+<div class="meta">
+
+作者：fakes
+
+<br>
+
+发布时间：2013-05-29 13:04:48
+
+<br>
+
+浏览：5365
+
+&nbsp;&nbsp;
+
+评论：16
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">discuz x2-3 后台拿shell简要分析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-29 13:04:48</span>
+<span class="meta_comments"><a href="articles-22999.html#comments">16</a></span>
+                        <span class="meta_author"><a href="members-profile-6284.html" title="fakes" rel="author" class="article-meta-data"><i class="fa fa-user"></i>fakes</a></span>
+                        <span class="meta_eyes">5365</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+（discuz都x3了，你的BMW x3在哪） by fake<br>
+<br>
+首先原文地址 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.unhonker.com%2Fbug%2F1217.html" target="_blank">http://www.unhonker.com/bug/1217.html</a> <br>
+先跳过这第一步<br>
+"查看源代码打印帮助<br>
+Content-Disposition: form-data; name="settingnew[profilegroupnew][base][available]"<br>
+改为<br>
+Content-Disposition: form-data; name="settingnew[profilegroupnew][plugin][available]"<br>
+"<br>
+这个先不管<br>
+直接看/home.php?mod=spacecp&amp;id=../../robots.txt%00<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305291307092dad07b7255680.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305291307092dad07b7255680.jpeg" class="size-full visible animated" width="460px"></a></div> <br>
+访问的是home.php 参数mod=spacecp&amp;id=<br>
+看home.php源码<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13052913072675ad000fa8b02f.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13052913072675ad000fa8b02f.jpeg" class="size-full visible animated" width="460px"></a></div><br>
+直接调用libfile函数 进入\source\module\home\home_space.php<br>
+这里x2.5跟x3有点不一样 x2.5因为没有提交ac参数，默认为profile<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305291307303fea5827afc0a0.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305291307303fea5827afc0a0.jpeg" class="size-full visible animated" width="460px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305291307d987b746d3ab7871.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305291307d987b746d3ab7871.jpeg" class="size-full visible animated" width="444px"></a></div><br>
+require_once 进入 \source\include\spacecp\spacecp_profile.php<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/130529130787af3077f6603699.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/130529130787af3077f6603699.jpeg" class="size-full visible animated" width="460px"></a></div> <br>
+执行到include template ，看看template函数 在\source\function\function_core.php文件<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305291307d35f3041f06e68fd.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305291307d35f3041f06e68fd.jpeg" class="size-full visible animated" width="460px"></a></div><br>
+执行到checktplrefresh函数，在同一文件\source\function\function_core.php文件<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305291307c0dca59172a1a5ed.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305291307c0dca59172a1a5ed.jpeg" class="size-full visible animated" width="460px"></a></div><br>
+进入函数后执行到parse_template函数，继续看parse_template函数，在\source\class\class_template.php<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305291307143d81b41fa1ba49.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305291307143d81b41fa1ba49.jpeg" class="size-full visible animated" width="460px"></a></div><br>
+fopen打开模板，即\template\default\home\space_profile.htm<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13052913073b30e3580147b244.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13052913073b30e3580147b244.jpeg" class="size-full visible animated" width="460px"></a></div> <br>
+最终发现目标,至于模板执行的东西可以看参考这个网页<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.jb51.net%2Farticle%2F19712.htm" target="_blank">http://www.jb51.net/article/19712.htm</a><br>
+这里需要 $operation == 'plugin'<br>
+这就是第一步<br>
+Content-Disposition: form-data; name="settingnew[profilegroupnew][base][available]" <br>
+改为 <br>
+Content-Disposition: form-data; name="settingnew[profilegroupnew][plugin][available]"&nbsp;&nbsp;<br>
+的原因 <br>
+具体$operation哪里来的，可以看\source\include\spacecp\spacecp_profile.php<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305291307ed82b70773d1538c.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305291307ed82b70773d1538c.jpeg" class="size-full visible animated" width="460px"></a></div> <br>
+这个$profilegroup参数受后台控制来自\source\admincp\admincp_setting.php文件<br>
+$settingnew['profilegroupnew']<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13052913072ac68a59aca5d98b.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13052913072ac68a59aca5d98b.jpeg" class="size-full visible animated" width="460px"></a></div> <br>
+最终提交id包含执行。<br>
+至于为什么要截断，是因为多了个尾巴。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305291307295c6fb1ab406fbe.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305291307295c6fb1ab406fbe.jpeg" class="size-full visible animated" width="460px"></a></div> <br>
+Over!<br>
+有什么错误请联系<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ft.qq.com%2Ffake_wang" target="_blank">http://t.qq.com/fake_wang</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6284.html"><span>fakes</span></a><span class="posts">4篇文章</span><span class="posts">32篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

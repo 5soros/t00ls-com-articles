@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>科普第一篇：access注入中%00作为截断符的原理</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>科普第一篇：access注入中%00作为截断符的原理</h1>
+
+<div class="meta">
+
+作者：末日
+
+<br>
+
+发布时间：2013-06-23 13:22:14
+
+<br>
+
+浏览：5802
+
+&nbsp;&nbsp;
+
+评论：16
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">科普第一篇：access注入中%00作为截断符的原理</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-23 13:22:14</span>
+<span class="meta_comments"><a href="articles-23259.html#comments">16</a></span>
+                        <span class="meta_author"><a href="members-profile-3878.html" title="末日" rel="author" class="article-meta-data"><i class="fa fa-user"></i>末日</a></span>
+                        <span class="meta_eyes">5802</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">话说笔者已经有七八年的时间没有搞站了最近比较悠闲，跟朋友聊起来觉得有必要复习下，于是写了几篇科普的文章，欢迎大家拍砖。（由末日代发）-----powered by hi_heige<br>
+<br>
+<strong>第一篇：access注入中%00作为截断符的原理</strong><br>
+<br>
+%00其实有两种方式一种是二进制的0x00一个字节,还有一种是字符串"%00"三个字节.<br>
+在asp中<br>
+<strong>request("aaa")</strong><br>
+修改数据包:字串有0x00,直接丢弃包含0x00和后面的数据<br>
+url中有%00,直接转换成0x00,然后丢弃包含0x00和后面的数据<br>
+<br>
+<strong>request.querystring("aaa")</strong><br>
+修改数据包:字串有0x00,直接丢弃包含0x00和后面的数据<br>
+url中有%00,直接转换成0x00,然后丢弃包含0x00和后面的数据<br>
+<br>
+<strong>request.form("aaa")</strong><br>
+修改数据包:字串有0x00,直接丢弃包含0x00和后面的数据<br>
+表单中有%00,直接转换成0x00,然后丢弃包含0x00和后面的数据<br>
+<br>
+<strong>request.BinaryRead(Request.TotalBytes) </strong><br>
+0x00和%00都不处理,当成二进制数据,后继由用户处理<br>
+<br>
+<strong>request.servervariables("query_string")</strong><br>
+修改数据包:字串有0x00,直接丢弃包含0x00和后面的数据<br>
+url中有%00,当成字符串%00<br>
+<br>
+<strong>总结:</strong>除了binaryread方式,直接提交0x00都是不能成功的.<br>
+而querystring和form方式%00会被解码也不能利用.所以能利用的地<br>
+方在servervariables("query_string")<br>
+由于正常用户提交的数据可能有特殊符号比如空格,所以在url和form提交中浏览器会编码成%20<br>
+当然asp想到了这种方式,所以querystring中会自动解码并丢弃0x00<br>
+但是有些时候作者不想让程序自动解码,就会调用servervariables("query_string")<br>
+自已来处理代码,通常是通过自已写的urldecode函数(在asp中有server.urlencode但是没有decode).<br>
+自已处理那么很可能没丢弃0x00就有可能出错了.<br>
+比如提交的是<br>
+<a href="https://www.t00ls.com/" target="_blank">http://hi_heige.com/1.asp?aaa=aa'</a>,'fff')%00<br>
+代码<div id="code0"><pre><code>url=request.servervariables("query_string")<br>
+response.write url 返回aaa=aa%27,%27fff%27)%00<br>
+durl=urldecode(url)<br>
+response.write ("---------")<br>
+response.write len(durl) //返回长度15<br>
+a=durl+"bbu"<br>
+response.write len(a)&nbsp; &nbsp; //返回长度18</code></pre></div>说明durl中包含了0x00,那么如果下面的代码<div id="code1"><pre><code>set rs = server.createobject("adodb.recordset")<br>
+sqli = "insert into cookie (browser,time1) values('"&amp;durl&amp;"','abcdef')"<br>
+rs.open sqli,conn,1,3</code></pre></div>主要是sqli这个字串将变为<div id="code2"><pre><code>insert into cookie (browser,time1) values('aa','fff')0x00','abcdef')</code></pre></div>那么在查询的时候0x00就等于mssql中的--了.写入表中的abcdef就变成了fff<br>
+<br>
+<strong>%2500攻击方式:</strong><br>
+有些程序虽然调用了request("aaa")来取得值比如用户提交<br>
+<a href="https://www.t00ls.com/" target="_blank">http://hi_heige.com/1.asp?aaa=asdf%2500asdf</a><br>
+asp会转换为&nbsp;&nbsp;asdf%00asdf<br>
+注意这儿的%00还是字符串.但后台代码再次调用了urldecode函数,造成了二次解码漏洞<br>
+第二次&nbsp;&nbsp;asdf%00asdf<br>
+就会解码为asdf 0x00 asdf 9个字节<br>
+<br>
+然后和上面的攻击原理就一样了.<div id="code3"><pre><code>url=request("aaa")&nbsp; &nbsp; //aaa=asdf%2500asdf<br>
+response.write url&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//asdf%00asdf<br>
+response.write len(url)&nbsp; &nbsp;//长度11,上面的是字串<br>
+durl=urldecode(url)&nbsp; &nbsp;&nbsp; &nbsp; //二次解码!<br>
+response.write ("---------")<br>
+response.write (durl)&nbsp; &nbsp;&nbsp;&nbsp;//asdf<br>
+response.write len(durl)&nbsp;&nbsp;//长度9,因为有0x00所有上面只能显示4个字符</code></pre></div>同时二次解码还可以跳过过滤比如<div id="code4"><pre><code>cookie = request("c")<br>
+cookie=Replace(cookie,Chr("34"),"")<br>
+cookie=URLDecode(cookie)</code></pre></div>第二行会过滤双引号.但我们可以提交%2522<br>
+第一行执行后变成%22,跳过第二行的过滤<br>
+第三行执行后变成了0x22=34d</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/38/78_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-3878.html"><span>末日</span></a><span class="posts">55篇文章</span><span class="posts">1272篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>T00ls庆五一礼物之二：Gnuboard4 SQL Injection</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>T00ls庆五一礼物之二：Gnuboard4 SQL Injection</h1>
+
+<div class="meta">
+
+作者：Rices
+
+<br>
+
+发布时间：2013-05-01 02:18:10
+
+<br>
+
+浏览：12154
+
+&nbsp;&nbsp;
+
+评论：126
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">T00ls庆五一礼物之二：Gnuboard4 SQL Injection</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-01 02:18:10</span>
+<span class="meta_comments"><a href="articles-22624.html#comments">126</a></span>
+                        <span class="meta_author"><a href="members-profile-5336.html" title="Rices" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Rices</a></span>
+                        <span class="meta_eyes">12154</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font color="#006400">棒子程序, 棒子国90%的论坛都是用的这屌程序, 我是本着无聊的心情读的, 绝非搞啥韩国数据什么的 = =<br>
+因为某SB的一句此程序有GETSHELL, 害的我苦读, 是谁就不说了, 最终注射一堆堆, GETSHELL没读到, 擦</font><img src="images/smilies/default/bq58.gif" smilieid="428" border="0" alt=""><br>
+不废话,上代码:<div id="code0"><pre><code class="php"> &lt;? //&nbsp; &nbsp;\bbs\poll_update.php<br>
+include_once("./_common.php");<br>
+$po = sql_fetch(" select * from $g4[poll_table] where po_id = '$_POST[po_id]' "); //检查是否存在此投票<br>
+if (!$po[po_id]) <br>
+&nbsp; &nbsp; alert_close("po_id &amp;#44050;&amp;#51060; &amp;#51228;&amp;#45824;&amp;#47196; &amp;#45336;&amp;#50612;&amp;#50724;&amp;#51648; &amp;#50506;&amp;#50520;&amp;#49845;&amp;#45768;&amp;#45796;.");<br>
+<br>
+if ($member[mb_level] &lt; $po[po_level]) <br>
+&nbsp; &nbsp; alert_close("&amp;#44428;&amp;#54620; $po[po_level] &amp;#51060;&amp;#49345; &amp;#54924;&amp;#50896;&amp;#47564; &amp;#53804;&amp;#54364;&amp;#50640; &amp;#52280;&amp;#50668;&amp;#54616;&amp;#49892; &amp;#49688; &amp;#51080;&amp;#49845;&amp;#45768;&amp;#45796;.");<br>
+// &amp;#53216;&amp;#53412;&amp;#50640; &amp;#51200;&amp;#51109;&amp;#46108; &amp;#53804;&amp;#54364;&amp;#48264;&amp;#54840;&amp;#44032; &amp;#50630;&amp;#45796;&amp;#47732;<br>
+if (get_cookie("ck_po_id") != $po[po_id]) <br>
+{<br>
+&nbsp; &nbsp; // &amp;#53804;&amp;#54364;&amp;#54664;&amp;#45912; ip&amp;#46308; &amp;#51473;&amp;#50640;&amp;#49436; &amp;#52286;&amp;#50500;&amp;#48376;&amp;#45796;<br>
+&nbsp; &nbsp; $search_ip = false;<br>
+&nbsp; &nbsp; $ips = explode("\n", trim($po[po_ips]));<br>
+&nbsp; &nbsp; for ($i=0; $i&lt;count($ips); $i++) <br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ($_SERVER[REMOTE_ADDR] == trim($ips[$i]))&nbsp;&nbsp;//判断当前ip是否已经投过票<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$search_ip = true;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;break;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; // &amp;#53804;&amp;#54364;&amp;#54664;&amp;#45912; &amp;#54924;&amp;#50896;&amp;#50500;&amp;#51060;&amp;#46356;&amp;#46308; &amp;#51473;&amp;#50640;&amp;#49436; &amp;#52286;&amp;#50500;&amp;#48376;&amp;#45796;<br>
+&nbsp; &nbsp; $search_mb_id = false;//&amp;#&amp;53804<br>
+&nbsp; &nbsp; if ($is_member)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$ids = explode("\n", trim($po[mb_ids]));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for ($i=0; $i&lt;count($ids); $i++) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if ($member[mb_id] == trim($ids[$i]))&nbsp;&nbsp;//判断当前用户是否已经投过票<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $search_mb_id = true;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; break;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; // &amp;#50630;&amp;#45796;&amp;#47732; &amp;#49440;&amp;#53469;&amp;#54620; &amp;#53804;&amp;#54364;&amp;#54637;&amp;#47785;&amp;#51012; 1&amp;#51613;&amp;#44032; &amp;#49884;&amp;#53412;&amp;#44256; ip, id&amp;#47484; &amp;#51200;&amp;#51109;<br>
+&nbsp; &nbsp; if (!($search_ip || $search_mb_id))&nbsp;&nbsp;//如果都没有则注射? o(∩_∩)o~~<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$po_ips = $po[po_ips] . $_SERVER[REMOTE_ADDR] . "\n";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$mb_ids = $po[mb_ids];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ($member[mb_id])<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$mb_ids .= $member[mb_id] . "\n";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;sql_query(" update $g4[poll_table] set po_cnt{$gb_poll} = po_cnt{$gb_poll} + 1, po_ips = '$po_ips', mb_ids = '$mb_ids' where po_id = '$po_id' "); //大家都懂了, 你,懂了么????<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; if (!$search_mb_id)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;insert_point($member[mb_id], $po[po_point], $po[po_id] . ". " . cut_str($po[po_subject],20) . " &amp;#53804;&amp;#54364; &amp;#52280;&amp;#50668; ", "@poll", $po[po_id], "&amp;#53804;&amp;#54364;");<br>
+}<br>
+<br>
+set_cookie("ck_po_id", $po[po_id], 86400 * 15); // &amp;#53804;&amp;#54364; &amp;#53216;&amp;#53412; &amp;#48372;&amp;#47492;&amp;#44036; &amp;#51200;&amp;#51109;<br>
+<br>
+goto_url("./poll_result.php?po_id=$po_id&amp;skin_dir=$skin_dir");<br>
+?&gt;</code></pre></div><font color="#006400">白痴注入, 此程序从一开始就已经全局变量覆盖了, 所以注射还有几个, 就是没有搞到getshell, 留给大牛们读吧~</font><br>
+<font color="#006400"><br>
+</font><br>
+<font color="#006400">测试图:</font><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13050102169fa857976d9cf284.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13050102169fa857976d9cf284.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font color="#006400">exp用法看下说明文件, 有的站需要登录后才可以注射, 可在exp里设置用户名和密码..</font><br>
+<font color="#006400"><br>
+</font><br>
+<font color="#ff00ff"></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/53/36_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5336.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">Rices</span></a><span class="posts">154篇文章</span><span class="posts">2133篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

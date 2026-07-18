@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>ecology最新补丁讨论</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>ecology最新补丁讨论</h1>
+
+<div class="meta">
+
+作者：xldddd
+
+<br>
+
+发布时间：2024-07-30 16:49:10
+
+<br>
+
+浏览：1250
+
+&nbsp;&nbsp;
+
+评论：1
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">ecology最新补丁讨论</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2024-07-30 16:49:10</span>
+<span class="meta_comments"><a href="articles-72157.html#comments">1</a></span>
+                        <span class="meta_author"><a href="members-profile-16549.html" title="xldddd" rel="author" class="article-meta-data"><i class="fa fa-user"></i>xldddd</a></span>
+                        <span class="meta_eyes">1250</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2407/2407301636102ea41c85716643.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2407/2407301636102ea41c85716643.png" class="size-full visible animated" width="480px"></a></div><div id="code0"><pre><code class="java">&lt;%@ page language="java" contentType="text/html; charset=UTF-8" %&gt;<br>
+&lt;%@page import="com.weaver.formmodel.base.BaseAction"%&gt;<br>
+&lt;%@page import="java.lang.reflect.Constructor"%&gt;<br>
+&lt;%@page import="weaver.general.Util"%&gt;<br>
+&lt;%@page import="com.weaver.formmodel.exception.MobileModeException"%&gt;<br>
+&lt;%@page import="com.weaver.formmodel.mobile.utils.MobileCommonUtil"%&gt;<br>
+&lt;%@page import="com.weaver.formmodel.mobile.manager.MobileUserInit"%&gt;<br>
+&lt;%@page import="weaver.hrm.User"%&gt;<br>
+&lt;%@ page import="weaver.general.Base64" %&gt;<br>
+&lt;%<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //mobilemode/Action.jsp?invoker=com.weaver.formmodel.base.TestAction&amp;action=save<br>
+<br>
+String invoker = Util.null2String(request.getParameter("invoker")).trim();<br>
+if(invoker.equals("")){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return;<br>
+}<br>
+if(!invoker.startsWith("com.")){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; invoker = new String(Base64.decode(invoker.getBytes()));<br>
+}<br>
+try {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; User user = MobileUserInit.getUser(request, response);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(user == null){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; throw new MobileModeException("服务器端重置了登录信息，请重新登录");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Class clazz = Class.forName(invoker);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(BaseAction.class.isAssignableFrom(clazz)){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Constructor ctor = clazz.getConstructor(new Class[] {HttpServletRequest.class, HttpServletResponse.class});<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; BaseAction actionObj = (BaseAction) ctor.newInstance(new Object[] {request, response});<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; actionObj.execute_proxy();<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }else{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; throw new MobileModeException("Illegal Access");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+} catch (Exception ex) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; MobileCommonUtil.log(this.getClass(), ex);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; out.println(MobileCommonUtil.getExceptionMsgForClientDisplay(ex));<br>
+}<br>
+%&gt;</code></pre></div>补丁里检测时时先转小写再进行base64解码，base64转小写解码报错检测失效，但Action.jsp没有转小写，可以正常执行。<br>
+但没找到哪里能利用上，有没有大神分析一波<img src="images/smilies/default/bq8.gif" smilieid="452" border="0" alt=""><br>
+ecology补丁下载连接 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.weaver.com.cn%2Fcs%2Fpackage%2FEcology_security_20240725_v9.0_v10.66_03_deta.zip%3Fv%3D2024041508" target="_blank">https://www.weaver.com.cn/cs/package/Ecology_security_20240725_v9.0_v10.66_03_deta.zip?v=2024041508</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-16549.html"><span>xldddd</span></a><span class="posts">1篇文章</span><span class="posts">7篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

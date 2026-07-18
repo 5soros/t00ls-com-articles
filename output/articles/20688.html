@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>百度用户登陆流程详细分析、百度账号批量登陆程序</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>百度用户登陆流程详细分析、百度账号批量登陆程序</h1>
+
+<div class="meta">
+
+作者：核攻击
+
+<br>
+
+发布时间：2012-08-24 09:29:40
+
+<br>
+
+浏览：5576
+
+&nbsp;&nbsp;
+
+评论：14
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">百度用户登陆流程详细分析、百度账号批量登陆程序</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-08-24 09:29:40</span>
+<span class="meta_comments"><a href="articles-20688.html#comments">14</a></span>
+                        <span class="meta_author"><a href="members-profile-3712.html" title="核攻击" rel="author" class="article-meta-data"><i class="fa fa-user"></i>核攻击</a></span>
+                        <span class="meta_eyes">5576</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">前些天，因某些业务需要，需开发一个与百度相关的程序，其中一个子功能便是：百度账号批量登陆、并保持在线状态。 <br>
+<br>
+花了些时间研究了一番，当时写了点分析文档，现发出来，也许其他人可能会有需要吧…… <br>
+<br>
+登陆页面：<br>
+ <br>
+这个有很多个地址，各种百度页面都有，例如：百度首页、贴吧、知道、博客、文库等，但无一例外都是调用的：passport.baidu.com <br>
+<br>
+本文分析时，采用的地址为：<a href="https://www.baidu.com/cache/user/html/login-1.2.html" target="_blank">http://www.baidu.com/cache/user/html/login-1.2.html</a> <br>
+<br>
+地址对登陆流程无影响，提交的数据包格式都是完全一样的。 <br>
+<br>
+登录流程：<br>
+ <br>
+注意：以下操作必须使用百度的 cookie（可以通过访问百度域名旗下任何页面获得，例如百度首页），否则无法登陆及获取 token，例如：BAIDUID=0915774773D18CA1A50FB5012E9F9E5A:FG=1，关键值为：BAIDUID，是用户识别码。<br>
+ <br>
+0x01.检查是否需要验证码<br>
+ <br>
+在加载完登陆页面后，开始填写用户名（例子：<a href="/cdn-cgi/l/email-protection#b3c7d6c0c7f3d1d2dad7c69dd0dcde"><span class="__cf_email__" data-cfemail="5e2a3b2d2a1e3c3f373a2b703d3133">[email&nbsp;protected]</span></a>），当填完用户名后，切换输入框的时候，页面会提交一个GET请求：<div id="code0"><pre><code class="cpp">检查是否需要验证码：数据包 {<br>
+&nbsp; &nbsp; //https://passport.baidu.com/v2/api/?logincheck&amp;callback=bdPass.api.login._needCodestringCheckCallback&amp;tpl=mn&amp;charset=utf-8&amp;index=0&amp;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="64111701160a05090159100117102406050d00114a070b09">[email&nbsp;protected]</a>&amp;time=1345429566039<br>
+&nbsp; &nbsp; /*<br>
+&nbsp; &nbsp; [url]https://passport.baidu.com/v2/api/?logincheck[/url]<br>
+&nbsp; &nbsp; callback=bdPass.api.login._needCodestringCheckCallback<br>
+&nbsp; &nbsp; tpl=mn<br>
+&nbsp; &nbsp; charset=utf-8<br>
+&nbsp; &nbsp; index=0<br>
+&nbsp; &nbsp; <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="374244524559565a520a435244437755565e53421954585a">[email&nbsp;protected]</a><br>
+&nbsp; &nbsp; time=1345429566039<br>
+&nbsp; &nbsp; */<br>
+}</code></pre></div>数据包格式很简单，提交用户名到百度系统，判断该用户是否需要使用验证码，主要是通过判断登陆地点（异地登陆）等信息决定是否启用验证码，然后会分别返回一些 js 数据：<div id="code1"><pre><code class="cpp">//无需验证码<br>
+bdPass.api.login._needCodestringCheckCallback({"errno":0,"codestring":"","index":"0"})<br>
+<br>
+//需要验证码<br>
+bdPass.api.login._needCodestringCheckCallback({"errno":0,"codestring":"00134551910401544CDC299B469B5E46D32022AFD068465D3EA7BF0FCFBF84159218814618D466E1E06B531057E7F6249BD724257D2778654C70D4D943DD10CBB421A1E241A81A738E08AFBBAAA53D29894495B6C0079092D24BCFFF0F76DBE8E3F580551DABF998EA0F30387CD05E7109A82FBF82F363D3CD8702E84BC468B09BF44EEF99E61E235B30637E8A04CFAF5C4EB25458C63B878788DC85340637AC1AA9D25538A7A899","index":"0"})<br>
+<br>
+//根据 codestring 生成验证码<br>
+[url]https://passport.baidu.com/cgi-bin/genimage?00134551910401544CDC299B469B5E46D32022AFD068465D3EA7BF0FCFBF84159218814618D466E1E06B531057E7F6249BD724257D2778654C70D4D943DD10CBB421A1E241A81A738E08AFBBAAA53D29894495B6C0079092D24BCFFF0F76DBE8E3F580551DABF998EA0F30387CD05E7109A82FBF82F363D3CD8702E84BC468B09BF44EEF99E61E235B30637E8A04CFAF5C4EB25458C63B878788DC85340637AC1AA9D25538A7A899&amp;v=1345519099647[/url]</code></pre></div>由于我这里没有用到验证码（批量登陆的时候，可以绕过验证码的），所以没有详细跟进分析，感兴趣的同学可以分析一下返回数据包，这些数据包很简单的…… <br>
+<br>
+0x02.发送登录数据包<br>
+ <br>
+填写完账号、密码（及验证码）后，点击登录，则开始提交登录数据包：<div id="code2"><pre><code class="cpp">发送登录数据包 {<br>
+&nbsp; &nbsp; POST {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;/*<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;[url]https://passport.baidu.com/v2/api/?login[/url]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;*/<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; Data {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;/*<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&lt;script src="https://passport.baidu.com/js/pass_api_login.js?v=20120731" type="text/javascript" charset="UTF-8"&gt;&lt;/script&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;行：m(L,[{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;*/<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;!ppui_logintime=9379&amp;charset=utf-8&amp;codestring=&amp;token=e26c8539626cdfac6e4fcd4d5c8e0e83&amp;isPhone=false&amp;index=0&amp;u=&amp;safeflg=0&amp;staticpage=http%3A%2F%2Fwww.baidu.com%2Fcache%2Fuser%2Fhtml%2Fjump.html&amp;loginType=1&amp;tpl=mn&amp;callback=parent.bdPass.api.login._postCallback&amp;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="661315031408070b035b120315122604070f02134805090b">[email&nbsp;protected]</a>&amp;password=123456&amp;verifycode=&amp;mem_pass=on<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;/*<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ppui_logintime=9379 [用户在页面停留的毫秒数]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;charset=utf-8<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;codestring=<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;token=e26c8539626cdfac6e4fcd4d5c8e0e83 [token 获取方式见下]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;isPhone=false [是否手机号登陆模式]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;index=0<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;u=<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;safeflg=0<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;staticpage=http%3A%2F%2Fwww.baidu.com%2Fcache%2Fuser%2Fhtml%2Fjump.html<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;loginType=1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;tpl=mn<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;callback=parent.bdPass.api.login._postCallback<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="8ffafceafde1eee2eab2fbeafcfbcfedeee6ebfaa1ece0e2">[email&nbsp;protected]</a> [账号]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;password=123456 [密码]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;verifycode=<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;mem_pass=on [是否记住登录状态]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;*/<br>
+&nbsp; &nbsp; }<br>
+}</code></pre></div><div id="code3"><pre><code class="cpp">token 获取方式 {<br>
+&nbsp; &nbsp; /*<br>
+&nbsp; &nbsp; 使用百度 cookie（BAIDUID）访问如下地址，然后提取字符串（该值为固定值并唯一，和 BAIDUID 的值对应）。<br>
+&nbsp; &nbsp; 地址：&lt;script src="https://passport.baidu.com/v2/api/?getapi&amp;class=login&amp;tpl=mn&amp;tangram=true" type="text/javascript"&gt;&lt;/script&gt;<br>
+&nbsp; &nbsp; 行 5：bdPass.api.params.login_token='e26c8539626cdfac6e4fcd4d5c8e0e83';<br>
+&nbsp; &nbsp; */<br>
+}</code></pre></div>数据包中注释写得很详细，可以看看。 <br>
+<br>
+提交之后，如果账号、密码正确，百度系统会返回一个或多个 Set-Cookie 值（如下所示），及一段跳转代码，跳转到登陆之前的页面，否则会返回错误代码：error=***<div id="code4"><pre><code class="cpp">Set-Cookie:<br>
+<br>
+BDUSS=pRT29kMERuS28tdXB4YzZ5OC02cDE4R04za********************************************************************************************************************HIAAAAAmWdCAAAAAAAxMC40Mi4yMjMAM1AzADNQSV; expires=Sat, 07-Nov-2020 03:27:47 GMT; path=/; domain=baidu.com<br>
+<br>
+PTOKEN=1b97128dc7************9039b65b21; expires=Sat, 07-Nov-2020 03:27:47 GMT; path=/; domain=passport.baidu.com<br>
+<br>
+STOKEN=03b2d2205d************5ad6301745; expires=Sat, 07-Nov-2020 03:27:47 GMT; path=/; domain=passport.baidu.com<br>
+<br>
+PTOKEN=deleted; expires=Mon, 22-Aug-2011 03:27:46 GMT; path=/; domain=baidu.com<br>
+<br>
+SAVEUSERID=217cb64e2dff1587bc**********f38f557957452436; expires=Sat, 07-Nov-2020 03:27:47 GMT; path=/; domain=passport.baidu.com</code></pre></div>其中有用的关键 cookie 值只有一个： <br>
+<br>
+BDUSS=pRT29kMERuS28tdXB4YzZ5OC02cDE4R04za********************************************************************************************************************HIAAAAAmWdCAAAAAAAxMC40Mi4yMjMAM1AzADNQSV <br>
+<br>
+然后提取该值，并与之前的 BAIDUID 拼接成为一个完整的 Cookie： <br>
+<br>
+BAIDUID=0915774773D18CA1A50FB5012E9F9E5A:FG=1; BDUSS=pRT29kMERuS28tdXB4YzZ5OC02cDE4R04za********************************************************************************************************************HIAAAAAmWdCAAAAAAAxMC40Mi4yMjMAM1AzADNQSV <br>
+<br>
+然后使用这段 Cookie 访问百度旗下任何产品，此时便是登录状态了，与用户操作无异，然后你懂的…… <br>
+<br>
+原文地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Flcx.cc%2F%3Fi%3D2798" target="_blank">http://lcx.cc/?i=2798</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/37/12_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-3712.html"><span>核攻击</span></a><span class="posts">122篇文章</span><span class="posts">2366篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">Welcome To <a href="https://lcx.cc/" target="_blank">https://lcx.cc/</a></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

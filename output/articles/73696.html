@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Hakrawler：简单、快速的网络爬虫，旨在轻松、快速地发现网络应用程序中的端点和资产</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Hakrawler：简单、快速的网络爬虫，旨在轻松、快速地发现网络应用程序中的端点和资产</h1>
+
+<div class="meta">
+
+作者：whoami
+
+<br>
+
+发布时间：2025-06-09 10:44:57
+
+<br>
+
+浏览：1740
+
+&nbsp;&nbsp;
+
+评论：1
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Hakrawler：简单、快速的网络爬虫，旨在轻松、快速地发现网络应用程序中的端点和资产</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2025-06-09 10:44:57</span>
+<span class="meta_comments"><a href="articles-73696.html#comments">1</a></span>
+                        <span class="meta_author"><a href="members-profile-7855.html" title="whoami" rel="author" class="article-meta-data"><i class="fa fa-user"></i>whoami</a></span>
+                        <span class="meta_eyes">1740</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>Hakrawler</h1>
+<p>用于收集 URL 和 JavaScript 文件位置的快速 golang 网络爬虫。这基本上是令人敬畏的 Gocolly 库的简单实现。</p>
+<p>Github：<a href="https://github.com/hakluke/hakrawler" target="_blank">https://github.com/hakluke/hakrawler</a></p>
+<h2>示例用法</h2>
+<p>单个 URL：</p>
+<pre><code>echo https://google.com | hakrawler</code></pre>
+<p>多个 URL：</p>
+<pre><code>cat urls.txt | hakrawler</code></pre>
+<p>每行 stdin 的超时时间为 5 秒：</p>
+<pre><code>cat urls.txt | hakrawler -timeout 5</code></pre>
+<p>通过代理发送所有请求：</p>
+<pre><code>cat urls.txt | hakrawler -proxy http://localhost:8080</code></pre>
+<p>包括子域名：</p>
+<pre><code>echo https://google.com | hakrawler -subs</code></pre>
+<blockquote>
+<p>注意：一个常见问题是该工具不返回任何 URL。这通常发生在指定域名 ( <a href="https://www.t00ls.com/" target="_blank">https://example.com</a> ) 时，但它重定向到子域名 ( <a href="https://www.t00ls.com/" target="_blank">https://www.example.com</a> )。由于子域名不包含在范围之内，因此不会打印任何 URL。为了解决这个问题，请在重定向链中指定最终 URL，或使用 <code>-subs</code> 包含子域名的选项。</p>
+</blockquote>
+<h2>示例工具链</h2>
+<p>获取 google 的所有子域名，找到响应 http(s) 的子域名，并全部抓取它们。</p>
+<pre><code>echo google.com | haktrails subdomains | httpx | hakrawler</code></pre>
+<h2>安装</h2>
+<h3>正常安装</h3>
+<p>首先，需要安装Go：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fgolang.org%2Fdoc%2Finstall" target="_blank"></a></p>
+<p>然后运行此命令下载+编译hakrawler：</p>
+<pre><code>go install github.com/hakluke/hakrawler@latest</code></pre>
+<p>现在可以运行 <code>~/go/bin/hakrawler</code>。如果只想运行 <code>hakrawler</code> 而不需要完整路径，需要执行 <code>export PATH=“~/go/bin/:$PATH”</code>。如果想让这一行持续存在，也可以在<code>~/.bashrc</code> 文件中添加这一行。</p>
+<h3>Docker 安装（来自 dockerhub）</h3>
+<pre><code>echo https://www.google.com | docker run --rm -i hakluke/hakrawler:v2 -subs</code></pre>
+<h3>本地 Docker 安装</h3>
+<p>使用上面的 dockerhub 方法要容易得多，但如果更喜欢在本地运行它：</p>
+<pre><code>git clone https://github.com/hakluke/hakrawler
+cd hakrawler
+sudo docker build -t hakluke/hakrawler .
+sudo docker run --rm -i hakluke/hakrawler --help</code></pre>
+<h3>Kali Linux：使用 apt</h3>
+<p>注意：这将安装 hakrawler 的旧版本，不包含所有功能，并且可能存在 bug。</p>
+<pre><code>sudo apt install hakrawler</code></pre>
+<p>然后，运行 hakrawler：</p>
+<pre><code>echo https://www.google.com | docker run --rm -i hakluke/hakrawler -subs</code></pre>
+<h2>命令行选项</h2>
+<pre><code>Usage of hakrawler:
+  -d int
+        Depth to crawl. (default 2)
+  -dr
+        Disable following HTTP redirects.
+  -h string
+        Custom headers separated by two semi-colons. E.g. -h "Cookie: foo=bar;;Referer: http://example.com/"
+  -i    Only crawl inside path
+  -insecure
+        Disable TLS verification.
+  -json
+        Output as JSON.
+  -proxy string
+        Proxy URL. E.g. -proxy http://127.0.0.1:8080
+  -s    Show the source of URL based on where it was found. E.g. href, form, script, etc.
+  -size int
+        Page size limit, in KB. (default -1)
+  -subs
+        Include subdomains for crawling.
+  -t int
+        Number of threads to utilise. (default 8)
+  -timeout int
+        Maximum time to crawl each URL from stdin, in seconds. (default -1)
+  -u    Show only unique urls.
+  -w    Show at which link the URL is found.</code></pre></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="OSINT-articles.html">开源工具</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/78/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7855.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">whoami</span></a><span class="posts">119篇文章</span><span class="posts">187篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">勤快的搬运工。</span></span></p>
+        <ul class="social_icons">
+            <a href="whoaminicaibudao" target="_blank"></a><li><a href="whoaminicaibudao" target="_blank"><img src="/images/share/ico_sina.gif" alt="whoaminicaibudao" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次从逻辑漏洞到内网一日游</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次从逻辑漏洞到内网一日游</h1>
+
+<div class="meta">
+
+作者：the3ight
+
+<br>
+
+发布时间：2020-02-23 14:04:26
+
+<br>
+
+浏览：7394
+
+&nbsp;&nbsp;
+
+评论：64
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次从逻辑漏洞到内网一日游</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-02-23 14:04:26</span>
+<span class="meta_comments"><a href="articles-55081.html#comments">64</a></span>
+                        <span class="meta_author"><a href="members-profile-13443.html" title="the3ight" rel="author" class="article-meta-data"><i class="fa fa-user"></i>the3ight</a></span>
+                        <span class="meta_eyes">7394</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">之前无意间发现的一个漏洞<br>
+<br>
+今日份主角大概长这样，一通弱口令之后无果，点登陆之后看到有找回密码<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2002/200223134712148b51202605cd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2002/200223134712148b51202605cd.png" class="size-full visible animated" width="480px"></a></div><br>
+本来想先试试admin看他回显如何，然后就<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2002/2002231350c116275217646504.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2002/2002231350c116275217646504.png" class="size-full visible animated" width="480px"></a></div><br>
+What？啥玩意？我验证问题都还没打呢，就直接重置了？并且右上角已经是"管理员"了？<br>
+前台登上，那来找找后台，发现后台也成功登陆<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2002/2002231350a9d73f0d33b719cc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2002/2002231350a9d73f0d33b719cc.png" class="size-full visible animated" width="480px"></a></div><br>
+在后台翻了良久找到一处任意文件上传，可算是Getshell了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2002/200223135250492db6a1a2bab2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2002/200223135250492db6a1a2bab2.png" class="size-full visible animated" width="480px"></a></div><br>
+Shell了之后来提权，cmd正常执行，不过权限较低，aspx先试试Mssql，找到数据库连接串<div id="code0"><pre><code class="csharp">User ID=SPM;Password=*****"</code></pre></div>这里提一下，因为之前拿的这个很多系统spm用户与sa密码相同，然后这次。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2002/20022313542767d330254b7fb3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2002/20022313542767d330254b7fb3.png" class="size-full visible animated" width="480px"></a></div><br>
+可以，我不信提不下你，又是一通操作。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2002/2002231356a13762d65c64229f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2002/2002231356a13762d65c64229f.png" class="size-full visible animated" width="480px"></a></div><br>
+拿下之后利用LCX进行转发进而登录服务器<br>
+顺便查看内网存活主机<div id="code1"><pre><code class="csharp">for /l&nbsp;&nbsp;%i&nbsp;&nbsp;in (1,1,255) do @&nbsp;&nbsp;ping&nbsp;&nbsp;192.168.0.%i&nbsp;&nbsp;-w&nbsp;&nbsp;1&nbsp;&nbsp;-n&nbsp;&nbsp;1 |&nbsp;&nbsp;find&nbsp;&nbsp;/i&nbsp;&nbsp;"ttl="</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2002/200223140204fc759cceb58a0e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2002/200223140204fc759cceb58a0e.png" class="size-full visible animated" width="480px"></a></div><br>
+本身自己搞的对内网兴趣不大，想着读读密码批量爆破试试得了，结果管理员上次登录已经是2016年了我丢<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2002/2002231403bfb5dd501d3da25d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2002/2002231403bfb5dd501d3da25d.png" class="size-full visible animated" width="480px"></a></div><br>
+后来Mssql批量扫了一下，出来两台拿下一台，好像还是管理工资的<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2002/200223140364ca4c043089b2e9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2002/200223140364ca4c043089b2e9.png" class="size-full visible animated" width="480px"></a></div><br>
+到这之后就没再往下去了。<br>
+<br>
+自评TCV 1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/34/43_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13443.html"><span>the3ight</span></a><span class="posts">6篇文章</span><span class="posts">80篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

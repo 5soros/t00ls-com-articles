@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>将ASPX文件编译成一个独立的dll文件，加强隐蔽性。</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>将ASPX文件编译成一个独立的dll文件，加强隐蔽性。</h1>
+
+<div class="meta">
+
+作者：intosec
+
+<br>
+
+发布时间：2014-03-21 15:05:29
+
+<br>
+
+浏览：7000
+
+&nbsp;&nbsp;
+
+评论：30
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">将ASPX文件编译成一个独立的dll文件，加强隐蔽性。</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-03-21 15:05:29</span>
+<span class="meta_comments"><a href="articles-26119.html#comments">30</a></span>
+                        <span class="meta_author"><a href="members-profile-5892.html" title="intosec" rel="author" class="article-meta-data"><i class="fa fa-user"></i>intosec</a></span>
+                        <span class="meta_eyes">7000</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">aspx的webshell作为一个文本文件，很容易被识别和查杀，如果将其编译成dll文件，放到网站bin目录下，隐蔽性就要高很多。使用ASP.NET的预编译指令，可以简单的实现这个目的。详细的说明可以参考：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fmsdn.microsoft.com%2Fzh-cn%2Flibrary%2Fms228015" target="_blank">http://msdn.microsoft.com/zh-cn/library/ms228015</a>(v=vs.80).aspx<br>
+下面是编译方法：<br>
+1）先新建一个old目录，目录下只放一个aspx的webshell。可以用iis测试一下页面能不能正常访问。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1403/14032115059b499e6e610da829.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1403/14032115059b499e6e610da829.jpg" class="size-full visible animated" width="480px"></a></div><br>
+2）确认能正常访问后清空c:\inetpub\wwwroot目录（可以先找个空目录运行，完了把所有文件复制过去即可），执行如下命令：<div id="code0"><pre><code>C:\Windows\Microsoft.NET\Framework\v2.0.50727\aspnet_compiler.exe -p D:\old -v / c:\inetpub\wwwroot</code></pre></div>-p参数是网站源文件，如果只打算编译一个webshell的话，就新建个空文件夹，里面放一个aspx文件；<br>
+-v参数是网站虚拟路径，“/”就是根目录，一般就使用根目录。<br>
+后面的c:\inetpub\wwwroot是目标路径，编译好的文件都在里面。<br>
+系统内如果安装了多个版本的.NET Framwork就会有相应的编译环境，也就是在C:\Windows\Microsoft.NET\Framework\下会有多个版本的文件夹，根据需要选择合适的即可。一般来说，2.0比较合适。<br>
+预编译时可能会产生一些warning，只要你的webshell代码是正确的就可以忽略。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1403/14032115054cca2f2194a626d8.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1403/14032115054cca2f2194a626d8.jpg" class="size-full visible animated" width="480px"></a></div><br>
+3）这时在c:\inetpub\wwwroot目录下会生成以下文件：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1403/14032115051224a4d09265e797.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1403/14032115051224a4d09265e797.jpg" class="size-full visible animated" width="331px"></a></div><br>
+Header_01.aspx里是一句中文，其实该文件只是个引导符号，里面内容可以是任意的，可以放点有迷惑性的文本，但是文件名必须是Header_01.aspx。<br>
+bin里面的两个文件就是编译好的webshell了。<br>
+另外PrecompiledApp.Config文件不是必须的，可以直接删掉。<br>
+4）将bin目录和Header_01.aspx复制到网站根目录下，访问一下该页面。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1403/1403211505ab4d2e12cedd52df.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1403/1403211505ab4d2e12cedd52df.jpg" class="size-full visible animated" width="415px"></a></div><br>
+<br>
+注意：实际测试时发现，只有放到根目录才能成功。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/58/92_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5892.html"><span>intosec</span></a><span class="posts">27篇文章</span><span class="posts">419篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

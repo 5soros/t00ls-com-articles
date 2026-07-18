@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【原创】【HW资产发现工具】KScan</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【原创】【HW资产发现工具】KScan</h1>
+
+<div class="meta">
+
+作者：lcvv_
+
+<br>
+
+发布时间：2020-08-27 11:24:07
+
+<br>
+
+浏览：21055
+
+&nbsp;&nbsp;
+
+评论：52
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【原创】【HW资产发现工具】KScan</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-08-27 11:24:07</span>
+<span class="meta_comments"><a href="articles-57634.html#comments">52</a></span>
+                        <span class="meta_author"><a href="members-profile-7362.html" title="lcvv_" rel="author" class="article-meta-data"><i class="fa fa-user"></i>lcvv_</a></span>
+                        <span class="meta_eyes">21055</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<strong><font color="White"><font size="7">发现大家对高级会员充满怨念，这样吧，如果购买的人超过50个我就提供一个小技巧，可以勉强达到高级会员的效果</font></font></strong><br>
+<br>
+<br>
+最近参与了几次护网<br>
+<br>
+原来护网好歹还会给个目标地址<br>
+<br>
+现在护网只给你一个单位名称，上来就是百把个单位名称，资产收集的头痛<br>
+<br>
+所以起了写这个工具的念头，主要使用场景是针对IP地址进行WEB资产发现，然后在不发送更多数据包的情况下提取有用的信息，至于IP地址从哪来<strike>我是fofa高级会员</strike><br>
+<br>
+轮子也不全是自己造的，很大程度上参考了<br>
+<br>
+Ra1ndr0op 写的 <a href="https://github.com/dr0op/bufferfly" target="_blank">https://github.com/dr0op/bufferfly</a><br>
+<br>
+我这只做使用一部分使用体验的改良，以及新增了一些端口信息，还有部分代码的优化<strike>也有可能优化出BUG</strike>毕竟自己本身代码也写的烂<br>
+<br>
+自己使用了一下，挺顺手的，有啥意见也可以提，我后续加进去。<br>
+<br>
+这里也写几个自己用过的使用场景<br>
+<br>
+比如前几天很火的宝塔<br>
+可以使用<br>
+kscan -t target.txt --path /pma -p 888 --threads 50 --http-code 200<br>
+正常获取标题<br>
+kscan -t target.txt --threads 1024<br>
+kscan -t 192.168.0.1/24 --threads 1024<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271120d6121bf6f4b734cb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271120d6121bf6f4b734cb.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271120a73678bbbf60cc34.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271120a73678bbbf60cc34.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+土豪版：<br>
+<div id="code0"><pre><code class="py"># _*_ coding:utf-8 _*-<br>
+<br>
+import requests<br>
+import re<br>
+import sys<br>
+import threading<br>
+from queue import Queue<br>
+import argparse<br>
+<br>
+from IPy import IP<br>
+from lxml import etree<br>
+import random<br>
+import socket<br>
+from urllib.parse import urlparse<br>
+<br>
+<br>
+class kscan(object):<br>
+<br>
+&nbsp; &nbsp; def __init__(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._threads = None<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._path = None<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._port = None<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._output = None<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._target = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._http_code = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._urlTarget = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._targetType = None<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._proxy = None<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._domainQueue = Queue(10000)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._urlQueue = Queue(10000 * 65535)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._repeat = {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'line_all': 0,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'line_rep': 0,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'line_unrep': 0,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'ip_all': 0,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'domin_all': 0,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'domin_rep': 0,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'domin_unrep': 0<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp; &nbsp; def run(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._makeUrlQueue()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Thread = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for j in range(self._threads):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Thread.append(self._urlThread(self))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for k in Thread:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;k.start()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for m in Thread:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;m.join()<br>
+<br>
+&nbsp; &nbsp; @property<br>
+&nbsp; &nbsp; def target_type(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return self._targetType<br>
+<br>
+&nbsp; &nbsp; @target_type.setter<br>
+&nbsp; &nbsp; def target_type(self, value):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._targetType = value<br>
+<br>
+&nbsp; &nbsp; @property<br>
+&nbsp; &nbsp; def top(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return self._top<br>
+<br>
+&nbsp; &nbsp; @top.setter<br>
+&nbsp; &nbsp; def top(self, value):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._top = value<br>
+<br>
+&nbsp; &nbsp; @property<br>
+&nbsp; &nbsp; def proxy(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return self._proxy<br>
+<br>
+&nbsp; &nbsp; @proxy.setter<br>
+&nbsp; &nbsp; def proxy(self, value):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;proxy = urlparse(value)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if proxy.scheme not in ['http', 'https']:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;res = {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'http': proxy.scheme + '://' +proxy.netloc,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'https': proxy.scheme + '://' +proxy.netloc<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._proxy = res<br>
+<br>
+&nbsp; &nbsp; @property<br>
+&nbsp; &nbsp; def output(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return self._output<br>
+<br>
+&nbsp; &nbsp; @output.setter<br>
+&nbsp; &nbsp; def output(self, value):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if not value:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._output = open(value, 'w+')<br>
+<br>
+&nbsp; &nbsp; @property<br>
+&nbsp; &nbsp; def port(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return self._port<br>
+<br>
+&nbsp; &nbsp; @port.setter<br>
+&nbsp; &nbsp; def port(self, string=None):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;res = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if string:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;port_arr = string.split(',')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;for port in port_arr:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if '-' in port:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;port = port.split('-')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;res = res + list(range(int(port[0]), int(port[1])))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;res.append(int(port))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;res = self._Port[:100]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if self._top:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;res = self._Port[:self._top]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._port = res<br>
+<br>
+&nbsp; &nbsp; @property<br>
+&nbsp; &nbsp; def threads(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return self._threads<br>
+<br>
+&nbsp; &nbsp; @threads.setter<br>
+&nbsp; &nbsp; def threads(self, value=5):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._threads = value<br>
+<br>
+&nbsp; &nbsp; @property<br>
+&nbsp; &nbsp; def http_code(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return self._http_code<br>
+<br>
+&nbsp; &nbsp; @http_code.setter<br>
+&nbsp; &nbsp; def http_code(self, string=None):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;res = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if string:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;http_code_arr = string.split(',')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;for i in http_code_arr:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; res.append(int(i))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;res += [200, 301, 302, 403, 404]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._http_code = res<br>
+<br>
+&nbsp; &nbsp; @property<br>
+&nbsp; &nbsp; def path(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return self._path<br>
+<br>
+&nbsp; &nbsp; @path.setter<br>
+&nbsp; &nbsp; def path(self, string=None):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;res = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if string:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;path_arr = string.split(',')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;for Path in path_arr:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if Path[0] != '/':<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Path = '/' + Path<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; res.append(Path)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;res.append('/')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._path = res<br>
+<br>
+&nbsp; &nbsp; @property<br>
+&nbsp; &nbsp; def target(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return self._target<br>
+<br>
+&nbsp; &nbsp; @target.setter<br>
+&nbsp; &nbsp; def target(self, string):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;res = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if self._targetType == 'file':<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;array = open(string, 'r')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;elif self._targetType == 'target':<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;t = self._toHost(string)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if '/' in t:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; t = t.split('/')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; t = IP(t[0]).make_net(int(t[1]))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; array = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; for i in list(t):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;array.append(i.strNormal())<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; array = list()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; array.append(string)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;array = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for line in array:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;self._repeat['line_all'] += 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;line = self._toHost(line)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if line in res:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; self._repeat['line_rep'] += 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; continue<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;self._repeat['line_unrep'] += 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if re.match('.*[a-z]', line):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; self._repeat['domin_all'] += 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; sys.stdout.write("\r[*]正在导入域名队列 {} ...".format(line))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; for path in self._path:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._urlQueue.put('http://{}{}'.format(line,path))&nbsp; &nbsp; #将域名加入URL请求队列，但不会针对域名扫描端口<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; self._domainQueue.put(line)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; self._repeat['ip_all'] += 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; res.append(line)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._target += res<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._runIPThread()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print('\r共读取文件{}行，其中IP地址{}个，域名{}个，重复行{}行，'<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'经过域名解析指向同一IP地址的域名{}个，最终可扫描IP{}个'.format(self._repeat.get('line_all'),<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; self._repeat.get('ip_all'), self._repeat.get('domin_all'),<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; self._repeat.get('line_rep'), self._repeat.get('domin_rep'),<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; len(self._target)+self._repeat.get('domin_all')))<br>
+<br>
+&nbsp; &nbsp; # 域名转IP多线程<br>
+&nbsp; &nbsp; class _IPThread(threading.Thread):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;def __init__(self, this):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;threading.Thread.__init__(self)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;self.this = this<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;def run(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;while not self.this._domainQueue.empty():<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; domain = self.this._domainQueue.get()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; sys.stdout.write("\r[*]正在解析域名 {} ...".format(domain))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ip = self.this._toIP(domain)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; except:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;continue<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if ip in self.this._target:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self.this._repeat['domin_rep'] += 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;continue<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; self.this._repeat['domin_unrep'] += 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; self.this._target.append(ip)<br>
+<br>
+&nbsp; &nbsp; # url请求多线程<br>
+&nbsp; &nbsp; class _urlThread(threading.Thread):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;def __init__(self, this):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;threading.Thread.__init__(self)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;self.this = this<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;self.size = this._urlQueue.qsize()<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;def run(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;while not self.this._urlQueue.empty():<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; status = '{}/{}'.format(self.size - self.this._urlQueue.unfinished_tasks, self.size)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; url = self.this._urlQueue.get()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if self.this._urlQueue.unfinished_tasks % 20:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;sys.stdout.write("\r[*][{}]Recording to access {} ...".format(status, url))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;sys.stdout.flush()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; result = self.this.getBanner(url)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if result:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;sys.stdout.write("\r" + " " * 100)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print('\r[+]{}\t{}\t{}\t{}\t{}'.format(*result))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self.this._addOutPut('{}\t{}\t{}\t{}\t{}'.format(*result))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;sys.stdout.write("\r[*][{}]Recording to access {} ...".format(status, url))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;sys.stdout.flush()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; self.this._urlQueue.task_done()<br>
+<br>
+&nbsp; &nbsp; # 写入文件<br>
+&nbsp; &nbsp; def _addOutPut(self, value):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if not self._output:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._output.writelines(value + '\n')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._output.flush()<br>
+<br>
+&nbsp; &nbsp; # 生成URL队列<br>
+&nbsp; &nbsp; def _makeUrlQueue(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;target = self._target<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for i in target:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;sys.stdout.write("\r[*]正在生成URL队列：{}..".format(i))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;for p in self._port:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; for j in self._path:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;url = 'http://{}:{}{}'.format(i, p, j)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;self._urlQueue.put(url)<br>
+<br>
+&nbsp; &nbsp; def _runIPThread(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Thread = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for j in range(10):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Thread.append(self._IPThread(self))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for k in Thread:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;k.start()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for m in Thread:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;m.join()<br>
+<br>
+&nbsp; &nbsp; # UA生成器<br>
+&nbsp; &nbsp; def getUserAgent(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return random.choice(self._user_agents)<br>
+<br>
+&nbsp; &nbsp; # 数据获取函数<br>
+&nbsp; &nbsp; def getBanner(self, url):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;headers = {'User-Agent': self.getUserAgent(), 'Cookie': 'rememberMe=b69375edcb2b3c5084c02bd9690b6625'}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if self._proxy:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; res = requests.get(url, headers=headers, timeout=2,proxies = self._proxy)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; res = requests.get(url, headers=headers, timeout=2)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if res.status_code not in self._http_code:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;text = res.text<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;text = text.encode(res.encoding or 'utf-8').decode('gbk')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;text = text.encode(res.encoding or 'utf-8').decode('utf-8')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;title = self.getTitle(text)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;server = self.getServer(res)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ctext = self.getContext(text)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;result = []<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;result.append(url)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;result.append(res.status_code)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;result.append(title)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;result.append(server)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;result.append(ctext.replace('\t', '').replace('\r', ''))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return result<br>
+<br>
+&nbsp; &nbsp; def getTitle(self, text):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;html = etree.HTML(text)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return 'Null'<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if html is None:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return 'Null'<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;title = html.findtext('.//title') or 'Null'<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return title.replace(" ", "").replace("\n", "").replace("\r", "")<br>
+<br>
+&nbsp; &nbsp; def getContext(self, text):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;html = etree.HTML(text)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return 'Null'<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if html is None:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return 'None'<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for bad in html.xpath(".//script"):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;bad.getparent().remove(bad)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for bad in html.xpath(".//style"):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;bad.getparent().remove(bad)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;content = html.xpath('string(.)').replace(" ", "").replace("\n", "").replace("\r", "")<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return content.strip()[:25] or 'None'<br>
+<br>
+&nbsp; &nbsp; def getServer(self, resp):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;short_server = 'Unkonw'<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;for k in resp.headers.keys():<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if k.upper() == 'SERVER':<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;short_server = resp.headers[k].upper()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if k.upper() == 'SET-COOKIE':<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;header_cookie = resp.headers[k]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if 'rememberMe=deleteMe' in header_cookie:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;short_server += ',shiro'<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return short_server<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return "Unkonw"<br>
+<br>
+&nbsp; &nbsp; # 转主机名<br>
+&nbsp; &nbsp; def _toHost(self, line):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;line = line.strip()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ("http://" in line) or ("https://" in line):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;host = urlparse(line)[1]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;host = line<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return host<br>
+<br>
+&nbsp; &nbsp; # 转IP<br>
+&nbsp; &nbsp; def _toIP(self, host):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;ip = socket.getaddrinfo(host, None)[0][4][0]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return ip<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except Exception as e:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;pass<br>
+<br>
+&nbsp; &nbsp; _Port = [8080, 80, 81, 8081, 7001, 8000, 8088, 8888, 9090, 8090, 88, 8001, 82, 9080, 8082, 8089, 9000, 8443,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9999, 8002, 89, 8083, 8200, 8008, 90, 8086, 801, 8011, 8085, 9001, 9200, 8100, 8012, 85, 8084, 8070,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7002, 8091, 8003, 99, 7777, 8010, 443, 8028, 8087, 83, 7003, 10000, 808, 38888, 8181, 800, 18080,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8099, 8899, 86, 8360, 8300, 8800, 8180, 3505, 7000, 9002, 8053, 1000, 7080, 8989, 28017, 9060, 888,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 3000, 8006, 41516, 880, 8484, 6677, 8016, 84, 7200, 9085, 5555, 8280, 7005, 1980, 8161, 9091, 7890,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8060, 6080, 8880, 8020, 7070, 889, 8881, 9081, 8009, 7007, 8004, 38501, 1010, 93, 6666, 7010, 100,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9003, 6789, 7060, 8018, 8022, 4848, 3050, 8787, 2000, 9010, 10001, 8013, 6888, 8040, 10021, 1080,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2011, 6006, 4000, 5000, 8055, 4430, 1723, 6060, 7788, 8066, 9898, 6001, 8801, 10040, 7006, 9998,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 803, 6688, 10080, 7008, 8050, 7011, 7009, 40310, 18090, 802, 10003, 8014, 2080, 7288, 8044, 9992,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8005, 8889, 5644, 8886, 9500, 58031, 50000, 9020, 8015, 50060, 8887, 8021, 8700, 91, 9900, 9191,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 3312, 8186, 8735, 8380, 1234, 38080, 9088, 9988, 2110, 8007, 21245, 3333, 2046, 9061, 8686, 2375,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9011, 8061, 8093, 9876, 8030, 8282, 60465, 2222, 98, 9009, 1100, 18081, 70, 8383, 5155, 92, 8188,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2517, 50070, 8062, 11324, 2008, 9231, 999, 28214, 5001, 16080, 8092, 8987, 8038, 809, 2010, 8983,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7700, 3535, 7921, 9093, 11080, 6778, 805, 9083, 8073, 10002, 114, 2012, 701, 8810, 8400, 9099, 8098,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9007, 8808, 20000, 8065, 8822, 15000, 9100, 9901, 11158, 1107, 28099, 12345, 2006, 9527, 51106, 688,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 25006, 8045, 9006, 8023, 8029, 9997, 9043, 7048, 8580, 8585, 2001, 8035, 10088, 20022, 4001, 9005,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2013, 20808, 8095, 106, 3580, 7742, 8119, 7071, 6868, 32766, 50075, 7272, 3380, 3220, 7801, 5256,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 5255, 10086, 1300, 5200, 8096, 6198, 1158, 6889, 3503, 6088, 9991, 9008, 806, 7004, 5050, 8183,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8688, 1001, 58080, 1182, 9025, 8112, 7776, 7321, 235, 8077, 8500, 11347, 7081, 8877, 8480, 9182,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 58000, 8026, 11001, 10089, 5888, 8196, 8078, 9995, 2014, 5656, 8019, 5003, 8481, 6002, 9889, 9015,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8866, 8182, 8057, 8399, 10010, 8308, 511, 12881, 4016, 8042, 1039, 28080, 5678, 7500, 8051, 18801,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 15018, 15888, 38443, 8123, 9004, 8144, 94, 9070, 1800, 9112, 8990, 3456, 2051, 9098, 444, 9131, 97,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7100, 7711, 7180, 11000, 8037, 6988, 122, 8885, 14007, 8184, 7012, 8079, 9888, 9301, 59999, 49705,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1979, 8900, 5080, 5013, 1550, 8844, 4850, 206, 5156, 8813, 3030, 1790, 8802, 9012, 5544, 3721, 8980,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 10009, 8043, 8390, 7943, 8381, 8056, 7111, 1500, 7088, 5881, 9437, 5655, 8102, 6000, 65486, 4443,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 3690, 2181, 10025, 8024, 8333, 8666, 103, 8, 9666, 8999, 9111, 8071, 9092, 522, 11381, 20806, 8041,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1085, 8864, 7900, 1700, 8036, 8032, 8033, 8111, 60022, 955, 3080, 8788, 27017, 7443, 8192, 6969,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9909, 5002, 9990, 188, 8910, 9022, 50030, 10004, 866, 8582, 4300, 9101, 6879, 8891, 4567, 4440,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 10051, 10068, 50080, 8341, 30001, 6890, 8168, 8955, 16788, 8190, 18060, 6379, 7041, 42424, 8848,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 15693, 2521, 19010, 18103, 6010, 8898, 9910, 9190, 9082, 8260, 8445, 1680, 8890, 8649, 30082, 3013,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 30000, 2480, 7202, 9704, 5233, 8991, 11366, 7888, 8780, 7129, 6600, 9443, 47088, 7791, 18888, 50045,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 15672, 9089, 2585, 60, 9494, 31945, 2060, 8610, 8860, 58060, 6118, 2348, 8097, 38000, 18880, 13382,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 6611, 8064, 7101, 5081, 7380, 7942, 10016, 8027, 2093, 403, 9014, 8133, 6886, 95, 8058, 9201, 6443,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 5966, 27000, 7017, 6680, 8401, 9036, 8988, 8806, 6180, 421, 423, 57880, 7778, 18881, 812, 3306,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 15004, 9110, 8213, 8868, 9300, 87, 1213, 8193, 8956, 1108, 778, 65000, 7020, 1122, 9031, 17000,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8039, 8600, 50090, 1863, 8191, 65, 6587, 8136, 9507, 132, 200, 2070, 308, 5811, 3465, 8680, 7999,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7084, 18082, 3938, 18001, 8069, 5902, 9595, 442, 4433, 7171, 9084, 7567, 811, 1128, 6003, 2125,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 6090, 10007, 7022, 1949, 6565, 65001, 1301, 19244, 10087, 8025, 5098, 21080, 1200, 15801, 1005,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 22343, 7086, 8601, 6259, 7102, 10333, 211, 10082, 18085, 180, 40000, 7021, 7702, 66, 38086, 666,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 6603, 1212, 65493, 96, 9053, 7031, 23454, 30088, 6226, 8660, 6170, 8972, 9981, 48080, 9086, 10118,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 40069, 28780, 20153, 20021, 20151, 58898, 10066, 1818, 9914, 55351, 8343, 18000, 6546, 3880, 8902,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 22222, 19045, 5561, 7979, 5203, 8879, 50240, 49960, 2007, 1722, 25, 8913, 8912, 9504, 8103, 8567,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1666, 8720, 8197, 3012, 8220, 9039, 5898, 925, 38517, 8382, 6842, 8895, 2808, 447, 3600, 3606, 9095,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 45177, 19101, 171, 133, 8189, 7108, 10154, 47078, 6800, 8122, 381, 1443, 15580, 23352, 3443, 1180,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 268, 2382, 43651, 10099, 65533, 7018, 60010, 60101, 6699, 2005, 18002, 2009, 59777, 591, 1933, 9013,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8477, 9696, 9030, 2015, 7925, 6510, 18803, 280, 5601, 2901, 2301, 5201, 302, 610, 8031, 5552, 8809,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 6869, 9212, 17095, 20001, 8781, 25024, 5280, 7909, 17003, 1088, 7117, 20052, 1900, 10038, 30551,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9980, 9180, 59009, 28280, 7028, 61999, 7915, 8384, 9918, 9919, 55858, 7215, 77, 9845, 20140, 8288,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7856, 1982, 1123, 17777, 8839, 208, 2886, 877, 6101, 5100, 804, 983, 5600, 8402, 5887, 8322, 5632,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 770, 13333, 7330, 3216, 31188, 47583, 8710, 22580, 1042, 2020, 34440, 20, 7703, 65055, 8997, 6543,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 6388, 8283, 7201, 4040, 61081, 12001, 3588, 7123, 2490, 4389, 1313, 19080, 9050, 6920, 299, 20046,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8892, 9302, 7899, 30058, 7094, 6801, 321, 1356, 12333, 11362, 11372, 6602, 7709, 45149, 3668, 517,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9912, 9096, 8130, 7050, 7713, 40080, 8104, 13988, 18264, 8799, 7072, 55070, 23458, 8176, 9517, 9541,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9542, 9512, 8905, 11660, 1025, 44445, 44401, 17173, 436, 560, 733, 968, 602, 3133, 3398, 16580,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8488, 8901, 8512, 10443, 9113, 9119, 6606, 22080, 5560, 7, 5757, 1600, 8250, 10024, 10200, 333, 73,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7547, 8054, 6372, 223, 3737, 9800, 9019, 8067, 45692, 15400, 15698, 9038, 37006, 2086, 1002, 9188,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8094, 8201, 8202, 30030, 2663, 9105, 10017, 4503, 1104, 8893, 40001, 27779, 3010, 7083, 5010, 5501,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 309, 1389, 10070, 10069, 10056, 3094, 10057, 10078, 10050, 10060, 10098, 4180, 10777, 270, 6365,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9801, 1046, 7140, 1004, 9198, 8465, 8548, 108, 2100, 30015, 8153, 1020, 50100, 8391, 34899, 7090,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 6100, 8777, 8298, 8281, 7023, 3377, 8499, 7501, 4321, 3437, 9977, 14338, 843, 7901, 6020, 6011,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1988, 4023, 20202, 20200, 7995, 18181, 9836, 586, 2340, 8110, 9192, 2525, 6887, 4005, 8992, 11212,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2168, 21, 60080, 6664, 10005, 956, 1016, 4453, 8974, 10101, 58124, 30025, 7789, 7280, 8222, 8068,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 11180, 1984, 873, 5566, 11211, 1433, 916, 8828, 17071, 15080, 8820, 104, 21900, 5151, 860, 6286,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 5118, 18765, 7055, 9989, 807, 7751, 8684, 1999, 9333, 55352, 8681, 19994, 3033, 8017, 7093, 7896,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 4242, 58083, 56688, 6167, 9922, 3618, 7082, 1603, 16929, 198, 8075, 7044, 8101, 8232, 12315, 4570,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 4569, 31082, 8861, 3680, 3001, 4455, 8403, 4497, 4380, 7273, 8896, 21188, 22480, 1445, 20165, 20142,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9068, 1083, 59093, 41474, 9224, 9718, 23380, 5225, 18889, 4237, 30, 14549, 8052, 911, 19000, 7799,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7300, 9168, 29798, 4480, 22228, 7903, 810, 68, 31000, 9103, 20992, 8049, 2261, 8105, 10152, 5780,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 10111, 3003]<br>
+<br>
+&nbsp; &nbsp; _user_agents = [<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (compatible; Baiduspider/2.0; +[url]http://www.baidu.com/search/spider.html[/url])",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; SV1; AcooBrowser; .NET CLR 1.1.4322; .NET CLR 2.0.50727)",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0; Acoo Browser; SLCC1; .NET CLR 2.0.50727; Media Center PC 5.0; .NET CLR 3.0.04506)",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/4.0 (compatible; MSIE 7.0; AOL 9.5; AOLBuild 4337.35; Windows NT 5.1; .NET CLR 1.1.4322; .NET CLR 2.0.50727)",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (Windows; U; MSIE 9.0; Windows NT 9.0; en-US)",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; Win64; x64; Trident/5.0; .NET CLR 3.5.30729; .NET CLR 3.0.30729; .NET CLR 2.0.50727; Media Center PC 6.0)",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (compatible; MSIE 8.0; Windows NT 6.0; Trident/4.0; WOW64; Trident/4.0; SLCC2; .NET CLR 2.0.50727; .NET CLR 3.5.30729; .NET CLR 3.0.30729; .NET CLR 1.0.3705; .NET CLR 1.1.4322)",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/4.0 (compatible; MSIE 7.0b; Windows NT 5.2; .NET CLR 1.1.4322; .NET CLR 2.0.50727; InfoPath.2; .NET CLR 3.0.04506.30)",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (Windows; U; Windows NT 5.1; zh-CN) AppleWebKit/523.15 (KHTML, like Gecko, Safari/419.3) Arora/0.3 (Change: 287 c9dfb30)",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (X11; U; Linux; en-US) AppleWebKit/527+ (KHTML, like Gecko, Safari/419.3) Arora/0.6",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (Windows; U; Windows NT 5.1; en-US; rv:1.8.1.2pre) Gecko/20070215 K-Ninja/2.1.1",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (Windows; U; Windows NT 5.1; zh-CN; rv:1.9) Gecko/20080705 Firefox/3.0 Kapiko/3.0",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (X11; Linux i686; U;) Gecko/20070322 Kazehakase/0.4.5",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.9.0.8) Gecko Fedora/1.9.0.8-1.fc10 Kazehakase/0.5.6",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/535.11 (KHTML, like Gecko) Chrome/17.0.963.56 Safari/535.11",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_7_3) AppleWebKit/535.20 (KHTML, like Gecko) Chrome/19.0.1036.7 Safari/535.20",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"Opera/9.80 (Macintosh; Intel Mac OS X 10.6.8; U; fr) Presto/2.9.168 Version/11.52", ]<br>
+<br>
+<br>
+def make_parser():<br>
+&nbsp; &nbsp; parser = argparse.ArgumentParser(description='攻防资产处理工具，用于简单处理筛选攻防前的有价值资产')<br>
+&nbsp; &nbsp; group1 = parser.add_mutually_exclusive_group(required=True)<br>
+&nbsp; &nbsp; group1.add_argument('-f', '--file', metavar='', default='', help='从文件读取')<br>
+&nbsp; &nbsp; group1.add_argument('-t', '--target', metavar='', default='', help='直接扫描指定对象,支持IP、URL、IP/mask')<br>
+&nbsp; &nbsp; group2 = parser.add_mutually_exclusive_group(required=False)<br>
+&nbsp; &nbsp; group2.add_argument('--top', metavar='', type=int, help='扫描wooyun统计开放端口前x个，最高支持1000个')<br>
+&nbsp; &nbsp; group2.add_argument('-p', '--port', metavar='', default='', help='扫描指定端口，默认会扫描')<br>
+<br>
+&nbsp; &nbsp; parser.add_argument('-o', '--output', metavar='', default='', help='将扫描结果保存到文件')<br>
+<br>
+&nbsp; &nbsp; parser.add_argument('--proxy', metavar='', default='', help='设置代理')<br>
+&nbsp; &nbsp; parser.add_argument('--threads', metavar='', type=int, default='10', help='线程参数')<br>
+&nbsp; &nbsp; parser.add_argument('--http-code', metavar='', default='', help='指定会记录的HTTP状态码,默认会记录200、301、302、403、404')<br>
+&nbsp; &nbsp; parser.add_argument('--path', metavar='', default='', help='指定请求访问的目录')<br>
+&nbsp; &nbsp; return parser<br>
+<br>
+<br>
+def main():<br>
+&nbsp; &nbsp; banner = """<br>
+██╗&nbsp;&nbsp;██╗███████╗ ██████╗ █████╗ ███╗&nbsp; &nbsp;██╗<br>
+██║ ██╔╝██╔════╝██╔════╝██╔══██╗████╗&nbsp;&nbsp;██║<br>
+█████╔╝ ███████╗██║&nbsp; &nbsp;&nbsp;&nbsp;███████║██╔██╗ ██║<br>
+██╔═██╗ ╚════██║██║&nbsp; &nbsp;&nbsp;&nbsp;██╔══██║██║╚██╗██║<br>
+██║&nbsp;&nbsp;██╗███████║╚██████╗██║&nbsp;&nbsp;██║██║ ╚████║<br>
+╚═╝&nbsp;&nbsp;╚═╝╚══════╝ ╚═════╝╚═╝&nbsp;&nbsp;╚═╝╚═╝&nbsp;&nbsp;╚═══╝<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;v1.1 by kv2<br>
+"""<br>
+&nbsp; &nbsp; print(banner)<br>
+&nbsp; &nbsp; KScan = kscan()<br>
+&nbsp; &nbsp; parser = make_parser()<br>
+&nbsp; &nbsp; args = parser.parse_args()<br>
+&nbsp; &nbsp; KScan.top = args.top<br>
+&nbsp; &nbsp; KScan.port = args.port<br>
+&nbsp; &nbsp; KScan.path = args.path<br>
+&nbsp; &nbsp; KScan.proxy = args.proxy<br>
+&nbsp; &nbsp; KScan.http_code = args.http_code<br>
+&nbsp; &nbsp; KScan.threads = args.threads<br>
+&nbsp; &nbsp; if args.target:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;KScan.target_type = 'target'<br>
+&nbsp; &nbsp; else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;KScan.target_type = 'file'<br>
+&nbsp; &nbsp; KScan.target = args.target or args.file<br>
+&nbsp; &nbsp; KScan.output = args.output<br>
+&nbsp; &nbsp; KScan.run()<br>
+<br>
+<br>
+if __name__ == '__main__':<br>
+&nbsp; &nbsp; main()</code></pre></div>TVC:2</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/73/62_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7362.html"><span>lcvv_</span></a><span class="posts">50篇文章</span><span class="posts">548篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">中二少年</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

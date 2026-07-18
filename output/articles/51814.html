@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次渗透测试</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次渗透测试</h1>
+
+<div class="meta">
+
+作者：ad钙奶
+
+<br>
+
+发布时间：2019-07-06 23:06:17
+
+<br>
+
+浏览：7955
+
+&nbsp;&nbsp;
+
+评论：70
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次渗透测试</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-07-06 23:06:17</span>
+<span class="meta_comments"><a href="articles-51814.html#comments">70</a></span>
+                        <span class="meta_author"><a href="members-profile-12916.html" title="ad钙奶" rel="author" class="article-meta-data"><i class="fa fa-user"></i>ad钙奶</a></span>
+                        <span class="meta_eyes">7955</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">朋友给了个站，点开一看就是登录页面<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907062307d4390c70424e053c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907062307d4390c70424e053c.png" class="size-full visible animated" width="480px"></a></div><br>
+我们先爆破一手弱口令， what尽然是ASSIC的加密方式，算了算了。<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907062300f9cb261764bc15af.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907062300f9cb261764bc15af.jpg" class="size-full visible animated" width="480px"></a></div><br>
+还是手动测试几个账户吧，admin&nbsp;&nbsp;11111成功登陆后台<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907062301911b766ca916158c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907062301911b766ca916158c.png" class="size-full visible animated" width="480px"></a></div><br>
+进去一顿梭哈，没发现逻辑漏洞、sql注入等，正当我心灰意冷时，突然发现公告处有个操作手册，肯定有个编辑器，找啊找，找到编辑器发现是ewbeditor。<br>
+尝试通过编辑器上传一句话木马，发现白名单限制。无法上传一句话木马<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19070623015eab09bbd94f0374.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19070623015eab09bbd94f0374.png" class="size-full visible animated" width="480px"></a></div><br>
+在我的记忆当中他是有一个web后台的，寻找一波后台，猜测绝对路径，在组合一下成功获得后台地址<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907062302031b305825b88495.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907062302031b305825b88495.png" class="size-full visible animated" width="480px"></a></div><br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907062303ce0e274f0f0cc39e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907062303ce0e274f0f0cc39e.png" class="size-full visible animated" width="480px"></a></div><br>
+尝试默认用户名密码&nbsp; &nbsp;admin、admin，登陆成功大多数的ewbeditor后台都可以getshell<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19070623036c6cdce4134229c1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19070623036c6cdce4134229c1.png" class="size-full visible animated" width="480px"></a></div><br>
+样式管理-设置样式-图片类型把jsp的类型加进去-预览样式<br>
+直接上传jsp的一句话木马，成功getshell。<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907062304e3cb40d7fd079a66.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907062304e3cb40d7fd079a66.png" class="size-full visible animated" width="480px"></a></div><br>
+权限是system<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907062304c14ee1377a89b064.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907062304c14ee1377a89b064.png" class="size-full visible animated" width="386px"></a></div><br>
+通过对他数据库密码分析和尝试，测试出administrator的密码为XXXXX<br>
+尝试远程桌面连接，发现系统做了安全策略，登录成功后自动注销，无法连接远程，算了算了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907062305188a427d2d85167f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907062305188a427d2d85167f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+<font color="#ff00"><font style="font-size: 12px">TCV 1</font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/29/16_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12916.html"><span>ad钙奶</span></a><span class="posts">5篇文章</span><span class="posts">142篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

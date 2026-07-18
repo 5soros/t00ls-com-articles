@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【通读审计】之DOYOCMS</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【通读审计】之DOYOCMS</h1>
+
+<div class="meta">
+
+作者：heihu577
+
+<br>
+
+发布时间：2019-04-01 10:52:11
+
+<br>
+
+浏览：14449
+
+&nbsp;&nbsp;
+
+评论：31
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【通读审计】之DOYOCMS</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-04-01 10:52:11</span>
+<span class="meta_comments"><a href="articles-50510.html#comments">31</a></span>
+                        <span class="meta_author"><a href="members-profile-12029.html" title="heihu577" rel="author" class="article-meta-data"><i class="fa fa-user"></i>heihu577</a></span>
+                        <span class="meta_eyes">14449</span>
+                        <span class="meta_thumbs_up">9</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font face="微软雅黑 "><br>
+<strong><font size="7">0x00 前言</font></strong><br>
+首先大家看到我帖子的标题，我这里所谓的“通读审计”就是把整个代码审计过程一字不差的记录下来。因为审计过很多CMS，也看过很多代码审计文章，大多数都是把漏洞点提一下然后文章结束，对于不懂MVC的审计者来说，看其他人代码审计文章，很多细节问题搞不明白（因为我自己也是从那里过来的），所以读起来不是太舒畅，自己学习起来也有点吃力，尤其到MVC框架一块。然后这把就是给大家分享一下我个人的整个代码审计过程，以及如何发现漏洞，如何自己构造语句等等。这次审计的cms是DOYOCMS建站系统，因为我们学校使用的该系统，就随便拿一套过来记录吧。也是给自己做个记录，给大家分享个人经验。<br>
+（注意：由于是审计的整个过程，该文章比较啰嗦，大约2000多个字，大牛的话可以一略而过，像我这等小白就可以认真看一下，共同学习。）<br>
+<strong><font size="7">0x01 MVC的了解</font></strong><br>
+这里就不再废话了，直接就开始吧。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011024127a5c85af948c76.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011024127a5c85af948c76.png" class="size-full visible animated" width="480px"></a></div><br>
+Index.php第二行，上来直接require进来一个config.php，我们来看一下该文件到底做了哪些操作。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110244c0984c2be9f40e1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110244c0984c2be9f40e1.png" class="size-full visible animated" width="480px"></a></div><br>
+OK，config.php文件定义了一些常量以及数据库信息。<br>
+Index.php第三行。<div id="code0"><pre><code class="php">$doyoConfig['view']['config']['template_dir'] = APP_PATH.'/template/'.$doyoConfig['ext']['view_themes'];</code></pre></div>如下图的变量值赋给<div id="code1"><pre><code class="php">$doyoConfig['view']['config']['template_dir']</code></pre></div>：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401102511f77725d04a9dbf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401102511f77725d04a9dbf.png" class="size-full visible animated" width="480px"></a></div><br>
+Index.php的第四行的<div id="code2"><pre><code class="php">require(DOYO_PATH."/sys.php");</code></pre></div>把config.php的两个定义常量<div id="code3"><pre><code class="php">define("APP_PATH",dirname(__FILE__));<br>
+define("DOYO_PATH",APP_PATH."/include");</code></pre></div>的DOYO_PATH与sys.php拼接起来并且包含(包含include/sys.php)<br>
+我们看一下包含进来的sys.php文件进行了哪些操作<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011026bdc2aae0095ea035.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011026bdc2aae0095ea035.png" class="size-full visible animated" width="480px"></a></div><br>
+Sys.php的第四行包含进来一个Functions.php文件。从文件名上来看来猜测是包含来的一些方法吧。<br>
+打开看一下<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011026f89bf5d72a9a5de6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011026f89bf5d72a9a5de6.png" class="size-full visible animated" width="480px"></a></div><br>
+好，确定包含方法。回到sys.php文件继续通读<br>
+Sys.php文件的第五行<div id="code4"><pre><code class="php">$GLOBALS['G_DY'] = spConfigReady(require(DOYO_PATH."/inc.php"),$doyoConfig);</code></pre></div>Require进来inc.php文件并且使用spConfigReady函数处理(之前提到的functions.php方法文件还记得吧)<br>
+跟进spConfigReady方法<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011026e511c6873732587c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011026e511c6873732587c.png" class="size-full visible animated" width="480px"></a></div><br>
+可以看到第218行进行判断传入进来的$useconfig是否为数组，如果为数组进行遍历该数组，并且把传递过来的$useconfig保存到$preconfig内(合并数组)。<br>
+从他调用该方法中给形参1传递一个require进来的文件可以判断。该文件直接return一个数组。<br>
+打开包含进来的require(DOYO_PATH."/inc.php")文件来看一番<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011027e66db285b5d1484f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011027e66db285b5d1484f.png" class="size-full visible animated" width="480px"></a></div><br>
+直接return一个数组<br>
+好，把inc.php文件return的数组与之前在index.php中定义过的$doyoConfig['view']['config']['template_dir']保存到全局变量$GLOBALS['G_DY']<br>
+回来继续读取sys.php<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401102741b1af468b1bff51.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401102741b1af468b1bff51.png" class="size-full visible animated" width="480px"></a></div><br>
+在functions文件中，跟进import方法。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011028a7716f4c02c5705f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011028a7716f4c02c5705f.png" class="size-full visible animated" width="480px"></a></div><br>
+再来看一下传递进来的值<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401102806ea6f6d49a0698d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401102806ea6f6d49a0698d.png" class="size-full visible animated" width="480px"></a></div><br>
+39-43行的<div id="code5"><pre><code class="php">if( TRUE == @is_readable($sfilename) ){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; require($sfilename); <br>
+&nbsp; &nbsp; &nbsp; &nbsp; $GLOBALS['G_DY']['import_file'][md5($sfilename)] = TRUE; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; return TRUE;<br>
+}</code></pre></div>进行判断形参$sfilename是否可读，可读即包含。<br>
+<br>
+OK，了解完import是用来读取文件之后，我们随着依次打开<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401103171e846eab37be626.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401103171e846eab37be626.png" class="size-full visible animated" width="480px"></a></div><br>
+这三个文件，看一下都有哪些操作。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110315769c6623bfeef23.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110315769c6623bfeef23.png" class="size-full visible animated" width="480px"></a></div><br>
+哈哈，三个文件都是定义的类文件。<br>
+从字面上来看 <br>
+syController：Controller的表面意思为控制器<br>
+syModel：Model的表面意思为模型<br>
+syView：View的表面意思为视图<br>
+MVC…<br>
+再回来读sys.php文件的第29-36行<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011032867194b225ca892d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011032867194b225ca892d.png" class="size-full visible animated" width="480px"></a></div><br>
+判断分支给$GLOBALS['G_DY']['url']["url_path_base"]进行赋值<br>
+再读取sys.php文件的第42-50行<br>
+看到!empty($_SERVER['PATH_INFO']，是用来实现伪静态化的操作的<br>
+下面的52-58行是作为重点。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011032184a8c1071f8d995.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011032184a8c1071f8d995.png" class="size-full visible animated" width="480px"></a></div><br>
+判断分支给$GLOBALS['G_DY']['url']["url_path_base"]进行赋值<br>
+再读取sys.php文件的第42-50行<br>
+看到!empty($_SERVER['PATH_INFO']，是用来实现伪静态化的操作的<br>
+下面的52-58行是作为重点。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110338d2b099b75dc7dc9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110338d2b099b75dc7dc9.png" class="size-full visible animated" width="480px"></a></div><br>
+跟进syClass与spLaunch方法<div id="code6"><pre><code class="php">function syClass($class_name, $args = null, $sdir = null, $force_inst = FALSE){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(preg_match("/^[a-zA-Z0-9_\-]*$/",$class_name)==0)syError("类定义不存在，请检查。");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(TRUE != $force_inst)if(isset($GLOBALS['G_DY']["inst_class"][$class_name]))return $GLOBALS['G_DY']["inst_class"][$class_name];<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(null != $sdir &amp;&amp; !import($sdir) &amp;&amp; !import($sdir.'/'.$class_name.'.php'))return FALSE;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $has_define = FALSE;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(class_exists($class_name, false) || interface_exists($class_name, false)){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $has_define = TRUE;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }else{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if( TRUE == import($class_name.'.php')){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $has_define = TRUE;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(FALSE != $has_define){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $argString = '';$comma = ''; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(null != $args)for ($i = 0; $i &lt; count($args); $i ++) { $argString .= $comma . "\$args[$i]"; $comma = ', ';}<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; eval("\$GLOBALS['G_DY']['inst_class'][\$class_name]= new \$class_name($argString);"); <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return $GLOBALS['G_DY']["inst_class"][$class_name];<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; syError($class_name."类定义不存在，请检查。");<br>
+}</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011033dbcf2f2f0a7fbd1b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011033dbcf2f2f0a7fbd1b.png" class="size-full visible animated" width="480px"></a></div><br>
+<strong><font size="7">0x02 PHP任意文件替换漏洞</font></strong><br>
+紧接着上面继续往下分析<br>
+我们打开sysession文件看一下。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110350011954b530fff06.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110350011954b530fff06.png" class="size-full visible animated" width="480px"></a></div><br>
+自改了session存储机制。注意看write方法。写入session操作。<br>
+看到在file_put_contents写入前拼接了” &lt;?php die();?&gt;”关键字。首先我们想到php://filter进行绕过。但是我们可以看到前面拼接了一个$filedir。$filedir变量是路径信息。不可控。则php://filter无法绕过。<br>
+file_put_contents在windows下我们可以进行写入冒号文件流的格式。例如：xxx.php:.php。可以逃逸&lt;?php exit;?&gt;。但是生成后的文件却是空的。再进行xxx.php&lt;&lt;&lt;写入文件数据，思路是这样的，但是。我们还可以看到在拼接$name的同时。后面连接了一个’.php’。那么我们提交的数据就变成了xxx.php&lt;&lt;&lt;.php。显然。打乱了文件流规则。也无法利用！<br>
+我们没有任何机会来通过session文件来getshell<br>
+但是从另一个角度讲，file_put_contents函数是由fopen函数与fwrite函数封装起来的。使用了’w’的写入规则。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110355f5114f1aa94ec0f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110355f5114f1aa94ec0f.png" class="size-full visible animated" width="480px"></a></div><br>
+比如，这里有一个1.php。文件内容为123，当你file_put_contents(‘1.php’,’xxx’);的时候，1.php文件内容”123”会被替换为我们传入的”xxx”<br>
+再来看看程序自写的session存储机制居然没有对路径做任何过滤。<br>
+那么就比较有趣了。我们可以通过修改session的值。来进行替换任何文件。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011036a733d668c3b1b367.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011036a733d668c3b1b367.png" class="size-full visible animated" width="480px"></a></div><br>
+就可以成功把根目录下的 /include/inc.php 文件内容给替换掉。include/inc.php 文件内容为网站配置。该框架中有运行。再结合之前程序写入session文件内容所定义的&lt;?php die();?&gt;。可以导致网站无法正常访问。(被die暂停程序运行)。<br>
+<strong><i>验证漏洞结果：</i></strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401103606f2b27282cc9e9f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401103606f2b27282cc9e9f.png" class="size-full visible animated" width="480px"></a></div><br>
+<strong><font size="7">0x03 继续观察MVC</font></strong><br>
+我们再回到functions.php文件进行读取第11行<div id="code7"><pre><code class="php">$handle_controller = syClass($__controller, null, $GLOBALS['G_DY']["controller_path"].'/'.$__controller.".php");</code></pre></div>进行syClass函数处理。我们之前了解到syClass方法是用来处理类文件并包含的。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110383e11519543c44553.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110383e11519543c44553.png" class="size-full visible animated" width="480px"></a></div><br>
+传入的第三个参数亮了。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110394841d9688235ec0d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110394841d9688235ec0d.png" class="size-full visible animated" width="480px"></a></div><br>
+根据我们传递的参数，则/source/$_GET[‘c’]是我们所包含的文件。我们在source文件夹下创建test.php进行验证一下<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110390c56329a7006fb64.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110390c56329a7006fb64.png" class="size-full visible animated" width="480px"></a></div><br>
+看来逻辑是没有问题的<br>
+接着我们继续往下看functions.php文件的第16行<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011040d81c785ea3adfcc6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011040d81c785ea3adfcc6.png" class="size-full visible animated" width="480px"></a></div><br>
+这样来，我们整个的处理逻辑搞清楚开始挖掘漏洞<br>
+<strong><font size="7">0x04 SSRF漏洞</font></strong><br>
+当前我在functions.php这个文件。既来之，则安之。我通过危险自定义的一些方法来寻找漏洞<br>
+我从functions.php文件的第100-117行发现了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011041ef3f30ec5351b2af.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011041ef3f30ec5351b2af.png" class="size-full visible animated" width="480px"></a></div><br>
+该函数传入的$url如果没有严谨的过滤，则会造成SSRF漏洞<br>
+全局搜索一下这个函数。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011041a2d7a1cefa38560f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011041a2d7a1cefa38560f.png" class="size-full visible animated" width="480px"></a></div><br>
+看到大名鼎鼎的a_sys类文件($_REQUEST[‘c’])与调用该漏洞的方法($_REQUEST[‘a’])<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011042b63b8ff11fd6da40.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011042b63b8ff11fd6da40.png" class="size-full visible animated" width="480px"></a></div><br>
+可是问题来了，我们所包含类文件的路径是 /source，而不是/source/admin/xxx.php<br>
+那么我们如何引入呢？不慌。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401104395d4fe5742702029.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401104395d4fe5742702029.png" class="size-full visible animated" width="480px"></a></div><br>
+全局搜索一下哪里修改了$doyoConfig['view']['config']['template_dir']的值(该值影响包含路径)<br>
+在admin.php中重现了index.php的操作。只是略有一些不同<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401104361897458f0cca1ad.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401104361897458f0cca1ad.png" class="size-full visible animated" width="480px"></a></div><br>
+那么我们SSRF漏洞利用点也只能在后台了，有一定的局限性<br>
+登陆后台后<br>
+我们包含a_sys.php文件并实例化该类，然后调用template_cache方法<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110437188d4897163dffc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110437188d4897163dffc.png" class="size-full visible animated" width="480px"></a></div><br>
+这里是传入的$y。我们再该文件内翻半天也不会翻到syArgs方法的。<br>
+原因很简单，继承了一个类。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110447b349cc6dc2c7a28.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110447b349cc6dc2c7a28.png" class="size-full visible animated" width="480px"></a></div><br>
+这里构造方法有了和template_cache方法相同的步骤<br>
+我们之前所看过的这个类的一个syArgs方法<br>
+可是在syController中也没有找到syArgs方法，那么我们就需要看一下__call魔术方法的处理了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011044bc095cef10bd635d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011044bc095cef10bd635d.png" class="size-full visible animated" width="480px"></a></div><br>
+第48行<br>
+return syClass($name)-&gt;__input($args);<br>
+syClass我们之前了解到的功能就是进行包含syArgs这个类文件或实例化该类，随后调用__input方法，把我们__construct的$this-&gt;a=$this-&gt;syArgs('a',1);中’a’,1以数组的形式传递给__input方法<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110457176c86122f01be7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110457176c86122f01be7.png" class="size-full visible animated" width="480px"></a></div><br>
+看一下get方法<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110459d08ab566384d8a5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110459d08ab566384d8a5.png" class="size-full visible animated" width="480px"></a></div><br>
+调用了has方法，把字符串’a’传递进去了<br>
+跟进has方法<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401104668b763acfb1b7952.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401104668b763acfb1b7952.png" class="size-full visible animated" width="480px"></a></div><br>
+咦？多了一个成员属性$this-&gt;args<br>
+我们看一下构造方法是否初始化该属性<br>
+<br>
+该类的构造方法<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110463afc32b55c38fe49.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110463afc32b55c38fe49.png" class="size-full visible animated" width="480px"></a></div><br>
+args成员属性是$_REQUEST进来的变量<br>
+如果我们传入的?a=template_cache，返回true<br>
+再回来看一下该分支结构<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011047b5dfb2d39d7c3f74.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011047b5dfb2d39d7c3f74.png" class="size-full visible animated" width="480px"></a></div><br>
+继续跟进filters方法<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401104754dc204e051613e1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401104754dc204e051613e1.png" class="size-full visible animated" width="480px"></a></div><br>
+看到该方法是用来过滤传入数据内容的。在其中的 case 0，1,2,3,4,5,中，可以看到都对传入的数据进行过滤操作。可是在case 2中，漏洞出现了。这里涉及到array_walk_recursive函数利用问题。<br>
+看着arrays方法的代码块，好像过滤的还挺全的。不仔细想一想还真不知道。<br>
+array_walk_recursive函数并不会影响到数组本身。例如：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011048bbb45e8678c7828c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011048bbb45e8678c7828c.png" class="size-full visible animated" width="480px"></a></div><br>
+可以看到我们放入的 test=&gt;’aaa，单引号并没转义。好了，现在了解到syArgs的第二个参数存在未过滤问题。<br>
+我们继续回到第102-105行的操作<br>
+再回到我们之前这一步<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401104870660025aa737e0a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401104870660025aa737e0a.png" class="size-full visible animated" width="480px"></a></div><br>
+把我们传入的y进行实体化编码(htmlspecialchars)以及防注入(addslashes)操作，但是我们当前发现的漏洞输入SSRF类型的，所以对我们毫无影响~<br>
+好了，构造payload: admin.php?c=a_sys&amp;a=template_cache&amp;y=127.0.0.1:3306<br>
+<strong><i>验证漏洞结果：</i></strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190401104903856e3813706ac3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190401104903856e3813706ac3.png" class="size-full visible animated" width="480px"></a></div><br>
+<strong><font size="7">0x05 SQL注入漏洞</font></strong><br>
+那么我们知道syArgs(x,2)的第二个参数存在漏洞问题之后。我们全局搜索：,2)。来查找哪一地方使用了该函数。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19040110501acfd2ebd822a274.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19040110501acfd2ebd822a274.png" class="size-full visible animated" width="480px"></a></div><br>
+可以看到update关键词。这东西对我们非常敏感。审计突然就像喝了红牛一样。精神杠杠的。<br>
+PS:这里if验证跟进就不再说了。直接看update。写了2000字了。内心有点恶心。。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011050baa7305030f8cf0c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011050baa7305030f8cf0c.png" class="size-full visible animated" width="480px"></a></div><br>
+果然，是自己封装的update语句。<br>
+那么构造<br>
+Payload:?c=a_classtypes&amp;a=alledit&amp;orders[]=1' or updatexml(2,concat(0x7e,(version())),0) or'<br>
+<strong><i>验证漏洞结果：</i></strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904011051f0e679f585f75c24.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904011051f0e679f585f75c24.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+</font><br>
+自评TCV:4（4月份开头，4月1号，脸大，我想要4个<img src="images/smilies/default/bq63.gif" smilieid="434" border="0" alt=""> ）</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/20/29_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12029.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">heihu577</span></a><span class="posts">67篇文章</span><span class="posts">689篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

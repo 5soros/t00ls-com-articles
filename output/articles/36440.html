@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>在docker容器中运行kali linux （windows版）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>在docker容器中运行kali linux （windows版）</h1>
+
+<div class="meta">
+
+作者：v0new
+
+<br>
+
+发布时间：2016-10-26 13:45:30
+
+<br>
+
+浏览：11787
+
+&nbsp;&nbsp;
+
+评论：26
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">在docker容器中运行kali linux （windows版）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2016-10-26 13:45:30</span>
+<span class="meta_comments"><a href="articles-36440.html#comments">26</a></span>
+                        <span class="meta_author"><a href="members-profile-9996.html" title="v0new" rel="author" class="article-meta-data"><i class="fa fa-user"></i>v0new</a></span>
+                        <span class="meta_eyes">11787</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font size="6"><strong>0x00 什么是Docker？</strong></font><br>
+&nbsp; &nbsp;&nbsp; &nbsp; Docker 是一个开源的应用容器引擎，基于 Go 语言 并遵从Apache2.0协议开源。<br>
+Docker 可以让开发者打包他们的应用以及依赖包到一个轻量级、可移植的容器中，然后发布到任何流行的 Linux 机器上，也可以实现虚拟化。容器是完全使用沙箱机制，相互之间不会有任何接口（类似 iPhone 的 app）,更重要的是容器性能开销极低。<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;如果你觉得有点懵，其实你可以认为docker就是一个轻量级的”虚拟机“，不过他并不是虚拟机，而是一个容器，类似于chroot，一个超级的chroot。当然，你也可以看看网上的介绍文章：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.zhihu.com%2Fquestion%2F28300645" target="_blank">https://www.zhihu.com/question/28300645</a><br>
+&nbsp; &nbsp; <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fblog.csdn.net%2Fcolorant%2Farticle%2Fdetails%2F20608157%2F" target="_blank">http://blog.csdn.net/colorant/article/details/20608157/</a><br>
+<font size="4">说那么多，还不如自己搭建一个Kali Linux试试~</font><br>
+<br>
+<font size="6"><strong>0x01 开始安装</strong><br>
+</font><br>
+本人的操作系统是windows 10&nbsp;&nbsp;x64 ，虚拟化已经开启。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/16102613371aa915089f9fd228.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/16102613371aa915089f9fd228.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="6"><strong>0x02 第一步，下载安装 Docker Toolbox</strong></font><br>
+网上文章说windows 32位系统不支持，我没有测试过。<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.docker.com%2Fproducts%2Fdocker-toolbox" target="_blank">https://www.docker.com/products/docker-toolbox</a><br>
+安装步骤略过，安装完成后桌面会多了三个图标，打开下图的Docker Quickstart Terminal<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/1610261338091d21dc4e9f726d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/1610261338091d21dc4e9f726d.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+可能要等待一段时间，完成后<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/1610261338aaf881b0b373694c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/1610261338aaf881b0b373694c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="6"><strong>0x03 pull kali官方的dcoker镜像到本地</strong></font><br>
+<br>
+$ <strong><font color="Red">docker pull kalilinux/kali-linux-docker </font></strong>，运行后会从docker hub下载，国内网络可能会很慢，也可以使用下面我push到网易蜂巢的镜像<br>
+<br>
+$<strong><font color="Red"> docker pull hub.c.163.com/vamvam/kalilinux:latest&nbsp;&nbsp;</font></strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/1610261338e5381350019594c3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/1610261338e5381350019594c3.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/16102613395aa852c54bb04660.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/16102613395aa852c54bb04660.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+下载完成后输入&nbsp;&nbsp;$ <strong><font color="Red">docker images </font></strong> 你可以看到刚才pull下来的镜像<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/1610261339dee4786811c8a8ff.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/1610261339dee4786811c8a8ff.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="6"><strong>0x04 启动镜像</strong></font><br>
+$ <strong><font color="Red">docker run -i -t 8e1fd3b2a43d /bin/bash</font></strong><br>
+关于docker 的参数，网上已经有了很详细的讲解，这里就不累赘了。<br>
+其中, 8e1fd3b2a43d 就是上图的IMAGE ID,替换为你需要启动的的IMAGE ID即可<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/161026133925b0f22b930d605d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/161026133925b0f22b930d605d.png" class="size-full visible animated" width="480px"></a></div><br>
+成功运行 Kali linux，如下图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/1610261340da7f8d7d86ff3522.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/1610261340da7f8d7d86ff3522.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+该镜像为空白镜像，换好了国内的更新源。需要什么直接apt install 即可。<br>
+比如你需要安装 metasploit，可以使用下面的命令<br>
+root@ae16782404e6:/# <strong><font color="Red">apt-get install metasploit-framework</font></strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/16102613400c656195ffc3cabb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/16102613400c656195ffc3cabb.png" class="size-full visible animated" width="480px"></a></div><br>
+<font size="4"><strong>如果你不能确定你需要安装的软件名，可以使用apt search 来搜索，比如 ：</strong><br>
+<br>
+</font><strong><font color="Red">apt search metasploit</font></strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/16102613407bf1fc26a022c290.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/16102613407bf1fc26a022c290.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="6"><strong>0x05 一个问题</strong></font><br>
+<br>
+感受到成功的喜悦后，你可能会在容器里疯狂apt install，但是你会发现幸苦安装的工具退出容器再启动容器后所有安装的工具都没有了？如果是，请看下面....<br>
+在你的容器里增加内容后，如果需要保存，请参考以下的步骤。<br>
+新打开一个 Docker Quickstart Terminal，输入<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/1610261341e893542168142905.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/1610261341e893542168142905.jpg" class="size-full visible animated" width="82px"></a></div><br>
+$ docker ps&nbsp; &nbsp;&nbsp;&nbsp;<br>
+你可看到后台运行的容器，记下CONTAINER ID，下图的是ae16782404e6<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/16102613410ae85f38cb927b2d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/16102613410ae85f38cb927b2d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+$ <strong><font color="Red">docker commit 【CONTAINER ID】 wobushi.cn/kalilinux&nbsp;&nbsp;</font></strong>&nbsp; &nbsp;&nbsp;&nbsp;把【CONTAINER ID】替换为你的CONTAINER ID即可，如下图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1610/161026134104e794adf80abeca.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1610/161026134104e794adf80abeca.png" class="size-full visible animated" width="480px"></a></div><br>
+完成后，再次输入<strong><font color="Red"> docker images</font></strong> ，你会发现多了一个叫 wobushi.cn/kalilinux 的容器，这样才能把你刚操作的更新保存。<br>
+<br>
+好了，希望教程对你有帮助，关于后台运行和端口映射的问题我们会在下一个帖子讨论。<br>
+TCV 1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/99/96_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-9996.html"><span>v0new</span></a><span class="posts">28篇文章</span><span class="posts">606篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><strong>三击查看</strong></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

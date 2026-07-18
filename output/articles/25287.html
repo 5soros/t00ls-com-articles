@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>raspberry pi下安装与设置pptp(1723)服务</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>raspberry pi下安装与设置pptp(1723)服务</h1>
+
+<div class="meta">
+
+作者：getshell
+
+<br>
+
+发布时间：2013-12-26 11:26:59
+
+<br>
+
+浏览：5072
+
+&nbsp;&nbsp;
+
+评论：6
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">raspberry pi下安装与设置pptp(1723)服务</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-12-26 11:26:59</span>
+<span class="meta_comments"><a href="articles-25287.html#comments">6</a></span>
+                        <span class="meta_author"><a href="members-profile-5536.html" title="getshell" rel="author" class="article-meta-data"><i class="fa fa-user"></i>getshell</a></span>
+                        <span class="meta_eyes">5072</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+文章作者：<a href="https://www.t00ls.com/" target="_blank"><span class="__cf_email__" data-cfemail="e8989cd8d8dfa89e8198c69b818689c68b8785">[email&nbsp;protected]</span></a><br>
+信息来源：邪恶八进制信息安全团队(<a href="https://www.t00ls.com/" target="_blank">www.eviloctal.com</a>)<br>
+<br>
+注：文章首发I.S.T.O信息安全团队，后由原创作者友情提交到邪恶八进制信息安全团队技术讨论组。I.S.T.O版权所有，转载需注明作者。<br>
+<br>
+1、MPPE：<br>
+sudo modprobe ppp-compress-18<br>
+<br>
+2、下载并安装PPTP服务包：<br>
+sudo -s //切换到root权限<br>
+apt-get update //更新系统<br>
+apt-cache search pptp //搜索与pptp相关的服务包<br>
+sudo apt-get install pptpd<br>
+<br>
+3、设置配置文件：<br>
+sudo vi /etc/pptpd.conf //可以配置为同一网段,设置为不同网段需要配置NAT,iptables就可以实现<br>
+localip 192.168.2.1 <br>
+remoteip 192.168.2.150-200<br>
+<br>
+//NAT配置以允许VPN客户端连公网：<br>
+要使用NAT表时，必须首先载入相关模块:<br>
+sudo modprobe ip_tables //iptable_nat 模块会在运行时自动载入<br>
+//打开eth0网卡的NAT功能：<br>
+sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE <br>
+//sudo iptables -append FORWARD –in-interface eth0 –j ACCEPT<br>
+//保存iptables配置并开机自启动：<br>
+sudo sh -c "iptables-save &gt; /etc/iptables.ipv4.nat" <br>
+sudo vi /etc/rc.local&nbsp;&nbsp;//自动启动程序，在底部(在exit 0前)新增一行<br>
+iptables-restore &lt; /etc/iptables.ipv4.nat<br>
+sudo iptables -L -n -t nat //查看iptables配置<br>
+<br>
+<br>
+sudo vi /etc/ppp/pptpd-options<br>
+ms-dns 192.168.1.1 //DNS服务器IP<br>
+nobsdcomp<br>
+noipx<br>
+mtu 1490<br>
+mru 1490<br>
+<br>
+sudo vi /etc/ppp/chap-secrets&nbsp;&nbsp;//设置验证用户名和口令，pt007/123456<br>
+pt007[按TAB键]*[TAB键]123456[TAB键]*<br>
+<br>
+4、重启pptpd服务：<br>
+sudo service pptpd restart <br>
+<br>
+5、配置允许转发forwarding：<br>
+sudo vi /etc/sysctl.conf<br>
+net.ipv4.ip_forward=1<br>
+sudo sysctl -p //应用改变<br>
+netstat -anp|grep 1723 //pptp端口开在1723<br>
+<br>
+6、设置固定IP地址：<br>
+参见：D:/树莓派相关/文章收集/树莓派配置网络.mht<br>
+sudo vi /etc/network/interfaces<br>
+auto lo<br>
+<br>
+iface lo inet loopback<br>
+#iface eth0 inet dhcp<br>
+iface eth0 inet static<br>
+address 192.168.1.186<br>
+netmask 255.255.255.0<br>
+gateway 192.168.1.1<br>
+allow-hotplug wlan0<br>
+iface wlan0 inet manual<br>
+wpa-roam /etc/wpa_supplicant/wpa_supplicant.conf<br>
+iface default inet dhcp<br>
+<br>
+<br>
+sudo vi /etc/resolv.conf //配置DNS<br>
+nameserver 192.168.1.1<br>
+nameserver 8.8.8.8<br>
+nameserver 210.73.64.1<br>
+nameserver 210.73.88.1<br>
+<br>
+ping pt007.dnsdynamic.com <br>
+<br>
+7、设置动态DNS解析：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.dnsdynamic.org%2F" target="_blank">http://www.dnsdynamic.org/</a>&nbsp;&nbsp;//登录并注册一个动态域名<br>
+<a href="https://www.t00ls.com/" target="_blank">https://www.dnsdynamic.org</a> //<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7c0c084c4c4b3c0a150c520f15121d521f1311">[email&nbsp;protected]</a>/12345<br>
+sudo apt-get install ddclient <br>
+An installation dialogue should appear.<br>
+When asked to select a Dynamic DNS service provider, choose “Other.”<br>
+It should ask for the name of the service provider. Enter “<a href="https://www.t00ls.com/" target="_blank">www.dnsdynamic.org</a>”<br>
+On the next screen, select the “dyndns2” protocol.<br>
+Now, enter the username (email address) and password you used when you registered at dnsdynamic.org // <a href="https://www.t00ls.com/" target="_blank"><span class="__cf_email__" data-cfemail="0d7d793d3d3a4d7b647d237e64636c236e6260">[email&nbsp;protected]</span></a>/12345<br>
+<br>
+It, now, asks which network interface to use. If you are using the ethernet port on your Pi, enter “eth0”. If you have setup a usb wifi interface adapter, you may enter “wlan0”<br>
+Next, enter the domain you registered: “pt007.dnsdynamic.com”<br>
+<br>
+Now, wait for the installation to complete. If you’re behind a router, ddclient will incorrectly associate your internal IP address with your dynamic DNS domain. You can verify this by going to dnsdynamic.org, log in, click manage, and edit your existing domain. Let’s fix that.<br>
+Edit ‘ddclient.conf’<br>
+sudo vi /etc/ddclient.conf <br>
+Find the line “use=if, if=eth0” and comment it (add a # in front).<br>
+Add the line “use=web, web=checkip.dyndns.org”<br>
+daemon=60 <br>
+protocol=dyndns2<br>
+#use=if, if=eth0<br>
+use=web, web=myip.dnsdynamic.com<br>
+server=www.dnsdynamic.org<br>
+<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="204c4f47494e1d5054101017605649500e53494e410e434f4d">[email&nbsp;protected]</a><br>
+password='12345'<br>
+pt007.dnsdynamic.com<br>
+<br>
+sudo service ddclient restart //重启ddclient<br>
+ping pt007.dnsdynamic.com<br>
+telnet pt007.dnsdynamic.com 1723 //建议在无线AP中进行配置，把树莓派所在的IP放到DMZ区中<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.dnsdynamic.org%2Fapi.php" target="_blank">https://www.dnsdynamic.org/api.php</a>&nbsp;&nbsp;//配置文件样例 <br>
+//A simple example to update a domain using the API directly:<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.dnsdynamic.org%2Fapi%2F%3F" target="_blank">https://www.dnsdynamic.org/api/?</a> ... mp;myip=1.202.69.13<br>
+<br>
+<br>
+8、配置pptp客户端连接：<br>
+<img src="https://www.t00ls.com/images/logo.jpg" onload="thumbImg(this)" alt=""><br>
+<br>
+ <img src="https://www.t00ls.com/images/logo.jpg" onload="thumbImg(this)" alt=""><br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;勾上这个通过VPN服务器来上公网。<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;运行效果：<br>
+<img src="https://www.t00ls.com/images/logo.jpg" onload="thumbImg(this)" alt=""></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/55/36_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5536.html"><span>getshell</span></a><span class="posts">31篇文章</span><span class="posts">252篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Magento 代码执行漏洞 的分析（英文版）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Magento 代码执行漏洞 的分析（英文版）</h1>
+
+<div class="meta">
+
+作者：godblack
+
+<br>
+
+发布时间：2015-04-24 22:42:35
+
+<br>
+
+浏览：1710
+
+&nbsp;&nbsp;
+
+评论：9
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Magento 代码执行漏洞 的分析（英文版）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-04-24 22:42:35</span>
+<span class="meta_comments"><a href="articles-29823.html#comments">9</a></span>
+                        <span class="meta_author"><a href="members-profile-4976.html" title="godblack" rel="author" class="article-meta-data"><i class="fa fa-user"></i>godblack</a></span>
+                        <span class="meta_eyes">1710</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">From：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fblog.checkpoint.com%2F2015%2F04%2F20%2Fanalyzing-magento-vulnerability%2F" target="_blank">http://blog.checkpoint.com/2015/04/20/analyzing-magento-vulnerability/</a><br>
+有心有技术的牛来研究下。<br>
+<br>
+Check Point researchers recently discovered a critical RCE (remote code execution) vulnerability in the Magento web e-commerce platform that can lead to the complete compromise of any Magento-based store, including credit card information as well as other financial and personal data, affecting nearly two hundred thousand online shops.<br>
+<br>
+Check Point privately disclosed the vulnerabilities together with a list of suggested fixes to eBay prior to public disclosure. A patch to address the flaws was released on February 9, 2015 (SUPEE-5344 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.magentocommerce.com%2Fproducts%2Fdownloads%2Fmagento%2F" target="_blank">available here</a>). Store owners and administrators are urged to apply the patch immediately if they haven’t done so already.<br>
+For a visual demonstration of one way the vulnerability can be exploited, please see our video <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DpnNWCLADBJc" target="_blank">here</a>.<br>
+<br>
+<strong>What kind of attack is it?</strong><br>
+<br>
+The vulnerability is actually comprised of a chain of several vulnerabilities that ultimately allow an unauthenticated attacker to execute PHP code on the web server. The attacker bypasses all security mechanisms and gains control of the store and its complete database, allowing credit card theft or any other administrative access into the system.<br>
+<br>
+This attack is not limited to any particular plugin or theme. All the vulnerabilities are present in the Magento core, and affects any default installation of both Community and Enterprise Editions. Check Point customers are already protected from exploitation attempts of this vulnerability through the IPS software blade.<br>
+<br>
+<strong>How did Check Point discover this vulnerability?</strong><br>
+<br>
+These vulnerabilities were discovered by Netanel Rubin of the Check Point Malware &amp; Vulnerability Research Group. Check Point researchers often function as “white hat hackers”, discovering and protecting against security vulnerabilities before malicious actors are able to exploit them. This publication is part of Check Point’s ongoing efforts toward public security awareness and education of consumers and enterprises.<br>
+<br>
+<strong>How can I protect against the vulnerability?</strong><br>
+<br>
+Magento-based e-Commerce businesses are advised to apply the designated patch SUPEE-5344 released by Magento. Although Check Point did not witness any exploitation attempts of this vulnerability in the wild, administrators are advised to monitor logs for patterns matching the technical description.<br>
+<br>
+Check Point IPS currently protects against exploitation attempts of this vulnerability.<br>
+<br>
+<strong>Vulnerable Versions</strong><br>
+<br>
+Confirmed vulnerable: 1.9.1.0 CE and 1.14.1.0 EE (Latest releases as of this writing).<br>
+<br>
+<strong>Synopsis</strong><br>
+<br>
+Magento is a popular eCommerce platform purchased by eBay in 2011. It has 2 versions:<br>
+• A community version, which is open-sourced and contains code contributed from the community.<br>
+• An enterprise version, which offers more features as well as customer support and other premium benefits.<br>
+<br>
+We discovered a vulnerability-chain which ultimately allows an unauthenticated attacker to execute PHP code in the vulnerable server. This chain consists of a number of vulnerabilities, which are described further in the technical description.<br>
+<br>
+These vulnerabilities have been assigned <font color="seagreen">CVE-2015-1397</font>, <font color="seagreen">CVE-2015-1398</font>, <font color="seagreen">CVE-2015-1399</font>.<br>
+<br>
+<strong>Disclosure Timeline</strong><br>
+<br>
+January 14, 2015 – First contact with Magento Security<br>
+January 15, 2015 – Provided complete vulnerability report including suggested fixes<br>
+February 9, 2015 – Patch Released by Magento (SUPEE-5344 available here)<br>
+April 22, 2015 – Public Disclosure<br>
+<br>
+<strong>Technical Description</strong><br>
+<br>
+Before we begin the technical walkthrough resulting in the discovery of each vulnerability, we need to briefly explain how Magento extensively uses reflection-style code as a dynamic way of providing content.<br>
+<br>
+Magento uses modules, which are directories that contain different pieces of functionality. Each module contains controllers, which are PHP class files that define actions, public methods in that class.<br>
+<br>
+Each incoming request is parsed to understand which module, controller and action is requested by the user. The PATH_INFO variable (the section of the URI after the resource/script file name) contains the requested model, controller, and action name, in this format:<div id="code6"><pre><code>GET /index.php/[MODULE_NAME]/[CONTROLLER_NAME]/[ACTION_NAME] HTTP/1.1</code></pre></div>The dynamic controller loading logic uses this algorithm:<br>
+1. Determine if [MODULE_NAME] exists in the modules white list.<br>
+2. If it exists, construct a class name in this format: Mage_[MODULE_NAME]_[CONTROLLER_NAME]Controller<br>
+3. Find a class file by replacing every ‘_’ with ‘/’ and appending a ‘php’ extension.<br>
+4. If the file is found, include it.<br>
+<br>
+For example, if we send this request:<div id="code7"><pre><code>GET /index.php/downloadable/file/ HTTP/1.1</code></pre></div>The following class is loaded:<div id="code8"><pre><code>Mage_Downloadable_FileController</code></pre></div>Controlled Injections<br>
+<br>
+When an administrator user attempts to load a controller, the system appends the string ‘Adminhtml’ after the module name.<br>
+<br>
+Therefore, if we add the ‘admin’ prefix to our request:<div id="code9"><pre><code>GET /index.php/admin/downloadable/file/ HTTP/1.1</code></pre></div>We get the following class name (Note: the reflection loader repeats the module name after the ‘Adminhtml’ prefix):<div id="code10"><pre><code>Mage_Downloadable_Adminhtml_Downloadable_FileController</code></pre></div>Therefore, in addition to the obvious LFI of any file with a ‘Controller.php’ suffix (‘/index.php/downloadable/……file’), we can bypass admin authentication if we send this request:<div id="code11"><pre><code>GET /index.php/downloadable/Adminhtml_Downloadable_File/ HTTP/1.1</code></pre></div>That will try to load this class:<div id="code12"><pre><code>Mage_Downloadable_Adminhtml_Downloadable_FileController</code></pre></div>The weakness exposed here is that Magento’s code validates admin sessions only if a request contains the ‘/admin/’ prefix, and fails to detect this controller injection technique.<br>
+<br>
+However, as mentioned earlier, a predefined module white list constrains the module names we can attempt to load. This list differs between user and admin contexts. Therefore, the controller injection technique (loading an admin-context module while in user-context) will only work for modules that exist in <strong>both white lists</strong> (controllers containing user and admin functionality). This greatly limits our attack surface.<br>
+<br>
+A second drawback for attackers is that some modules implement additional checks for specific privileges. As we don’t have any privileges, these checks will fail.<br>
+<br>
+These well-implemented safeguards really constrain our attack surface, and we could not find any critical (RCE, LFI with no suffix) vulnerabilities with this approach.<br>
+<br>
+<strong>Best Foot ‘Forwarded’</strong><br>
+<br>
+Continuing in attacker mode, we next examined how the system determines if we are administrators when a controller is loaded.<br>
+<br>
+For authentication-required controllers, we discovered that the system does not block access (using exit(), die; or similar) for unauthenticated users. Instead, the requested controller is replaced with a ‘login’ controller.<br>
+<br>
+This code can be viewed here:<div id="code0"><pre><code class="php">$requestedActionName = $request-&gt;getActionName();<br>
+$openActions = array(<br>
+&nbsp; &nbsp; LIST_OF_OPEN_ACTIONS (login, reset password, etc.)<br>
+);<br>
+<br>
+if (in_array($requestedActionName, $openActions)) {<br>
+&nbsp; &nbsp; $request-&gt;setDispatched(true); // An open actions<br>
+} else { // Should check authentication<br>
+&nbsp; &nbsp; if($user) { // A user exist<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$user-&gt;reload(); // Check validity of user<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; if (!$user || !$user-&gt;getId()) { // No user or no user ID<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ($request-&gt;getPost('login')) { // Try to login<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;TRY_TO_LOGIN<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; // No active user session AND no user login - access denied<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (!$request-&gt;getParam('forwarded')) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if ($request-&gt;getParam('isIframe')) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; CHANGE_CONTROLLER<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;} elseif($request-&gt;getParam('isAjax')) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; CHANGE_CONTROLLER<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;} else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; CHANGE_CONTROLLER<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return false;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+}<br>
+<br>
+Mage_Admin_Model_Observer::actionPreDispatchAdmin()</code></pre></div>Note the highlighted ‘if’ statement that occurs after the system has detected that we are not authenticated and we are not attempting to log in.<br>
+<br>
+• If the statement is <strong>true</strong>, the system changes our controller to one of the ‘denied access’ controllers, blocking us from the admin panel.<br>
+• If the statement is <strong>false</strong>, our controller remains unchanged and the system continues normally.<br>
+<br>
+This is a simple control flow logic flaw, and we can bypass the checks by the simple addition of a ‘forwarded’ parameter to our request.<br>
+<br>
+We believe this flaw resulted from an attempt to allow controllers to authenticate users bypassing the built-in login mechanism. The fact that this parameter can be controlled externally may have been overlooked.<br>
+<br>
+This finding vastly widens our attack surface, as we can now access any admin module regardless of whether or not it offers functionality to regular users.<br>
+<br>
+However, we are left with the restriction of using modules that do not implement additional privilege checking.<br>
+<br>
+<strong>Mage: Level 90</strong><br>
+<br>
+There are very few modules that never check for privileges, and those modules do not usually do anything that would be of interest to an attacker. However, let’s take a look at the ‘Cms_Wysiwyg’ controller in the ‘Adminhtml’ module. This controller has only one action named ‘directive’, which loads an image using a given path.<br>
+<br>
+This is the relevant code from the controller:<div id="code1"><pre><code class="php">// Get the ___directive parameter<br>
+$directive = $this-&gt;getRequest()-&gt;getParam('___directive');<br>
+<br>
+// base64_decodes the input<br>
+$directive = Mage::helper('core')-&gt;urlDecode($directive);<br>
+<br>
+// Filter the input<br>
+$url = Mage::getModel('cms/adminhtml_template_filter')-&gt;filter($directive);<br>
+<br>
+// Try to load the image<br>
+try {<br>
+&nbsp; &nbsp; $image = Varien_Image_Adapter::factory('GD2');<br>
+&nbsp; &nbsp; $image-&gt;open($url);<br>
+&nbsp; &nbsp; $image-&gt;display();<br>
+}<br>
+<br>
+Mage_Adminhtml_Cms_WysiwygController::directiveAction()</code></pre></div>Excerpt from the “What You See is What You Gain access to” controller<br>
+<br>
+ <br>
+<br>
+Any attempt to load a file that is not a valid image (such as a configuration file, typically sought after by attackers) results in an exception being raised, and a default image is displayed instead. As a result, we can’t use this controller for a local file disclosure attack.<br>
+<br>
+However, let’s examine the ‘filter()’ function. In this controller, ‘filter()’ is defined as a method in ‘cms/adminhtml_template_filter.’<br>
+<br>
+The ‘filter()’ function reviews the input and performs these steps:<br>
+1. Locate blocks with this format: ‘{{FUNC_NAME PARAM_NAME=PARAM_VALUE}}’<br>
+2. If found, attempt to call the function ‘[FUNC_NAME]Directive’ in this class.<br>
+3. If called successfully, replace the block with the function output.<br>
+As part of an attack, we can attempt to use any filter that admin templates use, and call any class method named ‘[FUNC]Directive.’ Unfortunately, many of these methods operate only if there are template parameters. As our template parsing instance doesn’t contain any, most of these methods are useless for our purposes.<br>
+<br>
+Luckily, one function turned out very valuable: ‘blockDirective()’, which creates a Magento-“block” class under our control.<br>
+<br>
+The class name is defined:<div id="code13"><pre><code>Mage_X_Block_Y</code></pre></div>where ‘X’ and ‘Y’ are both under our current control.<br>
+<br>
+Apart from the LFI this causes (triggered by the auto loading mechanism), we can thus create any block class we want.<br>
+<br>
+<strong>Note</strong>: The LFI is no use to us on its own; most of the system files are class files, while other files do not contain code that we can exploit. As in the previous LFI, a null byte can be useful for this situation, but we don’t want our exploit to work only on old versions of PHP (null byte injections were fixed since 5.3.4).<br>
+<br>
+After the system initializes the requested block, it continues to set its parameters using the function ‘setDataUsingMethod()’:<div id="code2"><pre><code class="php">public function setDataUsingMethod($key, $args=array())<br>
+{<br>
+ $method = 'set'.$this-&gt;_camelize($key); // Parse the method name<br>
+ $this-&gt;$method($args); // Call the method<br>
+&nbsp; &nbsp; return $this; // Return (Wow, such dynamics, very $this)<br>
+}<br>
+<br>
+Mage_Core_Model_Email_Template_Filter::blockDirective ()</code></pre></div>Where ‘$key’ is the name of one of the filter parameters we have entered and ‘$args’ is its value.<br>
+<br>
+At this point, an attacker can call any method that starts with the ‘set’ prefix (e.g. ‘setData()’), passing an argument that he controls.<br>
+<br>
+After the block is initialized and has its parameters set, ‘blockDirective()’ lets us call any method we want (from the block class)with no arguments.<br>
+<br>
+We can now create an instance of any block class we want, set some of its properties, and then call any class method without arguments. The drawback for attackers is that blocks are usually responsible for the GUI parts of the system, and the majority of them can’t be used for anything potentially dangerous.<br>
+<br>
+<strong>A needle in a Magestack</strong><br>
+<br>
+Determined to discover an exploitable function, we set out on another code-wide search. We found the ‘getCsvFile()’ method from the ‘Mage_Adminhtml_Block_Widget_Grid’ class, which exports the data contained in the block (data extracted from the DB) and saves it into a CSV file.Unfortunately for attackers, neither the file name nor its extension can be controlled.<br>
+<br>
+Magento offers the option of filtering what data is extracted, by adding different conditions to the actual SQL query.<br>
+<br>
+This is the routine logic:<br>
+<br>
+1. Retrieve the ‘filter’ parameter from the request.<br>
+2. Parse it using ‘parse_str()’.<br>
+3. Loop on each parameter name and check for a matching condition name.<br>
+4. If a match is found, parse and escape the parameter so it will be safe to use in the query based on the condition type used.<br>
+5. Add the parsed condition to the SQL query.<br>
+<br>
+For a regular text string used as a filter in an SQL condition, the condition parsing is performed by inserting the string into a ‘LIKE’ statement with two surrounding ’%’ chars. The resulting ‘WHERE’ statement is similar to:<div id="code14"><pre><code>WHERE `attr` LIKE ‘%escaped_text_string%’</code></pre></div>Other filtering conditions (‘id’, ‘range’) are processed differently. For example, the class ‘Mage_Adminhtml_Block_Report_Search_Grid’ displays every search query that is performed. One of its condition parameters, ‘popularity’, is considered a ‘range’ condition. This means we can insert 2 parameters, ‘from’ and ‘to’, to create a range operation on the ‘popularity’ column of the search term.<br>
+<br>
+The condition parsing is seen here (where we control ‘$condition’):<div id="code3"><pre><code class="php">$conditionKeyMap = array(<br>
+&nbsp; &nbsp; // A dictionary containing operation and their matching SQL<br>
+&nbsp; &nbsp; CONDITION_DICTIONARY_MAP <br>
+);<br>
+<br>
+$query = '';<br>
+// If the condition is an array<br>
+if (is_array($condition)) { <br>
+&nbsp; &nbsp; // If there's a 'field_expr' field, assign it to $fieldName<br>
+&nbsp; &nbsp; if (isset($condition['field_expr'])) { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$fieldName = str_replace('#?', $this-&gt;quoteIdentifier($fieldName), $condition['field_expr']);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;unset($condition['field_expr']);<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; …<br>
+&nbsp; &nbsp; // Add the start condition<br>
+&nbsp; &nbsp; if (isset($condition['from'])) { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$from = $this-&gt;_prepareSqlDateCondition($condition, 'from');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$query = $this-&gt;_prepareQuotedSqlCondition($conditionKeyMap['from'], $from, $fieldName);<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; // Add the end condition<br>
+&nbsp; &nbsp; if (isset($condition['to'])) { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$query .= empty($query) ? '' : ' AND ';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$to = $this-&gt;_prepareSqlDateCondition($condition, 'to');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$query = $this-&gt;_prepareQuotedSqlCondition($query . $conditionKeyMap['to'], $to, $fieldName);<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; …<br>
+}<br>
+<br>
+Varien_Db_Adapter_Pdo_Mysql::prepareSqlCondition ()</code></pre></div>Note the highlighted line where ‘$fieldname’ is replaced with a value arriving from ‘$condition.’ This means we can control the field name on which the condition is performed if we can assign a ‘field_expr’ key in the condition dictionary. Since the field name is considered secure, it’s not escaped.<br>
+<br>
+As attackers, we want to control the entire dictionary. The system attempts to validate our input by passing it into a validator function as seen here:<div id="code4"><pre><code class="php">// This is the actual array from the request parameter<br>
+$value = $this-&gt;getData('value');<br>
+<br>
+// Checks for a 'from' and 'to' keys (I edited the ‘if’ statement a little bit so it’ll be convenient to read)<br>
+if (strlen($value['from']) &gt; 0) || strlen($value['to']) &gt; 0) {<br>
+return $value; // Just return the dictionary as it!<br>
+}<br>
+<br>
+Mage_Adminhtml_Block_Widget_Grid_Column_Filter_Range::getValue()</code></pre></div>Therefore, if there are ‘from’ and ‘to’ keys in the dictionary, the function returns the dictionary as is, without unsetting any of its elements.<br>
+<br>
+Now that we control the entire dictionary, we can inject any SQL we want. Fortunately for attackers, Magento uses PHP PDO, <strong>which by default supports multiple queries in a single statement</strong>. In our case, Magento assigns ‘PDO::ATTR_EMULATE_PREPARES’ to ‘true’, which forces PDO to enable multiple queries support. This means we can go beyond ‘union select’ statement injections, and inject any query we want.<br>
+<br>
+There is no shortage of effective SQLi exploitation ideas. For example, we could add another administrator account in the DB and could completely compromise the system.<br>
+Such a change is too visible, however, and is still not as deep as an RCE could potentially go. We decided to keep looking for vectors to gain access to the RCE holy grail.<br>
+<br>
+We can use the SQLi to add another file to the server by inserting our data to the ‘core_file_storage’ table which stores media files locally. When we access the ‘get.php’ page and request the file we just inserted, the files are created in the actual file system under the ‘media’ directory.<br>
+<br>
+<strong>Dodging Detection</strong><br>
+<br>
+A drawback for attackers is that the system disables CGI execution in this directory using an ‘.htaccess’ file explicitly declaring ‘Options –ExecCGI.’ In order to bypass that safeguard, we can create another ‘.htaccess’ file in a subdirectory and override the parent declaration. However, this is a common exploitation trick, easily detected when looking for suspicious red flags in the server.<br>
+Similarly, we will avoid using the previously mentioned LFI as we don’t want to introduce the very suspicious artifact of a ‘.php’ file in an image directory.We therefore need to find a creative way to execute a ‘.jpg’ file without using another ‘.htaccess.’<br>
+<br>
+The ‘Mage_Core_Block_Template_Zend’ class has 2 methods: ‘setScriptPath()’ and ‘fetchView().’ ‘fetchView()’ takes a template file as an argument and calls the ‘render()’ method at ‘Zend_View_Abstract’. It then parses the template file’s full path and includes it without forcing another extension.<br>
+<br>
+Examine the following code:<div id="code5"><pre><code class="php">// Check for any path traversal in the template name<br>
+if ($this-&gt;isLfiProtectionOn() &amp;&amp; preg_match('#\.\.[\\\/]#', $name)) {<br>
+&nbsp; &nbsp;DIE<br>
+}<br>
+// Check that we have at least one include directory<br>
+if (0 == count($this-&gt;_path['script'])) {<br>
+&nbsp; &nbsp;DIE<br>
+}<br>
+// Try to include the file by concating each directory with the file name<br>
+foreach ($this-&gt;_path['script'] as $dir) {<br>
+// If the file is readable, return it (and later include it without further checks)<br>
+&nbsp; &nbsp;if (is_readable($dir . $name)) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp; return $dir . $name;<br>
+&nbsp; &nbsp;}<br>
+}<br>
+DIE<br>
+<br>
+Zend_View_Abstract::_script()</code></pre></div>At first glance, this appears to be a great opportunity for us to LFI our way to the file we have created. However, even though we can call any method we want, we are still limited to calling it without any arguments. This means we have to rely on another method to call ‘fetchView()’ with an argument we can control.<br>
+<br>
+Fortunately for the attackers, such a method does exist: ‘renderView()’, which calls ‘fetchView()’ with a template file. We can control the template name property because of the ‘setDataUsingMethod()’ behavior we examined earlier. The problem is that this function calls ‘setScriptPath()’ before the ‘fetchView()’ call, which adds the ‘./app/design’ directory to the ‘$this-&gt;_path’ array. This means that path is now prepended to our file path; due to the LFI protection at the start of the function, we cannot insert any path traversal strings and escape the ‘design’ directory.<br>
+<br>
+If we call ‘setScriptPath()’ ourselves with our directory before the call to ‘renderView()’ (using ‘setDataUsingMethod()’), ‘renderView()’ will override us and won’t let us use our directory.<br>
+<br>
+However, if we call ‘setScriptPath()’ with our directory name and ‘fetchView()’ directly (without going through ‘renderView()’), ‘fetchView()’ is called with a blank file name. When the system appends the file name to the directory, the resulting include path contains only our directory. WIN.<br>
+<br>
+Unfortunately, ‘setScriptPath()’ appends a forward slash (‘/’) to our directory name, forcing our path to be treated as a directory in the include statement. This is a problem, as directories cannot be included.<br>
+<br>
+However, as we control anything prior to that slash, we also control the stream wrapper (e.g. ‘http://’). We can therefore potentially RFI our way out of this situation. However, RFI is disabled by default in PHP versions greater than 5.2, so we need to find a different, unique wrapper to exploit, one that will allow us to treat a directory path as a valid file and is not affected by PHP’s ‘allow_url_include.’<br>
+<br>
+<strong>Phar Fetched Exploit</strong><br>
+<br>
+The ‘phar://’ wrapper handles PHP archive files. Similar to JAR files, these are archives containing compressed PHP files. The unique feature of the Phar wrapper for our purposes is that <strong>it allows us to include a file despite an ending forward slash in the file path</strong>. That file will be properly included due to the fact the wrapper interprets the last forward slash as the root directory inside the Phar archive.<br>
+<br>
+Therefore, if we try to include a path similar to ‘phar://lolz.file/’, the Phar parser will execute the file’s ‘bootstrap stub’, an executable PHP code that is loaded whenever the phar file is included directly (without trying to access the files it contains). Additionally, the Phar wrapper supports different stat functions such as ‘is_readable()’, allowing us to pass the validity checks of the included file. Finally, the Phar parser disregards bytes prior to its header, as it considers them part of the bootstrap stub. We can therefore append our code to a valid image file – a very stealthy approach that is hard to detect. If we want to go the extra mile, Phar supports GZ and BZ2 compressions, as well as ZIP and TAR archives.<br>
+<br>
+Using the authentication bypass, and combining both the file upload/SQLi vulnerability and the LFI/RFI vulnerability, we can ultimately execute any PHP code on the system, without any authentication.</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/49/76_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4976.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">godblack</span></a><span class="posts">494篇文章</span><span class="posts">1209篇回复</span><span class="verify"><img src="/images/certification.png" alt="T00ls认证专家。" title="T00ls认证专家。"></span>
+        <p><span class="vcard author"><span class="fn">一个高尚的人，一个纯粹的人，一个有道德的人，一个脱离了低级趣味的人，一个有益于人民的人。</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

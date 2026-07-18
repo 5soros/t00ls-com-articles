@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>arp劫持某域名注册商</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>arp劫持某域名注册商</h1>
+
+<div class="meta">
+
+作者：AvckDr
+
+<br>
+
+发布时间：2014-04-20 20:48:03
+
+<br>
+
+浏览：10814
+
+&nbsp;&nbsp;
+
+评论：97
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">arp劫持某域名注册商</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-04-20 20:48:03</span>
+<span class="meta_comments"><a href="articles-26489.html#comments">97</a></span>
+                        <span class="meta_author"><a href="members-profile-6470.html" title="AvckDr" rel="author" class="article-meta-data"><i class="fa fa-user"></i>AvckDr</a></span>
+                        <span class="meta_eyes">10814</span>
+                        <span class="meta_thumbs_up">8</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+前段时间朋友在做一个网站, 就在某域名商那注册了一个米, 但是三天两头的出问题<br>
+找客服客服态度还很差, 说是自己的网络问题, 尼玛dns都找不到能是网络问题么? 擦...<br>
+于是乎夜半时分就帮朋友教训教训这个坑爹的域名商~~~<br>
+<br>
+先是探测了一些基本信息, web使用的IIS7.5, 服务器是windows 2008<br>
+整个网站是.net写的, 于是开始找常见的一些漏洞, 发现整个系统还是比较安全, 除了一个反射型的XSS以外<br>
+没有发现其他更有价值的东西, 参数似乎是全局就过滤了, 所以注射这条路基本上堵死了..<br>
+<br>
+想了一会, 就是为了教训教训这个域名商, 所以只要达到教训的目的就行了, 所以并不是非得日下<br>
+把他域名搞了岂不更爽? 再不济给他来个arp劫持也不错, 呵呵<br>
+<br>
+先查了下域名商的域名, 是在Godaddy注册的, whois隐藏了, 现在不都说什么大数据大数据嘛..<br>
+于是我就在一些公开的社工库里面查了下站长的qq, 发现都没有信息, 到这里就卡死了..<br>
+<br>
+既然域名那里不能入手, 那就玩玩C段吧.. 说起来也好久没弄这些了.<br>
+先用御剑扫一发~ 发现C段的站还挺多的 - - 随便找了个windows2003服务器下手, 找到了一个dede<br>
+打开一看我就呆了, 这个站原来都被人搞过了, 主页挂上了某XX小组的黑页<br>
+既然别人能日下还改了主页说明这个站的站长似乎并没怎么打理网站, 顿觉有戏!<br>
+于是打开/data/admin/ver.txt看了下版本是20130911<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/14042020168054954b01c0cbe0.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/14042020168054954b01c0cbe0.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这个版本看来还是比较老的了, 所以直接抄上前一段时间爆出来的织梦注入漏洞:<br>
+/plus/recommend.php?aid=1&amp;_FILES[type][name]&amp;_FILES[type][size]&amp;_FILES[type][type]&amp;_FILES[type][tmp_name]=aa\'and+char(@`'`)+/*!50000Union*/+/*!50000SeLect*/+1,2,3,concat(0x3C6162633E,group_concat(0x7C,userid,0x3a,pwd,0x7C),0x3C2F6162633E),5,6,7,8,9%20from%20`%23@__admin`%23");<br>
+<br>
+成功爆出来了帐号和密码<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/140420201749ea1002b1c14288.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/140420201749ea1002b1c14288.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+密码倒是很简单, 一下就破出来了. 只不过后台路径被改过了, 于是直接上谷歌, site:xxx.com inurl:login.php<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/14042020206e230586f50cdedb.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/14042020206e230586f50cdedb.jpg" class="size-full visible animated" width="480px"></a></div><br>
+找到了后台就简单了, 一顿XXOO拿到了shell, 这个大家都会就不细说了, 打开dede的配置文件一看, 我擦竟然直接就是root...<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/14042020227e2ac7f66b00adcf.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/14042020227e2ac7f66b00adcf.jpg" class="size-full visible animated" width="351px"></a></div><br>
+<br>
+于是上传了一个有UDF提权功能的大马, 但是每次导出dll后安装的时候都提示不行, 一想不会是被杀了吧..<br>
+这里想了半天, 突然想到把后缀改一下呢, 于是随便弄了一个后缀. 改成了xxx.7b, 一安装, 竟然成功了<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/14042020236a85573fda97c940.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/14042020236a85573fda97c940.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+为了安全起见没有直接添加用户, 传了一个某黑客用mimikatz改出来的webshell版读取密码<br>
+成功把密码读了出来<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/14042020276c18f26877378b5d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/14042020276c18f26877378b5d.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+看了下注册表3389是打开了的, 于是直接上服务器开撸, 没想到直接给我弹了个什么中断连接<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/140420202955ae63c9da81af06.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/140420202955ae63c9da81af06.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+以前遇到过这种情况, 应该是服务器装了狗了, 于是直接上K狗神器在udf里面执行了一下却发现没有K掉<br>
+<br>
+<br>
+<br>
+去百度了一下, 发现还有一种方法, 就是把安全狗的配置文件下载下来<br>
+地址是SafedogServer\SafeDogGuardCenter\ProGuardData.ini<br>
+在本地直接搭建一个安全狗替换上服务器上的配置文件<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/1404202037a238fcd66b78e61f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/1404202037a238fcd66b78e61f.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+ 我的电脑右键属性计算机名更改<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/14042020427c00b4fc828346d3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/14042020427c00b4fc828346d3.jpg" class="size-full visible animated" width="480px"></a></div> <br>
+<br>
+<br>
+ 更改后重启一下电脑再连接3389成功连接~~~<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/1404202043a060d22912a2e626.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/1404202043a060d22912a2e626.jpg" class="size-full visible animated" width="480px"></a></div> <br>
+<br>
+<br>
+然后就准备下载一个netfuke直接arp, 却发现老是很卡, 估计是安全狗的问题, 于是就想把安全狗给卸载掉<br>
+安全狗现在卸载都需要密码, 但是直接改下注册表就没密码了<br>
+注册表，找到HKEY_LOCAL_MACHINE\SOFTWARE\Safedog\SafedogSR 删除SafedogSR即可：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/1404202044da25fd7b9c03708f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/1404202044da25fd7b9c03708f.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+然后就是netfuke各种劫持了, 就不细说了.... 截几张图吧<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/140420204532cd116b795de143.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/140420204532cd116b795de143.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/1404202045e1cc0c4170c40df7.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/1404202045e1cc0c4170c40df7.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/140420204714ab65474a64c886.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/140420204714ab65474a64c886.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+补发工具:链接: <a href="https://pan.baidu.com/s/1qWsatdE" target="_blank">http://pan.baidu.com/s/1qWsatdE</a> 密码: aaas</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6470.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">AvckDr</span></a><span class="posts">47篇文章</span><span class="posts">675篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

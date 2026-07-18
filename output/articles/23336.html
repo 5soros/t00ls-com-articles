@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>内网渗透的小小小技巧</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>内网渗透的小小小技巧</h1>
+
+<div class="meta">
+
+作者：Missll
+
+<br>
+
+发布时间：2013-06-28 16:48:10
+
+<br>
+
+浏览：7776
+
+&nbsp;&nbsp;
+
+评论：50
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">内网渗透的小小小技巧</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-28 16:48:10</span>
+<span class="meta_comments"><a href="articles-23336.html#comments">50</a></span>
+                        <span class="meta_author"><a href="members-profile-5610.html" title="Missll" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Missll</a></span>
+                        <span class="meta_eyes">7776</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">再不冒泡ID被封了,发点小小小的技巧,平时工作中所遇到的。大牛勿喷。<br>
+<br>
+看过大牛发过CMD开远程桌面,我再补充一条 :<br>
+<br>
+<strong>开启远程桌面,适用环境 WIN2K3 -- WIN2012</strong><div id="code0"><pre><code>wmic RDTOGGLE WHERE ServerName='%COMPUTERNAME%' call SetAllowTSConnections 1</code></pre></div><strong>XP链接高版本远程桌面显示：远程计算机需要网络级别身份验证，而您的计算机不支持该验证</strong>解决办法,<div id="code1"><pre><code>reg add HKLM\SYSTEM\CurrentControlSet\Control\Lsa /v "Security Packages" /d "kerberos\0msv1_0\0schannel\0wdigest\0tspkg\0" /t REG_MULTI_SZ /f<br>
+reg add HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders /v "SecurityProviders" /d "msapsspc.dll, schannel.dll, digest.dll, msnsspc.dll, credssp.dll" /f</code></pre></div>需要重新启动机器 。<br>
+<br>
+<br>
+<strong>关于VPN验证方式: VPN验证方式分为本机验证和RASIUR 认证</strong><br>
+在注册表以下位置保存:<br>
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\RemoteAccess\Authentication\Providers&nbsp;&nbsp;<br>
+--ActiveProvider<br>
+<br>
+{1AA7F8<font color="Red">3F</font>-C7F5-11D0-A376-00C04FC9DA04}&nbsp;&nbsp;== RASIUR 认证<br>
+---Servers<br>
+{1AA7F8<font color="Red">41</font>-C7F5-11D0-A376-00C04FC9DA04}&nbsp;&nbsp;== Windows认证<br>
+----------------------------------------------------------------------------------------------------<br>
+Providers&nbsp;&nbsp;下的 ActiveProvider 等于 3F 或者 41 可以判断认证方式<div id="code2"><pre><code>reg query HKLM\SYSTEM\CurrentControlSet\Services\RemoteAccess\Authentication\Providers&nbsp; &nbsp;/v ActiveProvider</code></pre></div>----------------------<br>
+<br>
+判断机器NT密码验证方式,默认 WIN7+都是NTLM方式 但是有时候有些管理员把2K3的也可能修改成NTLM验证方式,在注册表以下位置保存 <br>
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa]<br>
+"nolmhash"=dword:00000000 "nolmhash"=dword:0000000<font color="Red">1</font><br>
+<br>
+查询方式<div id="code3"><pre><code>reg query HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa /v nolmhash</code></pre></div>00&nbsp;&nbsp;LM<br>
+01&nbsp;&nbsp;NTLM<br>
+<br>
+<br>
+<strong>注册表查询用户代理信息,代理服务器分为直接设置的PROXY SERVER地址 和PAC文件两种 (需要用户权限).</strong><br>
+代理IP设置<div id="code4"><pre><code>reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Internet" "Settings /v ProxyServer</code></pre></div>获取PAC设置<div id="code5"><pre><code>reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Internet" "Settings /v AutoConfigURL</code></pre></div>---<br>
+-------------------<br>
+欢淫内网渗透的大牛们加好友，求指导。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/56/10_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5610.html"><span>Missll</span></a><span class="posts">14篇文章</span><span class="posts">140篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

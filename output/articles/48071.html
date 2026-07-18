@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：免密登陆SQLSERVER 之 Token 窃取</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：免密登陆SQLSERVER 之 Token 窃取</h1>
+
+<div class="meta">
+
+作者：3Npeople
+
+<br>
+
+发布时间：2018-10-13 20:36:58
+
+<br>
+
+浏览：3563
+
+&nbsp;&nbsp;
+
+评论：9
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：免密登陆SQLSERVER 之 Token 窃取</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-10-13 20:36:58</span>
+<span class="meta_comments"><a href="articles-48071.html#comments">9</a></span>
+                        <span class="meta_author"><a href="members-profile-12492.html" title="3Npeople" rel="author" class="article-meta-data"><i class="fa fa-user"></i>3Npeople</a></span>
+                        <span class="meta_eyes">3563</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">首先环境的准备：<br>
+系统 windows 2008<br>
+数据库 SQLSERVER2008<br>
+incognito.exe<br>
+<br>
+先"灌肠" 往往在高版本系统 或者 在强密码的等等 特殊情况下我们无法获得 明文密码。<br>
+<br>
+那么我们该如何在没有明文密码及有windows哈希的情况下登陆 SQLSERVER呢(当然我并没有sa等任何账号);<br>
+<br>
+接下来就说下我日常划水中遇到的这个问题：<br>
+<br>
+划水的机器是一太xp系统 存在 445 漏洞 二话不说上去就是一顿怼,怼成功后上去就是一顿操作，搞完发现我解不开这个管理员密码,一阵心凉，到手的数据就这样飞啦？？？不存在的 ，之前我用过runas 方式 验证过，但是它需要输入密码，而我解不开。然后想到了Token(怎么想到token的呢这个过程说不清楚)，既然想到了方法二话不说打开虚拟机测试下看看能行否。<br>
+<br>
+先装个SQLSERVER2008<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/18100818323139b5614574074a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/18100818323139b5614574074a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+默认安装<br>
+<br>
+点击登陆名 发现有好几个可以登陆的用户 <br>
+<br>
+在users 组里都可以登陆 (基本就是任何人都可以登陆了)<br>
+<br>
+模拟真划水情况删除NUILTIN\Users<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/18100818361e32f1a035b96bfc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/18100818361e32f1a035b96bfc.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+没错就是这个效果：(<br>
+<br>
+接下来按照想法来实现窃取Token<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/1810081838404052b2b8141230.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/1810081838404052b2b8141230.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+我直接窃取了system Token，会弹出system Token 会话窗口(这里说下 runas 是不是也这样 :) )<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/18100818414da5a6111dfc5b47.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/18100818414da5a6111dfc5b47.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+那么我为什么要窃取system Token 其实在第一张图里已经有了答案，因为在SQLserver 服务器登陆认证中除了sa，创建sqlserver的用户之外还有系统的账户等等<br>
+<br>
+直接system一了白了 ：)<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/18100818471e8f7380705e028a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/18100818471e8f7380705e028a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+找到sqlserver管理工具 在system Token 中运行<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/18100818495521600a1f6e985b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/18100818495521600a1f6e985b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+用户名就是system啦<br>
+<br>
+连接成功图片<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1810/1810081850135d4885a34f7444.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1810/1810081850135d4885a34f7444.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+意淫：Psexec 连接过产生Token ( 如果没有明文密码只有哈希的情况下哈希注入了解下)<br>
+<br>
+在我划水的时候就是用的 Psexec ( 因为445后们被我删除了，不想在怼了怕把系统玩坏 ：)</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12492.html"><span>3Npeople</span></a><span class="posts">1篇文章</span><span class="posts">26篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

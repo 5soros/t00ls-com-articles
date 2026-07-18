@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Struts2远程代码执行漏洞分析（S2-013）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Struts2远程代码执行漏洞分析（S2-013）</h1>
+
+<div class="meta">
+
+作者：求魔人
+
+<br>
+
+发布时间：2013-05-21 19:37:05
+
+<br>
+
+浏览：7037
+
+&nbsp;&nbsp;
+
+评论：40
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Struts2远程代码执行漏洞分析（S2-013）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-21 19:37:05</span>
+<span class="meta_comments"><a href="articles-22920.html#comments">40</a></span>
+                        <span class="meta_author"><a href="members-profile-4722.html" title="求魔人" rel="author" class="article-meta-data"><i class="fa fa-user"></i>求魔人</a></span>
+                        <span class="meta_eyes">7037</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">微博看到的所以转来 <br>
+by 空虚浪子心 <a href="https://www.t00ls.com/" target="_blank">http://www.inbreak.net</a> 微博：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ft.qq.com%2Fjavasecurity" target="_blank">http://t.qq.com/javasecurity</a><br>
+摘要<br>
+Apache官方的struts2产品，最近出了一个远程代码执行漏洞，编号“S2-013”，目前是0DAY，官方没有修补方案出现。<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fstruts.apache.org%2Fdevelopment%2F2.x%2Fdocs%2Fsecurity-bulletins.html" target="_blank">http://struts.apache.org/development/2.x/docs/security-bulletins.html</a> — （公告）<br>
+官方安全公告给出了编号和简要介绍，“A vulnerability, present in the includeParams attribute of the URL and Anchor Tag, allows remote command execution”。<br>
+但是并没有说原理，也没有发布任何补丁。<br>
+分析：<br>
+事实上，这次struts2官方一共发了两个漏洞，还有个叫s2-012，但是这个漏洞，看题目，应该是我之前在《Xcon2012 攻击JAVA WEB》时的已经爆出来了，所以本文只说另一个。<br>
+struts2官方的开发傻乎乎的，比如这个漏洞，要么官方就不要发出来，既然发出来了，就应该发补丁，但是官方仅仅发了这段话，对于详细内容，普通用户不开放访问。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13052119358be25e33b8f81bcb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13052119358be25e33b8f81bcb.png" class="size-full visible animated" width="480px"></a></div><br>
+从这段话可以大致总结一下几点：<br>
+1、未修补的远程代码执行漏洞<br>
+2、includeParams参数在URLTAG中出现了问题。<br>
+仅根据这两点，熟悉struts2运行机制和之前漏洞原理的人，都可以轻易分析出具体利用POC。<br>
+漏洞触发：<br>
+由于官方没有发补丁，所以最新版本的struts2还是有漏洞的，可以下载最新：Apache Struts 2.3.14 GA的示例应用。<br>
+经过简单测试，就看到了想要的结果。<br>
+根据官方给的信息，问题出在a标签，所以写个jsp页面，内容如下：<div id="code0"><pre><code class="javascript">&lt;s:a includeParams="all"&gt;Click here.&lt;/s:a&gt;</code></pre></div>这个是struts2标签库的a标签，该标签会在页面上显示当前URL，当includeParams=all时，就会显示具体参数内容。<br>
+唯一需要解的迷，就是如何让参数内容作为OGNL表示试执行，但是这个迷未免太好猜了，我随手测试就出结果。<br>
+访问url：<br>
+<br>
+http://localhost:8080/blank/error.jsp?aaa=${struts2的常用POC，你懂得}<br>
+<br>
+就可以直接弹计算器，POC代码大家都有的，我只截个图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305211935c4c68bece2e9d9c9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305211935c4c68bece2e9d9c9.png" class="size-full visible animated" width="480px"></a></div><br>
+几乎没有什么分析过程，就拿到了POC，最终为了研究修补方案，只好被迫研究了漏洞原理。<br>
+漏洞原理：<br>
+Struts2标签库中的url标签和a标签的includeParams这个属性，代表显示请求访问参数的含义，一旦它的值被赋予ALL或者GET或者POST，就会显示具体请求参数内容。按照正常的需求，把参数urlEncode一下也就够了， 问题在于，struts竟然多做了一步，这丫把参数做了OGNL解析！<br>
+代码：<div id="code1"><pre><code class="cpp"> package org.apache.struts2.views.uti.DefaultUrlHelper这个class的parseQueryString方法。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;public Map&lt;String, Object&gt; parseQueryString(String queryString, boolean forceValueArray) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Map&lt;String, Object&gt; queryParams = new LinkedHashMap&lt;String, Object&gt;();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (queryString != null) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;......<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (paramName != null) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;paramName = translateAndDecode(paramName);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;String translatedParamValue = translateAndDecode(paramValue);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;......<br>
+&nbsp; &nbsp;&nbsp; &nbsp; translateAndDecode会调用<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;private String translateVariable(String input) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ValueStack valueStack = ServletActionContext.getContext().getValueStack();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return TextParseUtil.translateVariables(input, valueStack);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}</code></pre></div>最终TextParseUtil.translateVariables会直接调用OGNL解析执行。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4722.html"><span>求魔人</span></a><span class="posts">5篇文章</span><span class="posts">331篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

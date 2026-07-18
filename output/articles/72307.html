@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Dalfox：功能强大的开源XSS扫描器和实用程序🌙🦊</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Dalfox：功能强大的开源XSS扫描器和实用程序🌙🦊</h1>
+
+<div class="meta">
+
+作者：whoami
+
+<br>
+
+发布时间：2024-08-19 22:50:05
+
+<br>
+
+浏览：1065
+
+&nbsp;&nbsp;
+
+评论：14
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Dalfox：功能强大的开源XSS扫描器和实用程序🌙🦊</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2024-08-19 22:50:05</span>
+<span class="meta_comments"><a href="articles-72307.html#comments">14</a></span>
+                        <span class="meta_author"><a href="members-profile-7855.html" title="whoami" rel="author" class="article-meta-data"><i class="fa fa-user"></i>whoami</a></span>
+                        <span class="meta_eyes">1065</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>DalFox 是一款功能强大的开源工具，专注于自动化，非常适合快速扫描 XSS 漏洞和分析参数。其先进的测试引擎和特殊功能旨在简化检测和验证漏洞的过程。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2408/24081922516bfadedeb22a0e8e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2408/24081922516bfadedeb22a0e8e.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>至于名字，Dal（달）在韩语中是“月亮”的意思，而“Fox”代表“Finder Of XSS”或🦊</p>
+<p>Github：<a href="https://github.com/hahwul/dalfox" target="_blank">https://github.com/hahwul/dalfox</a></p>
+<h2>主要特色</h2>
+<p>模式： <code>url</code> <code>sxss</code> <code>pipe</code> <code>file</code> <code>server</code> <code>payload</code></p>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>主要特点</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>发现</td>
+<td>参数分析</td>
+<td>- 查找反射参数  &lt;br&gt;- 查找活动/不良特殊字符、事件处理程序和攻击代码  &lt;br&gt;- 识别注入点（HTML/JS/属性）  &lt;br&gt;<code>inHTML-none</code> <code>inJS-none</code> <code>inJS-double</code> <code>inJS-single</code> <code>inJS-backtick</code> <code>inATTR-none</code> <code>inATTR-double</code> <code>inATTR-single</code></td>
+</tr>
+<tr>
+<td></td>
+<td>静态分析</td>
+<td>- 使用 req/res 库检查坏头，如 CSP、XFO 等</td>
+</tr>
+<tr>
+<td></td>
+<td>BAV 分析</td>
+<td><code>- 测试 BAV（基本其他漏洞），例如 sqli</code> <code>ssti</code> <code>open-redirects</code>, <code>crlf</code>, <code>esii</code></td>
+</tr>
+<tr>
+<td></td>
+<td>参数挖掘</td>
+<td>- 使用字典攻击查找新参数（默认为&lt;ins&gt;GF-Patterns&lt;/ins&gt;）  &lt;br&gt;- 支持自定义字典文件（<code>--mining-dict-word</code>）  &lt;br&gt;- 使用 DOM 查找新参数  &lt;br&gt;- 使用远程单词表进行挖掘（<code>--remote-wordlists</code>）</td>
+</tr>
+<tr>
+<td></td>
+<td>内置 Grepping</td>
+<td>- 识别 SSTi、Credential、SQL 错误等基本信息泄漏</td>
+</tr>
+<tr>
+<td></td>
+<td>WAF 检测与规避</td>
+<td>- 检测 WAF（Web 应用程序防火墙）。  &lt;br&gt;- 如果发现 waf 并使用特殊标志，则使用慢速请求进行规避  &lt;br&gt;- <code>--waf-evasion</code></td>
+</tr>
+<tr>
+<td>扫描</td>
+<td>XSS 扫描</td>
+<td>- 反射型 XSS / 存储型 XSS / DOM XSS  &lt;br&gt;- DOM 基础验证  &lt;br&gt;- Headless 基础验证  &lt;br&gt;- 使用 param、header( <code>-b</code>、<code>--blind</code>options)进行盲 XSS 测试  &lt;br&gt;- 仅测试选定的参数 ( <code>-p</code>、<code>--param</code>)  &lt;br&gt;- 仅测试参数分析 ( <code>--only-discovery</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>友好管道</td>
+<td>- 单一 URL 模式 ( <code>dalfox url</code>)  &lt;br&gt;- 来自文件模式 ( <code>dalfox file urls.txt</code>)  &lt;br&gt;- 来自 IO（管道）模式 ( <code>dalfox pipe</code>)  &lt;br&gt;- 来自原始 http 请求文件模式 ( <code>dalfox file raw.txt --rawdata</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>优化payload查询</td>
+<td>- 通过抽象检查注入点，生成合适的payload。  &lt;br&gt;- 根据badchar消除不必要的payload</td>
+</tr>
+<tr>
+<td></td>
+<td>编码器</td>
+<td>- 所有测试有效载荷（内置、自定义/盲）都与编码器并行测试。  &lt;br&gt;- 双 URL 编码器  &lt;br&gt;- HTML 十六进制编码器</td>
+</tr>
+<tr>
+<td></td>
+<td>顺序</td>
+<td>- 自动检查特殊页面是否存在存储型 XSS ( <code>--trigger</code>)  &lt;br&gt;- 支持 ( <code>--sequence</code>) 存储型 XSS 选项，仅限<code>sxss</code>模式</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>HTTP 选项</td>
+<td>- 覆盖 HTTP 方法 ( <code>-X</code>, <code>--method</code>)  &lt;br&gt;- 遵循重定向 ( <code>--follow-redirects</code>)  &lt;br&gt;- 添加标头 ( <code>-H</code>, <code>--header</code>)  &lt;br&gt;- 添加 cookie ( <code>-C</code>, <code>--cookie</code>)  &lt;br&gt;- 添加用户代理 ( <code>--user-agent</code>)  &lt;br&gt;- 设置超时 ( <code>--timeout</code>)  &lt;br&gt;- 设置延迟 ( <code>--delay</code>)  &lt;br&gt;- 设置代理 ( <code>--proxy</code>)  &lt;br&gt;- 设置忽略返回代码 ( <code>--ignore-return</code>)  &lt;br&gt;- 从原始请求加载 cookie ( <code>--cookie-from-raw</code>)</td>
+</tr>
+<tr>
+<td>并发</td>
+<td>线程</td>
+<td>- 设置线程编号（<code>-w</code>，<code>--worker</code>）</td>
+</tr>
+<tr>
+<td></td>
+<td>N * hosts</td>
+<td>- 使用多播模式（<code>--multicast</code>），仅<code>file</code>/<code>pipe</code>模式</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>输出</td>
+<td>- 仅将 PoC 代码和有用信息写入 Stdout  &lt;br&gt;- 保存输出（<code>-o</code>，<code>--output</code>）</td>
+</tr>
+<tr>
+<td></td>
+<td>格式</td>
+<td>- JSON / 纯文本 ( <code>--format</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>打印</td>
+<td>- 静音模式（<code>--silence</code>）  &lt;br&gt;- 您可以选择不打印颜色（<code>--no-color</code>）  &lt;br&gt;- 您可以选择不打印旋转器（<code>--no-spinner</code>）  &lt;br&gt;- 您可以选择仅显示特殊的 poc 代码（<code>--only-poc</code>）</td>
+</tr>
+<tr>
+<td></td>
+<td>报告</td>
+<td>- 显示详细报告（<code>--report</code>和<code>--report-format=&lt;plain/json&gt;</code>）</td>
+</tr>
+<tr>
+<td>可扩展性</td>
+<td>REST API</td>
+<td>- API 服务器和 Swagger ( <code>dalfox server</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>有效载荷模式</td>
+<td>- 生成并枚举 XSS 测试的有效负载 ( <code>dalfox payload</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>发现行动</td>
+<td>- 让您指定检测到时要采取的操作。  &lt;br&gt;- 例如通知 ( <code>--found-action</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>自定义 Grepping</td>
+<td>- 可以在响应中使用自定义正则表达式进行 grep  &lt;br&gt;- 如果检测到重复，则执行重复数据删除（<code>--grep</code>）</td>
+</tr>
+<tr>
+<td></td>
+<td>自定义有效载荷</td>
+<td>- 使用自定义有效载荷列表文件 ( <code>--custom-payload</code>)  &lt;br&gt;- 自定义警报值 ( <code>--custom-alert-value</code>)  &lt;br&gt;- 自定义警报类型 ( <code>--custom-alert-type</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>远程有效载荷</td>
+<td>- 使用来自 portswigger、payloadbox 等的远程有效载荷。（<code>--remote-payloads</code>）</td>
+</tr>
+<tr>
+<td>包</td>
+<td>包管理</td>
+<td>- <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpkg.go.dev%2Fgithub.com%2Fhahwul%2Fdalfox%2Fv2" target="_blank">pkg.go.dev</a>  &lt;br&gt;- <a href="https://github.com/hahwul/homebrew-dalfox" target="_blank">homebrew with tap</a>  &lt;br&gt;- <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fsnapcraft.io%2Fdalfox" target="_blank">snapcraft</a></td>
+</tr>
+<tr>
+<td></td>
+<td>Docker ENV</td>
+<td>- <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fhub.docker.com%2Frepository%2Fdocker%2Fhahwul%2Fdalfox" target="_blank">docker hub</a>  &lt;br&gt;- <a href="https://github.com/hahwul/dalfox/packages" target="_blank">github package of docker</a></td>
+</tr>
+<tr>
+<td></td>
+<td>Other</td>
+<td>- <a href="https://github.com/marketplace/actions/xss-scan-with-dalfox" target="_blank">github action</a></td>
+</tr>
+</tbody>
+</table>
+<p>&amp;nbsp;</p>
+<h2>如何安装</h2>
+<h3>使用 homebrew (macos)</h3>
+<pre><code class="language-bash">brew install dalfox
+
+# https://formulae.brew.sh/formula/dalfox</code></pre>
+<h3>使用 snapcraft (ubuntu)</h3>
+<pre><code>sudo snap install dalfox</code></pre>
+<h3>从源</h3>
+<pre><code class="language-bash">go install github.com/hahwul/dalfox/v2@latest
+
+# The actual release might slightly differ. This is because go install references the main branch.</code></pre>
+<h2>用法</h2>
+<pre><code>dalfox [mode] [target] [flags] </code></pre>
+<p>单目标模式</p>
+<pre><code class="language-bash">dalfox url http://testphp.vulnweb.com/listproducts.php\?cat\=123\&amp;artist\=123\&amp;asdf\=ff \
+    -b https://your-callback-url</code></pre>
+<p>来自文件的多目标模式</p>
+<pre><code class="language-bash">dalfox file urls_file --custom-payload ./mypayloads.txt</code></pre>
+<p>管道模式</p>
+<pre><code class="language-bash">cat urls_file | dalfox pipe -H "AuthToken: bbadsfkasdfadsf87"</code></pre>
+<h2>POC 格式</h2>
+<p>示例 poc 日志</p>
+<pre><code>[POC][G][BUILT-IN/dalfox-error-mysql/GET] http://testphp.vulnweb.com/listproducts.php?artist=123&amp;asdf=ff&amp;cat=123DalFox
+[POC][V][GET] http://testphp.vulnweb.com/listproducts.php?artist=123&amp;asdf=ff&amp;cat=123%22%3E%3Csvg%2Fclass%3D%22dalfox%22onLoad%3Dalert%2845%29%3E</code></pre>
+<p>格式</p>
+<table>
+<thead>
+<tr>
+<th>Identity</th>
+<th>Type</th>
+<th>Information</th>
+<th>BLANK</th>
+<th>PoC Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POC</td>
+<td>G</td>
+<td>BUILT-IN/dalfox-error-mysql/GET</td>
+<td></td>
+<td><a href="https://www.t00ls.com/link.html?url=http%3A%2F%2Ftestphp.vulnweb.com%2Flistproducts.php%3Fartist%3D123%26asdf%3Dff%26cat%3D123DalFox" target="_blank">http://testphp.vulnweb.com/listproducts.php?artist=123&amp;amp;asdf=ff&amp;amp;cat=123DalFox</a></td>
+</tr>
+<tr>
+<td>POC</td>
+<td>R</td>
+<td>GET</td>
+<td></td>
+<td><a href="https://www.t00ls.com/link.html?url=http%3A%2F%2Ftestphp.vulnweb.com%2Flistproducts.php%3Fartist%3D123%26asdf%3Dff%26cat%3D123%2522%253E%253Csvg%252Fclass%253D%2522dalfox%2522onLoad%253Dalert%252845%2529%253E" target="_blank">http://testphp.vulnweb.com/listproducts.php?artist=123&amp;asdf=ff&amp;cat=123"&gt;&lt;svg%2Fclass%3D"dalfox"onLoad%3Dalert(45)&gt;</a></td>
+</tr>
+<tr>
+<td>POC</td>
+<td>V</td>
+<td>GET</td>
+<td></td>
+<td><a href="https://www.t00ls.com/link.html?url=http%3A%2F%2Ftestphp.vulnweb.com%2Flistproducts.php%3Fartist%3D123%26asdf%3Dff%26cat%3D123%2522%253E%253Csvg%252Fclass%253D%2522dalfox%2522onLoad%253Dalert%252845%2529%253E" target="_blank">http://testphp.vulnweb.com/listproducts.php?artist=123&amp;asdf=ff&amp;cat=123"&gt;&lt;svg%2Fclass%3D"dalfox"onLoad%3Dalert(45)&gt;</a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<ul>
+<li>类型：<code>G</code>(Grep) ，<code>R</code>(反射) ， <code>V</code>(验证)</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>信息：方法、grepping 名称等。</li>
+</ul>
+</li>
+</ul>
+<p>为什么会有间隙？
+这是一种通过 cut 等方式更容易解析 poc 代码的方法。 例如，您可以这样做</p>
+<pre><code class="language-bash">dalfox url http://testphp.vulnweb.com/listproducts.php\?cat\=123\&amp;artist\=123\&amp;asdf\=ff \
+    | cut -d " " -f 2 &gt; output
+cat output
+# http://testphp.vulnweb.com/listproducts.php?artist=123&amp;asdf=ff&amp;cat=123DalFox
+# http://testphp.vulnweb.com/listproducts.php?artist=123&amp;asdf=ff&amp;cat=123%22%3E%3Csvg%2FOnLoad%3D%22%60%24%7Bprompt%60%60%7D%60%22+class%3Ddalfox%3E</code></pre>
+<h2>在代码中引用</h2>
+<pre><code class="language-go">package main
+
+import (
+    "fmt"
+
+    dalfox "github.com/hahwul/dalfox/v2/lib"
+)
+
+func main() {
+    opt := dalfox.Options{
+        Cookie:     "ABCD=1234",
+    }
+    result, err := dalfox.NewScan(dalfox.Target{
+        URL:     "https://xss-game.appspot.com/level1/frame",
+        Method:  "GET",
+        Options: opt,
+    })
+    if err != nil {
+        fmt.Println(err)
+    } else {
+        fmt.Println(result)
+    }
+}</code></pre>
+<pre><code class="language-bash">go build -o xssapp ; ./xssapp
+# [] [{V GET https://xss-game.appspot.com/level1/frame?query=%3Ciframe+srcdoc%3D%22%3Cinput+onauxclick%3Dprint%281%29%3E%22+class%3Ddalfox%3E%3C%2Fiframe%3E}] 2.618998247s 2021-07-11 10:59:26.508483153 +0900 KST m=+0.000794230 2021-07-11 10:59:29.127481217 +0900 KST m=+2.619792477}</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2408/240819225037893691f16c9e62.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2408/240819225037893691f16c9e62.jpg" class="size-full visible animated" width="480px"></a></div><p></p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="OSINT-articles.html">开源工具</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/78/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7855.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">whoami</span></a><span class="posts">119篇文章</span><span class="posts">187篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">勤快的搬运工。</span></span></p>
+        <ul class="social_icons">
+            <a href="whoaminicaibudao" target="_blank"></a><li><a href="whoaminicaibudao" target="_blank"><img src="/images/share/ico_sina.gif" alt="whoaminicaibudao" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

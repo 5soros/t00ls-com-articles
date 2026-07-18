@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>ManageEngine ServiceDesk加密解密研究</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>ManageEngine ServiceDesk加密解密研究</h1>
+
+<div class="meta">
+
+作者：LengF
+
+<br>
+
+发布时间：2013-06-26 11:21:52
+
+<br>
+
+浏览：4422
+
+&nbsp;&nbsp;
+
+评论：9
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">ManageEngine ServiceDesk加密解密研究</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-26 11:21:52</span>
+<span class="meta_comments"><a href="articles-23303.html#comments">9</a></span>
+                        <span class="meta_author"><a href="members-profile-5451.html" title="LengF" rel="author" class="article-meta-data"><i class="fa fa-user"></i>LengF</a></span>
+                        <span class="meta_eyes">4422</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><strong>ManageEngine ServiceDesk加密解密研究<br>
+Author : robot # sec-lab.org &amp; bhst.org <br>
+Data : 2013/06/25&nbsp;&nbsp;</strong><br>
+<br>
+<font color="Red">PS: 好久没在t00ls发文章了,支持t00ls,首发[B.H.S.T]</font><br>
+<strong>[0x00] 概 述</strong><br>
+　　 ManageEngine 主要应用于IT运维管理解决方案,包含着很多子系统,能够满足各种IT管理需求.常应用于大型企业的IT运维管理.在国外应用较多,在国内也有中文代理商.本文就其中一个子系统ServiceDesk的加密解密方法进行探讨和学习.<br>
+　　本文的环境是基于ManageEngine ServiceDesk 8.0.0 版本,该版本存在一个目录遍历下载漏洞,该产品基于Java开发,具有很好的跨平台,因此这里主要分析在Window下的安全利用思路,核心在于研究后台的加密解密的方法.<br>
+　　由于本人对Java也是初学者,分析有不对的地方还望指出,同时也申明该文章仅作研究之用,不得非法使用,否则后果自负.<br>
+<strong>[0x01]漏洞利用</strong><br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;该漏洞存在于ManageEngine ServiceDesk Plus 8.0,可以通过这个漏洞下载到任何文件,在Linux下我们可以得到很多信息,这里我就不多说了.在Window下我们所能做的不是很多.针对这种漏洞,第一思路是下载配置文件来看看,可是通过本地搭建环境发现系统默认的这些配置文件并不能得到很多信息,因为用户的配置信息都是写入到数据库中的,而数据库mysql或者是mssql在运行时无法下载的.这里我直接给出我们需要查看的一些敏感文件目录:<br>
+# 用户产品注册信息<br>
+C:\ManageEngine\ServiceDesk\logs\customerInfo.txt<br>
+# 如果使用默认的postgreSQL数据库<br>
+C:\ManageEngine\ServiceDesk\logs\InitPgsqllog.txt<br>
+# 服务端口和配置信息<br>
+C:\ManageEngine\ServiceDesk\logs\configport.txt<br>
+# 默认服务日志,非常重要,包含域环境下的密码hash<br>
+C:\ManageEngine\ServiceDesk\server\default\log\serverout0.txt<br>
+# 系统启动日志,包含系统版本和运行环境,判断使用数据库类型<br>
+C:\ManageEngine\ServiceDesk\server\default\log\boot.log<br>
+漏洞利用代码如下:<br>
+http://localhost:8080/workorder/FileDownload.jsp?module=agent&amp;&amp;FILENAME=%20..\..\..\..\..\..\..\..\..\[FileToDownload]<br>
+这里需要注意的是,这个目录中的斜杠必须是反斜杠,否则会提示文件不存在.<br>
+在Window下环境很郁闷,不知道下载什么文件来获得敏感信息,最后在日志文件C:\ManageEngine\ServiceDesk\server\default\log\serverout0.txt中发现的domain的密码HASH.于是就分析该加密解密的方法.<br>
+<strong>[0x02] 加密解密研究</strong><br>
+&nbsp; &nbsp; 首先我们在serverout0.txt文件中发现如下记录:<div id="code0"><pre><code class="java">[00:19:39:462]|[06-23-2013]|[com.adventnet.servicedesk.contract.internal.CleanActiveDirectory]|[INFO]|[18]|: DataObject of Domains : &lt;WritableDataObject&gt;<br>
+&lt;Tables&gt;<br>
+[DomainInfo, DomainLoginInfo, PasswordInfo, SDActiveDirectoryInfo] &lt;/Tables&gt;<br>
+SelectQuery Object:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Select columnNames=[DomainInfo.DOMAINID, DomainInfo.COMMENTS, DomainInfo.DOMAINNAME, DomainInfo.DISCOVERYSTATUS, DomainInfo.ISPUBLIC, SDActiveDirectoryInfo.AD_ID, SDActiveDirectoryInfo.DOMAIN_ID, SDActiveDirectoryInfo.SERVER_NAME, DomainLoginInfo.DOMAINID, DomainLoginInfo.DOMAINLOGINNAME, DomainLoginInfo.PASSWORDID, PasswordInfo.PASSWORDID, PasswordInfo.DOMAINPASSWORD]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Criteria=(DomainInfo.DOMAINID IN ('301'))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Number of Objects=0<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Starting row=1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Order by columnNames=[]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Table List=[DomainInfo AS DomainInfo, SDActiveDirectoryInfo AS SDActiveDirectoryInfo, DomainLoginInfo AS DomainLoginInfo, PasswordInfo AS PasswordInfo]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Joins= Join := DomainInfo AS DomainInfo LEFT JOIN SDActiveDirectoryInfo AS SDActiveDirectoryInfo ON DomainInfo.DOMAINID=SDActiveDirectoryInfo.DOMAIN_ID , Join := DomainInfo AS DomainInfo LEFT JOIN DomainLoginInfo AS DomainLoginInfo ON DomainInfo.DOMAINID=DomainLoginInfo.DOMAINID , Join := DomainLoginInfo AS DomainLoginInfo LEFT JOIN PasswordInfo AS PasswordInfo ON DomainLoginInfo.PASSWORDID=PasswordInfo.PASSWORDID<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;SetLock= false<br>
+&lt;JoinsInDO&gt;<br>
+&nbsp;&nbsp;Join := DomainInfo AS DomainInfo LEFT JOIN SDActiveDirectoryInfo AS SDActiveDirectoryInfo ON DomainInfo.DOMAINID=SDActiveDirectoryInfo.DOMAIN_ID<br>
+&nbsp;&nbsp;Join := DomainInfo AS DomainInfo LEFT JOIN DomainLoginInfo AS DomainLoginInfo ON DomainInfo.DOMAINID=DomainLoginInfo.DOMAINID<br>
+&nbsp;&nbsp;Join := DomainLoginInfo AS DomainLoginInfo LEFT JOIN PasswordInfo AS PasswordInfo ON DomainLoginInfo.PASSWORDID=PasswordInfo.PASSWORDID<br>
+&lt;/JoinsInDO&gt;<br>
+&lt;Operations&gt;<br>
+&lt;/Operations&gt;<br>
+&lt;Rows&gt;<br>
+&nbsp;&nbsp;&lt;DomainInfo DOMAINID="301" DOMAINNAME="ITTONGLUREN.COM" CANONICALNAME="null" DISCOVERYSTATUS="UNDISCOVERED" COMMENTS="" LASTDISCOVEREDTIME="null" ISPUBLIC="true" /&gt;<br>
+&nbsp;&nbsp;&lt;DomainLoginInfo DOMAINID="301" DOMAINLOGINNAME="administrator" PASSWORDID="1" /&gt;<br>
+&nbsp;&nbsp;&lt;PasswordInfo PASSWORDID="1" DOMAINPASSWORD="e8c94uB8969Ib9678Y1" ALGORITHM="null" /&gt;<br>
+&nbsp;&nbsp;&lt;SDActiveDirectoryInfo AD_ID="1" DOMAIN_ID="301" SERVER_NAME="adserver-01f2fe" USER_NAME="null" USER_PASSWORD="null" /&gt;<br>
+&lt;/Rows&gt;<br>
+&lt;/WritableDataObject&gt;</code></pre></div>从这里我们得到一个非常重要的信息DOMAINPASSWORD,那么我们就必须分析这个19位的密码是通过什么方式进行的加密和解密的.这里我选择cavaj.java.decomplier对java进行逆向分析.通过日志,我们搜索CleanActiveDirectory函数,发现一个AdventNetContractAuditService.sar包,如图01:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306261117dbebb6d9dc5c7df8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306261117dbebb6d9dc5c7df8.png" class="size-full visible animated" width="480px"></a></div><br>
+使用rar打开该jar包,同时通过匹配内容找到对应的class文件,如图02:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306261117ef9604f12b314d4f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306261117ef9604f12b314d4f.png" class="size-full visible animated" width="480px"></a></div><br>
+把CleanActiveDirectory.class载入cavaj中,在其run函数中分析得到日志中的密码是通过这里写入的.代码如下:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/130626111767ffe3cc6fa90b7e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/130626111767ffe3cc6fa90b7e.png" class="size-full visible animated" width="480px"></a></div><br>
+这里得到了域信息结构体DomainInfo和加密类Encoder,同时发现这个记录是从数据库里面读取出来的,我本地搭建的是postgreSQL的数据库,我们查询得到如图04:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/130626111753db15f1076ef575.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/130626111753db15f1076ef575.png" class="size-full visible animated" width="480px"></a></div><br>
+这个和日志里面是一样,那么下一步对encoder这个类进行分析,搜索会发现很多jar包包含这个类,通过反复查看,最终确认在AdventNetServiceDeskCommon.jar包中存在真实的加密解密的实现,路径为:\com\adventnet\servicedesk\security\encoder.class,如图05:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/130626111787977548097995cc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/130626111787977548097995cc.png" class="size-full visible animated" width="480px"></a></div><br>
+在这个函数里面我们首先分析加密函数convertToNewBase如图06:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/130626111754177a6bba4d2dad.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/130626111754177a6bba4d2dad.png" class="size-full visible animated" width="480px"></a></div><br>
+加密过程很简单,只是进行了ASCII简单变换,解密的函数也帮我们写好了,通过CleanActiveDirectory.class文件知道直接调用了convertFromBase函数进行解码.那么解密就简单了,这里我写了一个java文件进行解码如图07:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062611171c0a87d2d6a55a96.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062611171c0a87d2d6a55a96.png" class="size-full visible animated" width="480px"></a></div><br>
+这里简要说下java编译,通过sun官方下载jdk环境安装,设置环境变量,同时设置classpath路径,然后进入项目目录执行命令:<br>
+# 这里是编译java文件,生成.class文件,文件名在window下部区分大小写<br>
+Javac encoder.java <br>
+# 运行java,格式java+空格+类名&nbsp;&nbsp;(类名需区分大小写)<br>
+Java encoder<br>
+完成之后即可运行编码解码程序<br>
+<strong>[0x03] 总结</strong><br>
+　　Java并没有想象的那么负责,对于入门还是蛮快的,特别是对有c/c++基础的来说,本文并没有太多的分析,重点在于加密盒解密模块.有任何问题欢迎交流:<a href="https://www.t00ls.com/" target="_blank">http://www.sec-lab.org</a> 或者 <a href="https://www.t00ls.com/" target="_blank">www.bhst.org.</a><br>
+<strong>[0x04] 参考资料</strong><br>
+[1]download:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.manageengine.com%2Fproducts%2Fservice-desk%2F91677414%2FManageEngine_ServiceDesk_Plus.exe" target="_blank">http://www.manageengine.com/products/service-desk/91677414/ManageEngine_ServiceDesk_Plus.exe</a><br>
+[2]manageengine数据库管理<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.manageengine.com%2Fproducts%2Fservice-desk%2Fhelp%2Fadminguide%2Fintroduction%2Fsetting_up_database.html" target="_blank">http://www.manageengine.com/products/service-desk/help/adminguide/introduction/setting_up_database.html</a><br>
+[3] 中文代理商: <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.zohocorp.com.cn%2Fmanageengine%2F" target="_blank">http://www.zohocorp.com.cn/manageengine/</a><br>
+<br>
+加密解密模块JAVA源码下载:<br>
+<br>
+PDF文档下载:<br>
+</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/54/51_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5451.html"><span>LengF</span></a><span class="posts">18篇文章</span><span class="posts">157篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">Http://blog.sec-lab.org<br>
+http://www.bhst.org</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

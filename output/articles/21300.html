@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>RFID开发之圣诞老人无稽之谈</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>RFID开发之圣诞老人无稽之谈</h1>
+
+<div class="meta">
+
+作者：chown
+
+<br>
+
+发布时间：2012-12-25 12:25:04
+
+<br>
+
+浏览：5509
+
+&nbsp;&nbsp;
+
+评论：22
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">RFID开发之圣诞老人无稽之谈</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-25 12:25:04</span>
+<span class="meta_comments"><a href="articles-21300.html#comments">22</a></span>
+                        <span class="meta_author"><a href="members-profile-5741.html" title="chown" rel="author" class="article-meta-data"><i class="fa fa-user"></i>chown</a></span>
+                        <span class="meta_eyes">5509</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">RFID开发之圣诞老人无稽之谈<br>
+0X01圣诞节的由来<br>
+<br>
+因为个人爱好对智能卡有一点点皮毛的学习。年初的时候有个做智能卡黑产的朋友找到我，说他接了一个学校的单子，让我帮他写个可以Modify Data的程序（他手上的软件只可以复制卡），年初的时候需要做毕业设计，没空没帮他看。过了几个月，他把读卡器（0FC3读卡器。支持mifare1、S50、S70、SHC1102、mifare Ultralight、mifare light，具有二次开发功能）寄给了我，这样我不帮他也不好推辞了。。。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/1412112118f65abacf8cf96b8c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/1412112118f65abacf8cf96b8c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/141211211817ff8cae9d9f3328.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/141211211817ff8cae9d9f3328.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/141211211830da21926a9a2b93.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/141211211830da21926a9a2b93.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/1412112118b7965cd27731e202.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/1412112118b7965cd27731e202.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+0X02收集孩子们的需求 <br>
+<br>
+工具：一个读卡器，说明书、还有几张激活了的可以正常使用的Mifare 1 S50卡（非接触式卡，IC卡，高频卡，工作频率13.56MHZ），OFC3读卡器的二次开发接口（ICCard_Seat.ocx）。<br>
+拿到手上首先连接PC接通读卡器，USB接口，有报警灯/声，接通电源会DI一声。<br>
+进入RFID开发正题！<br>
+开发环境：Winxp+VS2010+c#+.NET框架<br>
+<br>
+0X03开始准备圣诞礼物<br>
+<br>
+开发步骤：将ICCard_Seat.ocx和MSCOMM32.OCX拷贝到C:\WINDOWS\system32，CMD命令运行注册COM组件。<br>
+regsvr32.exe "C:\WINDOWS\system32\ICCard_Seat.ocx"<br>
+regsvr32.exe "C:\WINDOWS\system32\MSCOMM32.OCX"<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/1412112118294f9ff66e068f92.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/1412112118294f9ff66e068f92.jpg" class="size-full visible animated" width="476px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/1412112118871a740cd8da7a69.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/1412112118871a740cd8da7a69.jpg" class="size-full visible animated" width="476px"></a></div><br>
+<br>
+注册完COM组件后，新建Winfrom项目，添加引用COM组件，即可在项目中引用封装好的方法，实现方法即可。<br>
+首先测试读卡器是否正常连接串口。<br>
+接下来测试读卡器的最基本功能，看看是否能正确读取卡内数据。以此开发的S50此卡为例，S50共有16个扇区，第 0 扇区中只用到块0，用于准确读取卡号。<br>
+我在这里使用了北京市政公交卡，在没有Key验证的情况下还是可以正常读取到卡号，卡号区一般不加密！<br>
+卡的第一道安全防护为卡得验证密码：如果验证密码不匹配，那么接下来的所有操作都不会进行，也不可进行。<br>
+验证卡密码：卡密码是大家最为关注的，如何得到，或者解开卡得密码是所有的关键，因为朋友已经用ACR122U自行解开了卡得Key，我这里就不再赘述。<br>
+对于RFID安全性感兴趣的请移驾radiowar wiki自行阅读增长姿势。<br>
+几乎每次对卡的读写操作都必须先验证卡密码，才可以进行下一步操作。S50有16个扇区（0-15扇区），每个扇区有4块（0-3块），每块16个字节，每个扇区的块0、1、2为数据块，用于存储数据。<br>
+每个扇区的块3也就是第四块为本区的控制块，前6个字节用于保存KeyA，后6个字节用于保存KeyB，中间剩下的字节用于存取控制。<br>
+每个扇区的密码和存取控制都是独立的，如果你想对此区做读写操作就需要先验证该区的密码。密码长度为12个字符。<br>
+将整个卡得结构分析为64块，例：0区0块即为块1，4区3块，即为块16.大概初步了解S50卡得结构，那么我们进行“详细”的数据分析。<br>
+以下的数据是基于多张S50卡，同样结构，不同数据的分析而得出的。<br>
+朋友告诉我卡内的余额为100元，12年7月13日开的卡，个人密码为888888<br>
+以我的S50卡为例，读出块22的数据为1207132207136C696C69616E88888800<br>
+我们不难发现120713,220713这个为日期格式。：（-所以对于数据要敏感。<br>
+经过多次刷卡变化的数据，发现了块28一直变化，即第7扇区的块0<br>
+E803000000000000EB00640001003B02<br>
+E8030000&nbsp;&nbsp;这里涉及到网络传输字节序，即字节在电脑中存放时的序列与输入（输出）时的序列是先到的在前还是后到的在前。<br>
+关于高低位字节序，这里不多啰嗦。E8 03 00 00倒序为00 00 03 E8，转成10进制即为1000，通过对比另外几张卡发现这里的金额精确到0.1。<br>
+所以，所有的金额都是比原来的大10倍即个位数是 0.1元这个位置即角。十位才是1元，<br>
+&nbsp;&nbsp;所以 100元，我们的数据表示是 1000。这时候心血来潮了，让朋友更改了金额为DC05000000000000EB00640001003B02<br>
+（150元），然后去刷卡试验。结果得到的是：卡上还是100元，并且消费机会报警声。那究竟会是什么原因导致此次实验失败呢（此处为智能卡的第二道防护）？<br>
+天色已晚，今天是圣诞节，老夫得赶紧为孩儿们准备圣诞礼物。这究竟是圣诞老人的有Ji之谈还是无Ji之谈？各位看官尽情发表观点。&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <strong><font color="Red"><font size="6">未完待续</font></font></strong><br>
+本次项目Demo下载地址：<a href="https://pan.baidu.com/share/link?shareid=152594&amp;uk=808130625&amp;third=0" target="_blank"><font color="Blue">下载地址</font></a><br>
+<br>
+以上纯属是圣诞老人无稽之谈，不具有导向性，代表性。仅为个人学习日志！欢迎交流，互相学习！<br>
+<br>
+祝大家圣诞快乐！&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Author:chown</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/57/41_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5741.html"><span>chown</span></a><span class="posts">4篇文章</span><span class="posts">116篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

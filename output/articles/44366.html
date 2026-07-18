@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>校园网认证系统(锐捷RG-SAM认证系统)用户信息越权查询漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>校园网认证系统(锐捷RG-SAM认证系统)用户信息越权查询漏洞</h1>
+
+<div class="meta">
+
+作者：AdminTony
+
+<br>
+
+发布时间：2018-02-26 19:52:33
+
+<br>
+
+浏览：13009
+
+&nbsp;&nbsp;
+
+评论：49
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">校园网认证系统(锐捷RG-SAM认证系统)用户信息越权查询漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-02-26 19:52:33</span>
+<span class="meta_comments"><a href="articles-44366.html#comments">49</a></span>
+                        <span class="meta_author"><a href="members-profile-7752.html" title="AdminTony" rel="author" class="article-meta-data"><i class="fa fa-user"></i>AdminTony</a></span>
+                        <span class="meta_eyes">13009</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>1.漏洞发现的开始</h1>
+<p>在寒假前，想着到家以后可能还要用到实验室的电脑，然后在实验室电脑上安装了Teramviewer 作为控制端，但是如果电脑重启时间过长，会导致开机以后需要重新在校园网认证系统中登陆才能连接互联网，因此写了一个登陆校园网认证系统的脚本，在这个过程中发现了这个漏洞</p>
+<h1>2.简单介绍一下校园网认证系统</h1>
+<p>在以下界面登陆：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/180226194279b8a3a3ebb2fc3f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/180226194279b8a3a3ebb2fc3f.png" class="size-full visible animated" width="480px"></a></div>
+登陆成功后返回的界面：<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/1802261942cf68ba9e57a39977.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/1802261942cf68ba9e57a39977.png" class="size-full visible animated" width="480px"></a></div>
+认证系统的原理图：<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/180226194242d5004e58b63db2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/180226194242d5004e58b63db2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h1>3.初现端倪--UserIndex</h1>
+<p>看到这个UserIndex，我想到，如果我访问别人的这个界面是不是可以看到别人的信息呢？</p>
+<p>于是在实验室的电脑上登陆了一个朋友的账号，然后访问朋友账号登陆成功的UserIndex，如下：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/1802261942259aee7d09c48913.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/1802261942259aee7d09c48913.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>和我登陆了似的，然后我测试了一下几项内容：</p>
+<p>&lt;1&gt; 如果我访问别人的界面点击下线按钮，他还可以上网吗？ 答案： 不能 。</p>
+<p>&lt;2&gt; 左上角有个自助服务，点击进去可以修改密码但是要原密码</p>
+<p>综上 &lt;1&gt; &lt;2&gt; 挖掘到的这个漏洞只能给别人断网吗？那可没达到我要的效果。</p>
+<h1>4.再看端倪--UserIndex的规律</h1>
+<p>无论进一步深入还是就停留在搞恶作剧，都需要对UserIndex进行爆破，那么就必须掌握它的规律。</p>
+<p>我收集了一些UserIndex 其中包括(PC网线直连的,PC WIFI接入的,安卓手机登入的,苹果手机登入的)，规律如下：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/18022619424176598d91ce92f9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/18022619424176598d91ce92f9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>根据测试发现，userIndex基本上由3段组成：</p>
+<p>&lt;1&gt; <strong>固定前缀</strong></p>
+<p>30613532373163316135396430313232616631323931386332323865396334315f31302e313</p>
+<p>&lt;2&gt; <strong>接入方式标识符</strong></p>
+<p>PC网线接入：02e342e31365f</p>
+<p>PC WIFI接入：62e3230302e3138335f</p>
+<p>安卓 WIFI接入：62e35322e3233355f</p>
+<p>苹果 WIFI接入：62e3133362e385f</p>
+<p>&lt;3&gt; <strong>用户标识符</strong></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/1802261942353b278160d3c5cb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/1802261942353b278160d3c5cb.png" class="size-full visible animated" width="231px"></a></div><p></p>
+<p>我把用户标识符分成了3段，第一段是51 学号开始前缀，第二段是入学年份，第三段是学号。</p>
+<p>比如：5120158888则会变成35313230313538383838</p>
+<p>规律是：从第一位开始(把第一位前也添加一个3)，每隔一位添加一个3</p>
+<h1>5.COOKIES中隐藏的秘密</h1>
+<p>访问自己登陆成功的界面的时候，随手按下了F12看了一下数据包中，COOKIES里面记录自己的学号、明文密码等一系列的内容</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/1802261942f58aac0894fa8838.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/1802261942f58aac0894fa8838.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>那么我如果访问别人的登陆成功界面呢？</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/18022619422c5c4bec524c136b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/18022619422c5c4bec524c136b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>COOKIE里面的明文账号密码仍然是我当前登陆用户的，而非目标的。因此无法利用。</p>
+<h1>6.柳暗花明</h1>
+<p>看到上面那个图，你发现没有？</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/1802261942d63f6fb8c88585e0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/1802261942d63f6fb8c88585e0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>以userIndex作为POST值，来getOnlineUserInfo 。</p>
+<p>OK ，我们看下返回值是什么</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/1802261942cddf61c19e5c78b9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/1802261942cddf61c19e5c78b9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>这里显示乱码的原因是：目标页面没有设置header头，而其返回的是utf-8编码的，浏览器没看到header头里面定义，就按照系统默认编码(GBK)解析了。</p>
+<p>回归正题，到这里，你会发现，如果向/eportal/InterFace.do?method=getOnlineUserInfo界面POST 目标UserIndex就可以拿到其姓名、学号、明文密码等信息。</p>
+<h1>7.漏洞的利用</h1>
+<p>讲了这么多，大家最关心的还是这个漏洞怎么利用。</p>
+<p>编写脚本，生成userIndex ， 然后在同学们用网比较多的时段来进行爆破，成功率很高，脚本地址：</p>
+<p><a href="https://github.com/admintony/ePortalGetPass/" target="_blank">https://github.com/admintony/ePortalGetPass/</a></p>
+<p>抓取到的明文信息展示</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1802/18022619529f51c819c883b928.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1802/18022619529f51c819c883b928.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h1>8.漏洞修复方式：</h1>
+<p>&lt;1&gt; <strong>用更高强度的无规律的userIndex替换这个有规律的userIndex，可以将无序userIndex写入数据库</strong></p>
+<p>&lt;2&gt; <strong>我测试直接GET请求/eportal/InterFace.do?method=getOnlineUserInfo返回的是当前登陆用户的信息，那么可以删除POST方式，或者在查询之前先对比该UserIndex是否和当前登陆用户的UserIndex一致</strong></p>
+<h1>9.附录</h1>
+<p>这个漏洞比较鸡肋，只能爆破出和你在同一路由器下面的用户信息，不在同一路由器下的无法查询信息。一般校园网都是一个区域一个路由器的。</p>
+<p>TCV : 0</p>
+<p>大家不用再纠结是否露点了，地址你访问下试试就知道了</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/77/52_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7752.html"><span>AdminTony</span></a><span class="posts">65篇文章</span><span class="posts">1095篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

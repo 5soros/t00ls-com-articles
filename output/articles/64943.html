@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Arduino+esp8266+钓鱼wifi(20RMB)</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Arduino+esp8266+钓鱼wifi(20RMB)</h1>
+
+<div class="meta">
+
+作者：李木
+
+<br>
+
+发布时间：2022-03-11 12:10:19
+
+<br>
+
+浏览：12955
+
+&nbsp;&nbsp;
+
+评论：8
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Arduino+esp8266+钓鱼wifi(20RMB)</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2022-03-11 12:10:19</span>
+<span class="meta_comments"><a href="articles-64943.html#comments">8</a></span>
+                        <span class="meta_author"><a href="members-profile-13437.html" title="李木" rel="author" class="article-meta-data"><i class="fa fa-user"></i>李木</a></span>
+                        <span class="meta_eyes">12955</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+*本文中涉及到的相关漏洞已报送厂商并得到修复，本文仅限技术研究与讨论，严禁用于非法用途，否则产生的一切后果自行承担。<br>
+<br>
+1、环境搭建<br>
+<br>
+先去Arduino官网下载安装包，进行安装<br>
+安装esp8266的驱动 这个可以去官网下载(<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fcn.silabs.com%2Fdevelopers%2Fusb-to-uart-bridge-vcp-drivers" target="_blank">https://cn.silabs.com/developers/usb-to-uart-bridge-vcp-drivers</a>)<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/22031111552541fc84ef2cad70.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/22031111552541fc84ef2cad70.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+然后为了搭建esp8266的编译环境 需要安装插件（<a href="https://pan.baidu.com/share/init?surl=BGT9Vw31mz5CdlPKyKYXUQ" target="_blank">https://pan.baidu.com/share/init?surl=BGT9Vw31mz5CdlPKyKYXUQ</a>） 提取码：49c1<br>
+插件安装完之后 选择下图这个<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/220311115740c1da69c84e385d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/220311115740c1da69c84e385d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+后面为了上传文件到闪存里 所以需要安装上传插件（<a href="https://github.com/esp8266/arduino-esp8266fs-plugin/releases" target="_blank">https://github.com/esp8266/arduino-esp8266fs-plugin/releases</a>）使用如下图（上传插件上传文件时将文件放在项目的data文件夹下即可）<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/220311115827e4313a27f483e3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/220311115827e4313a27f483e3.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+2、注解<br>
+使用Arduino IDE 然后单片机是用的esp8266（具体编译环境的配置可以参考<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.taichi-maker.com%2F" target="_blank">http://www.taichi-maker.com/</a>）<br>
+如果只是测试玩的话大概淘宝9.9元也是可以买到的，只不过如果需要带电池单元的话可能就须要再买个电池模块了<br>
+步骤是，先把写好的页面写入到闪存里面去，然后再把程序烧录到里面去，插上电就可以搞了<br>
+用户连接到我们的wifi（无密码），就会自动弹窗到钓鱼页面中去（这个利用了DNS协议）<br>
+用户输入口令到页面中，然后提交，程序就会把信息存储到/info.txt中，也会输出到串口中<br>
+钓鱼完成后 使用show_info程序从闪存中读出来信息即可(这里已经改成了web方式的文件读取，不需要再串口读取了,/Get即可)<br>
+淘宝上有带电池套的esp8266 这种板子加上一块电池就可以续航了，充电宝也可以。代码在附件里。<br>
+<br>
+3、最后展示<br>
+（其实是比较简单的一个东西，写的不是很详细，师傅们不要骂我,emmm）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/22031112001b6769b2fccc7f16.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/22031112001b6769b2fccc7f16.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/2203111202615f4d026e592205.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/2203111202615f4d026e592205.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/2203111203b6d77f22e6c67726.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/2203111203b6d77f22e6c67726.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+TCV:1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Social-articles.html">社会工程</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/34/37_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13437.html"><span>李木</span></a><span class="posts">15篇文章</span><span class="posts">135篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">潜心习安全</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

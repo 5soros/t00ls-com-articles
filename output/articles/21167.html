@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>利用WMI代替psexec——WMIEXEC.vbs</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>利用WMI代替psexec——WMIEXEC.vbs</h1>
+
+<div class="meta">
+
+作者：Twi1ight
+
+<br>
+
+发布时间：2012-12-10 10:54:10
+
+<br>
+
+浏览：22840
+
+&nbsp;&nbsp;
+
+评论：74
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">利用WMI代替psexec——WMIEXEC.vbs</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-10 10:54:10</span>
+<span class="meta_comments"><a href="articles-21167.html#comments">74</a></span>
+                        <span class="meta_author"><a href="members-profile-5997.html" title="Twi1ight" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Twi1ight</a></span>
+                        <span class="meta_eyes">22840</span>
+                        <span class="meta_thumbs_up">16</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font size="6"><strong>0x01 背景</strong></font><br>
+内网渗透中经常用到psexec这个工具，可以很方便的得到一个半交互式的cmd shell。<br>
+但是psexec也有一些问题：psexec需要对方开启ADMIN$共享，而且需要安装服务；另外，psexec退出时有可能服务删除失败，这个情况只是偶尔，但是我碰到过。<br>
+安装服务会留下明显的日志，而且服务没有删除的风险更大，管理员很容易就会发现。<br>
+WMI可以远程执行命令，所以我就想用VBS脚本调用WMI来模拟psexec的功能，于是乎WMIEXEC就诞生了。基本上psexec能用的地方，这个脚本也能够使用。<br>
+<br>
+<font size="6"><strong>0x02 WMIEXEC功能</strong></font><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/121210102025b37de1cc3174a3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/121210102025b37de1cc3174a3.jpg" class="size-full visible animated" width="480px"></a></div><br>
+WMIEXEC支持两种模式，一种是半交互式shell模式，另一种是执行单条命令模式。<br>
+WMIEXEC需要提供账号密码进行远程连接，但是如果没有破解出账号密码，也可以配合WCE的hash注入功能一起使用，先进行hash注入，然后再使用WMIEXEC即可。<br>
+<br>
+<font color="Blue"><strong>半交互式shell模式</strong></font><br>
+提供账号密码，执行如下命令： <br>
+cscript.exe //nologo wmiexec.vbs /shell 192.168.1.1 username password<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010214751ee84f1634d86.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010214751ee84f1634d86.jpg" class="size-full visible animated" width="480px"></a></div><br>
+这样就获得了一个半交互式的shell，这个shell和psexec的shell没什么区别。之所以称为半交互式，是因为这个shell也不能执行实时交互的命令，和psexec是一样的。<br>
+上个执行命令的图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/121210102268ba6c5b1c703b09.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/121210102268ba6c5b1c703b09.jpg" class="size-full visible animated" width="480px"></a></div><br>
+左边是虚拟机里面执行的命令，右边是WMIEXEC里面执行的。<br>
+　　还可以抓取hash:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010222e58d5022a6fa998.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010222e58d5022a6fa998.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font color="Blue"><strong>单个命令执行的模式</strong></font><br>
+这个模式适用于只需要执行一个命令，或者说当前的环境不是交互式shell，没法运行WMIEXEC的shell模式时（比如在webshell里面）。<br>
+cscript.exe&nbsp;&nbsp;wmiexec.vbs /cmd 192.168.1.1 username password&nbsp;&nbsp;"command"<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010260322433c1c502098.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010260322433c1c502098.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010261892da314e7a6188.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010261892da314e7a6188.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+上面是提供账号密码的情况，如果有时候我们抓取到的是hash，破解不了时可以利用WCE的hash注入，然后再执行WMIEXEC（不提供账号密码）就可以了。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010276182f25f89b9c24b.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010276182f25f89b9c24b.jpg" class="size-full visible animated" width="480px"></a></div><br>
+Tips：<br>
+<font color="Blue">如果抓取的LM hash是AAD3开头的，或者是No Password之类的，就用32个0代替LM hash即可。</font><br>
+<br>
+<strong><font size="6">0x03 原理和相关问题</font></strong><br>
+<br>
+整个过程是先调用WMI通过账号密码或者NTLM认证（WCE注入）连接到远程计算机，然后如果提供了账号密码，则用这个账号密码建立一个到目标的IPC连接。随后WMI会建立一个共享文件夹，用于远程读取命令执行结果。<br>
+当用户输入命令时，WMI创建进程执行该命令，然后把结果输出到文件，这个文件位于之前创建的共享文件夹中。最后，通过FSO组件访问远程共享文件夹中的结果文件，将结果输出。当结果读取完成时，调用WMI执行命令删除结果文件。最后当WMIEXEC退出时，删除文件共享。<br>
+　　由于WMI只负责创建进程，没有办法可以判断命令是否执行完毕，所以脚本采用的方法是延迟1200ms后读取结果文件，但是如果命令执行的时间大于1200ms，比如systeminfo 或者ping之类的，这时候读取结果文件会导致读取的结果不完整，然后在删除结果文件时会出错。<br>
+比如正常的执行ping:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212101030b476f423efcdbce2.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212101030b476f423efcdbce2.jpg" class="size-full visible animated" width="480px"></a></div><br>
+Ping结果没有读取完整，而且命令执行完后目标服务器上的<font color="Red">wmi.dll结果文件并没有被删除</font>！<br>
+为了防止出现这种情况，于是在shell模式里面加入了<font color="Red">-waitTIME</font>选项，TIME是要等待的时间。当执行的命令后面跟上-wait5000时，表示这个命令等待5s后再读取结果.<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010308c00c0514ae01657.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010308c00c0514ae01657.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font color="Blue">由于正常的命令都要查看结果，所以执行的命令后面都会加上重定向符，把结果输出到文件中。<br>
+所以用这个执行木马会有问题，因为木马进程会一直存在，导致结果文件被占用，不能删除，也不能改写，如果执行不带任何参数的nc.exe也是这种效果<br>
+出现这种情况后由于结果文件被占用，所以WMIEXEC不能工作，除非手动更改脚本中的结果文件名。或者可以用taskkill 远程结束掉卡死的进程，然后WMIEXEC可以恢复工作。</font><br>
+<br>
+为了解决这个问题，加入了<font color="Red">-persist</font>选项。<br>
+当命令加了persist选项后，程序会在后台运行，不会有结果输出，而且会返回这个命令进程的PID，方便结束进程。<br>
+这样就可以运行nc或者木马程序了。<br>
+下面是测试nc的结果：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010334ea765878c35210e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010334ea765878c35210e.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+相关设定：<div id="code0"><pre><code class="vb">Const Path = "C:\"<br>
+Const FileName = "wmi.dll" <br>
+Const timeOut = 1200</code></pre></div><font color="Red">这段代码在脚本的一开始，是控制结果文件路径、文件名、以及默认代码执行时间的，可以自行更改</font><br>
+<br>
+<strong><font size="6">0x04 题外话：UAC的探讨</font></strong><br>
+测试中发现在Server 2008以及2012中,只有Administrator账号能进行远程连接，并且psexec也是一样的情况，还有IPC连接也是。就算是管理员用户组的其他用户也不能进行远程连接。<br>
+后来发现是UAC的问题，默认UAC是开启的，这时候只有Administrator账户能够远程访问共享或者连接WMI。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010369ef64054a62c2781.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010369ef64054a62c2781.png" class="size-full visible animated" width="480px"></a></div><br>
+图中hehe是管理员用户组的用户，但是PSEXEC在连接时提示拒绝访问，WMIEXEC也是一样。<br>
+　　Google查到可以通过禁用UAC然后psexec就可以使用了，如何禁用参考：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fsupport.microsoft.com%2Fkb%2F942817" target="_blank">http://support.microsoft.com/kb/942817</a><br>
+　　禁用之后psexec可以通过hehe账户连接，但是是普通的权限，此时要加上-h选项即可获得管理员的权限。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212101037f80898514b97a087.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212101037f80898514b97a087.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font color="Blue">禁用UAC后WMIEXEC用hehe账户连接直接就是管理员权限</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212101038a88c11e01f3d856d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212101038a88c11e01f3d856d.png" class="size-full visible animated" width="480px"></a></div><br>
+<font color="Red">值得一提的是，UAC并不会拦截域管理员，就算UAC是开启的，域管理员也可以直接连接，可以直接使用PSEXEC或者WMIEXEC。</font><br>
+<br>
+<strong><font size="6">0x05 WMIEXEC使用实例</font></strong><br>
+还是用抓取server 2012域控上的hash作为例子吧，具体操作步骤就不介绍了，直接上图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010419e14fa4c91d078e6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010419e14fa4c91d078e6.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121010413fc76df9451e12fb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121010413fc76df9451e12fb.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/121210104173006038863a9331.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/121210104173006038863a9331.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/121210104105118ae24d7bf01c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/121210104105118ae24d7bf01c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<strong><font size="6">0x06 总结</font></strong><br>
+运行时间长的命令时，如ping,systeminfo之类的，记得加上-wait5000或者更久的时间选项<br>
+运行nc反弹或者木马等不需要输出结果、同时需要一直运行的程序时，一定要加上-persist选项，不然你就只能去taskkill远程结束进程了<br>
+<br>
+应该还会有不少bug,大家用了有什么问题可以回帖或者直接PM<br>
+<br>
+WMIEXEC.vbs:<br>
+<br>
+<br>
+<font color="Blue">12.15更新：<br>
+&nbsp; &nbsp;现在单命令执行模式（/cmd）也可以解析-waitTIME 和 -persist选项了，这样就可以用单命令模式运行nc或者远控<br>
+&nbsp; &nbsp;编辑帖子好像不能上传附件，就放到百度网盘了：<a href="https://pan.baidu.com/share/link?shareid=160003&amp;uk=1965926143" target="_blank">http://pan.baidu.com/share/link?shareid=160003&amp;uk=1965926143</a><br>
+&nbsp; &nbsp;解压密码是<a href="https://www.t00ls.com/" target="_blank">Www.T00ls.Net</a></font><br>
+<br>
+<strong><font size="7"><font color="Red">转载请注明T00ls论坛以及作者ID</font></font></strong></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/59/97_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5997.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Twi1ight</span></a><span class="posts">41篇文章</span><span class="posts">1644篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><a href="http://twi1ight.com" target="_blank">昊天金阙无上至尊自然妙有弥罗至真玉皇大天尊玄穹高上帝</a></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

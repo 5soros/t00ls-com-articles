@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【metasploit】更新后出错最佳解决方案</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【metasploit】更新后出错最佳解决方案</h1>
+
+<div class="meta">
+
+作者：nandi
+
+<br>
+
+发布时间：2013-07-21 12:22:21
+
+<br>
+
+浏览：4171
+
+&nbsp;&nbsp;
+
+评论：10
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【metasploit】更新后出错最佳解决方案</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-07-21 12:22:21</span>
+<span class="meta_comments"><a href="articles-23623.html#comments">10</a></span>
+                        <span class="meta_author"><a href="members-profile-6287.html" title="nandi" rel="author" class="article-meta-data"><i class="fa fa-user"></i>nandi</a></span>
+                        <span class="meta_eyes">4171</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font color="Black"><font size="3"><br>
+Author：Nandi<br>
+<br>
+Blog：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fruo.me%2F" target="_blank">http://ruo.me/</a></font></font><br>
+<br>
+<font size="3"><font color="Blue"><br>
+<br>
+今天终于放假回家了。看到法克上还有其他地方群之类的都有很多人在问，metasploit更新后运行提示bundle install，总是错误，安装了还是错误。<br>
+<br>
+然后就看到有人回复重装，有人回复啥啥之类的。。<br>
+<br>
+于是就起笔写一篇解决方案，可以帮助解决就好。。。<br>
+<br>
+==========================正文===============================================================<br>
+<br>
+因为自带的是ruby1.9.1，rails必须升级。包括gem<br>
+<br>
+bt自带rvm，但是我还是从什么都没装的ubuntu系统演示，这样涵盖更全面，已经安装好某样东西的bt童鞋可以跳过某些安装步骤。<br>
+<br>
+还有此篇文章不涉及msf如何更新，详情自己解决<br>
+<br>
+本文是针对msf更新后所出的问题提供的一种最佳解决方案，所以代码不包括msf如何更新<br>
+<br>
+所以最后一步是msfconsole -L 带参数<br>
+<br>
+============================================================================================<br>
+<br>
+我直接代码了，因为只是一篇帮助文，就不多废话详解了。</font></font><br>
+<br>
+升级<div id="code0"><pre><code>root@ruo:~# cd /tools/<br>
+root@ruo:~# wget http://ruo.me/rubygems-2.0.3.zip</code></pre></div>解压<div id="code1"><pre><code>root@ruo:/tools# unzip rubygems-2.0.3.zip<br>
+root@ruo:/tools# cd rubygems-2.0.3</code></pre></div>安装<div id="code2"><pre><code>root@ruo:/tools/rubygems-2.0.3# ruby1.9.1 setup.rb</code></pre></div>ok<br>
+<br>
+安装rvm<div id="code3"><pre><code>root@ruo:~# bash -s stable &lt; &lt;(curl -s https://raw.github.com/wayneeseguin/rvm/master/binscripts/rvm-installer)<br>
+root@ruo:~# cd /usr/local/rvm/bin/<br>
+root@ruo:/usr/local/rvm/bin# ln ./rvm /usr/bin/rvm<br>
+root@ruo:~# source /usr/local/rvm/scripts/rvm </code></pre></div>先换淘宝源，这样快<div id="code4"><pre><code>root@ruo:~# gem&nbsp;sources&nbsp;--remove&nbsp;https://rubygems.org/<br>
+root@ruo:~# gem&nbsp;sources&nbsp;-a&nbsp;http://ruby.taobao.org/</code></pre></div>默认使用ruby2.0.0<div id="code5"><pre><code>root@ruo:~# rvm install 2.0.0<br>
+root@ruo:~# source /usr/local/rvm/scripts/rvm <br>
+root@ruo:~# rvm use 2.0.0 --default</code></pre></div>#这歩可以省略，如果出错在返回来执行这步,编辑.bash_profile<br>
+#和这歩有关的都以"#"标出<div id="code6"><pre><code>root@ruo:~# gedit /root/.bash_profile</code></pre></div>#输入下面代码,保存<div id="code7"><pre><code>[[ -s "/usr/local/rvm/scripts/rvm" ]] &amp;&amp; . "/usr/local/rvm/scripts/rvm" # This loads RVM into a shell session.</code></pre></div>安装bundler<div id="code8"><pre><code>root@ruo:~# gem install bundler</code></pre></div>最后一步，一定要在msf3目录下<div id="code9"><pre><code>root@ruo:/tools/msf# bundle install&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;//backtrack的msf路径和我不一样，按照自己配置进入即可</code></pre></div>现在，msf就可以运行鸟<div id="code10"><pre><code>root@ruo:/tools/msf# msfconsole -L</code></pre></div>如果提示缺少什么什么，再次bundle install下，记住一定要在msf目录下<br>
+<br>
+再次bundle install 后 100%成功运行鸟<div id="code11"><pre><code>root@ruo:/tools/msf# msfconsole -L</code></pre></div><font color="Red"><font size="4">最后是个人建议：您不是渗透工程测试师，没必要升级！</font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/62/87_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6287.html"><span>nandi</span></a><span class="posts">63篇文章</span><span class="posts">499篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><font color="Red"><font size="7"><strong>毛主席万岁</strong></font></font></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

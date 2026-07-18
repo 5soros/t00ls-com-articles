@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>powershell在应急响应中的应用</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>powershell在应急响应中的应用</h1>
+
+<div class="meta">
+
+作者：Key20
+
+<br>
+
+发布时间：2022-11-23 16:31:49
+
+<br>
+
+浏览：13038
+
+&nbsp;&nbsp;
+
+评论：11
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">powershell在应急响应中的应用</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2022-11-23 16:31:49</span>
+<span class="meta_comments"><a href="articles-67858.html#comments">11</a></span>
+                        <span class="meta_author"><a href="members-profile-15597.html" title="Key20" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Key20</a></span>
+                        <span class="meta_eyes">13038</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+0x00 powershell的作用<br>
+&nbsp;&nbsp;&nbsp;今天发一篇关于powershell在应急中的一些应用小技巧。Windows PowerShell 是一种命令行外壳程序和脚本环境，使命令行用户和脚本编写者可以利用 .NET Framework的强大功能，目前应急中的大部分windows系统是带有powershell功能的，&nbsp;并且在应急过程中，利用powershell的功能，可以在应急中起到事半功倍的作用，我把应急中常用的powershell功能进行了归纳。<br>
+0x01 应急排查中powershel的应用<br>
+应急响应作为网络安全工作中的一项，依据应急场景对安全事件进行排查、抑制、根除及溯源工作。下面列举一下在应急过程中，常见的使用powershell的方式。<br>
+1.进程排查<br>
+在应急中对于有守护进程的进程，需要理清楚子父进程之间的关系，可以使用powershell进行查看，一般powershell在查询的时候会调用WMI对象。如Get-WmiObject Win32_Process | select Name,ProcessId,ParentProcessId,Path<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/2211231614f4a94bad0954fc5f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/2211231614f4a94bad0954fc5f.png" class="size-full visible animated" width="480px"></a></div><br>
+2.文件排查<br>
+一般windows下可以使用forfiles的使用方式对某一时间节点的文件进行查找，如可以使用下面的命令组合对2020/2/12后的exe新建文件进行搜索。<div id="code0"><pre><code>forfiles /m *.exe /d +2020/2/12 /s /p c:\ &nbsp;/c "cmd /c echo @path @fdate @ftime" 2&gt;null</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/221123161552dad4c96c653bae.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/221123161552dad4c96c653bae.png" class="size-full visible animated" width="480px"></a></div><br>
+同时可以使用powershell对文件进行检索，如对2022.2.1以后生成的exe文件进行检索<div id="code1"><pre><code>Get-ChildItem -Path D:\ -Force -Recurse -Include *.exe -ErrorAction:SilentlyContinue | `Where-Object -FilterScript {($_.CreationTime -gt "2022-02-01")} | Select-Object FullName</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/2211231616616a5eff02e00a6e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/2211231616616a5eff02e00a6e.png" class="size-full visible animated" width="480px"></a></div><br>
+&nbsp; &nbsp;&nbsp;查询指定时间内的事件，也可以通过设置起终止时间变量来进行查询。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/2211231616b8d3a43f36174c7f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/2211231616b8d3a43f36174c7f.png" class="size-full visible animated" width="480px"></a></div><br>
+同时可以使用powershell对指定md5的文件进行检索，如已知恶意文件md5值为C82C56C1B0CD5604C7E07B3FA0B4AFDA<div id="code2"><pre><code>Get-FileHash .\*.exe -Algorithm md5 | Where -Property Hash -in -Value "C82C56C1B0CD5604C7E07B3FA0B4AFDA"&nbsp;</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/2211231617ed47e9011b1b2e69.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/2211231617ed47e9011b1b2e69.png" class="size-full visible animated" width="480px"></a></div><br>
+3.计划任务排查<br>
+Powershell下使用Get-ScheduledTask，可以查看当前系统下所有的计划任务信息。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/2211231618d84368aeb71e9b88.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/2211231618d84368aeb71e9b88.png" class="size-full visible animated" width="480px"></a></div><br>
+4.日志排查<br>
+&nbsp; &nbsp;&nbsp;在使用powershell进行日志分析的时候，需要有管理员权限才可以对日志进行操作。<br>
+通过powershell进行查询最常用到两个命令是Get-EventLog和Get-WinEvent，两者的区别是Get-EventLog只获取传统的事件日志，而Get-WinEvent cmdlet 从包括传统日志（例如系统日志和应用程序日志）在内的事件日志和 Windows Vista 中引入的新 Windows 事件日志技术生成的事件日志中获取事件。它还获取 Windows 事件跟踪(ETW) 生成的日志文件中的事件。但是注意Get-WinEvent：Get-WinEvent 要求 Windows Vista、Windows Server 2008 R2 或更高版本的 Windows，并且要求 Microsoft .NET Framework 3.5及以上的版本。总体来说就是Get-WinEvent功能更强大，但是对系统和.NET的版本有要求。<br>
+列举一下windows下常用的一些<br>
+获取安全日志下事件ID为4625(登陆失败)的所有日志信息。<div id="code3"><pre><code>Get-EventLog Security -InstanceId 4625</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/22112316196a47172740f73dfe.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/22112316196a47172740f73dfe.png" class="size-full visible animated" width="480px"></a></div><br>
+5.恶意服务检测<br>
+&nbsp; 对已知的恶意服务进行检测<div id="code4"><pre><code>Get-WmiObject win32_service |?{ $_.name -eq 'svchost.exe' -and $_.PathName -notlike&nbsp;&nbsp;'*C:\WINDOWS\System32\svchost.exe*' -and $_.PathName -not<br>
+like '*c:\Windows\SysWOW64\svchost.exe*'} | select Name, DisplayName, State, PathName<br>
+Get-WmiObject win32_service | ?{$_.PathName -like '*svchost.exe*'} | select Name, DisplayName, @{Name="Path"; Expression={$_.PathName.split('<br>
+')[0]}} | Format-List</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/221123162014de072a1892cf56.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/221123162014de072a1892cf56.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/2211231620481fa54085c7a477.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/2211231620481fa54085c7a477.png" class="size-full visible animated" width="480px"></a></div><br>
+0x02 powershell进行编解码<br>
+&nbsp; &nbsp; 在应急过程中经常会遇到攻击者使用powershell的方式进行权限维持或是代码注入执行等情况，常见的就是powershell -enc 方式执行，这时候需要对脚本进行解码，才能进一步进行应急处理。powershell的编解码的方式如下：<br>
+解码<div id="code5"><pre><code>[System.Text.Encoding]::Unicode.GetString([System.Convert]::FromBase64String("UnicodeBase64编码放到此处"))</code></pre></div>编码<div id="code6"><pre><code>[Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes("任意字符串放此处"))</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/2211231622a816667490818769.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/2211231622a816667490818769.png" class="size-full visible animated" width="480px"></a></div><br>
+应急中，有时候还会遇到压缩的恶意样本，可以使用gzip进行解码<br>
+gzip解码<div id="code7"><pre><code>function Get-gzip{<br>
+Param($base64data)<br>
+$data = [System.Convert]::FromBase64String($base64data)<br>
+$ms = New-Object System.IO.MemoryStream<br>
+$ms.Write($data, 0, $data.Length)<br>
+$ms.Seek(0,0) | Out-Null<br>
+<br>
+$sr = New-Object System.IO.StreamReader(New-Object System.IO.Compression.GzipStream($ms, [System.IO.Compression.CompressionMode]::Decompress))<br>
+<br>
+while ($line = $sr.ReadToEnd()) {&nbsp;&nbsp;<br>
+&nbsp; &nbsp; $line<br>
+&nbsp; &nbsp; }<br>
+}</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/22112316225df61df7b6b5f348.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/22112316225df61df7b6b5f348.png" class="size-full visible animated" width="480px"></a></div><br>
+0x03 使用powershell脚本进行批量清理<br>
+&nbsp; 在应急的过程中，经常会遇到网络中有很多台机器中招，需要对多台机器进行清理，如果一台台的去处理很是浪费时间，这时候可以利用powershell进行批量处理，如果网络中有类似天擎这样的中控端，可以把写好的脚本依靠天擎统一运行处理。<br>
+&nbsp; 在需要对机器进行清理的时候，主要需要处理的就是以下几个方面：恶意进程、服务、计划任务、注册表项、恶意文件。这里把各个模块写一个简单的例子，按照实际情况组合一下就可以，原则就是复杂一点的可以写函数，简单的可以直接执行命令就行。在把样本的恶意特征理清楚后，可以把各个部分组合起来就是一个powershell版的专杀工具了。<br>
+&nbsp; 一般来说，对于恶意文件的删除可以通过md5计算，之后与恶意md5比对的方式进行删除。<br>
+&nbsp; 对文件夹中md5进行计算可以写成函数<div id="code8"><pre><code>function _file_md5{<br>
+ &nbsp; &nbsp;Param($path)<br>
+ &nbsp; &nbsp;if($path -ne $null){<br>
+ &nbsp; &nbsp; &nbsp; &nbsp;if(Test-Path $path -PathType Leaf ){<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;try{<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;$fs=(new-object system.io.fileinfo($path)).openread();<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;$r=(new-object system.security.cryptography.md5cryptoserviceprovider).computehash($fs);$fs.close();<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;[string]$hash=[bitconverter]::tostring($r).replace('-','') &nbsp; <br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;}catch{}<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;$retVal = New-Object -TypeName psobject -Property @{<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Path = $path<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Hash = $hash<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;}<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;return $retVal<br>
+ &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;}<br>
+ &nbsp;&nbsp;&nbsp;} else{<br>
+ &nbsp; &nbsp; &nbsp; &nbsp;write-host [-] '_file_md5' $path -ForegroundColor Red<br>
+ &nbsp;&nbsp;&nbsp;}<br>
+}</code></pre></div>对匹配到的md5文件进行删除<div id="code9"><pre><code>function _del_if_match {<br>
+ &nbsp; &nbsp;Param (<br>
+ &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;$path<br>
+ &nbsp;&nbsp;&nbsp;)<br>
+ &nbsp;&nbsp;&nbsp;$md5info = _file_md5 $path<br>
+ &nbsp; &nbsp;if ($null -ne $md5info) {<br>
+ &nbsp; &nbsp; &nbsp; &nbsp;if ($evilHashes -eq $md5info.Hash) {<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;write-host [-] 'deleting' $path -ForegroundColor Red<br>
+ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Remove-Item -Path $path -Force<br>
+ &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;} &nbsp; <br>
+ &nbsp;&nbsp;&nbsp;}<br>
+}</code></pre></div>删除服务<div id="code10"><pre><code>cmd.exe /c "sc.exe delete WebServers 2&gt;nul&gt;nul" </code></pre></div>删除启动项<div id="code11"><pre><code>write-host [i] delete startup -ForegroundColor Green<br>
+Get-ChildItem -Path 'C:\Users\*\AppData\Roaming\Microsoft\Windows\*' -force -Recurse&nbsp;&nbsp;-ErrorAction 0 | ?{$_.name -eq "run.bat"} |Remove-Item</code></pre></div>删除注册表值<div id="code12"><pre><code>write-host [i] delete Registry -ForegroundColor Green<br>
+Remove-ItemProperty "HKlM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" -name "键值名" -Force -ErrorAction 0</code></pre></div>删除进程<div id="code13"><pre><code>write-host [i] delete process -ForegroundColor Green<br>
+wmic process where "name='svchost.exe' and ExecutablePath='C:\\windows\\system32\\drivers\\svchost.exe'" call Terminate |Out-Null<br>
+wmic process where "name='taskmgr.exe' and ExecutablePath='C:\\windows\\system32\\drivers\\taskmgr.exe'" call Terminate |Out-Null</code></pre></div>删除计划任务<br>
+&nbsp;计划任务及上面提到的恶意进程，有时候会遇到是随机计划任务名或是随机进程名的时候，这个时候可以找到命名的一般规律，之后利用正则表达式的方式把相关的恶意计划任务或是进程名进行删除。<div id="code14"><pre><code>schtasks /query /FO CSV /v | ConvertFrom-CSV| where {$_."Task To Run" -match 'powershell.*-e.*?\b(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?\b'} |%{write-host write-host [-] 'Deleting Task:' $_.TaskName&nbsp;&nbsp;-ForegroundColor Red ;schtasks /delete /tn $_.taskname /f}</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2211/22112316227bacc9049ebf3e89.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2211/22112316227bacc9049ebf3e89.png" class="size-full visible animated" width="480px"></a></div><br>
+0x04 总结<br>
+&nbsp; powershell是个强大的脚本工具，不再是单单命令行工具，它是一门语言。随着无文件的攻击方式的兴起，powershell在攻防中用的越来越多，这次把powershell在应急中的一些用法归拢了一下，希望大家有其他奇淫技巧的随时交流。本来还有一些总结的常用的windows的事件ID表，但是一粘贴进来就变文字了，我把完整文章附在附件里面了。<br>
+TCV=1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-15597.html"><span>Key20</span></a><span class="posts">4篇文章</span><span class="posts">110篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

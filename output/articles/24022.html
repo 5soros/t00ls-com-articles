@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>自动探测linux的溢出版本</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>自动探测linux的溢出版本</h1>
+
+<div class="meta">
+
+作者：kevin200
+
+<br>
+
+发布时间：2013-08-30 09:16:38
+
+<br>
+
+浏览：9689
+
+&nbsp;&nbsp;
+
+评论：65
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">自动探测linux的溢出版本</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-08-30 09:16:38</span>
+<span class="meta_comments"><a href="articles-24022.html#comments">65</a></span>
+                        <span class="meta_author"><a href="members-profile-6306.html" title="kevin200" rel="author" class="article-meta-data"><i class="fa fa-user"></i>kevin200</a></span>
+                        <span class="meta_eyes">9689</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><div id="code0"><pre><code class="py">#!/usr/bin/perl<br>
+=head1 USAGE<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$ Local_Exploit_Checker [-h] [-k kernel]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;[-h] help<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;[-k] kernel Eg. 2.6.28 <br>
+=head1 AUTHOR<br>
+<br>
+use Getopt::Std;<br>
+<br>
+$VERSION="0.6";<br>
+my $khost="";<br>
+my %opts;<br>
+getopt('k,h',\%opts);<br>
+<br>
+if (exists $opts{h}){ &amp;usage;}<br>
+<br>
+if (exists $opts{k}){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$khost=$opts{k};<br>
+}else{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$khost = `uname -r |cut -d"-" -f1`; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;chomp($khost);<br>
+} <br>
+print "\nKernel local: $khost\n\n"; <br>
+<br>
+sub usage{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print "Linux Exploit Suggester $VERSION\n";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print "Usage: \t$0&nbsp;&nbsp;[-h] [-k kernel]\n";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print "\t[-h] help (this message)\n";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print "\t[-k] kernel number eg. 2.6.28\n"; <br>
+}<br>
+<br>
+my %h; <br>
+$h{'w00t'} = { vuln=&gt;['2.4.10','2.4.16','2.4.17','2.4.18','2.4.19','2.4.20','2.4.21'] }; <br>
+$h{'brk'} = { vuln=&gt;['2.4.10','2.4.18','2.4.19','2.4.20','2.4.21','2.4.22'] }; <br>
+$h{'ave'} = { vuln=&gt;['2.4.19','2.4.20'] }; <br>
+$h{'elflbl'} = { vuln=&gt;['2.4.29'],mil=&gt;"http://www.exploit-db.com/exploits/744/" }; <br>
+$h{'elfdump'} = { vuln=&gt;['2.4.27'] };<br>
+$h{'elfcd'} = {vuln=&gt;['2.6.12']}; <br>
+$h{'expand_stack'} = { vuln=&gt;['2.4.29'] }; <br>
+$h{'h00lyshit'} = { vuln=&gt;['2.6.8','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16'],cve=&gt;"2006-3626",mil=&gt;"http://www.exploit-db.com/exploits/2013/"}; <br>
+$h{'kdump'} = { vuln=&gt;['2.6.13'] }; <br>
+$h{'km2'} = { vuln=&gt;['2.4.18','2.4.22'] }; <br>
+$h{'krad'} = { vuln=&gt;['2.6.5','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11'] }; <br>
+$h{'krad3'} = { vuln=&gt;['2.6.5','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11'],mil=&gt;"http://exploit-db.com/exploits/1397" };<br>
+$h{'local26'} = { vuln=&gt;['2.6.13'] }; <br>
+$h{'loko'} = { vuln=&gt;['2.4.22','2.4.23','2.4.24'] }; <br>
+$h{'mremap_pte'} = { vuln=&gt;['2.4.20','2.2.24','2.4.25','2.4.26','2.4.27'],mil=&gt;"http://www.exploit-db.com/exploits/160/" }; <br>
+$h{'newlocal'} = { vuln=&gt;['2.4.17','2.4.19'] }; <br>
+$h{'ong_bak'} = { vuln=&gt;['2.6.5'] }; <br>
+$h{'ptrace'} = { vuln=&gt;['2.4.18','2.4.19','2.4.20','2.4.21','2.4.22']};<br>
+$h{'ptrace_kmod'} = { vuln=&gt;['2.4.18','2.4.19','2.4.20','2.4.21','2.4.22'],cve=&gt;"2007-4573"};<br>
+$h{'ptrace_kmod2'} = { vuln=&gt;['2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33','2.6.34'],alt=&gt;"ia32syscall,robert_you_suck",mil=&gt;"http://www.exploit-db.com/exploits/15023/",cve=&gt;"2010-3301"};<br>
+$h{'ptrace24'} = { vuln=&gt;['2.4.9'] }; <br>
+$h{'pwned'} = { vuln=&gt;['2.6.11'] }; <br>
+$h{'py2'} = { vuln=&gt;['2.6.9','2.6.17','2.6.15','2.6.13'] }; <br>
+$h{'raptor_prctl'} = { vuln=&gt;['2.6.13','2.6.14','2.6.15','2.6.16','2.6.17'],cve=&gt;"2006-2451",mil=&gt;"http://www.exploit-db.com/exploits/2031/" };<br>
+$h{'prctl'} = { vuln=&gt;['2.6.13','2.6.14','2.6.15','2.6.16','2.6.17'],mil=&gt;"http://www.exploit-db.com/exploits/2004/" }; <br>
+$h{'prctl2'} = { vuln=&gt;['2.6.13','2.6.14','2.6.15','2.6.16','2.6.17'],mil=&gt;"http://www.exploit-db.com/exploits/2005/"};<br>
+$h{'prctl3'} = { vuln=&gt;['2.6.13','2.6.14','2.6.15','2.6.16','2.6.17'],mil=&gt;"http://www.exploit-db.com/exploits/2006/" }; <br>
+$h{'prctl4'} = { vuln=&gt;['2.6.13','2.6.14','2.6.15','2.6.16','2.6.17'] ,mil=&gt;"http://www.exploit-db.com/exploits/2011/"};<br>
+$h{'remap'} = { vuln=&gt;['2.4.'] }; <br>
+$h{'rip'} = { vuln=&gt;['2.2.'] }; <br>
+$h{'stackgrow2'} = { vuln=&gt;['2.4.29','2.6.10'] }; <br>
+$h{'uselib24'} = { vuln=&gt;['2.6.10','2.4.17','2.4.22','2.4.25','2.4.27','2.4.29'] }; <br>
+$h{'newsmp'} = { vuln=&gt;['2.6.'] }; <br>
+$h{'smpracer'} = { vuln=&gt;['2.4.29'] }; <br>
+$h{'loginx'} = { vuln=&gt;['2.4.22'] }; <br>
+$h{'exp.sh'} = { vuln=&gt;['2.6.9','2.6.10','2.6.16','2.6.13'] };&nbsp; &nbsp;<br>
+$h{'vmsplice1'} = {vuln=&gt;['2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.24.1'],alt=&gt;"jessica biel",cve=&gt;"2008-0600",mil=&gt;"http://www.expliot-db.com/exploits/5092"};<br>
+$h{'vmsplice2'} = {vuln=&gt;['2.6.23','2.6.24'],alt=&gt;"diane_lane",cve=&gt;"2008-0600", mil=&gt;"http://www.exploit-db.com/exploits/5093"};<br>
+$h{'vconsole'} = {vuln=&gt;['2.6.'],cve=&gt;"2009-1046"};<br>
+$h{'sctp'} = {vuln=&gt;['2.6.26'],cve=&gt;"2008-4113"};<br>
+$h{'ftrex'} = {vuln=&gt;['2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22'],cve=&gt;"2008-4210",mil=&gt;"http://www.exploit-db.com/exploits/6851"};<br>
+$h{'exit_notify'} =&nbsp;&nbsp;{vuln=&gt;['2.6.25','2.6.26','2.6.27','2.6.28','2.6.29'],mil=&gt;"http://www.exploit-db.com/exploits/8369"};<br>
+$h{'udev'} = {vuln=&gt;['2.6.25','2.6.26','2.6.27','2.6.28','2.6.29'],alt=&gt;"udev &lt;1.4.1",cve=&gt;"2009-1185",mil=&gt;"http://www.exploit-db.com/exploits/8478"};<br>
+$h{'sock_sendpage2'}={vuln=&gt;['2.4.4','2.4.5','2.4.6','2.4.7','2.4.8','2.4.9','2.4.10','2.4.11','2.4.12','2.4.13','2.4.14','2.4.15','2.4.16','2.4.17','2.4.18','2.4.19','2.4.20','2.4.21','2.4.22','2.4.23','2.4.24','2.4.25','2.4.26','2.4.27','2.4.28','2.4.29','2.4.30','2.4.31','2.4.32','2.4.33','2.4.34','2.4.35','2.4.36','2.4.37','2.6.0','2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30'],alt=&gt;"proto_ops",cve=&gt;"2009-2692",mil=&gt;"http://www.exploit-db.com/exploits/9436"};<br>
+$h{'sock_sendpage'}={vuln=&gt;['2.4.4','2.4.5','2.4.6','2.4.7','2.4.8','2.4.9','2.4.10','2.4.11','2.4.12','2.4.13','2.4.14','2.4.15','2.4.16','2.4.17','2.4.18','2.4.19','2.4.20','2.4.21','2.4.22','2.4.23','2.4.24','2.4.25','2.4.26','2.4.27','2.4.28','2.4.29','2.4.30','2.4.31','2.4.32','2.4.33','2.4.34','2.4.35','2.4.36','2.4.37','2.6.0','2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30'],alt=&gt;"wunderbar_emporium",cve=&gt;"2009-2692",mil=&gt;"http://www.exploit-db.com/exploits/9435"};<br>
+$h{'udp_sendmsg_32bit'}={vuln=&gt;['2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19'],cve=&gt;"2009-2698", mil=&gt;"http://downloads.securityfocus.com/vulnerabilities/exploits/36108.c"};<br>
+$h{'pipe.c_32bit'}={vuln=&gt;['2.4.4','2.4.5','2.4.6','2.4.7','2.4.8','2.4.9','2.4.10','2.4.11','2.4.12','2.4.13','2.4.14','2.4.15','2.4.16','2.4.17','2.4.18','2.4.19','2.4.20','2.4.21','2.4.22','2.4.23','2.4.24','2.4.25','2.4.26','2.4.27','2.4.28','2.4.29','2.4.30','2.4.31','2.4.32','2.4.33','2.4.34','2.4.35','2.4.36','2.4.37','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31'],cve=&gt;"2009-3547",mil=&gt;"http://www.securityfocus.com/data/vulnerabilities/exploits/36901-1.c"};<br>
+$h{'do_pages_move'}={vuln=&gt;['2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31'],alt=&gt;"sieve",cve=&gt;"2010-0415",mil=&gt;"Spenders Enlightenment"};<br>
+$h{'reiserfs'}={vuln=&gt;['2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33','2.6.34'],cve=&gt;"2010-1146",mil=&gt;"http://www.exploit-db.com/exploits/12130/"};<br>
+$h{'can_bcm'}={vuln=&gt;['2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33','2.6.34','2.6.35','2.6.36'],cve=&gt;"2010-2959",mil=&gt;"http://www.exploit-db.com/exploits/14814/"};<br>
+$h{'rds'}={vuln=&gt;['2.6.30','2.6.31','2.6.32','2.6.33','2.6.34','2.6.35','2.6.36'],mil=&gt;"http://www.exploit-db.com/exploits/15285/",cve=&gt;"2010-3904"};<br>
+$h{'half_nelson'} = {vuln=&gt;['2.6.0','2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33','2.6.34','2.6.35','2.6.36'],alt=&gt;"econet",cve=&gt;"2010-3848",mil=&gt;"http://www.exploit-db.com/exploits/6851"};<br>
+$h{'half_nelson1'} = {vuln=&gt;['2.6.0','2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33','2.6.34','2.6.35','2.6.36'],alt=&gt;"econet",cve=&gt;"2010-3848",mil=&gt;"http://www.exploit-db.com/exploits/17787/"};<br>
+$h{'half_nelson2'} = {vuln=&gt;['2.6.0','2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33','2.6.34','2.6.35','2.6.36'],alt=&gt;"econet",cve=&gt;"2010-3850",mil=&gt;"http://www.exploit-db.com/exploits/17787/"};<br>
+$h{'half_nelson3'} = {vuln=&gt;['2.6.0','2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33','2.6.34','2.6.35','2.6.36'],alt=&gt;"econet",cve=&gt;"2010-4073",mil=&gt;"http://www.exploit-db.com/exploits/17787/"};<br>
+$h{'caps_to_root'} = {vuln=&gt;['2.6.34','2.6.35','2.6.36'],cve=&gt;"n/a",mil=&gt;"http://www.exploit-db.com/exploits/15916/"};<br>
+$h{'american-sign-language'} = {vuln=&gt;['2.6.0','2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33','2.6.34','2.6.35','2.6.36'],cve=&gt;"2010-4347",mil=&gt;"http://www.securityfocus.com/bid/45408/"};<br>
+$h{'pktcdvd'} = {vuln=&gt;['2.6.0','2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33','2.6.34','2.6.35','2.6.36'],cve=&gt;"2010-3437",mil=&gt;"http://www.exploit-db.com/exploits/15150/"};<br>
+$h{'video4linux'} = {vuln=&gt;['2.6.0','2.6.1','2.6.2','2.6.3','2.6.4','2.6.5','2.6.6','2.6.7','2.6.8','2.6.9','2.6.10','2.6.11','2.6.12','2.6.13','2.6.14','2.6.15','2.6.16','2.6.17','2.6.18','2.6.19','2.6.20','2.6.21','2.6.22','2.6.23','2.6.24','2.6.25','2.6.26','2.6.27','2.6.28','2.6.29','2.6.30','2.6.31','2.6.32','2.6.33'],cve=&gt;"2010-3081",mil=&gt;"http://www.exploit-db.com/exploits/15024/"};<br>
+$h{'memodipper'} = {vuln=&gt;['2.6.39','3.0.0','3.0.1','3.0.2','3.0.3','3.0.4','3.0.5','3.0.6','3.1.0'],cve=&gt;"2012-0056",mil=&gt;"http://www.exploit-db.com/exploits/18411/"};<br>
+$h{'semtex'}={vuln=&gt;['2.6.37','2.6.38','2.6.39','3.0.0','3.0.1','3.0.2','3.0.3','3.0.4','3.0.5','3.0.6','3.1.0'],cve=&gt;"2013-2094",mil=&gt;"http://www.exploit-db.com/download/25444/&amp;#8206;"};<br>
+$h{'perf_swevent'}={vuln=&gt;['3.0.0','3.0.1','3.0.2','3.0.3','3.0.4','3.0.5','3.0.6','3.1.0','3.2','3.3','3.4.0','3.4.1','3.4.2','3.4.3','3.4.4','3.4.5','3.4.6','3.4.8','3.4.9','3.5','3.6','3.7','3.8.0','3.8.1','3.8.2','3.8.3','3.8.4','3.8.5','3.8.6','3.8.7','3.8.8','3.8.9'],cve=&gt;"2013-2094",mil=&gt;"http://www.exploit-db.com/download/26131"};<br>
+<br>
+&amp;run_main; <br>
+<br>
+sub run_main { <br>
+print "Possible Exploits:\n";<br>
+foreach my $key(keys %h){ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;foreach my $kernel ( @{ $h{$key}-&gt;{vuln} }){ <br>
+#&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; printf "DEBUG:vuln:%s kernel:%s lk:%s\n", $key,$kernel,$khost;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if($khost=~/^$kernel$/){ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; chop($kernel) if ($kernel=~/.$/); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; print "[+] ".$key;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$alt=$h{$key}-&gt;{alt};<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$cve=$h{$key}-&gt;{cve};<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$mlw=$h{$key}-&gt;{mil};<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if ((length ($alt) &gt;0)||(length ($cve) &gt;0)){print "\n";}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (length ($alt) &gt;0){ print "&nbsp; &nbsp;Alt: $alt ";} <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (length ($cve) &gt;0){ print "&nbsp; &nbsp;CVE-$cve";}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (length ($mlw) &gt;0){ print "\n&nbsp; &nbsp;Source: $mlw";}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;print "\n"; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} <br>
+} <br>
+}</code></pre></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6306.html"><span>kevin200</span></a><span class="posts">7篇文章</span><span class="posts">28篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【原创翻译】基于机器学习的密码强度检测</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【原创翻译】基于机器学习的密码强度检测</h1>
+
+<div class="meta">
+
+作者：Anonymous
+
+<br>
+
+发布时间：2019-04-03 17:18:55
+
+<br>
+
+浏览：7327
+
+&nbsp;&nbsp;
+
+评论：9
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【原创翻译】基于机器学习的密码强度检测</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-04-03 17:18:55</span>
+<span class="meta_comments"><a href="articles-50581.html#comments">9</a></span>
+                        <span class="meta_author"><a href="members-profile-888.html" title="Anonymous" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Anonymous</a></span>
+                        <span class="meta_eyes">7327</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>【原创翻译】基于机器学习的密码强度检测</h1>
+<blockquote>
+<p>原文：Machine Learning based Password Strength Classification</p>
+<p>地址：<a href="https://www.t00ls.com/link.html?url=http%3A%2F%2Fweb.archive.org%2Fweb%2F20170606022743%2Fhttp%3A%2F%2Ffsecurify.com%2Fmachine-learning-based-password-strength-checking%2F" target="_blank">http://web.archive.org/web/20170606022743/http://fsecurify.com/machine-learning-based-password-strength-checking/</a></p>
+</blockquote>
+<p>近期，我想做一些机遇机器学习和网络安全的项目。这是另一个与信息安全和机器学习有关的项目。</p>
+<p>各公司的密码强度检测都不近相同。但所有的这些检测都是基于规则的。一个密码在Google这边可能是强密码但在Dropbox就变成了弱密码。我在想我们能否让机器学习算法来决定一个密码是弱密码还是强密码。于是，这个帖子诞生了。让我们开始吧。</p>
+<h2>数据收集</h2>
+<p>此次分析所使用的密码数据来自于000webhost泄漏，此数据可在网上下载。那么我们是如何决定哪些密码是高强度的哪些密码是低强度的呢？Well，Georgia Tech university开发了一款名叫PARS的工具，这款工具集成了各大公司所使用的密码强度检测规则。这些文件有两行数据，密码和强度。</p>
+<p>我在此使用的密码强度检测算法来自于Twitter，微软和暴雪。这个算法与其他检测仪有什么区别呢？首先，它是纯粹基于机器学习而不是密码规则的。其次，我只保留了那些三种检测仪都认为强度是弱、中等、强的密码。这意味着所有用来训练的密码的强度都确实是弱、中等、强的。</p>
+<p>下面是一些用来训练模型的密码样本：</p>
+<pre><code class="language-sh">0 for weak, 1 for medium and 2 for strong
+lamborghin1,1
+AVYq1lDE4MgAZfNt,2
+u6c8vhow,1
+v1118714,1
+universe2908,1
+as326159,1
+asv5o9yu,1
+intel1,0
+612035180tok,1
+jytifok873,1
+WUt9IZzE0OQ7PkNE,2
+lsdlsd1,0</code></pre>
+<p>我原本有300万条密码数据，但是过滤出满足三个密码强度检测仪后只剩下70万条密码数据了，我将这些数据分为了80%的训练集和20%的测试集。其中过滤掉了许多数据是因为我只用了那些被三个分类算法都认为是相同强度的密码。</p>
+<h2>数据分析</h2>
+<p>我将使用Tf-idf分数而不是整条密码，我将使用每个字符作为一个token。其他我没用到的指标有密码长度，特殊字符的数量，包含数字的数量等。这是一个自定义的令牌解析器（tokenizer）。</p>
+<pre><code class="language-python">def getTokens(inputString):
+    tokens = []
+    for i in inputString:
+       tokens.append(i)
+    return tokens</code></pre>
+<p>加载数据。</p>
+<pre><code class="language-python">filepath = 'your_file_path_containing_passwords_and_labels'
+data = pd.read_csv(filepath,',',error_bad_lines=False)
+
+data = pd.DataFrame(data)
+passwords = np.array(data)</code></pre>
+<p>现在打乱数据集，然后获取y和X向量。</p>
+<pre><code class="language-python">random.shuffle(passwords)
+y = [d[1] for d in passwords]
+allpasswords= [d[0] for d in passwords]</code></pre>
+<p>现在在我们的密码语料库（corpus）上使用Tfidvectorizer分割数据。</p>
+<pre><code class="language-python">vectorizer = TfidfVectorizer(tokenizer=getTokens)
+X = vectorizer.fit_transform(allpasswords)
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=42)</code></pre>
+<p>That's it. 现在我们需要做的就是应用机器学习算法然后我门就拥有了一个基于机器学习的密码强度检测器。开工！由于我想让算法运行更快一些，在此我使用了多分类的逻辑回归算法。</p>
+<pre><code class="language-python">lgs = LogisticRegression(penalty='l2',multi_class='ovr')
+lgs.fit(X_train, y_train)
+print(lgs.score(X_test, y_test))</code></pre>
+<p>我们的准确率（accuracy）大概有81%，这可能是由于我们没有使用大量的数据。这代表80%的情况下，我们算法能够将密码正确分类（与三个商业的密码检测器分类结果相同）。让我们来看看这个算法是如何将我们的密码分类的。</p>
+<pre><code class="language-python">X_predict = ['faizanahmad','faizanahmad123','faizanahmad##','ajd1348#28t**','ffffffffff','kuiqwasdi','uiquiuiiuiuiuiuiuiuiuiuiui','mynameisfaizan','mynameis123faizan#','faizan','123456','abcdef']
+X_predict = vectorizer.transform(X_predict)
+y_Predict = lgs.predict(X_predict)
+print y_Predict</code></pre>
+<p>来看看结果。</p>
+<pre><code class="language-sh">faizanahmad [medium]
+faizanahmad123 [medium]
+faizanahmad## [medium]
+ajd1348#28t** [strong]
+ffffffffff [easy]
+kuiqwasdi [medium]
+uiquiuiiuiuiuiuiuiuiuiuiui [easy]
+mynameis123faizan# [strong]
+faizan [easy]
+abcdef [easy]</code></pre>
+<p>看起来我们的算法知道字母、数字和特殊符号的组合是一个好的密码。很好，结果看起来很好，不是吗？</p>
+<p>有一些需要注意的地方，由于此模型是从已经存在的检测算法中的规则训练的，但我组合了三种不同的检测方法来使他更可靠（robust）。它不只是基于算法模仿了一个规则。它综合了广泛使用的许多密码强度检查算法。</p>
+<p>这个项目是我在闲暇时间做的，它肯定是不完全的。这只是实现我心中的一个想法，然后分享与你们大家。我相信这个项目可以进一步扩展为更强大，更有意义的密码检测器/分类器。</p>
+<p>代码和数据可以在此找到：</p>
+<p><a href="https://github.com/faizann24/Machine-Learning-based-Password-Strength-Classification" target="_blank">https://github.com/faizann24/Machine-Learning-based-Password-Strength-Classification</a></p>
+<p>自评TCV=0</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/08/88_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-888.html"><span>Anonymous</span></a><span class="posts">0篇文章</span><span class="posts">0篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">We are Anonymous!</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

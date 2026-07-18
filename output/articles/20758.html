@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>akcms文件任意命名漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>akcms文件任意命名漏洞</h1>
+
+<div class="meta">
+
+作者：唐门三少
+
+<br>
+
+发布时间：2012-09-14 16:35:28
+
+<br>
+
+浏览：5024
+
+&nbsp;&nbsp;
+
+评论：26
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">akcms文件任意命名漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-09-14 16:35:28</span>
+<span class="meta_comments"><a href="articles-20758.html#comments">26</a></span>
+                        <span class="meta_author"><a href="members-profile-5945.html" title="唐门三少" rel="author" class="article-meta-data"><i class="fa fa-user"></i>唐门三少</a></span>
+                        <span class="meta_eyes">5024</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">最近在练习PHP代码审计，随便下了一个akcms源码模版分析了下，貌似这个建站源码用的人也不少。刚进t00ls，请各位多多指教。废话不说了，直接进正文。<br>
+<br>
+<font size="4"><strong>0x01 漏洞代码分析</strong></font><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;这个漏洞是由于作者的逻辑错误的导致的，漏洞存在于include\common.func.php文件中的checkfilename函数，代码如下图<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/12091416279dd5e9faa3f58649.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/12091416279dd5e9faa3f58649.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;可以看出红线圈出的部分，是做一个逻辑判断，如果文件名中含有php或者有创建权限的用户将返回错误信息。这里作者的原意应该是“若文件名中含有php或者用户没有创建权限时，返回信息”，但是，在iscreator函数前却多了一个!号，导致整个过滤成了摆设。并且，作者只是单纯的过滤了php，如果用户输入PHP，pHp等字样依旧可以创建php脚本。<br>
+<br>
+<strong><font size="4">0x02 漏洞利用</font></strong><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;漏洞重现过程，我使用了后台的模版功能，首先要创建一个带有PHP代码的模版，如下图<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/12091416296f077375e6b22bbc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/12091416296f077375e6b22bbc.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp;&nbsp;&nbsp;在生成页面的模块下，选择使用这个模版，并将文件名设置为.php结尾，如下图<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/1209141631eadb7bf0500d8dc0.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/1209141631eadb7bf0500d8dc0.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp;&nbsp;&nbsp;保存之后，在根目录下便会生成一个名为T3.php的文件。访问效果如下图<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/120914163227c1efe32ce2cf62.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/120914163227c1efe32ce2cf62.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong><font size="4">0x03 总结</font></strong><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;1. 这周主要在学习PHP代码审计，那这套cms程序做练习用的，在整个的审计过程中，感觉作者的安全意识不高，尤其是在代码开始部分，代码会先判断PHP魔术引号功能是否打开，如果打开则将转义后的字符串，进行反转义，也就是说将魔术引号的作用取消掉。这个做法，完全是没有一点安全观念的体现<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;2. 整个跟踪过程还是苦中有甜的，毕竟是挖到了漏洞。也发现自己在漏洞挖掘的过程中的一些问题，思维不够发散，PHP代码功底不够硬。之后，还是要去再看看PHP代码审计的文章，吸取一些前人总结的经验</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/59/45_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5945.html"><span>唐门三少</span></a><span class="posts">17篇文章</span><span class="posts">105篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                        <a href="http://weibo.com/iamtang3" target="_blank"></a><li><a href="http://weibo.com/iamtang3" target="_blank"><img src="/images/share/ico_qqweibo.png" alt="http://weibo.com/iamtang3" style="vertical-align:text-top;"></a></li>        </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

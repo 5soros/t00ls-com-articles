@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>python小脚本——乱序IP按照IP段分类</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>python小脚本——乱序IP按照IP段分类</h1>
+
+<div class="meta">
+
+作者：5ecurity
+
+<br>
+
+发布时间：2018-04-07 19:30:35
+
+<br>
+
+浏览：18913
+
+&nbsp;&nbsp;
+
+评论：31
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">python小脚本——乱序IP按照IP段分类</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-04-07 19:30:35</span>
+<span class="meta_comments"><a href="articles-45113.html#comments">31</a></span>
+                        <span class="meta_author"><a href="members-profile-12025.html" title="5ecurity" rel="author" class="article-meta-data"><i class="fa fa-user"></i>5ecurity</a></span>
+                        <span class="meta_eyes">18913</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h2>0X00 背景</h2>
+<p>在甲方公司安全部门，经常迎接上级部门的安全检查。上级部门时不时给扔一堆某扫描器导出的报告，IP大概约有400-500左右。苦逼的要一个个IP查找所属IP段，然后转发给业务部门整改。这活一做就是一天，整个人都不好了。抽空一边百度一边写了一个分类IP的小脚本，和大家分享。</p>
+<h2>0x01 代码</h2>
+<p>使用了IP地址处理模块<code>IPy</code>，对IP地址处理起来方便很多。</p>
+<pre><code>#!/usr/bin/env python
+# -*- encoding: utf-8 -*-
+
+from IPy import IP
+import os
+from sys import argv
+import optparse  
+import sys
+
+
+
+
+def get_wenti_ip_list(file_name):             #从文件读取问题ip列表，每行一个Ip
+    fp_wenti_ip = open(file_name,"r")
+    value = 0
+    ip_list = fp_wenti_ip.readlines()
+    for wenti_ip in ip_list:
+       wenti_ip = wenti_ip.strip('\n')
+       ip_list[value] = wenti_ip
+       value = value+1
+
+
+    fp_wenti_ip.close()
+    return ip_list
+
+
+
+
+def get_zichan_ip_list(file_name,ip_list):            #从文件读取IP段列表，要求每一行仅一个IP段,中间用分号隔开
+    fp_zichan = open(file_name,"r")
+    fp_last = open("end.txt","w")
+    new_ip_list = ip_list 
+
+
+    zichan_IP_list = fp_zichan.readlines()   
+    for zichan_ip in zichan_IP_list:
+       zichan_ip = zichan_ip.split(';')
+       zichan_ip[-1] = zichan_ip[-1].strip('\n') #按照每行来读，处理掉换行符
+       for ip in new_ip_list:
+         if (IP(ip) &gt;= IP(zichan_ip[-2])) and (IP(ip) &lt;= IP(zichan_ip[-1])): #比较IP是否在某一个段内，如果满足要求，写入最后生成的文件中
+          fp_last.write(zichan_ip[0])
+          fp_last.write(' ')
+          fp_last.write(ip)
+          fp_last.write('\n')
+
+
+
+    fp_zichan.close()
+    fp_last.close()
+
+
+
+if __name__ == '__main__':
+    parser = optparse.OptionParser(usage = '"usage: %prog problem.txt sources.txt"',version="%prog 1.0")
+    default_encoding="utf-8"   #使用utf-8编码，解决中文乱码
+    if(default_encoding!=sys.getdefaultencoding()):
+       reload(sys)
+       sys.setdefaultencoding(default_encoding)
+    (options,args) = parser.parse_args()  #参数提示
+    if len(args) &lt; 1:
+       parser.print_help()
+       exit(0)
+
+    wenti_ip_list = get_wenti_ip_list(argv[1])
+    get_zichan_ip_list(argv[2],wenti_ip_list)</code></pre>
+<h2>0x02 使用准备</h2>
+<p>参数中的<code>problem.txt</code>，为需要分类的IP列表，每行一个IP地址；
+参数中的<code>sources.txt</code>，为各业务系统的IP段划分表，每行一个IP段，用分号隔开，
+例如：
+A系统;10.1.1.1;10.1.1.255
+B系统;10.1.2.1;10.1.2.255
+......</p>
+<p>最终保存的分类好的IP保存在<strong>同目录</strong>下的<code>end.txt</code>中</p>
+<p>效果图：（涉及我司的公网IP地址，自知各位大佬厉害，就打码了。。。）</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1804/180407192975299a848d5d1a7e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/180407192975299a848d5d1a7e.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>ps：小菜初学写脚本，只实现了功能，暂未考虑容错。欢迎各位大佬拍砖！</p>
+<h2>5ecurity团队成员tomcat（<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="71051e1c1210053144141204031805085f121f">[email&nbsp;protected]</a>）原创发布</h2>
+<h2>原文链接：<a href="https://www.t00ls.com/link.html?url=http%3A%2F%2Fwww.5ecurity.cn%2Findex.php%2Farchives%2F173%2F" target="_blank">http://www.5ecurity.cn/index.php/archives/173/</a></h2></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Code-articles.html">代码学习</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/20/25_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12025.html"><span>5ecurity</span></a><span class="posts">18篇文章</span><span class="posts">59篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

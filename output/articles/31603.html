@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>PHP file_put_content函数写文件鸡肋绕过</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>PHP file_put_content函数写文件鸡肋绕过</h1>
+
+<div class="meta">
+
+作者：range
+
+<br>
+
+发布时间：2015-10-06 01:27:14
+
+<br>
+
+浏览：8039
+
+&nbsp;&nbsp;
+
+评论：17
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">PHP file_put_content函数写文件鸡肋绕过</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-10-06 01:27:14</span>
+<span class="meta_comments"><a href="articles-31603.html#comments">17</a></span>
+                        <span class="meta_author"><a href="members-profile-7061.html" title="range" rel="author" class="article-meta-data"><i class="fa fa-user"></i>range</a></span>
+                        <span class="meta_eyes">8039</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+昨天遇到个站，非常奇葩，把客户的评论写到文件里面，而且开了报错。所以就很容易地看出了那个文件的源码，大概是这样的：<div id="code0"><pre><code class="php">&lt;?php<br>
+ $name1 = $_POST['filename1']; <br>
+$name2 = $_POST['filename2']; <br>
+$val = $_POST['val']; <br>
+file_put_contents('./company_list/'.$name2.'-'.$name1.'.txt', $val); <br>
+?&gt;</code></pre></div>所以，我就想，能不能把那个.txt截断，然后先后在本地搭建了Windows环境和centos环境。<br>
+<br>
+这是fuzz脚本：<div id="code1"><pre><code class="py">import requests<br>
+ <br>
+for i in range(256):<br>
+&nbsp; &nbsp; url = 'http://localhost/test/1.php'<br>
+&nbsp; &nbsp; data = {'filename1':'1.php%s' % chr(i+1),'filename2':'2','val':'&lt;?php phpinfo();?&gt;'}<br>
+&nbsp; &nbsp; a = requests.post(url = url, data = data)</code></pre></div>win下的结果：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1510/15100601280d4834a3112f4874.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1510/15100601280d4834a3112f4874.png" class="size-full visible animated" width="480px"></a></div><br>
+发现在windows下可以使用“:”截断后面的.txt，让上传的文件变成了.php，原因是windows不允许”:”等一些特殊符号存在于文件名中，在linux中则可以存在。<br>
+<br>
+之所以说鸡肋，是因为这样并没有什么卵用，只是上传了个php文件而已，file_put_content函数相当于是fopen,fwrite,fclose的打包函数，但是由于并不存在”2-1.php:.txt”文件，尽管fopen函数写了个文件名到文件夹里，不过fwrite函数无法将内容写入该文件中，因此该文件只能是空文件。<br>
+<br>
+会不会覆盖其他文件呢？我试了一下，对原文件内容似乎也没有影响，我的notepad++还是提示该文件已更改，是否reload，reload以后，发现内容并没有改变。<br>
+<br>
+本文只是为了抛砖引玉，看看大牛们有没有其他的奇淫思路。<br>
+<br>
+自评TCV：2</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/70/61_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7061.html"><span>range</span></a><span class="posts">4篇文章</span><span class="posts">45篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

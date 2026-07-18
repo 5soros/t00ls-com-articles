@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：ZDI-19-121 Windows利用联系人文件本地执行漏洞复现</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：ZDI-19-121 Windows利用联系人文件本地执行漏洞复现</h1>
+
+<div class="meta">
+
+作者：L1n0x711
+
+<br>
+
+发布时间：2019-02-03 17:57:34
+
+<br>
+
+浏览：4221
+
+&nbsp;&nbsp;
+
+评论：1
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：ZDI-19-121 Windows利用联系人文件本地执行漏洞复现</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-02-03 17:57:34</span>
+<span class="meta_comments"><a href="articles-49790.html#comments">1</a></span>
+                        <span class="meta_author"><a href="members-profile-12710.html" title="L1n0x711" rel="author" class="article-meta-data"><i class="fa fa-user"></i>L1n0x711</a></span>
+                        <span class="meta_eyes">4221</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">ZDI-19-121 Windows利用联系人文件本地执行漏洞复现<br>
+<br>
+Source: <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.zerodayinitiative.com%2Fadvisories%2FZDI-19-121%2F" target="_blank">https://www.zerodayinitiative.com/advisories/ZDI-19-121/</a><br>
+漏洞简介:This vulnerability allows remote attackers to execute arbitrary code on vulnerable installations of Microsoft Windows. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.<br>
+The specific flaw exists within the processing of CONTACT files. Crafted data in a CONTACT file can cause Windows to display a dangerous hyperlink. The user interface fails to provide sufficient indication of the hazard. An attacker can leverage this vulnerability to execute code in the context of the current user.<br>
+<br>
+前言:小弟逛ZDI的时候逛到绝对比较有趣做了一下复现,现实中该洞比较鸡肋,但也可以作为已经获取权限之后维持权限的一种姿势学习.小弟初入安全,还望大佬们多多指教多多提意见.敬上。<br>
+<br>
+靶机: WINDOWS10<br>
+攻击机:KALI LINUX（内网地址192.168.153.129）<br>
+1.首先我们生成一个payload<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1901/1901310527894fb9783e1f1161.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1901/1901310527894fb9783e1f1161.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1901/1901310528e296300b69505308.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1901/1901310528e296300b69505308.png" class="size-full visible animated" width="135px"></a></div><br>
+<br>
+2..在靶机上新建一个文件夹名为http（之后需要在网站路径中包含所以必须为http）,将生成的shell.dll复制进去<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1901/1901310535d4ff0d57ddf95602.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1901/1901310535d4ff0d57ddf95602.png" class="size-full visible animated" width="415px"></a></div><br>
+<br>
+<br>
+3.生成一个联系人<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1901/19013105333b6c26b7af99e408.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1901/19013105333b6c26b7af99e408.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+4.新建联系人 whatever you name it 然后切到home添加网址<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1901/1901310534e93de359718579ab.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1901/1901310534e93de359718579ab.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+5.前缀http://改为http.\\ 后缀添加.cpl,保存<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1901/1901310534e26b695aac36a70e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1901/1901310534e26b695aac36a70e.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+6.将shell改为YOURDOMAIN.cpl<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1901/1901310534c848d15335b8d959.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1901/1901310534c848d15335b8d959.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+7.当靶机点击链接,payload执行<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1901/19013105348d9d506d48babe35.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1901/19013105348d9d506d48babe35.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1901/190131053494993365089a976f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1901/190131053494993365089a976f.png" class="size-full visible animated" width="480px"></a></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12710.html"><span>L1n0x711</span></a><span class="posts">4篇文章</span><span class="posts">119篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

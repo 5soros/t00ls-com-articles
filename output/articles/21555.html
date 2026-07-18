@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【转】NVIDIA Driver Helper Service栈溢出简单说明</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【转】NVIDIA Driver Helper Service栈溢出简单说明</h1>
+
+<div class="meta">
+
+作者：moskerde
+
+<br>
+
+发布时间：2013-01-03 19:34:16
+
+<br>
+
+浏览：4969
+
+&nbsp;&nbsp;
+
+评论：13
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【转】NVIDIA Driver Helper Service栈溢出简单说明</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-01-03 19:34:16</span>
+<span class="meta_comments"><a href="articles-21555.html#comments">13</a></span>
+                        <span class="meta_author"><a href="members-profile-4558.html" title="moskerde" rel="author" class="article-meta-data"><i class="fa fa-user"></i>moskerde</a></span>
+                        <span class="meta_eyes">4969</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">最近传出NVIDIA显卡存在远程溢出漏洞，其实没有传说中那么严重，有很大的局限性。<br>
+1、限于win7系统<br>
+2、远程溢出需要系统账号才行<br>
+以下转自看雪<br>
+【转】NVIDIA Driver Helper Service栈溢出简单说明&nbsp; &nbsp;&nbsp; &nbsp;<br>
+--------------------------------------------------------------------------------<br>
+<br>
+详情见36x新闻,本来不想发出来的,不过看到36x的人又在放屁吓人.还是发出来吧.<br>
+首先这个洞和nvidia的驱动没有一毛钱关系,不是内核级的漏洞.<br>
+NVIDIA Driver Helper Service,是一个r3层的服务.<br>
+程序是nvvsvc.exe(win7)或nvvsvc32.exe(xp)<br>
+这个程序启动后会创建一个命名管道\\pipe\nsvr,比较特别的是这个管道的dacl是空,也就是说<br>
+everyone都可以访问.<br>
+然后重要的是这个洞其实只针对win7 x64版有效.在win7 x32版上只能够做到infoleak.<br>
+xp x32版下0x52命令不支持,同时老版本的xp版nvvsvc32.exe根本没建命名管道.所以也就没360x吹的那么凶,另外这个洞远程利用的情况下对于win7系统关闭了空连接共享所以必须要一个<br>
+用户名密码(且密码不能为空).<br>
+下面来看洞:win7 32位版nvvsvc<br>
+loc_4035D8:&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; 取后面数据的长度<br>
+lea&nbsp; &nbsp;&nbsp;&nbsp;eax, [ebp-4022h]<br>
+push&nbsp; &nbsp; ebx&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; ebx=2000h<br>
+push&nbsp; &nbsp; eax<br>
+mov&nbsp; &nbsp;&nbsp;&nbsp;[ebp+nNumberOfBytesToWrite], ecx ; ecx=3h<br>
+call&nbsp; &nbsp; sub_43132C&nbsp; &nbsp;&nbsp; &nbsp;; 返回时如果5200后面是4000h个41h,那么eax=2000h<br>
+pop&nbsp; &nbsp;&nbsp;&nbsp;ecx<br>
+lea&nbsp; &nbsp;&nbsp;&nbsp;eax, [ebp+eax*2+var_4020] ; eax=ebp+4000h-4020h=ebp-20h<br>
+pop&nbsp; &nbsp;&nbsp;&nbsp;ecx<br>
+mov&nbsp; &nbsp;&nbsp;&nbsp;ecx, [eax]&nbsp; &nbsp;&nbsp; &nbsp;; [ebp-20]=00000000h,ecx=0<br>
+add&nbsp; &nbsp;&nbsp;&nbsp;eax, 8&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; eax=lea [ebp-18h]<br>
+mov&nbsp; &nbsp;&nbsp;&nbsp;[ebp+nNumberOfBytesToWrite], ecx<br>
+mov&nbsp; &nbsp;&nbsp;&nbsp;ecx, [eax-4]&nbsp; &nbsp; ; eax=lea [ebp-1ch],[eax]中的值为00004078h<br>
+push&nbsp; &nbsp; eax&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; eax为地址,地址中的值是收到的数据中4078h后面的41 41 ..<br>
+mov&nbsp; &nbsp;&nbsp;&nbsp;[ebp+dwType], eax<br>
+lea&nbsp; &nbsp;&nbsp;&nbsp;eax, [ebp+nNumberOfBytesToWrite]<br>
+push&nbsp; &nbsp; eax&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; [eax]的值为0<br>
+lea&nbsp; &nbsp;&nbsp;&nbsp;eax, [ebp-4022h]<br>
+mov&nbsp; &nbsp;&nbsp;&nbsp;[ebp+lpData], ecx ; ecx=00004078h<br>
+push&nbsp; &nbsp; eax&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; eax为地址,地址中的值为41 00 41 00....<br>
+cmp&nbsp; &nbsp;&nbsp;&nbsp;dword_491550, edi ; edi=0<br>
+jle&nbsp; &nbsp;&nbsp;&nbsp;short loc_403632<br>
+<br>
+然后在下面触发<br>
+loc_40363D:<br>
+mov&nbsp; &nbsp;&nbsp;&nbsp;esi, [ebp+lpData]<br>
+add&nbsp; &nbsp;&nbsp;&nbsp;esp, 0Ch<br>
+push&nbsp; &nbsp; esi&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; 4078h,copy的长度<br>
+push&nbsp; &nbsp; [ebp+dwType]&nbsp; &nbsp; ; 地址中的值是收到的数据中4078h后面的41 41 ..<br>
+lea&nbsp; &nbsp;&nbsp;&nbsp;eax, [ebp+Buffer] ; 地址中的值会发送回攻击者<br>
+push&nbsp; &nbsp; eax<br>
+call&nbsp; &nbsp; loc_430720&nbsp; &nbsp;&nbsp; &nbsp;; bug!!!<br>
+add&nbsp; &nbsp;&nbsp;&nbsp;esp, 0Ch<br>
+mov&nbsp; &nbsp;&nbsp;&nbsp;[ebp+nNumberOfBytesToWrite], esi<br>
+jmp&nbsp; &nbsp;&nbsp;&nbsp;loc_403900<br>
+<br>
+最后再来看内存布局:<br>
+ebp-8044h response buffer ---目的<br>
+------------------------------recivebuf<br>
+ebp-4024h 52 00<br>
+ebp-4022h 41 41<br>
+......... 41 41<br>
+ebp-0024h 41 41<br>
+ebp-0022h 00 00<br>
+ebp-0020h 00 00 00 00<br>
+ebp-001ch 20 00 00 00&nbsp;&nbsp;--&gt;length<br>
+ebp-0018h 41 41 41 41 ---&gt;源<br>
+ebp-0014h 41 41 41 41<br>
+ebp-0010h 41 41 41 41<br>
+ebp-000ch 41 41 41 41<br>
+ebp-0008h 41 41 41 41<br>
+-----------------------------recivebuf<br>
+ebp-0004h cookie<br>
+<br>
+漏洞原理:有漏洞的nvvsvc会读recivebuf,判断头两字节是否为52h,如果是跳过52 00后面<br>
+的字符串,然后读ebp-1c处的长度(没有任何效验),源为length的偏移往后ebp-18h,并把这些数据移到ebp-8044处的responsebuf,然后调用writefile把数据发给攻击者.如果length定义大点<br>
+就会读出ebp-4h处的stack cookie并发给攻击者.<br>
+由于32位版下局部变量的内存布局源地址在目的地址的高位,所以这个洞只能造成infoleak.<br>
+64位的情况刚好相反,所以能够利用,具体可以见老外的exp不多说.<br>
+<br>
+<br>
+<br>
+注:<br>
+让win7 32位版的nvvsvc在xp 32位版上运行要改exe的四个地方<br>
+1<br>
+改引入表的reggetvaluew为regclosekey,因为xp下没这个函数<br>
+2<br>
+程序入口getcommandlinea调用后改为jmp 00403988<br>
+3<br>
+8D 4D EC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; lea&nbsp; &nbsp;&nbsp;&nbsp;ecx, [ebp+ThreadId]<br>
+51&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; push&nbsp; &nbsp; ecx&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; lpThreadId<br>
+6A 04&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; push&nbsp; &nbsp; 4&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;; CREATE_SUSPENDED<br>
+FF 75 F8&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; push&nbsp; &nbsp; [ebp+hObject]&nbsp; &nbsp;; lpParameter<br>
+89 45 EC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov&nbsp; &nbsp;&nbsp;&nbsp;[ebp+ThreadId], eax<br>
+68 75 34 40 00&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; push&nbsp; &nbsp; offset StartAddress ; lpStartAddress<br>
+50&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; push&nbsp; &nbsp; eax&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; dwStackSize<br>
+50&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; push&nbsp; &nbsp; eax&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; ; lpThreadAttributes<br>
+FF 15 98 B0 46 00&nbsp; &nbsp;&nbsp; &nbsp; call&nbsp; &nbsp; ds:CreateThread<br>
+89 45 F0&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; mov&nbsp; &nbsp;&nbsp;&nbsp;[ebp+hThread], eax<br>
+E8 F0 E8 FF FF&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; call&nbsp; &nbsp; sub_402313&nbsp; &nbsp;&nbsp; &nbsp;; 这个call要注解掉<br>
+<br>
+4<br>
+loc_403632:<br>
+lea&nbsp; &nbsp;&nbsp;&nbsp;edi, [ebp+lpData]<br>
+call&nbsp; &nbsp; sub_4025D0&nbsp; &nbsp;&nbsp; &nbsp;; nop掉<br>
+<br>
+附件说明:<br>
+nvvsvc32.rar是把win7 32位版的nvvsvc改了下让其可以在xp和win下运行不管你是否有nvidia的显卡<br>
+exp是改的老外的攻击程序,读32位版的cookie.(ps:老外还是很牛的)<br>
+攻击成功效果:<br>
+C:\Documents and Settings\mj0011\桌面\新建文件夹\ms0x-0xx\nvidia pipe&gt;exp local<br>
+&nbsp;&nbsp;** Nvvsvc.exe Nsvr Pipe Exploit (Local/Domain) **<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;[ () peterwintrsmith]<br>
+ - Win7 x64 DEP + ASLR + GS Bypass - Christmas 2012 -<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Action 1 of 9:&nbsp;&nbsp;- CONNECT<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Action 2 of 9:&nbsp;&nbsp;- CLIENT =&gt; SERVER<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Written 16416 (0x4020) characters to pipe<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Action 3 of 9:&nbsp; &nbsp;- SERVER =&gt; CLIENT<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Read 32 (0x20) characters from pipe<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Action 4 of 9: Building exploit ...<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;=&gt; Stack cookie 0xb5b04abd:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Action 5 of 9:&nbsp;&nbsp;- CLIENT =&gt; SERVER<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Written 16416 (0x4020) characters to pipe<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Action 6 of 9:&nbsp; &nbsp;- SERVER =&gt; CLIENT<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Read 16384 (0x4000) characters from pipe<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Action 7 of 9:&nbsp;&nbsp;- CLIENT =&gt; SERVER<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Written 16416 (0x4020) characters to pipe<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Action 8 of 9:&nbsp; &nbsp;- SERVER =&gt; CLIENT<br>
+!! Error reading from pipe (at least, no data on pipe)</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Reverse-articles.html">逆向破解</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/45/58_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4558.html"><span>moskerde</span></a><span class="posts">4篇文章</span><span class="posts">184篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

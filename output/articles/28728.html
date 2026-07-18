@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>钓鱼wifi实践记录</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>钓鱼wifi实践记录</h1>
+
+<div class="meta">
+
+作者：r00tshell
+
+<br>
+
+发布时间：2014-12-08 15:27:17
+
+<br>
+
+浏览：21039
+
+&nbsp;&nbsp;
+
+评论：119
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">钓鱼wifi实践记录</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-12-08 15:27:17</span>
+<span class="meta_comments"><a href="articles-28728.html#comments">119</a></span>
+                        <span class="meta_author"><a href="members-profile-6930.html" title="r00tshell" rel="author" class="article-meta-data"><i class="fa fa-user"></i>r00tshell</a></span>
+                        <span class="meta_eyes">21039</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">加入吐司有两个礼拜了,看着大牛们一个一个的原创文章,小弟真是受益匪浅..<br>
+特此发表一篇我自己实战,并且成功了的wifi钓鱼过程..由于技术水平较低所以小菜我就发布到水贴了..管理员如果觉得水贴里有这篇文章不合适那么删除也没事...<br>
+<br>
+感谢吐司的管理.创造了这么好的一个学习环境.<br>
+好了废话不多说...大家看我的步骤吧,技术有限别笑我哦...<br>
+---<br>
+今天无聊没事情做，然后搞了搞钓鱼wifi。现将过程记录下来共享给大家。希望大家喜欢。。<br>
+<br>
+先上几张效果图。<br>
+<img width="500" height="500" src="https://www.t00ls.com/images/logo.jpg" border="0" alt=""><br>
+NO.1成功嗅探到被攻击手机浏览的图片信息。<br>
+<img width="500" height="500" src="https://www.t00ls.com/images/logo.jpg" border="0" alt=""><br>
+NO.2成功嗅探到被攻击手机打开的网页、用户账号（明文密码）、cookie等信息。<br>
+<br>
+ <br>
+<br>
+要了言归正传，估计大家看到这里都挺开心的，觉得挺好玩。下面咱们一起学习一下制作过程，让他不在神秘。<br>
+<br>
+0x01<br>
+<br>
+先安装1 isc-dhcp-server<br>
+命令行:<br>
+apt-get install isc-dhcp-server<br>
+这里不详细讲解。大家应该都懂得。<br>
+<br>
+0x02<br>
+<br>
+如果你是安装失败,那么把这个下载下来。<a href="https://pan.baidu.com/s/1o6shq7w" target="_blank">点击下载</a><br>
+<br>
+然后放到kali的这个目录下/etc/apt/<br>
+覆盖原来的source.list<br>
+然后执行:<br>
+apt-get update<br>
+apt-get upgrade<br>
+apt-get install isc-dhcp-server<br>
+配置/etc/default/isc-dhcp-server<br>
+右键-----属性------权限----允许以程序运行<br>
+<br>
+右键---属性---权限---已程序运行的勾打上<br>
+<br>
+0x03<br>
+<br>
+之后咱们还需要一个文件。<a href="https://pan.baidu.com/s/1o6ujjoY" target="_blank">点击下载</a><br>
+这个脚本是我在网上随便下载的,如果大家有更好的.那么一定要无私的共享下哦..<br>
+<br>
+解压后的文件,放在虚拟机中,位置自己决定.一般推荐放到桌面<br>
+终端:<br>
+cd Desktop<br>
+我们先把usb网卡加载进去(对使用虚拟机的说)<br>
+<br>
+iwconfig&nbsp; &nbsp;查看网卡<br>
+<br>
+wlan0&nbsp; &nbsp;&nbsp;&nbsp;IEEE 802.11bg&nbsp;&nbsp;ESSID:off/any&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Mode:Managed&nbsp;&nbsp;Access Point: Not-Associated&nbsp; &nbsp;Tx-Power=20 dBm&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Retry&nbsp;&nbsp;long limit:7&nbsp; &nbsp;RTS thr:off&nbsp; &nbsp;Fragment thr:off<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Encryption key:off<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Power Management:off<br>
+<br>
+这里显示已经找到外置无线网卡了。<br>
+<br>
+接下来我们将网卡加载<br>
+airmon-ng start wlan0 1<br>
+<img width="500" height="500" src="https://www.t00ls.com/images/logo.jpg" border="0" alt=""><br>
+<br>
+这里我们需要注意的是PID<br>
+<br>
+我PID是：2976 3128 6010<br>
+<br>
+0x04<br>
+<br>
+然后在终端中按顺序输入:<br>
+kill 2976 3128 6010<br>
+<br>
+然后:<br>
+airodump-ng wlan0 <br>
+<img width="500" height="500" src="https://www.t00ls.com/images/logo.jpg" border="0" alt=""><br>
+<img width="500" height="500" src="https://www.t00ls.com/images/logo.jpg" border="0" alt=""><br>
+出现这些闪的东西后 表示咱们前期工作已经做完了<br>
+<br>
+Ctrl+C<br>
+中断操作<br>
+<br>
+<br>
+0x05<br>
+<br>
+这里我们以脚本放在了桌面为例<br>
+如图:<br>
+cd Desktop&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;进入到桌面<br>
+<br>
+bash kalifish-airssl.sh&nbsp; &nbsp; <br>
+<br>
+执行以后会要求你输入IP地址。我在下面的图片中已经标记出来了。<br>
+执行后,如下图所示:<br>
+<img width="500" height="500" src="https://www.t00ls.com/images/logo.jpg" border="0" alt=""><br>
+这里要求输入IP地址的时候一定要输入扫描出来的IP地址，不要输入：For example 后面的IP<br>
+<br>
+0x06<br>
+<br>
+接下来,会弹出很多黑色小窗口...千万不要关闭!!!<br>
+这时...可以用手机等无线设备搜索名为” 免费wifi-请叫我雷锋”的wifi<br>
+这个就是搭建出来的钓鱼wifi了.<br>
+<br>
+自己可以尝试登录网页，查看图片信息。终端上都会显示出来被攻击者的浏览登录信息。<br>
+<br>
+退出:回到终端中直接回车…就ok<br>
+<br>
+0x07<br>
+<br>
+你下载的那个.sh的文件,用leafpad打开,适当的自己修改一下BSSID什么的..多少有点注释..可以自己尝试修改</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/69/30_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6930.html"><span>r00tshell</span></a><span class="posts">10篇文章</span><span class="posts">375篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">关注网络安全，关注黑阔动态，分享实战经验！</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

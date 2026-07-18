@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【开源】HTTPDecrypt for Android Penetration Test</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【开源】HTTPDecrypt for Android Penetration Test</h1>
+
+<div class="meta">
+
+作者：lyxhh
+
+<br>
+
+发布时间：2019-05-06 15:06:22
+
+<br>
+
+浏览：36945
+
+&nbsp;&nbsp;
+
+评论：58
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【开源】HTTPDecrypt for Android Penetration Test</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-05-06 15:06:22</span>
+<span class="meta_comments"><a href="articles-51070.html#comments">58</a></span>
+                        <span class="meta_author"><a href="members-profile-11295.html" title="lyxhh" rel="author" class="article-meta-data"><i class="fa fa-user"></i>lyxhh</a></span>
+                        <span class="meta_eyes">36945</span>
+                        <span class="meta_thumbs_up">13</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>HTTP Decrypt</h1>
+<p>利用HTTP协议 远程加解密数据包，实现Burp一条龙服务。</p>
+<h2>背景</h2>
+<p>在做APP渗透测试的时候，通常通信协议基本都做了加解密功能，每次都需要去逆向APP并寻找到加解密算法后，针对写Burp插件，这么一个流程下来花费了一大堆的时间，万一遇到加固，又要耗时间去脱壳，这尼玛遇到壳又脱不了，咋怎，最后利用几分钟来抓包改包，然后发现0高0中0低...我枯了，你们呢。</p>
+<p>HTTP Decrypt 提供了Finds Hooks模块，可以在不逆向不脱壳的情况下快速的找到APP所使用的加解密算法，而toBurp模块提供了直接使用APP内的方法进行加解密，而不需自己动手敲代码，对于整体POST加密更是提供了自动化加解密功能，可以实现Burp一条龙，Burp Scanner ，Intruder自动加解密。</p>
+<h3>env base:</h3>
+<p>python3
+感谢python3 世界上最好的语言</p>
+<p>frida
+感谢frida  世界上最牛逼的逆向框架</p>
+<p>Burp
+感谢BurpSuite 世界上最牛逼的Web测试工具</p>
+<p>flask
+感谢flask 世界上最轻量级的web应用框架</p>
+<h2>使用方式</h2>
+<p><strong>运行</strong></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/19050614581cae2541f04a5b69.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/19050614581cae2541f04a5b69.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/19050614581cae2541f04a5b69.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/19050614581cae2541f04a5b69.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>不指定端口直接运行则为默认端口，</p>
+<ol>
+<li>python3 app.py</li>
+<li>Android_frida_server 运行</li>
+<li>转发frida端口。 </li>
+<li>打开HTTP Decrypt页面，如果在Start界面出现应用包名列表信息则可正常使用其他功能，如果不行，刷新一下看看控制台出现的信息。</li>
+</ol>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/19050615018778afd10bdae3c5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/19050615018778afd10bdae3c5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>Hooks</h3>
+<p>填写字符串，将类名与你填写的字符串匹配，并Hooks类下的所有方法，hook多个类名，回车换行。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/19050615081a34c0c3145386b6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/19050615081a34c0c3145386b6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>Stack</h3>
+<p>Hooks打印的堆栈会在这里显示。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/1905061501cf0385a2b5369080.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/1905061501cf0385a2b5369080.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>Finds</h3>
+<p>根据字符串，查找类，匹配到类，将类下的方法都打印出来。多个查找回车换行继续写。提供了过滤机制。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/1905061501da0496c6273273ad.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/1905061501da0496c6273273ad.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>toBurp</h3>
+<h4>对称加解密</h4>
+<p>通过xxx方式得到了通信协议加解密函数。如下例子中的：</p>
+<pre><code>com.one.sdk.e.b.a   encrypt
+com.one.sdk.e.b.b   decrypt </code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/1905061501caf2784d111d2f6b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/1905061501caf2784d111d2f6b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>选择完成后，点击Export。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/19050615010f6ed948e027d5e6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/19050615010f6ed948e027d5e6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>效果：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/1905061501fbc5aa334e56460d.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/1905061501fbc5aa334e56460d.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>在可编辑区域调用的是Request function 1,2，不可编辑区域调用的是response function3 ,4</p>
+<p>打开Auto后，Burp Scanner ，Intruder模块 也可以使用。
+Auto功能 数据包加密调用的是 Request function 1，数据包解密调用的Request function 2，因此想要使用Auto功能，需要正确填写加解密函数位置，不要填反了。</p>
+<h4>签名</h4>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/190506150177bb5df34576748a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/190506150177bb5df34576748a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>某APP数字签名算法如下：
+字符串  "prod_secret123@muc" +整个 body + HTTP头 random字段;
+签名值放在HTTP头中的sign字段。使用md532位加密，配置如下。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/190506150153cba48532884754.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/190506150153cba48532884754.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>效果：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/190506150146f1b09f3c3fc352.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/190506150146f1b09f3c3fc352.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>toBurp-hook (配合export使用)</h3>
+<p>调用APP内的方法</p>
+<p>hook之后会有call按钮，如果想使用，请点击export按钮之后再使用。
+效果如下：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/19050615017f088e828f84a9ea.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/19050615017f088e828f84a9ea.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>Note:也可以直接在POST修改，但是需要解码一次，比较麻烦，因此直接选择Change body encoding,然后进行修改，效果一样的。</p>
+<h3>toBurp-toBurp</h3>
+<p>拦截指定函数，修改参数or返回值，再返回给应用程序。
+复杂数据类型仅支持修改一维数组。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/190506150134cd71a336c26f35.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/190506150134cd71a336c26f35.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>future</h3>
+<ol>
+<li>支持IOS，（老板说配IOS测试机 配了几个月了 还没到手。）</li>
+<li>支持Native</li>
+<li>toBurp-toBurp 增加栈。</li>
+<li>暂无，欢迎提供建议。</li>
+</ol>
+<h3>申明</h3>
+<p>本项目只可用于安全研究，禁止进行未授权攻击行为。</p>
+<p>我们严格禁止一切通过本程序进行的违反任何国家法律行为，请在合法范围内使用本程序。</p>
+<p>使用本程序则默认视为你同意我们的规则，请您务必遵守道德与法律准则。</p>
+<p>如不遵守，后果自负，开发者将不承担任何责任！</p>
+<p><a href="https://github.com/lyxhh/lxhToolHTTPDecrypt" target="_blank">https://github.com/lyxhh/lxhToolHTTPDecrypt</a></p>
+<p>自评TCV值:1</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11295.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">lyxhh</span></a><span class="posts">85篇文章</span><span class="posts">439篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">UVEyODU0MzA3MzK9u8H30afPsCwgzqLQxbmr1tq6xaO60aewssir</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

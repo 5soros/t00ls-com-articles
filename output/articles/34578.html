@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>CTF中那些脑洞大开的编码和加密</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>CTF中那些脑洞大开的编码和加密</h1>
+
+<div class="meta">
+
+作者：4ido10n
+
+<br>
+
+发布时间：2016-07-14 23:14:53
+
+<br>
+
+浏览：28618
+
+&nbsp;&nbsp;
+
+评论：33
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">CTF中那些脑洞大开的编码和加密</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2016-07-14 23:14:53</span>
+<span class="meta_comments"><a href="articles-34578.html#comments">33</a></span>
+                        <span class="meta_author"><a href="members-profile-7692.html" title="4ido10n" rel="author" class="article-meta-data"><i class="fa fa-user"></i>4ido10n</a></span>
+                        <span class="meta_eyes">28618</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font size="5"><font color="#ff0000"><strong><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142218c94dee7a640822ac.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142218c94dee7a640822ac.jpg" class="size-full visible animated" width="480px"></a></div><br>
+</strong></font></font><br>
+<font size="5"><font color="#ff0000"><strong>0x00 前言</strong></font></font><br>
+<br>
+正文开始之前先闲扯几句吧，玩CTF的小伙伴也许会遇到类似这样的问题:表哥，你知道这是什么加密吗？其实CTF中脑洞密码题(非现代加密方式)一般都是各种古典密码的变形，一般出题者会对密文进行一些处理，但是会给留一些线索，所以写此文的目的是想给小伙伴做题时给一些参考，当然常在CTF里出现的编码也可以了解一下。本来是想尽快写出参考的文章，无奈期间被各种事情耽搁导致文章断断续续写了2个月，文章肯定有许多没有提及到，欢迎小伙伴补充，总之，希望对小伙伴们有帮助吧！最后欢迎小伙伴来[博客](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.hackfun.org%2F" target="_blank">https://www.hackfun.org/</a>)玩耍:P(ps:由于写文章是用markdown，而论坛编辑器不支持markdown语法，虽然我已经尽力去调整对其字符，可是效果还是不尽人意，如果影响阅读理解可以去博客阅读:P)<br>
+<br>
+<strong><font size="5"><font color="#ff0000"> 0x01 目录 </font></font></strong><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;常见编码:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1.ASCII编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2.Base64/32/16编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 3.shellcode编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 4.Quoted-printable编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 5.XXencode编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 6.UUencode编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7.URL编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8.Unicode编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9.Escape/Unescape编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 10.HTML实体编码<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 11.敲击码(Tap code)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 12.莫尔斯电码(Morse Code)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 13.编码的故事<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;各种文本加密<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;换位加密:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1.栅栏密码(Rail-fence Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2.曲路密码(Curve Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 3.列移位密码(Columnar Transposition Cipher)<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;替换加密:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1.埃特巴什码(Atbash Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2.凯撒密码(Caesar Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 3.ROT5/13/18/47<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 4.简单换位密码(Simple Substitution Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 5.希尔密码(Hill Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 6.猪圈密码(Pigpen Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7.波利比奥斯方阵密码（Polybius Square Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8.夏多密码(曲折加密)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9.普莱菲尔密码(Playfair Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 10.维吉尼亚密码(Vigenère Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 11.自动密钥密码(Autokey Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 12.博福特密码(Beaufort Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 13.滚动密钥密码(Running Key Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 14.Porta密码(Porta Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 15.同音替换密码(Homophonic Substitution Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 16.仿射密码(Affine Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 17.培根密码(Baconian Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 18.ADFGX和ADFGVX密码(ADFG/VX Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 19.双密码(Bifid Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 20.三分密码(Trifid Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 21.四方密码(Four-Square Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 22.棋盘密码（Checkerboard Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 23.跨棋盘密码(Straddle Checkerboard Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 24.分组摩尔斯替换密码(Fractionated Morse Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 25.Bazeries密码(Bazeries Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 26.Digrafid密码(Digrafid Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 27.格朗普雷密码(Grandpré Cipher)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 28.比尔密码(Beale ciphers)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 29.键盘密码(Keyboard Cipher)<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;其他有趣的机械密码:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1.恩尼格玛密码<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;代码混淆加密:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1.asp混淆加密<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2.php混淆加密<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 3.css/js混淆加密<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 4.VBScript.Encode混淆加密<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 5.ppencode<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 6.rrencode<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 7.jjencode/aaencode<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8.JSfuck<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 9.jother<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 10.brainfuck编程语言<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;相关工具<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;参考网站<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;彩蛋<br>
+<br>
+<strong><font size="5"><font color="#ff0000"> 0x02 正文 </font></font></strong><br>
+<br>
+<font size="4"><strong> 常见编码 </strong></font><br>
+<br>
+<strong> 1.ASCII编码 </strong><br>
+<br>
+ASCII编码大致可以分作三部分组成：<br>
+<br>
+第一部分是：ASCII非打印控制字符（参详ASCII码表中0-31）;<br>
+<br>
+第二部分是：ASCII打印字符，也就是CTF中常用到的转换;<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422173b33f6e58ee8a76c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422173b33f6e58ee8a76c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+第三部分是：扩展ASCII打印字符(第一第三部分详见[ASCII码表](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.asciima.com%2F" target="_blank">http://www.asciima.com/</a>)解释)。<br>
+<br>
+编码转换示例<br>
+<br>
+源文本：`The quick brown fox jumps over the lazy dog`<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217569aa0d05e4163e2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217569aa0d05e4163e2.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+ASCII编码对应十进制：<div id="code0"><pre><code class="php"> 84 104 101 32 113 117 105 99 107 32 98 114 111 119 110 32 102 111 120 32 106 117 109 112 115 32 111 118 101 114 32 116 104 101 32 108 97 122 121 32 100 111 103</code></pre></div>对应可以转换成二进制，八进制，十六进制等。<br>
+<br>
+<strong> 2.Base64/32/16编码 </strong><br>
+<br>
+base64、base32、base16可以分别编码转化8位字节为6位、5位、4位。16,32,64分别表示用多少个字符来编码，这里我注重介绍base64。Base64常用于在通常处理文本数据的场合，表示、传输、存储一些二进制数据。包括MIME的email，email via MIME,在XML中存储复杂数据。<br>
+<br>
+编码原理：Base64编码要求把3个8位字节转化为4个6位的字节，之后在6位的前面补两个0，形成8位一个字节的形式，6位2进制能表示的最大数是2的6次方是64，这也是为什么是64个字符(A-Z,a-z，0-9，+，/这64个编码字符，=号不属于编码字符，而是填充字符)的原因，这样就需要一张映射表，如下：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217c2d4cb6217e4af97.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217c2d4cb6217e4af97.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+举个例子(base64)：<br>
+<br>
+&gt; 源文本：T&nbsp; &nbsp;h&nbsp; &nbsp;e<br>
+&gt; <br>
+&gt; 对应ascii码:84 104 101<br>
+&gt; <br>
+&gt; 8位binary：01010100 01101000 01100101<br>
+&gt; <br>
+&gt; 6位binary：010101 000110 100001 100101<br>
+&gt; <br>
+&gt; 高位补0：000010101 00000110 00100001 00100101<br>
+&gt; <br>
+&gt; 对应ascii码：21&nbsp; &nbsp;6&nbsp; &nbsp;33&nbsp; &nbsp;37<br>
+&gt; <br>
+&gt; 查表：V&nbsp;&nbsp;G&nbsp;&nbsp;h&nbsp;&nbsp;l<br>
+<br>
+利用Python base64模块，我们分别可以这样加密解密base64 32 16：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217fbe2152844ebea9d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217fbe2152844ebea9d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong> 3.shellcode编码 </strong><br>
+<br>
+源文本：`The quick brown fox jumps over the lazy dog`<br>
+<br>
+编码后：<div id="code1"><pre><code class="cpp">\x54\x68\x65\x7f\x71\x75\x69\x63\x6b\x7f\x62\x72\x6f\x77\x6e\x7f\x66\x6f\x78\x7f\x6a\x75\x6d\x70\x73\x7f\x6f\x76\x65\x72\x7f\x74\x68\x65\x7f\x6c\x61\x7a\x79\x7f\x64\x6f\x67</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422172a374d36ad944798.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422172a374d36ad944798.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong> 4.Quoted-printable 编码 </strong><br>
+<br>
+它是多用途互联网邮件扩展（MIME) 一种实现方式。有时候我们可以邮件头里面能够看到这样的编码，编码原理[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fblog.chacuo.net%2F494.html" target="_blank">http://blog.chacuo.net/494.html</a>)。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217c6cff8cbf8e10f1f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217c6cff8cbf8e10f1f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+源文本：`敏捷的棕色狐狸跳过了懒惰的狗`<br>
+<br>
+编码后：<div id="code2"><pre><code class="cpp"> <br>
+=E6=95=8F=E6=8D=B7=E7=9A=84=E6=A3=95=E8=89=B2=E7=8B=90=E7=8B=B8=E8=B7=B3=E8<br>
+&nbsp; &nbsp; =BF=87=E4=BA=86=E6=87=92=E6=83=B0=E7=9A=84=E7=8B=97</code></pre></div>编码解码[链接](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.mxcz.net%2Ftools%2FQuotedPrintable.aspx" target="_blank">http://www.mxcz.net/tools/QuotedPrintable.aspx</a>)<br>
+<br>
+<strong> 5.XXencode编码 </strong><br>
+<br>
+XXencode将输入文本以每三个字节为单位进行编码。如果最后剩下的资料少于三个字节，不够的部份用零补齐。这三个字节共有24个Bit，以6bit为单位分为4个组，每个组以十进制来表示所出现的数值只会落在0到63之间。以所对应值的位置字符代替。它所选择的可打印字符是：+-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz，一共64个字符。跟base64打印字符相比，就是UUencode多一个“-” 字符，少一个”/” 字符。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217ede14c2d95ce2e6b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217ede14c2d95ce2e6b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+源文本：`The quick brown fox jumps over the lazy dog`<br>
+<br>
+编码后：`hJ4VZ653pOKBf647mPrRi64NjS0-eRKpkQm-jRaJm65FcNG-gMLdt64FjNkc+`<br>
+<br>
+编码解码[链接](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fweb.chacuo.net%2Fcharsetxxencode" target="_blank">http://web.chacuo.net/charsetxxencode</a>)<br>
+<br>
+<strong> 6.UUencode编码 </strong><br>
+<br>
+UUencode是一种二进制到文字的编码，最早在unix 邮件系统中使用，全称：Unix-to-Unix encoding，UUencode将输入文本以每三个字节为单位进行编码，如果最后剩下的资料少于三个字节，不够的部份用零补齐。三个字节共有24个Bit，以6-bit为单位分为4个组，每个组以十进制来表示所出现的字节的数值。这个数值只会落在0到63之间。然后将每个数加上32，所产生的结果刚好落在ASCII字符集中可打印字符（32-空白…95-底线）的范围之中。<br>
+<br>
+源文本：`The quick brown fox jumps over the lazy dog`<br>
+<br>
+编码后：`M5&amp;AE('%U:6-K(&amp;)R;W=N(&amp;9O&gt;"!J=6UP&lt;R!O=F5R('1H92!L87IY(&amp;1O9PH*`<br>
+<br>
+编码解码[链接](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fweb.chacuo.net%2Fcharsetuuencode" target="_blank">http://web.chacuo.net/charsetuuencode</a>)<br>
+<br>
+<strong> 7.URL编码 </strong><br>
+<br>
+url编码又叫百分号编码，是统一资源定位(URL)编码方式。URL地址（常说网址）规定了常用地数字，字母可以直接使用，另外一批作为特殊用户字符也可以直接用（/,:@等），剩下的其它所有字符必须通过%xx编码处理。 现在已经成为一种规范了，基本所有程序语言都有这种编码，如js：有encodeURI、encodeURIComponent，PHP有 urlencode、urldecode等。编码方法很简单，在该字节ascii码的的16进制字符前面加%. 如 空格字符，ascii码是32，对应16进制是'20'，那么urlencode编码结果是:%20。<br>
+<br>
+源文本：`The quick brown fox jumps over the lazy dog`<br>
+<br>
+编码后：<br>
+<br>
+&nbsp; &nbsp; %54%68%65%20%71%75%69%63%6b%20%62%72%6f%77%6e%20%66%6f%78%20%6a%75%6d%70%73%20%6f%76%65%72%20%74%68%65%20%6c%61%7a%79%20%64%6f%67<br>
+<br>
+编码解码[链接](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fweb.chacuo.net%2Fcharseturlencode" target="_blank">http://web.chacuo.net/charseturlencode</a>)<br>
+<br>
+<strong> 8.Unicode编码 </strong><br>
+<br>
+Unicode编码有以下四种编码方式：<br>
+<br>
+<div class="quote"><blockquote>源文本：`The`<br>
+<br>
+&amp;x [Hex]：`&amp;x0054;&amp;x0068;&amp;x0065;`<br>
+<br>
+&amp; [Decimal]：`&amp;00084;&amp;00104;&amp;00101;`<br>
+<br>
+\U [Hex]：`\U0054\U0068\U0065`<br>
+<br>
+\U+ [Hex]：`\U+0054\U+0068\U+0065`</blockquote></div><br>
+
+<br>
+编码解码[链接](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.mxcz.net%2Ftools%2FUnicode.aspx" target="_blank">http://www.mxcz.net/tools/Unicode.aspx</a>)<br>
+<br>
+<strong> 9.Escape/Unescape编码 </strong><br>
+<br>
+Escape/Unescape加密解码/编码解码,又叫%u编码，采用UTF-16BE模式， Escape编码/加密,就是字符对应UTF-16 16进制表示方式前面加%u。Unescape解码/解密，就是去掉"%u"后，将16进制字符还原后，由utf-16转码到自己目标字符。如：字符“中”，UTF-16BE是：“6d93”，因此Escape是“%u6d93”。<br>
+<br>
+源文本：`The`<br>
+<br>
+编码后：`%u0054%u0068%u0065`<br>
+<br>
+<strong> 10.HTML实体编码 </strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160714221747403199be8fe09d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160714221747403199be8fe09d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+完整编码手册[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.w3school.com.cn%2Ftags%2Fhtml_ref_entities.html" target="_blank">http://www.w3school.com.cn/tags/html_ref_entities.html</a>)<br>
+<br>
+<strong> 11.敲击码 </strong><br>
+<br>
+敲击码(Tap code)是一种以非常简单的方式对文本信息进行编码的方法。因该编码对信息通过使用一系列的点击声音来编码而命名，敲击码是基于5×5方格波利比奥斯方阵来实现的，不同点是是用K字母被整合到C中。<br>
+<br>
+敲击码表:<div id="code3"><pre><code class="php">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;1&nbsp;&nbsp;2&nbsp;&nbsp;3&nbsp;&nbsp;4&nbsp;&nbsp;5<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 1 A&nbsp;&nbsp;B C/K D&nbsp;&nbsp;E<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 2 F&nbsp;&nbsp;G&nbsp;&nbsp;H&nbsp;&nbsp;I&nbsp;&nbsp;J <br>
+&nbsp; &nbsp; &nbsp; &nbsp; 3 L&nbsp;&nbsp;M&nbsp;&nbsp;N&nbsp;&nbsp;O&nbsp;&nbsp;P<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 4 Q&nbsp;&nbsp;R&nbsp;&nbsp;S&nbsp;&nbsp;T&nbsp;&nbsp;U<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 5 V&nbsp;&nbsp;W&nbsp;&nbsp;X&nbsp;&nbsp;Y&nbsp;&nbsp;Z</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422174cd6d78843ca7c79.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422174cd6d78843ca7c79.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong> 12.莫尔斯电码 </strong><br>
+<br>
+摩尔斯电码(Morse Code)是由美国人萨缪尔·摩尔斯在1836年发明的一种时通时断的且通过不同的排列顺序来表达不同英文字母、数字和标点符号的信号代码，摩尔斯电码主要由以下5种它的代码组成：<br>
+<br>
+1. 点（.）<br>
+2. 划（-）<br>
+3. 每个字符间短的停顿（通常用空格表示停顿）<br>
+4. 每个词之间中等的停顿（通常用` / `划分）<br>
+5. 以及句子之间长的停顿<br>
+<br>
+摩尔斯电码字母和数字对应表：<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;A&nbsp;&nbsp;.-&nbsp; &nbsp;&nbsp;&nbsp;N&nbsp;&nbsp;-.&nbsp; &nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;.-.-.-&nbsp; &nbsp; +&nbsp;&nbsp;.-.-.&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;1&nbsp;&nbsp;.----<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;B&nbsp;&nbsp;-...&nbsp; &nbsp;O&nbsp;&nbsp;---&nbsp; &nbsp; ,&nbsp;&nbsp;--..--&nbsp; &nbsp;_&nbsp;&nbsp;..--.-&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;..---<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;C&nbsp;&nbsp;-.-.&nbsp; &nbsp;P&nbsp;&nbsp;.--.&nbsp; &nbsp;:&nbsp;&nbsp;---...&nbsp; &nbsp; $&nbsp;&nbsp;...-..-&nbsp; &nbsp;&nbsp; &nbsp; 3&nbsp;&nbsp;...--<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;D&nbsp;&nbsp;-..&nbsp; &nbsp; Q&nbsp;&nbsp;--.-&nbsp; &nbsp;"&nbsp;&nbsp;.-..-.&nbsp; &nbsp;&amp;&nbsp;&nbsp;.-...&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;4&nbsp;&nbsp;....-<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;E&nbsp;&nbsp;.&nbsp; &nbsp;&nbsp; &nbsp;R&nbsp;&nbsp;.-.&nbsp; &nbsp;&nbsp;&nbsp;'&nbsp;&nbsp;.----.&nbsp; &nbsp;/&nbsp;&nbsp;-..-.&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 5&nbsp;&nbsp;.....<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;F&nbsp;&nbsp;..-.&nbsp; &nbsp;S&nbsp;&nbsp;...&nbsp; &nbsp;&nbsp;&nbsp;!&nbsp;&nbsp;-.-.--&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;6&nbsp;&nbsp;-....<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;G&nbsp;&nbsp;--.&nbsp; &nbsp;T&nbsp;&nbsp;-&nbsp; &nbsp;&nbsp; &nbsp; ?&nbsp;&nbsp;..--..&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;7&nbsp;&nbsp;--...<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;H&nbsp;&nbsp;....&nbsp; &nbsp;U&nbsp;&nbsp;..-&nbsp; &nbsp; @&nbsp;&nbsp;.--.-.&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;---..<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;I&nbsp;&nbsp;..&nbsp; &nbsp;&nbsp; &nbsp;V&nbsp;&nbsp;...-&nbsp; &nbsp; -&nbsp;&nbsp;-....-&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;9&nbsp;&nbsp;----.<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;J&nbsp;&nbsp;.---&nbsp; &nbsp;W&nbsp;&nbsp;.--&nbsp; &nbsp; ;&nbsp;&nbsp;-.-.-.&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;0&nbsp;&nbsp;-----<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;K&nbsp;&nbsp;-.-&nbsp; &nbsp; X&nbsp;&nbsp;-..-&nbsp; &nbsp;(&nbsp;&nbsp;-.--.&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;L&nbsp;&nbsp;.-..&nbsp; &nbsp; Y&nbsp;&nbsp;-.--&nbsp; &nbsp;)&nbsp;&nbsp;-.--.-&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;M&nbsp;&nbsp;--&nbsp; &nbsp; Z&nbsp;&nbsp;--..&nbsp;&nbsp;=&nbsp;&nbsp;-...-&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+<br>
+源文本:`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+编码后:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;- .... . / --.- ..- .. -.-. -.- / -... .-. --- .-- -. / ..-. --- -..- / .--- ..- -- .--. ... / --- ...- . .-. / - .... . / .-.. .- --.. -.-- / -.. --- --.<br>
+<br>
+<br>
+在线编码解码[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Frumkin.com%2Ftools%2Fcipher%2Fmorse.php" target="_blank">http://rumkin.com/tools/cipher/morse.php</a>)<br>
+<br>
+摩尔斯电码除了能对字母数字编码以外还对一些标点符号，非英语字符进行了编码，而且还有一些特定意义的组合称为特殊符号，比如`·-·-·-·-·-`表达的意思是调用信号，表示“我有消息发送”。如果你感兴趣可以参考[WiKi](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fzh.wikipedia.org%2Fwiki%2F%25E6%2591%25A9%25E5%25B0%2594%25E6%2596%25AF%25E7%2594%25B5%25E7%25A0%2581" target="_blank">https://zh.wikipedia.org/wiki/%E6%91%A9%E5%B0%94%E6%96%AF%E7%94%B5%E7%A0%81</a>)。<br>
+<br>
+<strong>13.编码的故事</strong><br>
+<br>
+推荐大家去看[编码的故事](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwenku.baidu.com%2Flink%3Furl%3DkTrscV5j5AsZq5zvBpr2jdkEJW8LqgrkkKsddwWA3YlXmgeqh_be95nMxqbFPOYoVBVy3A6lutlcXVDYLdZ-3iRawJpc0VZ71as07FnxtGS" target="_blank">http://wenku.baidu.com/link?url=kTrscV5j5AsZq5zvBpr2jdkEJW8LqgrkkKsddwWA3YlXmgeqh_be95nMxqbFPOYoVBVy3A6lutlcXVDYLdZ-3iRawJpc0VZ71as07FnxtGS</a>)一文。<br>
+<br>
+<br>
+ 各种文本加密 <br>
+<br>
+文本加密可以将正常文本内容打乱为不可连读的文字或符号(汉字 数字 字母 音乐符号 国际音标 盲文 韩文 日文 傣文 彝文 箭头符号 花朵符号 俄文)，换行等格式信息也会被清除，达到加密的作用。在进行文本加密时可以设定一个密码，这样只有知道密码的人才能解密文本。密码可以是数字、字母和下划线，最多九位。<br>
+<br>
+加密示例：<br>
+<br>
+源文本：`敏捷的棕色狐狸跳过了懒惰的狗`<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217ee6180341fe10f85.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217ee6180341fe10f85.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+编码解码[链接](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.qqxiuzi.cn%2Fbianma%2Fwenbenjiami.php" target="_blank">http://www.qqxiuzi.cn/bianma/wenbenjiami.php</a>)<br>
+<br>
+<br>
+<strong><font size="4"> 换位加密</font></strong><br>
+<br>
+<strong>1.栅栏密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+栅栏密码(Rail-fence Cipher)就是把要加密的明文分成N个一组，然后把每组的第1个字符组合，每组第2个字符组合...每组的第N(最后一个分组可能不足N个)个字符组合，最后把他们全部连接起来就是密文，这里以2栏栅栏加密为例。<br>
+<br>
+明文：`The quick brown fox jumps over the lazy dog`<br>
+<br>
+去空格：`Thequickbrownfoxjumpsoverthelazydog`<br>
+<br>
+分组：`Th eq ui ck br ow nf ox ju mp so ve rt he la zy do g`<br>
+<br>
+第一组：`Teucbonojmsvrhlzdg`<br>
+<br>
+第二组：`hqikrwfxupoeteayo`<br>
+<br>
+密文：`Teucbonojmsvrhlzdghqikrwfxupoeteayo`<br>
+<br>
+加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Frail-fence%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/rail-fence/</a>)<br>
+<br>
+<strong> 2.曲路密码</strong><br>
+<br>
+曲路密码(Curve Cipher)是一种换位密码，需要事先双方约定密钥(也就是曲路路径)。<br>
+<br>
+明文：`The quick brown fox jumps over the lazy dog`<br>
+<br>
+填入5行7列表(事先约定填充的行列数)<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217506fd17d865eda2c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217506fd17d865eda2c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+加密的回路线(事先约定填充的行列数)<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217f2454b31ab0c4c71.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217f2454b31ab0c4c71.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+密文：`gesfc inpho dtmwu qoury zejre hbxva lookT`<br>
+<br>
+<strong> 3.列移位密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+列移位密码(Columnar Transposition Cipher)是一种比较简单，易于实现的换位密码，通过一个简单的规则将明文打乱混合成密文。下面我们以明文 The quick brown fox jumps over the lazy dog，密钥 how are u为例：<br>
+<br>
+填入5行7列表(事先约定填充的行列数，如果明文不能填充完表格可以约定使用某个字母进行填充)<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217e846361ad452dd06.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217e846361ad452dd06.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+密钥：`how are u`<br>
+<br>
+按how are u在字母表中的出现的先后顺序进行编号，我们就有a为1,e为2，h为3，o为4，r为5，u为6，w为7，所以先写出a列，其次e列，以此类推写出的结果便是密文：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160714221732a7bbcbcb26bc60.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160714221732a7bbcbcb26bc60.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+密文：`qoury inpho Tkool hbxva uwmtd cfseg erjez`<br>
+<br>
+这里提供一个行列数相等的填充规则列移位密码加解密[链接](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Fcolumnar-transposition%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/columnar-transposition/</a>)<br>
+<br>
+另外由列移位密码变化来的密码也有其他的，比如[Amsco密码](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.thonky.com%2Fkryptos%2Famsco-cipher" target="_blank">http://www.thonky.com/kryptos/amsco-cipher</a>)(Amsco Cipher)和[Cadenus密码](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.thonky.com%2Fkryptos%2Fcadenus-cipher" target="_blank">http://www.thonky.com/kryptos/cadenus-cipher</a>)(Cadenus Cipher)。<br>
+<br>
+<strong><font size="4"> 替换加密 </font></strong><br>
+<br>
+<strong>1.埃特巴什码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+埃特巴什码(Atbash Cipher)是一种以字母倒序排列作为特殊密钥的替换加密，也就是下面的对应关系：<br>
+<br>
+&nbsp; &nbsp; ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>
+&nbsp; &nbsp; ZYXWVUTSRQPONMLKJIHGFEDCBA<br>
+<br>
+明文：`the quick brown fox jumps over the lazy dog`<br>
+<br>
+密文：`gsv jfrxp yildm ulc qfnkh levi gsv ozab wlt`<br>
+<br>
+加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Fatbash-cipher%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/atbash-cipher/</a>)<br>
+<br>
+<strong> 2.凯撒密码 </strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+凯撒密码(Caesar Cipher或称恺撒加密、恺撒变换、变换加密、位移加密)是一种替换加密，明文中的所有字母都在字母表上向后（或向前）按照一个固定数目进行偏移后被替换成密文。例，当偏移量是3的时候，所有的字母A将被替换成D，B变成E，以此类推，更多[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FCaesar_cipher" target="_blank">https://en.wikipedia.org/wiki/Caesar_cipher</a>)。<br>
+<br>
+加密实例：<br>
+<br>
+明文：`The quick brown fox jumps over the lazy dog`<br>
+<br>
+偏移量：1<br>
+<br>
+密文：`Uif rvjdl cspxo gpy kvnqt pwfs uif mbaz eph`<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160714221705594ec5a96e18f9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160714221705594ec5a96e18f9.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+你也可以使用Python的pycipher模块来加解密，如果提示没有这个模块可以通过`pip install pycipher`或者其他方式来安装pycipher模块。<div id="code4"><pre><code class="py"> <br>
+&gt;&gt;&gt; from pycipher import Caesar<br>
+&gt;&gt;&gt; Caesar(key=1).encipher('The quick brown fox jumps over the lazy dog')<br>
+'UIFRVJDLCSPXOGPYKVNQTPWFSUIFMBAZEPH'<br>
+&gt;&gt;&gt; Caesar(key=1).decipher('UIFRVJDLCSPXOGPYKVNQTPWFSUIFMBAZEPH')<br>
+'THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG'</code></pre></div>参考表(这里是向后移位加密，向前移位解密)：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217f14305130e07e8ca.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217f14305130e07e8ca.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+加密解密[链接](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fplanetcalc.com%2F1434%2F" target="_blank">http://planetcalc.com/1434/</a>)(这个网站可以将26种情况一次性列举出来，比较方便)<br>
+<br>
+<strong> 3.ROT5/13/18/47 </strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+ROT5/13/18/47是一种简单的码元位置顺序替换暗码。此类编码具有可逆性，可以自我解密，主要用于应对快速浏览，或者是机器的读取。<br>
+<br>
+&gt; ROT5 是 rotate by 5 places 的简写，意思是旋转5个位置，其它皆同。下面分别说说它们的编码方式：<br>
+&gt; <br>
+&gt; ROT5：只对数字进行编码，用当前数字往前数的第5个数字替换当前数字，例如当前为0，编码后变成5，当前为1，编码后变成6，以此类推顺序循环。<br>
+&gt; <br>
+&gt; ROT13：只对字母进行编码，用当前字母往前数的第13个字母替换当前字母，例如当前为A，编码后变成N，当前为B，编码后变成O，以此类推顺序循环。<br>
+&gt; <br>
+&gt; ROT18：这是一个异类，本来没有，它是将ROT5和ROT13组合在一起，为了好称呼，将其命名为ROT18。<br>
+&gt; <br>
+&gt; ROT47：对数字、字母、常用符号进行编码，按照它们的ASCII值进行位置替换，用当前字符ASCII值往前数的第47位对应字符替换当前字符，例如当前为小写字母z，编码后变成大写字母K，当前为数字0，编码后变成符号_。用于ROT47编码的字符其ASCII值范围是33－126，具体可参考ASCII编码，下面以rot13以例。<br>
+<br>
+明文：`the quick brown fox jumps over the lazy dog`<br>
+<br>
+密文：`gur dhvpx oebja sbk whzcf bire gur ynml qbt`<br>
+<br>
+[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.qqxiuzi.cn%2Fbianma%2FROT5-13-18-47.php" target="_blank">http://www.qqxiuzi.cn/bianma/ROT5-13-18-47.php</a>)<br>
+<br>
+<strong> 4.简单替换密码 </strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+简单换位密码(Simple Substitution Cipher)加密方式是以每个明文字母被与之唯一对应且不同的字母替换的方式实现的，它不同于恺撒密码，因为密码字母表的字母不是简单的移位，而是完全是混乱的。 比如：<br>
+<br>
+&nbsp; &nbsp; 明文字母 : abcdefghijklmnopqrstuvwxyz<br>
+&nbsp; &nbsp; 明文字母 : phqgiumeaylnofdxjkrcvstzwb<br>
+<br>
+明文：`the quick brown fox jumps over the lazy dog`<br>
+<br>
+密文：`cei jvaql hkdtf udz yvoxr dsik cei npbw gdm`<br>
+<br>
+**（2）破解**<br>
+<br>
+当密文数据足够多时这种密码我们可以通过字频分析方法破解或其他方法破解，比较好的在线词频分析网站[<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fquipqiup.com%2Findex.php" target="_blank">http://quipqiup.com/index.php</a>](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fquipqiup.com%2Findex.php" target="_blank">http://quipqiup.com/index.php</a>)(翻= =墙)，这里推荐一篇通过"爬山算法"来破解简单替换密码[文章](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fcryptanalysis%2Fstochastic-searching%2Fcryptanalysis-simple-substitution-cipher%2F" target="_blank">http://www.practicalcryptography.com/cryptanalysis/stochastic-searching/cryptanalysis-simple-substitution-cipher/</a>)，基于文中的算法实现的工具来破解示例。<br>
+<br>
+密文：<br>
+<br>
+&nbsp; &nbsp; pmpafxaikkitprdsikcplifhwceigixkirradfeirdgkipgigudkcekiigpwrpucikceiginasikwduearrxiiqepcceindgmieinpwdfprduppcedoikiqiasafmfddfipfgmdafmfdteiki<br>
+<br>
+解密：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217ba1eea3da8039e7a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217ba1eea3da8039e7a.png" class="size-full visible animated" width="480px"></a></div><br>
+(ps:score值越小越准确)<br>
+<br>
+密钥：`PHQGIUMEAVLNOFDXBKRCZSTJWY`<br>
+<br>
+明文：<br>
+<br>
+&nbsp; &nbsp; AGAINPIERREWASOVERTAKENBYTHEDEPRESSIONHESODREADEDFORTHREEDAYSAFTERTHEDELIVERYOFHISSPEECHATTHELODGEHELAYONASOFAATHOMERECEIVINGNOONEANDGOINGNOWHERE<br>
+<br>
+将明文转换成可读句子：<br>
+<br>
+again pierre was over taken by the depression he so dreaded for three day safter the delivery of his speech at the lodge he lay on a&nbsp;&nbsp;sofa at home receiving no one and going no where<br>
+<br>
+<strong> 5.希尔密码 </strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+希尔密码(Hill Cipher)是基于线性代数多重代换密码，由Lester S. Hill在1929年发明。每个字母转换成26进制数字：A=0, B=1, C=2...Z=25一串字母当成n维向量，跟一个n×n的矩阵相乘，再将得出的结果MOD26。更多[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FHill_cipher" target="_blank">https://en.wikipedia.org/wiki/Hill_cipher</a>)<br>
+<br>
+**（2）加密**<br>
+<br>
+明文：`ACT`<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422176a5987b8cb491ba6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422176a5987b8cb491ba6.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+明文对应矩阵：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217ae34cb8d7457f62f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217ae34cb8d7457f62f.png" class="size-full visible animated" width="44px"></a></div><br>
+<br>
+加密密钥：`GYBNQKURP`<br>
+<br>
+加密矩阵：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422177bc36b90da633958.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422177bc36b90da633958.png" class="size-full visible animated" width="116px"></a></div><br>
+<br>
+计算过程：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160714221790dc1d4bb612a584.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160714221790dc1d4bb612a584.png" class="size-full visible animated" width="445px"></a></div><br>
+<br>
+密文：`FIN`<br>
+<br>
+**（3）解密**<br>
+<br>
+密文：`FIN`<br>
+<br>
+计算加密矩阵的逆矩阵：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217160f132f11876be1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217160f132f11876be1.png" class="size-full visible animated" width="391px"></a></div><br>
+<br>
+解密计算：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217464d7e808d5a5eb0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217464d7e808d5a5eb0.png" class="size-full visible animated" width="445px"></a></div><br>
+<br>
+明文：`ACT`<br>
+<br>
+至于证明和求逆可以参考线性代数知识。<br>
+<br>
+**（4）破解**<br>
+<br>
+密码分析一门破解编码和密码的艺术。当我们尝试去攻破希尔密码你会发现频率分析实际上没有什么用处，特别在密钥长度增多的情况下。对于较长的二元矩阵（2×2的希尔密码）频率分析可能可能会有帮助，但是对于较短的密文分析是没有实际作用的。<br>
+<br>
+这里推荐一篇关于用[已知明文样本攻击的方式破解希尔密码](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fcryptanalysis%2Fstochastic-searching%2Fcryptanalysis-hill-cipher%2F" target="_blank">http://www.practicalcryptography.com/cryptanalysis/stochastic-searching/cryptanalysis-hill-cipher/</a>)的文章，基础的希尔密码用[已知明文攻击](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FKnown-plaintext_attack" target="_blank">https://en.wikipedia.org/wiki/Known-plaintext_attack</a>)的方式是可攻破的，由于加密完全是线性的，所以攻击者在截取到部分明文/密文字符对可以轻松建立一个线性系统，轻松搞定希尔密码，如果不能完全确定线性系统，那么只需要添加部分明文/密文对即可。已知明文攻击时最好的方式去破解写入密码，如果明文一无所知，那就进行推测猜出部分明文。基于已知明文样本攻击的方式破解希尔密码的算法的实现工具破解示例：<br>
+<br>
+密文：<br>
+<br>
+&nbsp; &nbsp; XUKEXWSLZJUAXUNKIGWFSOZRAWURORKXAOSLHROBXBTKCMUWDVPTFBLMKEFVWMUXTVTWUIDDJVZKBRMCWOIWYDXMLUFPVSHAGSVWUFWORCWUIDUJCNVTTBERTUNOJUZHVTWKORSVRZSVVFSQXOCMUWPYTRLGBMCYPOJCLRIYTVFCCMUWUFPOXCNMCIWMSKPXEDLYIQKDJWIWCJUMVRCJUMVRKXWURKPSEEIWZVXULEIOETOOFWKBIUXPXUGOWLFPWUSCH<br>
+<br>
+解密：<br>
+<br>
+解密[脚本实例](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fbobao.360.cn%2Fctf%2Flearning%2F136.html" target="_blank">http://bobao.360.cn/ctf/learning/136.html</a>)<br>
+<br>
+在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fhill-cipher%2F" target="_blank">http://www.practicalcryptography.com/ciphers/hill-cipher/</a>)<br>
+<br>
+<strong> 6.猪圈密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+猪圈密码(Pigpen Cipher或称九宫格密码、朱高密码、共济会密码或共济会员密码)，是一种以格子为基础的简单替代式密码。更多[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FPigpen_cipher" target="_blank">https://en.wikipedia.org/wiki/Pigpen_cipher</a>)<br>
+<br>
+明文字母和对应密文：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422177c5374f84ad4a209.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422177c5374f84ad4a209.jpg" class="size-full visible animated" width="406px"></a></div><br>
+<br>
+明文：`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+密文：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217be113d0cb2470560.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217be113d0cb2470560.png" class="size-full visible animated" width="417px"></a></div><br>
+<br>
+在线加密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.simonsingh.net%2FThe_Black_Chamber%2Fpigpen.html" target="_blank">http://www.simonsingh.net/The_Black_Chamber/pigpen.html</a>)<br>
+<br>
+<br>
+**（2）变种**<br>
+<br>
+圣堂武士密码(Templar Cipher)是共济会的“猪圈密码”的一个变种，一直被共济会圣殿骑士用。<br>
+<br>
+明文字母和对应密文：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217cb9f7bdabe243d84.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217cb9f7bdabe243d84.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+**（3）其他变种**<br>
+<br>
+明文字母和对应密文：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217760d46818161ef0d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217760d46818161ef0d.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+明文字母和对应密文：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422170d55083e786d0fbc.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422170d55083e786d0fbc.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+明文字母和对应密文：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217dcf9afc1a5f683b6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217dcf9afc1a5f683b6.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong> 7.波利比奥斯方阵密码 </strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+波利比奥斯方阵密码（Polybius Square Cipher或称波利比奥斯棋盘）是棋盘密码的一种，是利用波利比奥斯方阵进行加密的密码方式，简单的来说就是把字母排列好，用坐标(行列)的形式表现出来。字母是密文，明文便是字母的坐标。更多[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FPolybius_square" target="_blank">https://en.wikipedia.org/wiki/Polybius_square</a>)<br>
+<br>
+常见的排布方式：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422173e646fd59fbe49bf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422173e646fd59fbe49bf.png" class="size-full visible animated" width="171px"></a></div><br>
+<br>
+加密实例：<br>
+<br>
+明文：`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+密文：`442315 4145241325 1242345233 213453 2445323543 442315 31115554 143422`<br>
+<br>
+<strong> 8.夏多密码(曲折加密) </strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+夏多密码是作者麦克斯韦·格兰特在中篇小说《死亡之链》塑造夏多这一英雄人物中所自创的密码，如下图所示：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217bc9a389970165764.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217bc9a389970165764.png" class="size-full visible animated" width="465px"></a></div><br>
+<br>
+&gt; 注意，在以上所示的字母表密钥的底部，列有四个附加符号1，2，3，4.他们可以放在密文中的任何地方。每个附加符号指示，如何转动写有密文的纸张，再进行后续的加密或解密操作，直到出现另一个附加符号。可以把每个附加符号中的那根线看作是指示针，它指示了纸张的上端朝上，朝右，朝下，朝左。比如说：如果出现符号3，那么纸张就应该转动180度，使其上端朝下；<br>
+&gt; 符号2表示纸张上端朝右，依次类推。<br>
+<br>
+源文本：`I AM IN DANGER SEND HELP(我有危险，速来增援)`<br>
+<br>
+密文：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217ae46dac7d2b865a7.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217ae46dac7d2b865a7.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong> 9.普莱菲尔密码</strong><br>
+<br>
+普莱菲尔密码(Playfair Cipher)是第一种用于实际的双字替换密码，用双字加密取代了简单代换密码的单字加密，很明显这样使得密文更难破译，因为使用简单替换密码的频率分析基本没有什么作用，虽然频率分析，通常仍然可以进行，但是有25×25=625种可能而不是25种可能，可以分为三个步骤，即编制密码表、整理明文、编写译文，下面我们以明文：<br>
+`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`和密钥`CULTURE`为例来讲解。普莱菲尔密码又称为单方密码(Single Cipher)之后又出现它的升级版Double Playfair，也就是[二方密码](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FTwo-square_cipher" target="_blank">https://en.wikipedia.org/wiki/Two-square_cipher</a>)(Two-square Cipher),在之后又有四方密码(Four-square Cipher)<br>
+<br>
+**(1)编制密码表**<br>
+<br>
+1.整理密钥字母`C U L T U R E`，去掉后面重复的字母得到：`C U L T R E`<br>
+<br>
+2.用上一步得到的字母自上而下来填补5乘5方表的纵列（也可横排），之后的空白按照相同的顺序用字母表中剩余的字母依次填补完整，得到如下的方格:<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160714221707a8718bf9ed30a2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160714221707a8718bf9ed30a2.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&gt; 这一步需要注意的要点：整理密钥字母时，如果出现"Z"，则需要去除，因为在英文里"Z"的使用频率最低，相应的如果是德文，则需将"I"与"J"当作一个字母来看待，而法语则去掉"W"或"K"。<br>
+<br>
+**(2)整理明文**<br>
+<br>
+我们要遵循的原则是“两个一组”，得到是若干个两两成对的字母段，用到的是明文`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`与字母"`X`"：<br>
+<br>
+1.将明文两两一组按顺序排开，得到：`TH EQ UI CK BR OW NF OX JU MP SO VE RT HE LA ZY DO G`<br>
+<br>
+2.对于末尾的单个字母要加上一个"`X`"使之成对：`TH EQ UI CK BR OW NF OX JU MP SO VE RT HE LA ZY DO GX`<br>
+&gt; 这一步需要注意的要点：对于相连字母相同者，每个后面都需要加"`X`"，例如`TOMORROW`，需要写成：`TO MO RX RX OW`。<br>
+<br>
+**(3)编写密文**<br>
+<br>
+我们要得到的密文，当然，对于每个字母对，要严格遵循如下的原则：<br>
+<br>
+&gt; 1.如果两个字母在同一行则要用它右邻的字母替换，如果已在最右边，则用该行最左边的替换，如明文为"`CE`"，依据上表，应替换为"`EG`"； <br>
+<br>
+&gt; 2.如果两个字母在同一列则要用它下边的字母替换，如果已在最下边，则用该行最上边的替换，如明文为"`OQ`"，依据上表，应替换为"`PS`"；<br>
+<br>
+&gt; 3.如果两个字母在不同的行或列，则应在密码表中找两个字母使四个字母组成一个矩形，明文占据两个顶点，需用另外两个顶点的字母替换，如明文为"`HX`"，可以替换为"`WI/J`"或"`I/JW`"（下面的例子将按照横向替换原则即同行优先）。<br>
+<br>
+按照上述原则，将明文`TH EQ UI CK BR OW NF OX JU MP SO VE RT HE LA ZY DO GX`加以转换得到`KU ND LH GT LF WU ES PW LH SI/J NP CG CR AG BU VZ QA I/JV`（/表示或者，不过一般用I不用J，所以分析密文时你看25个字母都有而只差一个字母没有用到可以考虑一下这种加密方式）将得到的字母改为大写并五个一组列好，得到密文`KUNDL HGTLF WUESP WLHSI NPCGC RAGBU VZQAI V`。<br>
+<br>
+加密解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Fplayfair%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/playfair/</a>)(ps：这里加解密是横向编制密码表)<br>
+<br>
+加密解密实例(ps：这里加解密也是横向编制密码表)：<div id="code5"><pre><code class="py"> <br>
+&gt;&gt;&gt;from pycipher import Playfair<br>
+&gt;&gt;&gt;Playfair('CULTREABDFGHIKMNOPQSVWXYZ').encipher('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG')<br>
+'UKDNLHTGFLWUSEPWHLISNPCGCRGAUBVZAQIV'<br>
+&gt;&gt;&gt;Playfair('CULTREABDFGHIKMNOPQSVWXYZ').decipher('UKDNLHTGFLWUSEPWHLISNPCGCRGAUBVZAQIV')<br>
+'THEQUICKBROWNFOXIUMPSOVERTHELAZYDOGX'</code></pre></div><strong> 10.维吉尼亚密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+维吉尼亚密码(Vigenère Cipher)是在单一恺撒密码的基础上扩展出多表代换密码，根据密钥(当密钥长度小于明文长度时可以循环使用)来决定用哪一行的密表来进行替换，以此来对抗字频统计，更多[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FVigen%25C3%25A8re_cipher" target="_blank">https://en.wikipedia.org/wiki/Vigen%C3%A8re_cipher</a>)。<br>
+<br>
+密表：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217b7c7314af4a24cfc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217b7c7314af4a24cfc.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+明文：`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+密钥(循环使用，密钥越长相对破解难度越大)：`CULTURE`<br>
+<br>
+加密过程：如果第一行为明文字母，第一列为密钥字母，那么明文字母'T'列和密钥字母'C'行的交点就是密文字母'V'，以此类推。<br>
+<br>
+密文：`VBP JOZGM VCHQE JQR UNGGW QPPK NYI NUKR XFK`<br>
+<br>
+**（2）已知密钥加解密**<div id="code6"><pre><code class="py"> <br>
+&gt;&gt;&gt;from pycipher import Vigenere<br>
+&gt;&gt;&gt;Vigenere('CULTURE').encipher('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG')<br>
+'VBPJOZGMVCHQEJQRUNGGWQPPKNYINUKRXFK'<br>
+&gt;&gt;&gt;Vigenere('CULTURE').decipher('VBPJOZGMVCHQEJQRUNGGWQPPKNYINUKRXFK')<br>
+'THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG'</code></pre></div>在线加密解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fplanetcalc.com%2F2468%2F" target="_blank">http://planetcalc.com/2468/</a>)<br>
+<br>
+**（3）未知密钥破解**<br>
+<br>
+可以参考[维吉尼亚密码分析](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fcryptanalysis%2Fstochastic-searching%2Fcryptanalysis-vigenere-cipher%2F" target="_blank">http://www.practicalcryptography.com/cryptanalysis/stochastic-searching/cryptanalysis-vigenere-cipher/</a>)这篇文章，破解维吉尼亚密码第一步是确定密钥长度，维吉尼亚密码分析这篇文章里介绍了使用[重合指数](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FIndex_of_coincidence" target="_blank">https://en.wikipedia.org/wiki/Index_of_coincidence</a>)算法来确定密钥长度，在确定密钥长度后就可以尝试确定密钥，通常我们可以使用[卡方检验](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FChi-squared_test" target="_blank">https://en.wikipedia.org/wiki/Chi-squared_test</a>)来找到每个字母的偏移量，基于维吉尼亚密码分析一文中的算法实现的工具破解示例。<br>
+<br>
+密文：`kiqpbkxspshwehospzqhoinlgapp`<br>
+<br>
+解密：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422175b7fa27d5e1ef1ea.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422175b7fa27d5e1ef1ea.png" class="size-full visible animated" width="480px"></a></div><br>
+(ps:结合左边的值，密钥以及解出明文可以确定kien 5或者klen 10为准确的结果)<br>
+<br>
+明文：`DEFEND THE EAST WALL OF THE CASTLE`<br>
+<br>
+**（4）变种**<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422173cf3d8fa6f56100c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422173cf3d8fa6f56100c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+有几种密码和维吉尼亚密码相似，格罗斯费尔德密码(Gronsfeld cipher)实际上和维吉尼亚密码相同，除了使用了数字来代替字母以外没有什么区别。数字可以选择一种数列，如斐波那契数列，或者一些其他的伪随机序列。格罗斯费尔德密码密码分析过程和维吉尼亚密码大同小异，不过，自动密钥密码不能使用[卡西斯基算法](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.zybang.com%2Fquestion%2Fa0a1108423f63d10dbbf0c3e1bfdf3b3.html" target="_blank">http://www.zybang.com/question/a0a1108423f63d10dbbf0c3e1bfdf3b3.html</a>)(kasiski)来破译，因为自动密钥密码的密钥不重复循环使用，破译自动密钥密码最好的方法的就是从密文不断尝试和猜测其中明文或密钥的一部分。<div id="code7"><pre><code class="py">&gt;&gt;&gt;from pycipher import Gronsfeld<br>
+&gt;&gt;&gt;Gronsfeld([2,20,11,45,20,43,4]).encipher('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG')<br>
+VBPJOZGMVCHQEJQRUNGGWQPPKNYINUKRXFK'<br>
+&gt;&gt;&gt;Gronsfeld([2,20,11,45,20,43,4]).decipher('VBPJOZGMVCHQEJQRUNGGWQPPKNYINUKRXFK')<br>
+THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG'</code></pre></div>在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Frumkin.com%2Ftools%2Fcipher%2Fgronsfeld.php" target="_blank">http://rumkin.com/tools/cipher/gronsfeld.php</a>)<br>
+<br>
+<strong> 11.自动密钥密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+自动密钥密码(Autokey Cipher)是多表替换密码，与维吉尼亚密码密切相关，但使用不同的方法生成密钥，通常来说要比维吉尼亚密码更安全。自动密钥密码主要有两种，关键词自动密钥密码和原文自动密钥密码.下面我们以关键词自动密钥为例：<br>
+<br>
+明文：`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+关键词：`CULTURE`<br>
+<br>
+自动生成密钥：`CULTURE THE QUICK BROWN FOX JUMPS OVER THE`<br>
+<br>
+接下来的加密过程和维吉尼亚密码类似，从密表可得：<br>
+<br>
+密文：`VBP JOZGD IVEQV HYY AIICX CSNL FWW ZVDP WVK`<br>
+<br>
+**（2）已知关键词加解密**<div id="code8"><pre><code class="py"> <br>
+&gt;&gt;&gt;from pycipher import Autokey<br>
+&gt;&gt;&gt;Autokey('CULTURE').encipher('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG')<br>
+'VBPJOZGDIVEQVHYYAIICXCSNLFWWZVDPWVK'<br>
+&gt;&gt;&gt;Autokey('CULTURE').decipher('VBPJOZGDIVEQVHYYAIICXCSNLFWWZVDPWVK')<br>
+'THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG'</code></pre></div>在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Fautokey%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/autokey/</a>)<br>
+<br>
+**（3）未知关键词破解**<br>
+<br>
+推荐去看这篇[自动密钥密码分析文章](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fcryptanalysis%2Fstochastic-searching%2Fcryptanalysis-autokey-cipher%2F" target="_blank">http://www.practicalcryptography.com/cryptanalysis/stochastic-searching/cryptanalysis-autokey-cipher/</a>)，基于文中的算法实现的工具来破解示例。<br>
+<br>
+密文:<br>
+<br>
+&nbsp; &nbsp; isjiqymdebvuzrvwhmvysibugzhyinmiyeiklcvioimbninyksmmnjmgalvimlhspjxmgfiraqlhjcpvolqmnyynhpdetoxemgnoxl<br>
+<br>
+解密<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217c2e5e47095f2a1f6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217c2e5e47095f2a1f6.png" class="size-full visible animated" width="480px"></a></div><br>
+(ps:从klen 13可以看出使用的关键词为'FORTIFICATION')<br>
+<br>
+明文：<br>
+<br>
+&nbsp; &nbsp; DESPITEBEINGMORESECURETHANTHEVIGENERECIPHERTHEAUTOKEYCIPHERISSTILLVERYEASYTOBREAKUSINGAUTOMATEDMETHODS<br>
+<br>
+将明文转换成可读句子：<br>
+<br>
+despite being more secure than the vigenere cipher the autokey cipher is still very easy to break using automated methods<br>
+<br>
+<strong> 12.博福特密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+博福特密码(Beaufort Cipher)，是一种类似于维吉尼亚密码的代换密码，由弗朗西斯·蒲福(Francis Beaufort)发明。它最知名的应用是Hagelin M-209密码机。博福特密码属于对等加密，即加密演算法与解密演算法相同。 <br>
+<br>
+明文：`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+密钥(循环使用，密钥越长相对破解难度越大)：`CULTURE`<br>
+<br>
+加密过程：如果第一行为明文字母，第一列为密文字母，那么沿明文字母'T'列出现密钥字母'C'的行号就是密文字母'J'，以此类推。<br>
+<br>
+密文：`JNH DAJCS TUFYE ZOX CZICM OZHC BKA RUMV RDY`<br>
+<br>
+**（2）已知密钥加解密**<div id="code9"><pre><code class="py">&nbsp; &nbsp; <br>
+&gt;&gt;&gt;from pycipher import Beaufort<br>
+&gt;&gt;&gt;Beaufort('CULTURE').encipher('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG')<br>
+'JNHDAJCSTUFYEZOXCZICMOZHCBKARUMVRDY'<br>
+&gt;&gt;&gt;Beaufort('CULTURE').decipher('JNHDAJCSTUFYEZOXCZICMOZHCBKARUMVRDY')<br>
+'THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG'</code></pre></div>在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Fbeaufort%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/beaufort/</a>)<br>
+<br>
+<strong>13.滚动密钥密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+滚动密钥密码(Running Key Cipher)和维吉尼亚密码有着相同的加密机制，区别是密钥的选取，维吉尼亚使用的密钥简短，而且重复循环使用，与之相反，滚动密钥密码使用很长的密钥，比如引用一本书作为密钥。这样做的目的是不重复循环使用密钥，使密文更难破译，尽管如此，滚动密钥密码还是可以被攻破，因为有关于密钥和明文的统计分析模式可供利用，如果滚动密钥密码使用统计上的随机密钥来源，那么理论上是不可破译的，因为任何可能都可以成为密钥，并且所有的可能性都是相等的。<br>
+<br>
+明文：`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+密钥：选取C语言编程(1978版)第63页第1行"errors can occur in several places. A label has..."，去掉非字母部分作为密钥(实际选取的密钥很长，长度至少不小于明文长度)。<br>
+<br>
+加密过程：加密过程和维吉尼亚密码加密过程相同<br>
+<br>
+密文:`XYV ELAEK OFQYH WWK BYHTJ OGTC TJI DAK YESR`<br>
+<br>
+已知密钥在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Frunning-key%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/running-key/</a>)<br>
+<br>
+<strong>14.Porta密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+Porta密码(Porta Cipher)是一个由意大利那不勒斯的医生Giovanni Battista della Porta发明的多表代换密码，Porta密码具有加密解密过程的是相同的特点。 <br>
+<br>
+密表：<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;KEYS| A B C D E F G H I J K L M N O P Q R S T U V W X Y Z<br>
+&nbsp; &nbsp;&nbsp; &nbsp;------|----------------------------------------------------------------<br>
+&nbsp; &nbsp;&nbsp; &nbsp; A,B | N O P Q R S T U V W X Y Z A B C D E F G H I J K L M<br>
+&nbsp; &nbsp;&nbsp; &nbsp; C,D | O P Q R S T U V W X Y Z N M A B C D E F G H I J K L<br>
+&nbsp; &nbsp;&nbsp; &nbsp; E, F | P Q R S T U V W X Y Z N O L M A B C D E F G H I J K<br>
+&nbsp; &nbsp;&nbsp; &nbsp; G,H | Q R S T U V W X Y Z N O P K L M A B C D E F G H I J<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;I, J | R S T U V W X Y Z N O P Q J K L M A B C D E F G H I<br>
+&nbsp; &nbsp;&nbsp; &nbsp; K, L | S T U V W X Y Z N O P Q R I J K L M A B C D E F G H<br>
+&nbsp; &nbsp;&nbsp; &nbsp; M,N | T U V W X Y Z N O P Q R S H I J K L M A B C D E F G<br>
+&nbsp; &nbsp;&nbsp; &nbsp; O, P | U V W X Y Z N O P Q R S T G H I J K L M A B C D E F<br>
+&nbsp; &nbsp;&nbsp; &nbsp; Q, R | V W X Y Z N O P Q R S T U F G H I J K L M A B C D E<br>
+&nbsp; &nbsp;&nbsp; &nbsp; S, T | W X Y Z N O P Q R S T U V E F G H I J K L M A B C D<br>
+&nbsp; &nbsp;&nbsp; &nbsp; U, V | X Y Z N O P Q R S T U V W D E F G H I J K L M A B C<br>
+&nbsp; &nbsp;&nbsp; &nbsp;W,X | Y Z N O P Q R S T U V W X C D E F G H I J K L M A B<br>
+&nbsp; &nbsp;&nbsp; &nbsp;Y,Z | Z N O P Q R S T U V W X Y B C D E F G H I J K L M A<br>
+<br>
+<br>
+明文：`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+密钥(循环使用，密钥越长相对破解难度越大)：`CULTURE`<br>
+<br>
+加密过程：明文字母'T'列与密钥字母'C'行交点就是密文字母'F',以此类推。<br>
+<br>
+密文：`FRW HKQRY YMFMF UAA OLWHD ALWI JPT ZXHC NGV`<br>
+<br>
+已知密钥在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Fporta%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/porta/</a>)<br>
+<br>
+**（2）破解**<br>
+<br>
+Porta密码可以被以[维吉尼亚密码](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fcryptanalysis%2Fstochastic-searching%2Fcryptanalysis-vigenere-cipher-part-2%2F" target="_blank">http://www.practicalcryptography.com/cryptanalysis/stochastic-searching/cryptanalysis-vigenere-cipher-part-2/</a>)破解相类似方式进行自动攻破，破解Porta密码第一步是先确定密钥长度，这里推荐一篇关于使用[重合指数算法](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FIndex_of_coincidence" target="_blank">https://en.wikipedia.org/wiki/Index_of_coincidence</a>)确定为维吉尼亚密钥长度[文章](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fcryptanalysis%2Fstochastic-searching%2Fcryptanalysis-vigenere-cipher%2F" target="_blank">http://www.practicalcryptography.com/cryptanalysis/stochastic-searching/cryptanalysis-vigenere-cipher/</a>)。<br>
+<br>
+<strong>15.同音替换密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+同音替换密码(Homophonic Substitution Cipher)是单字母可以被其他几种密文字母同时替换的密码，通常要比标准替换密码破解更加困难，破解标准替换密码最简单的方法就是分析字母出现频率，通常在英语中字母'E'(或'T')出现的频率是最高的，如果我们允许字母'E'可以同时被3种不同字符代替，那么就不能还是以普通字母的频率来分析破解，如果允许可代替字符越多，那么密文就会更难破译。<br>
+<br>
+常见代换规则表：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217a65d77d3f2ae4b25.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217a65d77d3f2ae4b25.png" class="size-full visible animated" width="439px"></a></div><br>
+<br>
+明文:`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+密文(其中一种)：`6CZ KOVST XJ0MA EQY IOGL4 0W1J UC7 P9NB F0H`<br>
+<br>
+**（2）破解**<br>
+<br>
+如果同音替换密码的同音词个数很多，那么破解它难度很大，通常的方法采取类似破解替换密码的"爬山算法"，除了找到一个明文字母映射几个字符之外，我们还需要确定映射了那些字符，可以尝试[2层嵌套"爬山算法"](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cs.sjsu.edu%2Ffaculty%2Fstamp%2FRUA%2Fhomophonic.pdf" target="_blank">http://www.cs.sjsu.edu/faculty/stamp/RUA/homophonic.pdf</a>)来破解，外层确定映射的数量，内层确定映射字符。<br>
+<br>
+<strong> 16.仿射密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+仿射密码(Affine Cipher)是一种单表代换密码，字母表中的每个字母相应的值使用一个简单的数学函数映射到对应的数值，再把对应数值转换成字母。这个公式意味着每个字母加密都会返回一个相同的字母，意义着这种加密方式本质上是一种标准替代密码。因此，它具有所有替代密码的弱点。每一个字母都是通过函数（ax + b）mod m加密，其中B是位移量，为了保证仿射密码的可逆性，a和m需要满足gcd(a , m)=1，一般m为设置为26。更多[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FAffine_cipher" target="_blank">https://en.wikipedia.org/wiki/Affine_cipher</a>)<br>
+<br>
+常见的字母对应关系：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422172363759048a392cd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422172363759048a392cd.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+下面我们以E(x) = (5x + 8) mod 26函数为例子<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160714221781b8e139350ccf99.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160714221781b8e139350ccf99.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+至于解密我们知道<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422175e14f7deecf8f51f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422175e14f7deecf8f51f.png" class="size-full visible animated" width="220px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217c674113364eca399.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217c674113364eca399.png" class="size-full visible animated" width="159px"></a></div><br>
+<br>
+即可得出解密结果<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217753d1773a509c103.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217753d1773a509c103.png" class="size-full visible animated" width="240px"></a></div><br>
+<br>
+以E(x) = (5x + 8) mod 26加密，通过计算可得D(x)=21(x - 8) mod 26，这样便可以得到明文。<br>
+<br>
+可参考的Python脚本<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422178f71d2b3185d6a4d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422178f71d2b3185d6a4d.png" class="size-full visible animated" width="420px"></a></div><br>
+<br>
+加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Faffine%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/affine/</a>)<br>
+<br>
+<strong> 17.培根密码</strong><br>
+<br>
+**（1）介绍**<br>
+<br>
+培根密码(Baconian Cipher)是一种替换密码，每个明文字母被一个由5字符组成的序列替换，最初的加密方式就是由'A'和'B'组成序列替换明文(所以你当然也可以用别的字母)，比如字母'D'替换成"aaabb"，以下是全部的对应关系(另一种对于关系是每个字母都有唯一对应序列，I和J与U/V各自都有不同对应序列)：<br>
+<br>
+&nbsp; &nbsp; A = aaaaa&nbsp; &nbsp;I/J = abaaa&nbsp; &nbsp; R = baaaa<br>
+<br>
+<br>
+&nbsp; &nbsp; B = aaaab&nbsp; &nbsp;K = abaab&nbsp; &nbsp;&nbsp;&nbsp;S = baaab<br>
+<br>
+<br>
+&nbsp; &nbsp; C = aaaba&nbsp; &nbsp;L = ababa&nbsp; &nbsp;&nbsp;&nbsp;T = baaba<br>
+<br>
+<br>
+&nbsp; &nbsp; D = aaabb&nbsp;&nbsp;M = ababb&nbsp; &nbsp;&nbsp;&nbsp;U/V = baabb<br>
+<br>
+<br>
+&nbsp; &nbsp; E = aabaa&nbsp;&nbsp;N = abbaa&nbsp; &nbsp;&nbsp; &nbsp;W = babaa<br>
+<br>
+<br>
+&nbsp; &nbsp; F = aabab&nbsp;&nbsp;O = abbab&nbsp; &nbsp;&nbsp; &nbsp;X = babab<br>
+<br>
+<br>
+&nbsp; &nbsp; G = aabba&nbsp;&nbsp;P = abbba&nbsp; &nbsp;&nbsp; &nbsp;Y = babba<br>
+<br>
+<br>
+&nbsp; &nbsp; H = aabbb&nbsp;&nbsp;Q = abbbb&nbsp; &nbsp;&nbsp;&nbsp;Z = babbb<br>
+<br>
+明文：`&nbsp;&nbsp;T&nbsp; &nbsp;&nbsp;&nbsp;H&nbsp; &nbsp;&nbsp;&nbsp;E&nbsp; &nbsp;&nbsp;&nbsp;F&nbsp; &nbsp;&nbsp;&nbsp;O&nbsp; &nbsp;&nbsp;&nbsp;X`<br>
+<br>
+密文：`baaba aabbb aabaa aabab abbab babab`<br>
+<br>
+加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Frumkin.com%2Ftools%2Fcipher%2Fbaconian.php" target="_blank">http://rumkin.com/tools/cipher/baconian.php</a>)<br>
+<br>
+<strong>18.ADFGX和ADFGVX密码</strong><br>
+<br>
+**（1）ADFGX密码**<br>
+<br>
+ADFGX密码(ADFGX Cipher)是结合了改良过的Polybius方格替代密码与单行换位密码的矩阵加密密码，使用了5个合理的密文字母：A，D，F，G，X，这些字母之所以这样选择是因为当转译成摩尔斯电码(ADFGX密码是德国军队在一战发明使用的密码)不易混淆，目的是尽可能减少转译过程的操作错误。<br>
+<br>
+加密矩阵示例：<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;A&nbsp;&nbsp;D&nbsp;&nbsp;F&nbsp;&nbsp;G&nbsp; &nbsp;X<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;-----------------<br>
+&nbsp; &nbsp; A | p&nbsp;&nbsp;h&nbsp;&nbsp;q&nbsp;&nbsp;g&nbsp;&nbsp;m <br>
+&nbsp; &nbsp; D | e&nbsp;&nbsp;a&nbsp;&nbsp;y&nbsp;&nbsp;n&nbsp; &nbsp;o <br>
+&nbsp; &nbsp; F | f&nbsp; &nbsp;d&nbsp;&nbsp;x&nbsp;&nbsp;k&nbsp; &nbsp;r<br>
+&nbsp; &nbsp; G | c&nbsp;&nbsp;v&nbsp;&nbsp;s&nbsp;&nbsp;z&nbsp; &nbsp;w <br>
+&nbsp; &nbsp; X | b&nbsp;&nbsp;u&nbsp;&nbsp;t&nbsp;&nbsp;i/j&nbsp;&nbsp;l<br>
+<br>
+<br>
+明文：`THE QUICK BROWN FOX`<br>
+<br>
+结果矩阵加密：<br>
+<br>
+&nbsp; &nbsp; XF AD DA&nbsp; &nbsp;AF XD XG GA FG&nbsp; &nbsp;XA FX DX GX DG&nbsp; &nbsp;FA DX FF <br>
+<br>
+列移位密钥：`how are u`<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217c9f3a199f4d39266.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217c9f3a199f4d39266.png" class="size-full visible animated" width="392px"></a></div><br>
+<br>
+密文：`DXADF AGXF XFFXD FXGGX DGFG AADA ADXXF`<br>
+<br>
+已知密钥加解密：<div id="code10"><pre><code class="py">&gt;&gt;&gt;from pycipher import ADFGX<br>
+&gt;&gt;&gt;a = ADFGX('phqgmeaynofdxkrcvszwbutil','HOWAREU')<br>
+&gt;&gt;&gt;a.encipher('THE QUICK BROWN FOX')<br>
+'DXADFAGXFXFFXDFXGGXDGFGAADAADXXF'<br>
+&gt;&gt;&gt;a.decipher('DXADFAGXFXFFXDFXGGXDGFGAADAADXXF')<br>
+'THEQUICKBROWNFOX'</code></pre></div>在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fadfgx-cipher%2F" target="_blank">http://www.practicalcryptography.com/ciphers/adfgx-cipher/</a>)<br>
+<br>
+**（2）ADFGVX密码**<br>
+<br>
+ADFGVX密码实际上就是ADFGX密码的扩充升级版，一样具有ADFGX密码相同的特点，加密过程也类似，不同的是密文字母增加了V，使得可以再使用10数字来替换明文。<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;A&nbsp;&nbsp;D&nbsp;&nbsp;F G V&nbsp;&nbsp;X<br>
+&nbsp; &nbsp;&nbsp; &nbsp;------------------<br>
+&nbsp; &nbsp; A | p h&nbsp;&nbsp;0 q&nbsp;&nbsp;g&nbsp;&nbsp;6<br>
+&nbsp; &nbsp; D | 4 m e a&nbsp;&nbsp;1&nbsp;&nbsp;y<br>
+&nbsp; &nbsp; F |&nbsp;&nbsp;l&nbsp;&nbsp;2&nbsp;&nbsp;n o&nbsp;&nbsp;f&nbsp;&nbsp;d<br>
+&nbsp; &nbsp; G | x&nbsp;&nbsp;k&nbsp;&nbsp;r 3&nbsp;&nbsp;c&nbsp;&nbsp;v<br>
+&nbsp; &nbsp; V | s&nbsp;&nbsp;5&nbsp;&nbsp;z w&nbsp;&nbsp;7 b<br>
+&nbsp; &nbsp; X | j&nbsp;&nbsp;9&nbsp;&nbsp;u&nbsp;&nbsp;t&nbsp;&nbsp;i&nbsp;&nbsp;8<br>
+<br>
+由于两种加密过程完全类似这里就不再重复给出加密过程。<div id="code11"><pre><code class="py"> <br>
+&gt;&gt;&gt;from pycipher import ADFGVX<br>
+&nbsp; &nbsp; &gt;&gt;&gt;a = ADFGVX('ph0qg64mea1yl2nofdxkr3cvs5zw7bj9uti8','HOWAREU')<br>
+&nbsp; &nbsp; &gt;&gt;&gt;a.encipher('THE QUICK BROWN FOX')<br>
+&nbsp; &nbsp; 'DXXFAFGFFXGGGFGXDVGDVGFAVFVAFVGG'<br>
+&nbsp; &nbsp; &gt;&gt;&gt;a.decipher('DXXFAFGFFXGGGFGXDVGDVGFAVFVAFVGG')<br>
+&nbsp; &nbsp; 'THEQUICKBROWNFOX'</code></pre></div><strong>19.双密码</strong><br>
+<br>
+**（1）双密码**<br>
+<br>
+双密码(Bifid Cipher)结合了波利比奥斯方阵换位密码，并采用分级实现扩散，这里的“双”是指用2个密钥进行加密。双密码是由法国Felix Delastelle发明，除此之外Felix Delastelle还发明了三分密码(Trifid Cipher)，四方密码(Four-Square Cipher)。还有一个[两方密码](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FTwo-square_cipher" target="_blank">https://en.wikipedia.org/wiki/Two-square_cipher</a>)(Two-Square)与四方密码类似，[共轭矩阵双密码](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.thonky.com%2Fkryptos%2Fcm-bifid-cipher" target="_blank">http://www.thonky.com/kryptos/cm-bifid-cipher</a>)(Conjugated Matrix Bifid Cipher)也是双密码的变种。<br>
+<br>
+示例密阵:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;2 3 4 5<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;-------------<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;1| p h q g m<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;2| e a y&nbsp;&nbsp;l&nbsp;&nbsp;n<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;3| o f d&nbsp;&nbsp;x&nbsp;&nbsp;k<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;4| r c v&nbsp;&nbsp;s&nbsp;&nbsp;z<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;5| w b u t i/j<br>
+<br>
+明文:`THE QUICK BROWN FOX`<br>
+<br>
+经过密阵转换：<br>
+<br>
+行:`512 15543 54352 333`<br>
+<br>
+列:`421 33525 21115 214`<br>
+<br>
+分组:<br>
+<br>
+`51215 54354 35233 3`<br>
+<br>
+`42133 52521 11521 4`<br>
+<br>
+合并：<br>
+<br>
+&nbsp; &nbsp; 5121542133 5435452521 3523311521 34<br>
+<br>
+在经过密阵转换后密文:`WETED TKZNE KYOME X`<br>
+<br>
+**（2）已知密阵加解密**<div id="code12"><pre><code class="py">&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&gt;&gt;&gt;from pycipher import<br>
+&gt;&gt;&gt;Bifid('phqgmeaylnofdxkrcvszwbuti',5).encipher('THE QUICK BROWN FOX')<br>
+'WETEDTKZNEKYOMEX'<br>
+&gt;&gt;&gt;Bifid('phqgmeaylnofdxkrcvszwbuti',5).decipher('WETEDTKZNEKYOMEX')<br>
+'THEQUICKBROWNFOX'</code></pre></div>在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Fbifid%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/bifid/</a>)<br>
+<br>
+**（3）未知密阵破解**<br>
+<br>
+手工分析破解双密码是有一定难度的，每个字母都是同过3个数字进行非线性代替转换，而且之后还会对字母顺序进行打乱，这样使双密码比一些替换密码和换位密码更难破解。然而，现在是计算机时代，这张加密方式没有安全性可言，通过[模拟退火](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fbaike.baidu.com%2Flink%3Furl%3DmkceUr0W4L7B7UVQxc-dUkXKPJbj9v4YyBh_hrskt5iXk99UdnjW6mZ_YxoJO1PkT1zdjEZD2hd7TCMiSxpOma" target="_blank">http://baike.baidu.com/link?url=mkceUr0W4L7B7UVQxc-dUkXKPJbj9v4YyBh_hrskt5iXk99UdnjW6mZ_YxoJO1PkT1zdjEZD2hd7TCMiSxpOma</a>)算法就能快速找到双密码的密阵。<br>
+这里推荐一篇详细的[双密码破解分析](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fcryptanalysis%2Fstochastic-searching%2Fcryptanalysis-bifid-cipher%2F" target="_blank">http://www.practicalcryptography.com/cryptanalysis/stochastic-searching/cryptanalysis-bifid-cipher/</a>)的文章，基于模拟退火算法实现的工具破解示例：<br>
+<br>
+密文:<br>
+&nbsp; &nbsp;KWTAZQLAWWZCPONIVBTTBVQUZUGRNHAYIYGIAAYURCUQLDFTYVHTNQEENUPAIFCUNQTNGITEFUSHFDWHRIFSVTBISYDHHASQSROMUEVPQHHCCRBYTQBHWYRRHTEPEKHOBFSZUQBTSYRSQUDCSAOVUUGXOAUYWHPGAYHDNKEZPFKKWRIEHDWPEIOTBKESYETPBPOGTHQSPUMDOVUEQAUPCPFCQHRPHSOPQRSSLPEVWNIQDIOTSQESDHURIEREN<br>
+<br>
+解密：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160714221756dc355ef907c6fd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160714221756dc355ef907c6fd.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+得到加密矩阵: <br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;G B C M K<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;D H U E T<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;L V Y W I<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;X O Z S P<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;N F A R Q<br>
+<br>
+明文:<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;CRYPTANALYS IS OF BIFID BY HAND IS ACTUALLY FAIRLY DIFFICULT THE FRACTIONATING NATURE OF THE CIPHER IE EACH LETTER IS SUBSTITUTED BY CHARACTERS THEN THESE CHARACTERS ARE IUM BLED WHICH WILL PULL THEM APART MAKES THE CIPHER MUCH STRONGER THAN SUBSTITUTION CIPHERS OR TRANSPOSITION CIPHER SON THEIR OWN<br>
+<br>
+<strong> 20.三分密码</strong><br>
+<br>
+三分密码(Trifid Cipher)结合换位和替换，三分密码与双密码非常相似，差别之处就是用除了3×3×3的密阵代替5×5密阵。<br>
+<br>
+示例密阵:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;密阵顺序 = EPSDUCVWYM.ZLKXNBTFGORIJHAQ&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;方阵 1&nbsp; &nbsp;&nbsp;&nbsp;方阵 2&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;方阵 3&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1 2&nbsp;&nbsp;3&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;1 2 3&nbsp; &nbsp;&nbsp; &nbsp; 1 2&nbsp;&nbsp;3&nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;1 E P&nbsp;&nbsp;S&nbsp; &nbsp; 1 M .&nbsp;&nbsp;Z&nbsp; &nbsp; 1 F G O&nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;2 D U C&nbsp; &nbsp; 2 L&nbsp;&nbsp;K X&nbsp; &nbsp; 2 R I&nbsp;&nbsp;J&nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;3 V W Y&nbsp; &nbsp; 3 N B T&nbsp; &nbsp; 3 H A Q&nbsp; &nbsp; <br>
+<br>
+明文:`THE QUICK BROWN FOX.`<br>
+<br>
+经过密阵转换：<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;T H E Q U I C K B R O W N F O X .<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;2 3 1 3 1 3 1 2 2 3 3 1 2 3 3 2 2<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;3 3 1 3 2 2 2 2 3 2 1 3 3 1 1 2 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;3 1 1 3 2 2 3 2 2 1 3 2 1 1 3 3 2<br>
+<br>
+T(233)表示T在第一个方阵第三行第三列的位置<br>
+<br>
+分组(分组密钥以5为例):<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;THEQU ICKBR OWNFO X.<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;23131 31223 31233 22<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;33132 22232 13311 21<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;31132 23221 32113 32<br>
+<br>
+合并：<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;23131 33132 31132 31223 22232 23221 31233 13311 32113 22 21 32<br>
+<br>
+在经过密阵转换后密文:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;231313313231132312232223223221312331331132113222132<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;N&nbsp; &nbsp;O&nbsp; &nbsp;O&nbsp; &nbsp;N&nbsp; &nbsp;W&nbsp;&nbsp;G&nbsp; &nbsp;B&nbsp; &nbsp;X&nbsp; &nbsp;X&nbsp; &nbsp; L&nbsp; &nbsp; G&nbsp; &nbsp; H&nbsp; &nbsp;H&nbsp; &nbsp; W&nbsp; &nbsp;S&nbsp; &nbsp; K&nbsp;&nbsp;W<br>
+<br>
+想要深入了解三分密码并破解三分密码的小伙伴推荐去看LANIKI教授的一篇密码课程章节的[讲义](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.und.nodak.edu%2Forg%2Fcrypto%2Fcrypto%2Flanaki.crypt.class%2Flessons%2Flesson17.zip" target="_blank">http://www.und.nodak.edu/org/crypto/crypto/lanaki.crypt.class/lessons/lesson17.zip</a>)。<br>
+<br>
+<strong>21.四方密码<br>
+</strong><br>
+**（1）介绍**<br>
+<br>
+四方密码(Four-Square Cipher)是类似普莱菲尔密码双字母加密密码，这样使加密效果强于其他替换密码，因为频率分析变得更加困难了。<br>
+<br>
+四方密码使用4个预先设置的5×5字母矩阵，每个矩阵包括25个字母，通常字母'j'被融入到'i'中(维基百科上说'q'被忽略，不过这不重要，因为'q'和'j'都是很少出现的字母)，通常左上和右下矩阵式是标准字母排序明文矩阵，右上和左下矩阵是打乱顺序的密钥矩阵。<br>
+<br>
+示例矩阵：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217dc14f57c518cf0c4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217dc14f57c518cf0c4.png" class="size-full visible animated" width="229px"></a></div><br>
+<br>
+明文：`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+整理明文(分组不够时用'X'填充)：`TH EQ UI CK BR OW NF OX JU MP SO VE RT HE LA ZY DO GX`<br>
+<br>
+加密过程：分别在明文矩阵中找到'TH'，分别找到他们在右上矩阵有左下矩阵的交点字母'ES'就是密文，以此类推。<br>
+<br>
+密文：`ESZWQAFHGTDKWHRKUENYQOLMQTUNWMBPTGHQ`<br>
+<br>
+**（2）已知密钥矩阵加解密**<div id="code13"><pre><code class="py">&nbsp; &nbsp; <br>
+&gt;&gt;&gt;from pycipher import Foursquare<br>
+&gt;&gt;&gt;fs = Foursquare('zgptfoihmuwdrcnykeqaxvsbl','mfnbdcrhsaxyogvituewlqzkp')<br>
+&gt;&gt;&gt;fs.encipher('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG')<br>
+'ESZWQAFHGTDKWHRKUENYQOLMQTUNWMBPTGHQ'<br>
+&gt;&gt;&gt;fs.decipher('ESZWQAFHGTDKWHRKUENYQOLMQTUNWMBPTGHQ')<br>
+'THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG'</code></pre></div>在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Ffour-square%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/four-square/</a>)<br>
+<br>
+**（3）未知密钥矩阵破解**<br>
+<br>
+推荐一篇关于采用[模拟退火算法](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fblog.csdn.net%2Fxianlingmao%2Farticle%2Fdetails%2F7798647" target="_blank">http://blog.csdn.net/xianlingmao/article/details/7798647</a>)的[四方密码分析](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fcryptanalysis%2Fstochastic-searching%2Fcryptanalysis-foursquare-cipher%2F" target="_blank">http://www.practicalcryptography.com/cryptanalysis/stochastic-searching/cryptanalysis-foursquare-cipher/</a>)文章，如果有足够多的密文那么四方密码可以轻易被破解，如果知道了明文和密文推出密钥是很容易的，猜测部分明文是一个有效的方法去破解四方密码，如果一部分明文已知或者可以被猜测出<br>
+那么我们首先要确定尽可能多可利用的密钥，然后才可以进行更多的推测或者用其他的方法破译。基于四方密码分析一文实现的[C代码](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fcryptanalysis%2Fstochastic-searching%2Fcryptanalysis-foursquare-cipher%2F" target="_blank">http://www.practicalcryptography.com/cryptanalysis/stochastic-searching/cryptanalysis-foursquare-cipher/</a>)破解示例：<br>
+<br>
+密文(密文最好在200个字符以上)：<br>
+<br>
+HMMKEQESDTMDHLAWFWMNKSOSFOMRFNLWLKHNSQGGEKXEOLLVDXNRSQQGARTFKSAVNUDLFNDHESPZGQ<br>
+TWESAGPGSQSQSTPKUSBBQLQHESAGPGSQSQGXLNAVHTPMHMKKNYGSUGDMTPDGFNKYAVHXLWGEKRILESLZ<br>
+ZOFNAVIHRHRKAGHSMYUGEGNSRGAVMVOQPRLNKRXLMYLQPXILESQYBNRHRKAGKYQXDIHMPGPYOERZOLBEZ<br>
+LURFWLWUOLDDPNSQYAGMUQPQWESBEZVEQESDTMDBQLWDIUSHB<br>
+<br>
+用法：<div id="code14"><pre><code class="cpp">gcc -O3 -lm foursquarecrack2.c scoreText_2.c -o fsc<br>
+./fsc</code></pre></div>输出结果：<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp;&nbsp;Running foursquarecrack, this could take a few minutes... <br>
+&nbsp; &nbsp;&nbsp;&nbsp;best score so far: -1239.505249, on iteration 1<br>
+&nbsp; &nbsp;&nbsp;&nbsp;Key: 'KFMLUGWSQEPOZTNRBHDAVXCIY','UGSVKFIZMOYXPQRWTHLNCABED'&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp;&nbsp;plaintext: 'THECIPHERTEXTSQUARESCANBEGENERATEDUSINGAKEYWORDDROPPINGDUPLICAT<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ELETTERSTHENFILLTHEREMAININGSPACESWITHTHEREMAININGLETTERSOFTHEA<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;LPHABETINORDERALTERNATIVELYTHECIPHERTEXTSQUARESCANBEGENERATEDCO<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;MPLETELYRANDOMLYTHEFOURSQUAREALGORITHMALLOWSFORTWOSEPARATEKEYSO<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;NEFOREACHOFTHETWOCIPHERTEXTMATRICESX'<br>
+<br>
+<strong>22.棋盘密码</strong><br>
+<br>
+棋盘密码（Checkerboard Cipher)是使用一个波利比奥斯方阵和两个密钥作为密阵的替换密码，通常在波利比奥斯方阵中J字母往往被包含在I字母中。<br>
+<br>
+示例密阵：<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Q&nbsp;&nbsp;U&nbsp;&nbsp;I&nbsp; &nbsp; C&nbsp;&nbsp;K<br>
+&nbsp; &nbsp;&nbsp; &nbsp;----------------------<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;B |K&nbsp;&nbsp;N I/J&nbsp;&nbsp;G&nbsp; &nbsp;H<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;R |P&nbsp;&nbsp;Q&nbsp;&nbsp;R&nbsp; &nbsp;S&nbsp; &nbsp;T<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;O |O&nbsp;&nbsp;Y&nbsp;&nbsp;Z&nbsp; &nbsp;U&nbsp; &nbsp;A<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;W |M&nbsp;&nbsp;X&nbsp;&nbsp;W&nbsp;&nbsp;V&nbsp;&nbsp;B<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;N |L&nbsp; &nbsp;F&nbsp; &nbsp;E&nbsp; &nbsp;D&nbsp;&nbsp;C<br>
+<br>
+经过密阵替换:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;明文:T&nbsp; &nbsp; H&nbsp;&nbsp;E&nbsp; &nbsp;Q&nbsp; &nbsp;U&nbsp; &nbsp; I&nbsp;&nbsp;C&nbsp; &nbsp; K&nbsp; &nbsp;B&nbsp; &nbsp; R&nbsp;&nbsp;O&nbsp; &nbsp;W&nbsp;&nbsp;N&nbsp; &nbsp;F&nbsp; &nbsp;O&nbsp; &nbsp; X<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;密文:RK BK RU OC OC BI NK BQ WK RI OQ WI BU NU OQ WU<br>
+<br>
+<strong> 23.跨棋盘密码 </strong><br>
+<br>
+跨棋盘密码(Straddle Checkerboard Cipher)是一种替换密码，当这种密码在结合其他加密方式，加密效果会更好。<br>
+<br>
+棋盘示例(选择3和7作为变换):<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0 1 2 3 4 5 6 7 8 9<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;f k m&nbsp; &nbsp;c p d&nbsp; &nbsp;y e<br>
+&nbsp; &nbsp;&nbsp; &nbsp; 3: h b i g q r o s a z<br>
+&nbsp; &nbsp;&nbsp; &nbsp; 7: l&nbsp;&nbsp;u t&nbsp;&nbsp;j n&nbsp;&nbsp;w v x&nbsp; &nbsp; <br>
+<br>
+明文: `T H E Q U I C K B R O W N F O X`<br>
+<br>
+经过加密棋盘替换得到密文:` 72 30 9 34 71 32 4 1 31 35 36 75 74 0 36 77`<br>
+<br>
+当然我们还可以继续用其他的加密方式在对跨棋盘密码加密出的结果再进行加密:<br>
+<br>
+示例变换密钥:83729<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 8372983729837298372983729837<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;+7230934713241313536757403677<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;-------------------------------------------------<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 5502817432078501808630122404<br>
+<br>
+在经过棋盘转换后:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;5502817432078501808630122404<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ppfmyk&nbsp;&nbsp;n if&nbsp; &nbsp;&nbsp; &nbsp;pfkyfyd&nbsp; &nbsp; hkmmcfc<br>
+<br>
+最终得到密文: ppfmyk n if&nbsp;&nbsp;pfkyfyd hkmmcfc<br>
+<br>
+在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2Fciphers%2Fclassical-era%2Fstraddle-checkerboard%2F" target="_blank">http://www.practicalcryptography.com/ciphers/classical-era/straddle-checkerboard/</a>)<br>
+<br>
+<strong>24.分组摩尔斯替换密码</strong><br>
+<br>
+分组摩尔斯替换密码(Fractionated Morse Cipher)首先把明文转换为莫尔斯电码，不过每个字母之间用`x`分开，每个单词用`xx`分开。然后使用密钥生成一个替换密表，这个密表包含所有`. - x`组合的情况(因为不会出现`xxx`的情况，所以一共26种组合)。<br>
+<br>
+密钥:`MORSECODE`<br>
+<br>
+密表:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;MORSECDABFGHIJKLNPQTUVWXYZ<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;.........---------XXXXXXXX<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;...---XXX...---XXX...---XX<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;.-X.-X.-X.-X.-X.-X.-X.-X.-<br>
+<br>
+说明:密表下半部分是固定的，密表的安全性以及加密效果主要取决于使用的密钥。<br>
+<br>
+明文：`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+(类似)摩尔斯电码:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;-x....x.xx--.-x..-x..x-.-.x-.-xx-...x.-.x---x.--x-.xx..-.x---x-..-xx.---x..- --x.--.x...xx---x...-x.x.-.xx-x....x.xx.-..x.-x--..x-.--xx-..x---x--.<br>
+<br>
+说明:明文在转换为(类似)摩尔斯电码后进行每3个字符分组，再进行密表的查表。<br>
+<br>
+密文(经过密表替换):`LMUWC OQVHG ZMTAK EVYSW NOYJQ NLIQB JQCDH XMDYF TWRGP FWNH`<br>
+<br>
+已知密钥在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fruffnekk.stormloader.com%2Ffractmorse_tool.html" target="_blank">http://ruffnekk.stormloader.com/fractmorse_tool.html</a>)<br>
+<br>
+<strong> 25.Bazeries密码 </strong><br>
+<br>
+Bazeries密码(Bazeries Cipher)是换位密码和替换密码的组合，使用两个波利比奥斯方阵，一个明文字母方阵，使用一个随机的数字(一般小于1000000)的生成一个密钥矩阵同时作为第一轮明文划分分组，比如2333这个数字翻译为英文便是TWO THOUSAND THREE HUNDRED THIRTY THREE,从第一个字母T开始选取不重复的字母，之后再从字母表中按序选取没有出现的字母组成密钥矩阵。 <br>
+<br>
+明文:`THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG`<br>
+<br>
+随机数字:`2333`<br>
+<br>
+明文矩阵:<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;A&nbsp;&nbsp;F&nbsp;&nbsp;L&nbsp;&nbsp;Q&nbsp;&nbsp;V<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;B&nbsp;&nbsp;G&nbsp;&nbsp;M&nbsp;&nbsp;R&nbsp;&nbsp;W<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;C&nbsp;&nbsp;H&nbsp;&nbsp;N&nbsp;&nbsp;S&nbsp;&nbsp;X<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;D I/J O&nbsp;&nbsp;T&nbsp;&nbsp;Y<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;E&nbsp;&nbsp;K&nbsp;&nbsp;P&nbsp;&nbsp;U&nbsp;&nbsp;Z<br>
+<br>
+示例密钥矩阵:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;T&nbsp;&nbsp;W&nbsp;&nbsp;O&nbsp;&nbsp;H&nbsp;&nbsp;U<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;S&nbsp;&nbsp;A&nbsp;&nbsp;N&nbsp;&nbsp;D&nbsp;&nbsp;R<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;E I/J Y&nbsp;&nbsp;B&nbsp;&nbsp;C<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;F&nbsp;&nbsp;G&nbsp;&nbsp;K&nbsp;&nbsp;L&nbsp;&nbsp;M<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;P&nbsp;&nbsp;Q&nbsp;&nbsp;V&nbsp;&nbsp;X&nbsp;&nbsp;Z<br>
+<br>
+明文分组:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;2&nbsp; &nbsp;3&nbsp; &nbsp;3&nbsp; &nbsp;3&nbsp; &nbsp;2&nbsp; &nbsp;3&nbsp; &nbsp;3&nbsp; &nbsp;3&nbsp;&nbsp;2&nbsp; &nbsp;3&nbsp; &nbsp;3&nbsp;&nbsp;3<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;TH EQU ICK BRO WN FOX JUM PSO VE RTH ELA ZYD OG<br>
+<br>
+分组明文反序:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;HT UQE KCI ORB WN XOF MUJ OSP EV EHT ALE DYZ GO<br>
+<br>
+使用密钥矩阵替换:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;IL XHP QEG KDS YR CKW NXG KBV PU ILD TOP FMZ AK<br>
+<br>
+(比如'H'在明文矩阵对应到密钥矩阵的位置就是'I'）<br>
+<br>
+已知密钥在线加解密[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fruffnekk.stormloader.com%2Fbazeries_tool.html" target="_blank">http://ruffnekk.stormloader.com/bazeries_tool.html</a>)<br>
+<br>
+<strong> 26.Digrafid密码 </strong><br>
+<br>
+Digrafid密码(Digrafid Cipher)使用两个密钥生成分别生成类似波利比奥斯方阵的3x9方格的密表。，主要有3分组和4分组两类。<br>
+<br>
+第一个方阵密钥:`digrafid`<br>
+<br>
+第二个方阵密钥:`cipher`<br>
+<br>
+密表：<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;1 2 3 4 5 6 7 8 9<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;D I G R A F D B C 1 2 3<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;E H J L M N O P Q 4 5 6<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;S T U V W X Y Z&nbsp;&nbsp;7 8 9<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; c f s 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; i g t 2<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; p j u 3<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; h k v 4<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; e l w 5<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; r m x 6<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; a n y 7<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; b o z 8<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; d q # 9<br>
+<br>
+明文:`THE QUICK BROWN FOX`<br>
+<br>
+密表转换(以4分组为例):<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Th Eq Ui Ck&nbsp; &nbsp;Br Ow Nf Ox<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;1&nbsp; &nbsp; 3&nbsp;&nbsp;9&nbsp; &nbsp; 8&nbsp;&nbsp;7&nbsp; &nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;7<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;5&nbsp; &nbsp; 7&nbsp;&nbsp;2&nbsp; &nbsp; 1&nbsp;&nbsp;6&nbsp; &nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;6<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;9&nbsp; &nbsp; 2&nbsp;&nbsp;4&nbsp; &nbsp; 6&nbsp;&nbsp;5&nbsp; &nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;6<br>
+<br>
+说明:T在第一矩阵第2列，h在第二矩阵第4行，T所在的行与h所在的列相交的位置数字为7，所以Th表示为274。<br>
+<br>
+转换密文:<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;213 975 724 924&nbsp; &nbsp;876 716 566 516<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Ip&nbsp; &nbsp;#e&nbsp; &nbsp;Dk&nbsp;&nbsp;Ck&nbsp; &nbsp;&nbsp;&nbsp;Zr&nbsp; &nbsp;Dr&nbsp; &nbsp; Mx&nbsp;&nbsp;Ar<br>
+<br>
+<strong>27.格朗普雷密码</strong><br>
+<br>
+格朗普雷密码(Grandpré Cipher)是替换密码的一种，一般使用8个8字母的单词横向填充8x8方阵，且第一列为一个单词，并且在方阵中26个字母都必须出现一次以上。<br>
+<br>
+示例密阵:<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422178c63c16a4ff3e0e9.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422178c63c16a4ff3e0e9.jpg" class="size-full visible animated" width="281px"></a></div><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;明文:T&nbsp;&nbsp;H&nbsp;&nbsp;E&nbsp;&nbsp;Q&nbsp;&nbsp;U&nbsp;&nbsp;I&nbsp;&nbsp;C&nbsp;&nbsp;K&nbsp;&nbsp;B&nbsp;&nbsp;R&nbsp;&nbsp;O&nbsp;&nbsp;W&nbsp;&nbsp;N&nbsp;&nbsp;F&nbsp;&nbsp;O <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;密文:84 27 82 41 51 66 31 36 15 71 67 73 52 34 67<br>
+<br>
+说明：明文中的字母在密阵位置可能不止一个，所以加密结果可能有多种，但是不影响解密。密阵还有6x6，7x7，9x9,10x10几种。显然密阵越大每个字母被替换的情况就可能越多，那么加密效果就更好。<br>
+<br>
+<strong>28.比尔密码</strong><br>
+<br>
+比尔密码(Beale ciphers)有三份密码，当然这里说的是已被破解第二份，是一种类似书密码的替换密码。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422172740df374b08f499.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422172740df374b08f499.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+以第二密码为例，每一个数字代表美国《独立宣言》的文本中的第几个词的首字母，如1代表第1个词的首字母“w”，2代表第2个词首字母“i”。解密后的文字如下：<br>
+<br>
+I have deposited in the county of Bedford...<br>
+<br>
+比尔密码还有一段有趣的故事，感兴趣可以看一下比尔密码的[详细介绍](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fzh.wikipedia.org%2Fwiki%2F%25E6%25AF%2594%25E5%25B0%2594%25E5%25AF%2586%25E7%25A0%2581" target="_blank">https://zh.wikipedia.org/wiki/%E6%AF%94%E5%B0%94%E5%AF%86%E7%A0%81</a>)。<br>
+<br>
+<strong>29.键盘密码</strong><br>
+<br>
+一般用到的键盘密码就是手机键盘和电脑键盘两种，2014 0ctf比赛里Crypto类型中Classic一题就是电脑键盘密码，详细可以[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.programlife.net%2F0ops-ctf-writeup.html" target="_blank">http://www.programlife.net/0ops-ctf-writeup.html</a>)，另外给出另外一些[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.secbox.cn%2Fhacker%2Fctf%2F8078.html" target="_blank">http://www.secbox.cn/hacker/ctf/8078.html</a>)情况。<br>
+<br>
+<strong><font size="4"><br>
+ </font></strong><br>
+<strong><font size="4">其他有趣的机械密码</font></strong><br>
+<br>
+<strong>1.恩尼格玛密码</strong><br>
+<br>
+恩尼格玛密码机（德语：Enigma，又译哑谜机，或“谜”式密码机）是一种用于加密与解密文件的密码机。确切地说，恩尼格玛是对二战时期纳粹德国使用的一系列相似的转子机械加解密机器的统称，它包括了许多不同的型号，为密码学对称加密算法的流加密。详细工作原理参考[维基百科](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fzh.wikipedia.org%2Fwiki%2F%25E6%2581%25A9%25E5%25B0%25BC%25E6%25A0%25BC%25E7%258E%259B%25E5%25AF%2586%25E7%25A0%2581%25E6%259C%25BA" target="_blank">https://zh.wikipedia.org/wiki/%E6%81%A9%E5%B0%BC%E6%A0%BC%E7%8E%9B%E5%AF%86%E7%A0%81%E6%9C%BA</a>)。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217297c4b4c0768ede7.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217297c4b4c0768ede7.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+在线模拟[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fenigmaco.de%2Fenigma%2Fenigma.html" target="_blank">http://enigmaco.de/enigma/enigma.html</a>)<br>
+<br>
+感兴趣可以观看[播单:计算机历史文化课](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Flist.youku.com%2Falbumlist%2Fshow%3Fid%3D23400097%26amp%3Bascending%3D1%26amp%3Bpage%3D1" target="_blank">http://list.youku.com/albumlist/show?id=23400097&amp;ascending=1&amp;page=1</a>)<br>
+<br>
+<strong><font size="4"> 代码混淆加密 </font></strong><br>
+<br>
+<strong>1.asp混淆加密</strong><br>
+[asp混淆加密](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.zhaoyuanma.com%2Faspfix.html" target="_blank">http://www.zhaoyuanma.com/aspfix.html</a>)<br>
+<br>
+<strong>2.php混淆加密</strong><br>
+[php混淆加密](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.zhaoyuanma.com%2Fphpjmvip.html" target="_blank">http://www.zhaoyuanma.com/phpjmvip.html</a>)<br>
+<br>
+<strong>3.css/js混淆加密</strong><br>
+[css/js混淆加密](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ftool.css-js.com%2F" target="_blank">http://tool.css-js.com/</a>)<br>
+<br>
+<strong>4.VBScript.Encode混淆加密</strong><br>
+[VBScript.Encode混淆加密](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.zhaoyuanma.com%2Faspfix.html" target="_blank">http://www.zhaoyuanma.com/aspfix.html</a>)<br>
+<br>
+<strong> 5.ppencode </strong> <br>
+<br>
+ppencode-Perl把Perl代码转换成只有英文字母的字符串。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217efc488270db9b572.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217efc488270db9b572.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+ppencode[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fnamazu.org%2F%7Etakesako%2Fppencode%2Fdemo.html" target="_blank">http://namazu.org/~takesako/ppencode/demo.html</a>)<br>
+<br>
+<strong> 6.rrencode </strong><br>
+<br>
+rrencode可以把ruby代码全部转换成符号。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217e698d73434496c0a.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217e698d73434496c0a.jpg" class="size-full visible animated" width="397px"></a></div><br>
+<br>
+rrencode[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.lab2.kuis.kyoto-u.ac.jp%2F%7Eyyoshida%2Frrencode.html" target="_blank">http://www.lab2.kuis.kyoto-u.ac.jp/~yyoshida/rrencode.html</a>)<br>
+<br>
+<strong> 7.jjencode/aaencode </strong><br>
+<br>
+jjencode将JS代码转换成只有符号的字符串，类似于rrencode，介绍的[PPT](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Futf-8.jp%2Fpublic%2F20090710%2Fjjencode.pps" target="_blank">http://utf-8.jp/public/20090710/jjencode.pps</a>)，aaencode可以将JS代码转换成常用的网络表情，也就是我们说的颜文字js加密。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160714221764112189678a6d19.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160714221764112189678a6d19.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+aaencode[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Futf-8.jp%2Fpublic%2Faaencode.html" target="_blank">http://utf-8.jp/public/aaencode.html</a>)<br>
+<br>
+jjencode/aaencode的解密直接在浏览器的控制台里输入密文即可执行解密，想要详细了解jjencode是如何进行请[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpferrie2.tripod.com%2Fpapers%2Fjjencode.pdf" target="_blank">http://pferrie2.tripod.com/papers/jjencode.pdf</a>)，你也可以在github上[下载](<a href="https://github.com/jacobsoo/Decoder-JJEncode" target="_blank">https://github.com/jacobsoo/Decoder-JJEncode</a>)实现jjdecoder的源码进行分析。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422173219630be0b7a633.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422173219630be0b7a633.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong> 8.JSfuck </strong><br>
+JSFuck 可以让你只用 6 个字符`[ ]( ) ! + `来编写 JavaScript 程序。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422174a67e48c6304ee12.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422174a67e48c6304ee12.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+JSfuck[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.jsfuck.com%2F" target="_blank">http://www.jsfuck.com/</a>)<br>
+<br>
+<strong> 9.jother </strong><br>
+jother是一种运用于javascript语言中利用少量字符构造精简的匿名函数方法对于字符串进行的编码方式。其中8个少量字符包括：`!&nbsp;&nbsp;+ (&nbsp;&nbsp;) [&nbsp;&nbsp;] {&nbsp;&nbsp;}`。只用这些字符就能完成对任意字符串的编码。<br>
+<br>
+[do9gy](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fdrops.wooyun.org%2Fauthor%2Fdo9gy" target="_blank">http://drops.wooyun.org/author/do9gy</a>)的[jother编码之谜](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fdrops.wooyun.org%2Fweb%2F4410" target="_blank">http://drops.wooyun.org/web/4410</a>) <br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16071422175629de550c05aaef.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16071422175629de550c05aaef.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+jother编码[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ftmxk.org%2Fjother%2F" target="_blank">http://tmxk.org/jother/</a>)<br>
+<br>
+jother直接在浏览器(IE可以)的控制台里输入密文即可执行解密：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607142217193bf51d1a8a0980.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607142217193bf51d1a8a0980.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong> 10.brainfuck </strong><br>
+<br>
+Brainfuck是一种极小化的计算机语言，按照"Turing complete（完整图灵机）"思想设计的语言，它的主要设计思路是：用最小的概念实现一种“简单”的语言，BrainF**k 语言只有八种符号，所有的操作都由这八种符号(`&nbsp;&nbsp;&gt; &lt; + - . , [ ]&nbsp;&nbsp;`)的组合来完成。<br>
+<br>
+明文：hello!<br>
+<br>
+&nbsp; &nbsp; +++++ +++++ [-&gt;++ +++++ +++&lt;] &gt;++++ .---. +++++ ++..+ ++.&lt;+ +++++ +++++<br>
+&nbsp; &nbsp; [-&gt;++ +++++ ++++&lt; ]&gt;+++ ++++. &lt;++++ +++[- &gt;---- ---&lt;] &gt;--.&lt; +++++ ++[-&gt;<br>
+&nbsp; &nbsp; ----- --&lt;]&gt; ----- ----- .&lt;<br>
+<br>
+brainfuck[传送门](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.splitbrain.org%2Fservices%2Fook" target="_blank">http://www.splitbrain.org/services/ook</a>)<br>
+<br>
+其他稀奇古怪的编程语言请[参考](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fnews.mydrivers.com%2F1%2F190%2F190926.htm" target="_blank">http://news.mydrivers.com/1/190/190926.htm</a>)<br>
+<br>
+<font size="4"></font><br>
+<font size="4"><strong>相关工具 </strong></font><br>
+<br>
+[JPK神器](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.wechall.net%2Fapplet%2FJPK_406.jar" target="_blank">http://www.wechall.net/applet/JPK_406.jar</a>)<br>
+<br>
+[密码破解脚本](<a href="https://github.com/jameslyons/python_cryptanalysis" target="_blank">https://github.com/jameslyons/python_cryptanalysis</a>)<br>
+<br>
+[shellcode转换脚本](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fdl.packetstormsecurity.net%2Fshellcode%2Fshellcodeencdec.py.txt" target="_blank">https://dl.packetstormsecurity.net/shellcode/shellcodeencdec.py.txt</a>)<br>
+<br>
+<font size="4"></font><br>
+<font size="4"><strong>参考网站</strong></font><br>
+<br>
+[Wikipedia Classical Cipher](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FClassical_cipher" target="_blank">https://en.wikipedia.org/wiki/Classical_cipher</a>)<br>
+<br>
+[Cryptogram Cipher Types](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fcryptogram.org%2Fcipher_types.html" target="_blank">http://cryptogram.org/cipher_types.html</a>)<br>
+<br>
+[Practical Cryptography](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.practicalcryptography.com%2F" target="_blank">http://www.practicalcryptography.com/</a>) <br>
+<br>
+[Rumkin Cipher Tools](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Frumkin.com%2Ftools%2Fcipher%2F" target="_blank">http://rumkin.com/tools/cipher/</a>)<br>
+<br>
+[encode-decode](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fencode-decode.appspot.com%2F" target="_blank">https://encode-decode.appspot.com/</a>)<br>
+<br>
+[4ido10n Blog](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.hackfun.org%2F" target="_blank">https://www.hackfun.org/</a>) <br>
+<br>
+[Anagram](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwordsmith.org%2Fanagram%2F" target="_blank">http://wordsmith.org/anagram/</a>)<br>
+<br>
+[Thonky](<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.thonky.com%2Fkryptos%2F" target="_blank">http://www.thonky.com/kryptos/</a>)<br>
+<br>
+<font size="4"></font><br>
+<font size="4"><strong>彩蛋是什么</strong></font><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160714221774d94d821289062b.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160714221774d94d821289062b.gif" class="size-full visible animated" width="62px"></a></div><br>
+<br>
+自评TCV 5<br>
+<br>
+</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/76/92_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7692.html"><span>4ido10n</span></a><span class="posts">21篇文章</span><span class="posts">132篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">the more you are able to hear.<br>
+<img src="https://www.t00ls.net/templates/t00ls/images/logo.jpg" onload="thumbImg(this)" alt=""></span></span></p>
+        <ul class="social_icons">
+                        <a href="http://weibo.com/5104162542" target="_blank"></a><li><a href="http://weibo.com/5104162542" target="_blank"><img src="/images/share/ico_qqweibo.png" alt="http://weibo.com/5104162542" style="vertical-align:text-top;"></a></li>        </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

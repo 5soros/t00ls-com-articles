@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【僵尸申请复活】【已通过】一次源码免杀 - 重在思路</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【僵尸申请复活】【已通过】一次源码免杀 - 重在思路</h1>
+
+<div class="meta">
+
+作者：xiaochen
+
+<br>
+
+发布时间：2022-03-06 17:15:19
+
+<br>
+
+浏览：16620
+
+&nbsp;&nbsp;
+
+评论：19
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【僵尸申请复活】【已通过】一次源码免杀 - 重在思路</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2022-03-06 17:15:19</span>
+<span class="meta_comments"><a href="articles-64875.html#comments">19</a></span>
+                        <span class="meta_author"><a href="members-profile-12338.html" title="xiaochen" rel="author" class="article-meta-data"><i class="fa fa-user"></i>xiaochen</a></span>
+                        <span class="meta_eyes">16620</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="4"><strong></strong></font></p><div class="quote"><blockquote><font size="4"><strong>现在的shellcode分离免杀，远程内存加载已经很流行也比较实用了，基本被杀了改改又可以过，吹个水强行融入一下，我并不会，本篇分享下最近的一次免杀的思路，主要是思路，遇到一个点如何去对下一步进行处理。</strong></font></blockquote></div><p></p><br>
+-----------------------------------------------------------------------------------------------------------------------------<br>
+<strong><font size="4">用到的工具：</font></strong><div id="code0"><pre><code>1. VC6.0++<br>
+2. 一款源码控<br>
+3. 辅助工具包</code></pre></div><strong><font size="4">正文：</font></strong><br>
+<br>
+<font size="3">很久没发文章 可能排版有点问题 包容包容。</font><br>
+<font size="3">一个老款的控，先看下界面和简单的目录结构</font><br>
+<font size="3"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/22030617320229e8ebd0cb8e5a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/22030617320229e8ebd0cb8e5a.png" class="size-full visible animated" width="480px"></a></div></font><font size="3"><br>
+</font><br>
+<font size="3">update目录下文件</font><br>
+<font size="3"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/2203061732afe6bb5224c9ff55.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/2203061732afe6bb5224c9ff55.png" class="size-full visible animated" width="480px"></a></div><br>
+</font><br>
+<font size="3">主要对dat和dll文件进行处理，载入Resource看了下资源信息，又看了看dat主程序代码，不是资源释放的dll，而是通过dll加载到dat完成的生成小马流程。<br>
+不用分开单独做，一个一个杀软去做就行了<br>
+<font color="Red"><br>
+<font color="Black"><strong><font size="4">火绒</font></strong></font></font><br>
+<font color="Red">server.dat：</font><br>
+爆后门病毒，myccl特征码定位</font><div id="code1"><pre><code>[特征] 0002E070_00000002</code></pre></div><font size="3">载入C32发现定位到没用的日志处</font><br>
+<font size="3"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/220305200031930e33da09a43e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/220305200031930e33da09a43e.png" class="size-full visible animated" width="480px"></a></div> <br>
+对源码进行区段合并预处理，vc编译模式简单设置一下并取消产生日志编译模式</font><div id="code2"><pre><code>#pragma comment(linker, "/defaultlib:msvcrt.lib /opt:nowin98 /IGNORE:4078&nbsp;&nbsp;/MERGE:.rdata=.text /MERGE:.data=.text /section:.text,ERW")</code></pre></div><font size="3"><br>
+</font><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/2203061733f55a546c6c1ea848.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/2203061733f55a546c6c1ea848.png" class="size-full visible animated" width="480px"></a></div><br>
+<font size="3">组建编译，检测还是爆后门病毒，觉得不应该，重新myccl定位了一遍，这才定位到点上了<br>
+</font><div id="code3"><pre><code>[特征] 00020D6E_00000002&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;GetModuleHandleA&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;wsprintfA<br>
+[特征] 00020DC4_00000004&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;无法确认定位的内容 </code></pre></div><font size="3"><br>
+函数在vc6中搜索挨个动态调用<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/22030520009c36a1608feac7f1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/22030520009c36a1608feac7f1.png" class="size-full visible animated" width="480px"></a></div> <br>
+00020DC4此处无法修改，通过对第一处定位的函数动态调用 组建后重新载入C32中，得到真正的特征函数VirtualAlloc、VirtualProtect<br>
+动态调用即可过掉火绒。<br>
+ <br>
+<font color="Red">server.dll：</font><br>
+隐藏字符串就过了<br>
+</font><div id="code4"><pre><code>[特征] 0001B0BB_00000002&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0<br>
+[特征] 0001B355_00000002&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; %s%s*.*</code></pre></div><font size="3"><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/220305200037842759eb763995.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/220305200037842759eb763995.png" class="size-full visible animated" width="480px"></a></div> <br>
+</font><br>
+<font size="3"><font size="3"><img src="https://www.t00ls.com/images/smilies/default/bq96.gif" onload="thumbImg(this)" alt=""></font>--------------------------------------------------------</font><font size="3">-----------------------------------------------------</font><br>
+<br>
+<font size="3"></font><br>
+<br>
+<font size="3"><strong>360 QVM + 鲲鹏</strong><br>
+<font color="Red">server.dat：</font><br>
+鲲鹏不杀，QVM报07<br>
+经测试PETools填空</font>.rsrc<font size="3">资源段免杀<br>
+将资源信息删几个，对主程序文件MainFunc主函数代码块加入异常处理语句<br>
+</font><div id="code5"><pre><code>try<br>
+{<br>
+&nbsp; &nbsp; if(1+1==2)throw 19;<br>
+}<br>
+catch (...)<br>
+{<br>
+&nbsp; &nbsp; 代码块<br>
+}</code></pre></div><font size="3"><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/22030520003ccd00a96473d9f5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/22030520003ccd00a96473d9f5.png" class="size-full visible animated" width="480px"></a></div><br>
+组建 还是爆QVM07，Petools再次填充</font>.rsrc<font size="3">区段，免杀，直接给资源文件Loader.rc删了<br>
+有些远控这么大动作会上不了线，注意测试上线<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/22030617349c69fb5c0b35b451.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/22030617349c69fb5c0b35b451.png" class="size-full visible animated" width="480px"></a></div><br>
+</font><font size="3">过掉本地QVM</font><br>
+<font size="3"><br>
+</font><br>
+<font size="3"><br>
+<font color="Red">server.dll：</font><br>
+鲲鹏先暴了恶意软件病毒<br>
+</font><div id="code6"><pre><code>[特征] 0001C60F_00000002&nbsp; &nbsp;&nbsp; &nbsp;</code></pre></div><font size="3"></font><font size="3">C32跟进，定位在最下方空白处，填充空白可以免杀但有时也不行，怀疑是资源信息干扰了特征码的判断</font><br>
+<font size="3"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/2203061731f9510cfeef9dec17.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/2203061731f9510cfeef9dec17.png" class="size-full visible animated" width="480px"></a></div><br>
+删掉资源文件Script1.rc，组建出错了不能删，还原了下代码<br>
+对主程序文件预编译合并区段，不杀了，但是程序报错无法正常上线，鼓捣了一会编译模式再次定位，还是在空白处。<br>
+对dll文件主函数DllMain内所有函数进行动态调用，被杀—定位—还在空白处，尝试添加资源，加了一堆 程序直接无法生成<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/2203061731ad2618ad8b2831f2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/2203061731ad2618ad8b2831f2.png" class="size-full visible animated" width="480px"></a></div><br>
+删掉一些资源只留了icon和versions，组建，报QVM27，什么羁绊，全给资源信息删掉，免杀了<br>
+值得一提的是，测免杀不要一直在一个目录测，名称也不要一直是一样的。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/22030520017a6fc90e3ce13990.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/22030520017a6fc90e3ce13990.png" class="size-full visible animated" width="480px"></a></div> <br>
+</font><font size="3">鲲鹏不杀后QVM也没动静了</font><br>
+<font size="3"><br>
+</font><br>
+<font size="3">生成小马测试上线，</font><font size="3">被杀了</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/220305200070b3211d35079c58.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/220305200070b3211d35079c58.png" class="size-full visible animated" width="480px"></a></div><br>
+<font size="3">对小马定位</font><div id="code7"><pre><code>[特征] 0002141D_00000024&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;kernel32.dll&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; dll主程序开头延时加载</code></pre></div><font size="3">生成小马还是被杀，Petools填充小马的</font>.rsrc<font size="3">区段免杀了，上线也没问题。。<br>
+但是在源码里将DLL工程中的Script1.rc文件删掉就出错了，很头大，重新载入myccl定位，进入死循环，鼓捣了一小会，最后换了个版本定位，使用d3填充，可以正常定位了<br>
+</font><div id="code8"><pre><code>[特征] 000215E4_00000002&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;strcmp<br>
+[特征] 000215EA_00000004&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;strcmp<br>
+[特征] 000215F6_00000005&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;MSVCRT.dll</code></pre></div><font size="3">延时加载MSVCRT.dll ，对strcmp动态调用，小马还是被杀<br>
+（后面才知道杀软查杀了数据流，也就是上线配置的信息，需要对dll进行加密加载到dat中解密，这个挺麻烦的不会 有师傅会的吗教教）<br>
+<br>
+<font size="3"><img src="images/smilies/default/bq94.gif" smilieid="468" border="0" alt="">--------------------------------------------------------</font><font size="3">------------------------------------------------------</font><br>
+<font size="3"><br>
+</font><br>
+<font size="3"><strong>云引擎</strong><br>
+</font><font size="3"><font color="Red">server.dat：</font></font><br>
+<font size="3"><font color="Red"><font color="Black">针对云引擎的特征码定位听着像是扯淡，其实也是看一点RP，像这里云引擎对dat爆QVM07，定位的时候只处理07的文件就好了</font><br>
+</font></font><div id="code9"><pre><code>定位出的内存地址：00421B09</code></pre></div><font size="3"><br>
+载入OD，上下移位没发现什么可以利用的字符，省事了直接做脚本免杀<br>
+</font><div id="code10"><pre><code>00421B0E&nbsp;&nbsp;|.&nbsp;&nbsp;895D FC&nbsp; &nbsp;&nbsp; &nbsp; mov [local.1],ebx<br>
+00421B11&nbsp;&nbsp;|.&nbsp;&nbsp;6A 02&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;push 0x2</code></pre></div><font size="3"><br>
+对当前位置代码前两行上下位置互换，复制到可执行文件测试，云引擎暴QVM19，07处理完成，测试正常上线<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2203/22030520017d0c402c395a26de.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2203/22030520017d0c402c395a26de.png" class="size-full visible animated" width="480px"></a></div> <br>
+<br>
+虚拟机被感染的感觉不继续弄了，QVM19剩下的可以加壳改个壳，pe头处理，加减资源改md5等等很好弄了。<br>
+<br>
+</font></font><font size="3"><font size="3">技术谈不上，感觉过程中的细节挺好的 发出来现个丑，望转正</font></font><br>
+<font size="3"><font size="3"><img src="images/smilies/default/bq68.gif" smilieid="439" border="0" alt=""></font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Reverse-articles.html">逆向破解</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/23/38_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12338.html"><span>xiaochen</span></a><span class="posts">8篇文章</span><span class="posts">151篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">清华学院</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：利用suid进行提权</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：利用suid进行提权</h1>
+
+<div class="meta">
+
+作者：ZQRichard
+
+<br>
+
+发布时间：2019-04-22 15:16:59
+
+<br>
+
+浏览：7224
+
+&nbsp;&nbsp;
+
+评论：2
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：利用suid进行提权</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-04-22 15:16:59</span>
+<span class="meta_comments"><a href="articles-50907.html#comments">2</a></span>
+                        <span class="meta_author"><a href="members-profile-12867.html" title="ZQRichard" rel="author" class="article-meta-data"><i class="fa fa-user"></i>ZQRichard</a></span>
+                        <span class="meta_eyes">7224</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">首先创建一个普通用户test，是一个普通用户的权限（即最低权限的用户），并利用su切换进test用户，利用id可以查看权限：<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904221358dce134d14c397575.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904221358dce134d14c397575.png" class="size-full visible animated" width="417px"></a></div><br>
+<br>
+利用suid进行提权的话，需要先找到设置了suid的可执行文件，find /usr/bin –perm –u=s<br>
+这样通过find命令，搜索/usr/bin目录下，通过参数perm –us=s就可以搜索到/usr/bin目录下所有的设置了suid的文件。如下图，我们发现vim.basic是设置了suid的可执行文件，vim是linux下的编辑器，如果用vim编辑一些文件的话，就可以编辑一些只有root权限才可以编辑的文件，那么我们就可以编辑/etc/paswd，来增加一个我们自己的root权限的账号密码，<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19042213597ffb0bc202c735cf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19042213597ffb0bc202c735cf.png" class="size-full visible animated" width="408px"></a></div><br>
+<br>
+ <br>
+/etc/passwd的文件格式为：&nbsp;&nbsp;用户名:密码:uid:gid:注释:home目录:用户的shell（具体的参考另一个文件）<br>
+那么如何生成一个密码呢？用openssl passwd -1 –salt asd 123<br>
+-1（是数字，不是L），-salt 来设置盐，盐设置为asd 密码为123,如下图：<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19042213599ab57025e1675d30.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19042213599ab57025e1675d30.png" class="size-full visible animated" width="438px"></a></div><br>
+<br>
+这样我们就生成了一个密码为123，盐为asd的密码<br>
+接下来，我们编辑/etc/passwd文件，添加一个用户：<br>
+Toor用户，密码为刚才生成的盐为asd，密码为123的密码，权限为0（即root权限），注释为test，home目录就写成根目录，shell为/bin/sh，然后我们esc :wq 保存退出，发现没权限，但我们打开文件方式为：vim.basic /etc/passwd，是具有suid权限的，那我们该如何保存退出呢？答案是用强制，即下面的:wq!<br>
+如果是普通用户，用vim /etc/passwd来打开文件，用:wq!是无法保存退出的，必须用vim.basic ，这个是绝对有suid权限的（通过find命令证明过。）<br>
+如下图，我们用的是普通用户登录（test用户），id后发现是普通用户，然后我们通过python 中的pty进入交互式，然后用su切换用户，切换为我们添加的自己的root权限的用户（toor）<br>
+输入密码123，发现正常登录了，再通过id发现是root权限的用户了，实验成功。<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904221400826a6cfcbb9cb75c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904221400826a6cfcbb9cb75c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这个实验环境即需要用find /usr/bin –perm –u=s 查看vim.basic具有suid权限，如果vim没有suid权限，则这个实验不成功，所以搭建这个实验的环境的时候，首先需要将vim设置为suid权限。即需要执行chmod u+s /usr/bin/vim.basic</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12867.html"><span>ZQRichard</span></a><span class="posts">2篇文章</span><span class="posts">4篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

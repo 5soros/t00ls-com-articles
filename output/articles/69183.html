@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>t00ls每日签到脚本</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>t00ls每日签到脚本</h1>
+
+<div class="meta">
+
+作者：adysec
+
+<br>
+
+发布时间：2023-04-25 14:12:29
+
+<br>
+
+浏览：7898
+
+&nbsp;&nbsp;
+
+评论：37
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">t00ls每日签到脚本</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2023-04-25 14:12:29</span>
+<span class="meta_comments"><a href="articles-69183.html#comments">37</a></span>
+                        <span class="meta_author"><a href="members-profile-15916.html" title="adysec" rel="author" class="article-meta-data"><i class="fa fa-user"></i>adysec</a></span>
+                        <span class="meta_eyes">7898</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+今天第一天蹭邀请码注册，听说需要保持活度，发帖或者每季度签到90天，这相当于每天都要签到了，靠手动肯定不现实<br>
+<br>
+直接在网站签到的话，很多代码都是t00ls.net的老代码，所以首先想到的是去抓包，但是我第一天注册忘了抓包直接签到了，看到可以微信和TG签到，想到可以通过telethon去做到每日签到，而且会比网站签到的代码看起来更简洁一些，是我能想到最短的代码能实现功能的方式了<br>
+<br>
+需要自己修改的是api_id和api_hash，不会申请的百度去搜或者参考<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fblog.csdn.net%2Fdwl764457208%2Farticle%2Fdetails%2F128499577" target="_blank">链接</a><br>
+<br>
+<div id="code0"><pre><code>from telethon import TelegramClient, events, sync<br>
+from telethon.tl.functions.messages import GetHistoryRequest<br>
+import time<br>
+<br>
+api_id = YOUR_API_ID<br>
+api_hash = 'YOUR_API_HASH'<br>
+client = TelegramClient('session', api_id, api_hash)<br>
+<br>
+client.start()<br>
+<br>
+#发送/start，让签到按钮在第一条消息<br>
+client.send_message(954439061, '/start')<br>
+<br>
+#给t00ls十秒反应时间<br>
+time.sleep(10)<br>
+<br>
+#点击签到按钮<br>
+messages = client.get_messages(954439061)<br>
+messages[0].click(data=b'telegramsign')<br>
+<br>
+#以下为webhook钉钉通知功能，无这方面需求的可以自行删掉（感谢fz1lin的建议）<br>
+last_messages = client.get_messages(954439061)<br>
+last_message = last_messages[0]<br>
+print(last_message.text)<br>
+<br>
+from dingtalkchatbot.chatbot import DingtalkChatbot<br>
+# webhook<br>
+webhook = "https://oapi.dingtalk.com/robot/send?access_token=xxxxxxxxxxxxxxxxxx"<br>
+secret = "SECxxxxxxxxxxxxxxxxxxxx"<br>
+webhookbot = DingtalkChatbot(webhook, secret=secret)<br>
+webhookbot.send_text(msg=last_message.text)</code></pre></div><br>
+
+<br>
+没用过telethon的可以先运行下试试，第一次登成了之后就会保存在本地，下一次就不用验证了，注意运行的目录，写crontab的时候也要切到目录后去运行，如：<br>
+<div id="code1"><pre><code>0 3,15 * * *&nbsp; &nbsp; &nbsp; &nbsp; root&nbsp; &nbsp; &nbsp; &nbsp; cd /root/tg_t00ls_sign &amp;&amp; python t00ls_sign.py</code></pre></div><br>
+
+<br>
+挂到了vps上，crontab设置12小时一次，也就是一天两次，以防网络或t00ls维护问题导致签到失败<br>
+<br>
+最后，记得给@T00lsBot设置个自动删除消息，周期为一天</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Code-articles.html">代码学习</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-15916.html"><span>adysec</span></a><span class="posts">2篇文章</span><span class="posts">21篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

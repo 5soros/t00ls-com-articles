@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Dedecms通杀重装漏洞的一次分析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Dedecms通杀重装漏洞的一次分析</h1>
+
+<div class="meta">
+
+作者：blackday
+
+<br>
+
+发布时间：2013-07-20 16:07:32
+
+<br>
+
+浏览：5578
+
+&nbsp;&nbsp;
+
+评论：6
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Dedecms通杀重装漏洞的一次分析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-07-20 16:07:32</span>
+<span class="meta_comments"><a href="articles-23613.html#comments">6</a></span>
+                        <span class="meta_author"><a href="members-profile-6259.html" title="blackday" rel="author" class="article-meta-data"><i class="fa fa-user"></i>blackday</a></span>
+                        <span class="meta_eyes">5578</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">漏洞发布原地址:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnseay.com%2F2956%2F" target="_blank">http://www.cnseay.com/2956/</a><br>
+漏洞出现在index.php.bak,值得一提的是名字是index.php.bak，如果是apache，就能当做php执行，所以给了我我们下手的机会<br>
+<br>
+部分代码分析:<div id="code0"><pre><code class="php">...<br>
+$insLockfile = dirname(__FILE__).'/install_lock.txt';//初始化$insLockfile，防止register_globals= on，初始化的值是“目录/install_lock.txt”<br>
+....<br>
+if(file_exists($insLockfile))<br>
+/*file_exists() 函数检查文件或目录是否存在。如果指定的文件或目录存在则返回 true，否则返回 false<br>
+也就是说我们要想办法让他变成false原因是因为true就会执行exit函数，exit函数的特点就是输出字符串，然后就会停止执行下面的代码，也就相当于结束，而下面的命令是重装的相关代码，所以要想办法让file_exists($insLockfile)返回假<br>
+关键变量$insLockfile已经初始化，那么只能找办法覆盖*/<br>
+{<br>
+&nbsp; &nbsp; exit(" 程序已运行安装，如果你确定要重新安装，请先从FTP中删除 install/install_lock.txt！");<br>
+}</code></pre></div>关键代码分析<div id="code1"><pre><code class="php">foreach(Array('_GET','_POST','_COOKIE') as $_request)<br>
+{<br>
+&nbsp; &nbsp; foreach($$_request as $_k =&gt; $_v)<br>
+{<br>
+${$_k} = RunMagicQuotes($_v);<br>
+}<br>
+}</code></pre></div>直接说明有点难说明，所以先给出上个相关这部分的exp:http://url/dedecms/install/index.php.bak?insLockfile=xxx<br>
+让我们看看它是如何工作的:<br>
+我们用get方式对insLockfile进行赋值，但是这个变量已经初始化，所以这个exp目的不是为了给insLockfile赋值，那是为了什么呢?<br>
+看看这段代码的工作流程吧<br>
+foreach作用:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.php.net%2Fmanual%2Fzh%2Fcontrol-structures.foreach.php" target="_blank">http://www.php.net/manual/zh/control-structures.foreach.php</a><br>
+可变变量:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.php.net%2Fmanual%2Fzh%2Flanguage.variables.variable.php" target="_blank">http://www.php.net/manual/zh/language.variables.variable.php</a><div id="code2"><pre><code class="php">foreach(Array('_GET','_POST','_COOKIE') as $_request)//第一次循环,$_request=array[0]也就是"_GET"了<br>
+{<br>
+&nbsp; &nbsp; foreach($$_request as $_k =&gt; $_v)<br>
+/*什么意思呢？foreach不说了，说里面的,$$_request 把值赋给$_v,“$$_request”是个可变变量,根据上面$_request的值,得出$$_request=$_GET把值代入代码中得出<br>
+foreach($_GET as $_k =&gt; $_v)<br>
+根据多次尝试,用get方式发送a=b，$_GET会吧a作为下标（键），b作为值（键值）,所以此时$_k=“insLockfile”，$_v=“xxx”，但是还是没有当成一个命令来执行，继续看下面这那段代码<br>
+ */<br>
+{<br>
+${$_k} = RunMagicQuotes($_v);<br>
+/*又是一个可变变量,<br>
+把上面的值都带入进去得${insLockfile} = RunMagicQuotes(“xxx”);<br>
+也就是$insLockfile = RunMagicQuotes(“xxx”);<br>
+哈哈，没错我们的exp（http://url/dedecms/install/index.php.bak?insLockfile=xxx）相当于让dedecms执行了$insLockfile = RunMagicQuotes(“xxx”);<br>
+这段关键的覆盖变量的代码貌似还是防注入的，哈哈RunMagic貌似是魔术引号的修改版，如果是的话就执行这段代码$insLockfile =“xxx”<br>
+*/<br>
+}<br>
+}</code></pre></div>利用exp，执行了相当于把$insLockfile的值它改为"xxx"的代码，把它带入重装判断代码if(file_exists(“xxx”))，不走运的话真的有这个目录存在，一般的人的话就开始重装了，然后dede的密码什么的就能重置了<br>
+<font color="red"><font size="4">但是我还是有个问题的哈，就是在没覆盖之前就执行了判断是否重装的命令，后面的代码不执行了，谈不上掩盖了，这是为什么？</font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6259.html"><span>blackday</span></a><span class="posts">8篇文章</span><span class="posts">60篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

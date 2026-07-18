@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>RFID开发之圣诞袜的秘密</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>RFID开发之圣诞袜的秘密</h1>
+
+<div class="meta">
+
+作者：chown
+
+<br>
+
+发布时间：2012-12-25 21:22:12
+
+<br>
+
+浏览：4367
+
+&nbsp;&nbsp;
+
+评论：16
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">RFID开发之圣诞袜的秘密</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-25 21:22:12</span>
+<span class="meta_comments"><a href="articles-21328.html#comments">16</a></span>
+                        <span class="meta_author"><a href="members-profile-5741.html" title="chown" rel="author" class="article-meta-data"><i class="fa fa-user"></i>chown</a></span>
+                        <span class="meta_eyes">4367</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">RFID开发之圣诞袜的秘密<br>
+<br>
+0X01爬烟囱<br>
+<br>
+请先阅读<br>
+<a href="https://www.t00ls.com/viewthread.php?tid=21300&amp;page=1&amp;extra=#pid326952" target="_blank">《RFID开发之圣诞老人无稽之谈》</a><br>
+经过上次心有余悸的测试，决定继续细心分析卡上数据。经过多张卡对比发现有个地方是检验金额的。<div id="code0"><pre><code>E803000000000000EB00640001003B02</code></pre></div>，我们知道E8030000， E8 03 00 00倒序为00 00 03 E8，转成10进制即为1000。<br>
+通过对比另外几张卡发现这里的金额精确到0.1。所以，所有的金额都是比原来的大10倍即个位数是 0.1元这个位置即角。十位才是1元，所以 100元，我们的数据表示是 1000。<br>
+我们更改了金额为<div id="code1"><pre><code>DC05000000000000EB00640001003B02</code></pre></div>（1500，150刀），但是为什么刷卡的时候金额还是为100呢？<br>
+因为这区做了金额校验（这里的金额检验算作是卡得第二道防护）。<div id="code2"><pre><code>E8 03 00 00 00 00 00 00 EB 00 64 00 01 00 3B 02 </code></pre></div>发现8-9字节是 0-7字节的每个字节和。<br>
+E8+03=00EB，DC+05!=00EB所以消费机会报警。现在我们知道了这个校验，那么我们在写程序的时候，更改金额区块的时候，要计算所充值的金额和原来金额的总和，然后写入8-9字节。<br>
+这样才可以正常充值使用！我们更改完得数据应为<div id="code3"><pre><code>DC05000000000000E100640001003B02</code></pre></div>。这样应该就可以高枕无忧了！第二次刷卡测试，金额为150刀，没问题。<br>
+但是消费机又响了！究竟是哪里出了问题呢？我让朋友把消费过的卡，Dump出来，发现还是这块数据对不上。后来只好让朋友每次消费的时候Dump出数据，并记录消费金额，刷卡时间。<br>
+皇天不负有心人，终于找到了操作次数记录（每次充值都有一个操作记录，基础值为0，操作一次累加1）。<br>
+这样的话，我们程序就好解决了，每次充值之前，先备份该区块数据，做充值操作的时候把备份的数据取出来和充值后的数据进行拼接填充该区块。<div id="code4"><pre><code>DC05000000000000E1006400 0100 3B02</code></pre></div>。此处的12-13字节为操作次数0100，倒序即为0001，这里表示1次操作记录。经过曲折的烟囱，终于达到了目的地！<br>
+当然了这里只能说是侥幸，校验的地方比较少，不是全加密,省了不少时间。<br>
+<br>
+0X02送礼物<br>
+<br>
+此时程序已经完成得差不多了（其余的一些数据就不一一分析了）。心想着恶作剧下，看他们行业有什么守则。。。<br>
+对方开了80、143、1433、3389端口。悲剧的是3389被防火墙做了限制，访问不了。本来想做80端口转发，没那么多时间去写就放弃了。<br>
+加了个软件彩蛋，简单的加了几句cmd，net user …….你们比我更懂！程序编译完成，发给朋友。幸运的是朋友电脑没装杀毒软件，所以CMD顺利执行，有了账号但是照样连不上。<br>
+过了差不多一个月，他又来找我Dump一张远距离ID卡，Dump完后，突然想起上次开的账号，这次千辛万苦连上了。顺手截图几张，嘿嘿~~~可惜的是找不到报价单。- -！<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/141211204676884f6d30113173.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/141211204676884f6d30113173.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/1412112046591c12823a886bfe.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/1412112046591c12823a886bfe.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/1412112047be3f8e547c5ecd4f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/1412112047be3f8e547c5ecd4f.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/1412112047a7f70c5c0ebf069b.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/1412112047a7f70c5c0ebf069b.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/141211204758e981b7fa2926c9.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/141211204758e981b7fa2926c9.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+0X03打开圣诞袜<br>
+<br>
+爬进了烟囱，把礼物装到圣诞袜，是时候该说再见了。<br>
+本次分析需求，数据分析，到开发程序Demo总耗时一个礼拜（实际开发时间）。本次RFID开发还算顺利，<br>
+归根结底有两点：<br>
+1.学校的一卡通安全性低，非全加密，没有做UID校验。只有3道校验防护(严格来说只有2道防护)。<br>
+2.消费终端没做2次校验。每次充值的充值机应该具有可标志性，以便记录操作记录。需要更多的验证，不仅限于密码块！<br>
+<br>
+关于更多的RFID安全请访问radiowar wiki！<br>
+<br>
+以上纯属是圣诞老人无稽之谈，不具有导向性，代表性。仅为个人学习日志！欢迎交流，互相学习！<br>
+<br>
+RFID开发程序完整Demo下载：<a href="https://pan.baidu.com/share/link?shareid=152594&amp;uk=808130625&amp;third=0" target="_blank"><font color="Blue">下载地址</font></a><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<font color="Red"><font size="7">完</font></font><br>
+祝大家圣诞快乐！<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Author:chown</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/57/41_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5741.html"><span>chown</span></a><span class="posts">4篇文章</span><span class="posts">116篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

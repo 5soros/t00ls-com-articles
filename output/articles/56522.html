@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>对 Redis 在 Windows 下利用方式思考</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>对 Redis 在 Windows 下利用方式思考</h1>
+
+<div class="meta">
+
+作者：R3start
+
+<br>
+
+发布时间：2020-05-25 21:54:38
+
+<br>
+
+浏览：11958
+
+&nbsp;&nbsp;
+
+评论：39
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">对 Redis 在 Windows 下利用方式思考</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-05-25 21:54:38</span>
+<span class="meta_comments"><a href="articles-56522.html#comments">39</a></span>
+                        <span class="meta_author"><a href="members-profile-12999.html" title="R3start" rel="author" class="article-meta-data"><i class="fa fa-user"></i>R3start</a></span>
+                        <span class="meta_eyes">11958</span>
+                        <span class="meta_thumbs_up">7</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>我又来刷分了！~</p>
+<p>我的文章都是公开的， Github 和 博客还有公众号都会同步 0.。0</p>
+<hr>
+<p>我写的文章永远都是那么的又臭又长又菜。</p>
+<h2>前言</h2>
+<p>上次写了一篇有关 <code>SSRF</code> 打 <code>Redis</code> 主从的文章，居然被人喷了！！！说我根本就没有复现过张嘴就来？？？ 我没有理会，然后又有朋友在群问，<code>Redis</code> 在 <code>Windows</code> 环境下没有 <code>WEB</code> 如何利用？我说可以往目标尝试写 <code>DLL</code> 做劫持或者写 <code>LNK</code> 来欺骗管理员等方法，迂回的打。但 <code>TMD</code> 我又被喷了！ 非要跟我抬杠，说 <code>Redis</code> 写文件会有一些版本信息什么的一堆脏数据，根本无法写出正常  <code>DLL</code>、<code>EXE</code> 、<code>LNK</code> 等文件！我说，可以参照 <code>Github</code> 上面的 <code>Redis</code> 主从 <code>RCE</code> 脚本，改改就能写出干净的文件。就因为没有现成的工具，然后就是不听 ？ 就是要喷！ <code>TMD</code> 的真是<code>“天不生你键盘侠，喷道万古如长夜。”</code> 佩服佩服！不过也挺感谢这些喷子的，偶尔遇到几个喷子还能刺激我做些事情，写写博客和工具，这一番刺激又给伸手党贡献了一个脚本，当然我也希望能抛砖引玉，希望有大佬能再多发几个 <code>Windows</code> 下 <code>Redis</code> 的利用思路。</p>
+<h2>正文</h2>
+<p>首先我们知道，<code>Redis</code> 官方是没有提供 <code>Windows</code> 版的安装包的，所以目前为止基本上所有的更新和版本迭代都是 <code>Linux</code> 的，也就是说现在官方的 <code>Linux</code> 版 <code>Redis</code>  已经更新到了 <code>6.X</code> 的版本，而由微软开放技术小组所开发和维护的 <code>Windwos</code> 下使用的 <code>Redis</code> 还是 <code>3.X</code> 的版本。所以什么想在 <code>Windows</code> 下加载 <code>DLL</code> 打主从，估计还是没戏的。</p>
+<p>目前网上公开的对 <code>Windows</code> 下的 <code>redis</code> 的利用方法：</p>
+<ol>
+<li>往 <code>WEB</code> 目录写马</li>
+<li>写启动项</li>
+</ol>
+<p>这两项方法对写出的文件都没有严格的内容要求，即使有脏数据也不会影响最终的效果。</p>
+<p>本文公开部分其他潜在的攻击方法：</p>
+<ol>
+<li>系统 <code>DLL</code> 劫持 （目标重启或注销）</li>
+<li>针对特定软件的 <code>DLL</code> 劫持（目标一次点击）</li>
+<li>覆写目标的快捷方式 （目标一次点击）</li>
+<li>覆写特定软件的配置文件达到提权目的 （目标无需点击或一次点击）</li>
+<li>覆写 <code>sethc.exe</code> 等文件 （攻击方一次触发）</li>
+</ol>
+<p>这些方法由于写出的是二进制或者不允许有杂质的文件所以对写出的文件有着严格的内容要求。</p>
+<h3>系统 <code>DLL</code> 劫持</h3>
+<p>这里以劫持 <code>linkinfo.dll</code> 为例</p>
+<p>我们知道 <code>explorer.exe</code> 进程会在每次启动时自动加载 <code>linkinfo.dll</code>，所以我们可以利用它来控制目标主机，我们只需要把  <code>linkinfo.dll</code> 写入到 <code>C:\Windows\</code> 目录下即可</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/200525214945818decdbefe989.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/200525214945818decdbefe989.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>这里使用 <code>msf</code> 生成一个  <code>dll</code>  弹个 <code>calc.exe</code> 然后写入目标即可</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/200525214963ed56fe1ce89b23.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/200525214963ed56fe1ce89b23.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>当  <code>explorer.exe</code>  被重新启动时 <code>DLL</code> 就会被执行 (应该是 <code>DLL</code> 没搞好，崩溃了，执行完以后没进入桌面，建议使用前本地调试)</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005252150afbae41c3e29e221.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005252150afbae41c3e29e221.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>针对特定软件的 <code>DLL</code> 劫持</h3>
+<p>其实没什么好写的，只是提供个思路，这里以 <code>notepad++</code> 为例因为遇到的不会太多 （ 奸笑）</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/200525215083bf3c2610ecbe24.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/200525215083bf3c2610ecbe24.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>覆写 <code>DLL</code> 后当管理员打开 <code>Notepad++</code> 就会触发我们的恶意 <code>DLL</code></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/20052521501231382b3fdbee3b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/20052521501231382b3fdbee3b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>动图：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/20052521485d4cbb571f477dde.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/20052521485d4cbb571f477dde.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>快捷方式覆写</h3>
+<p>使用 <code>redis</code> 覆写目标桌面的快捷键达到上线效果。</p>
+<p>覆写前：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005252151d0059fd70ed90b41.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005252151d0059fd70ed90b41.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>覆写后：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005252151d807168c99b2b31c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005252151d807168c99b2b31c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>动图：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005252147635f58fb40344013.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005252147635f58fb40344013.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>覆写特定软件的配置文件达到提权目的</h3>
+<p>这里以宝塔为例。仅修改 <code>title</code> 让前端展示发生变化（可修改其他文件使目标上线）</p>
+<p>宝塔的配置文件默认在 <code>\BtSoft\panel\config</code> 文件夹中，尝试使用 <code>Redis</code> 覆写 <code>config.json</code> 修改它的 <code>title</code> 配置文件是 <code>json</code> 的格式，所以覆写的时候最好不要有其他垃圾数据，此脚本刚好解决这个问题 :)</p>
+<p>覆写前</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/200525215160453abe731d78b7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/200525215160453abe731d78b7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>覆写后</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005252152a8bf82e8d4e2a352.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005252152a8bf82e8d4e2a352.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>还可以覆写宝塔的其他文件使目标上线，大家可以自己摸索一下。 :D</p>
+<p>动图：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005252147ce269a60511ae753.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005252147ce269a60511ae753.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>高权限下可覆写 sethc.exe 等可单向触发的文件</h3>
+<p>我这使用火绒剑监控 <code>redis</code> 的进程，然后用 <code>Kali</code> 打 <code>redis</code> 写文件，看是否有写的操作和是否写入成功。</p>
+<p>没有打之前 <code>Redis</code> 的服务端没有并没有修改过任何资源， <code>sethc.exe</code> 的创建日期是 <code>2010/11/21</code></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005252152ec6447d368b650e2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005252152ec6447d368b650e2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>打完以后可以看到 <code>redis</code> 的服务端确实有做修改的操作，但是并没有成功而 <code>sethc.exe</code> 也并没有被修改</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005252152ca6390dcd694c4a1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005252152ca6390dcd694c4a1.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>当我以为是没有权限写 <code>C:\windows\system32</code> 目录的时候，我发现并不是，我可以往这个目录下写入任意不存在的文件文件，但是却不能覆写已存在的文件，别的路径却可以，看来是有保护机制。（终究还是权限的原因）</p>
+<p>尝试往 <code>C:\windows\system32</code> 目录下写入 <code>sethc.exe.exe</code> 测试目录是否可写，发现是可以轻易写入的</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/20052521530a2e62b421110154.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/20052521530a2e62b421110154.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>但当 <code>Redis</code> 是以 <code>SYSTEM</code> 权限启动时就可以覆写 <code>sethc</code> 实施 <code>sethc</code>  后门攻击（写文章时先打了一遍，导致<code>sethc</code> 的图标变成了 <code>cmd</code> 图标的了... 但其实是正常的和上面的时间大小都是一致的）</p>
+<p>打之前</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005252153f5b23441b8738c9c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005252153f5b23441b8738c9c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>打之后，可以看到只要权限足够 <code>redis</code> 也是可以通过覆写目标 <code>sethc.exe</code> 达到控制目标服务器的效果 </p>
+<p>动图：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/20052521464a2fb0ea2e3cd50a.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/20052521464a2fb0ea2e3cd50a.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>结尾</h2>
+<p>其实文章很 <code>low</code> ，只是看大家问过好多次 <code>Windows</code> 下的 <code>Redis</code> 怎么利用，来来回回就那两个回答，而且还再一致纠结 <code>Redis</code> 写文件有脏数据的事情，所以才觉得把它脚本化并把相关思路发出来而已，希望能够抛砖引玉吧。</p>
+<p>R3start</p>
+<p>2020年5月25日21点12分</p>
+<p>脚本地址：<a href="https://github.com/r35tart/RedisWriteFile" target="_blank">https://github.com/r35tart/RedisWriteFile</a></p>
+<p>TCV:5  //还是冲冲冲！~</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/29/99_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12999.html"><span>R3start</span></a><span class="posts">7篇文章</span><span class="posts">85篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">此人是个没技术的屌丝，希望能多结交几个志同道合的朋友。</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

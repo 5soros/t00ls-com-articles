@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Discuz! 储型跨站脚本（XSS）漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Discuz! 储型跨站脚本（XSS）漏洞</h1>
+
+<div class="meta">
+
+作者：小雨xyu
+
+<br>
+
+发布时间：2025-06-17 18:35:58
+
+<br>
+
+浏览：5455
+
+&nbsp;&nbsp;
+
+评论：8
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Discuz! 储型跨站脚本（XSS）漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2025-06-17 18:35:58</span>
+<span class="meta_comments"><a href="articles-73720.html#comments">8</a></span>
+                        <span class="meta_author"><a href="members-profile-6638.html" title="小雨xyu" rel="author" class="article-meta-data"><i class="fa fa-user"></i>小雨xyu</a></span>
+                        <span class="meta_eyes">5455</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">漏洞类型: 存储型XSS<br>
+Discuz ： 需要启动日志模块 （默认是关闭的）<br>
+xss触发 : 注册用户<br>
+Discuz ： 测试版本最新Discuz! X3.5 （其他版本没测试工具是通杀）<br>
+<br>
+1.代码分析<br>
+<br>
+source/include/spacecp/spacecp_blog.php<div id="code0"><pre><code class="php">&nbsp; &nbsp; &nbsp; &nbsp; require_once libfile('function/blog');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if($newblog = blog_post($_POST, $blog)) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(empty($blog) &amp;&amp; $newblog['topicid']) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $url = 'home.php?mod=space&amp;uid='.$_G['uid'].'&amp;do=topic&amp;topicid='.$newblog['topicid'].'&amp;view=blog&amp;quickforward=1';<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $url = 'home.php?mod=space&amp;uid='.$newblog['uid'].'&amp;do=blog&amp;quickforward=1&amp;id='.$newblog['blogid'];<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($_GET['modblogkey']) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $url .= "&amp;modblogkey={$_GET['modblogkey']}";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; dsetcookie('clearUserdata', 'home');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; showmessage('do_success', $url);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; showmessage('that_should_at_least_write_things', NULL, array(), array('return'=&gt;1));<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+}</code></pre></div>提交xss $_POST数据，然后把它转交给（blog_post&nbsp; &nbsp;关键函数） 处理<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2506/2506171838e34ac2a7ae0dffb9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2506/2506171838e34ac2a7ae0dffb9.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+subject 的表单输入框，也就是“日志标题”。。没有进行任何安全过滤<br>
+<br>
+跟踪&nbsp;&nbsp;blog_post <br>
+<br>
+<br>
+程序的执行流程跳转到了 source/function/function_blog.php <br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2506/2506171825df0000264df9e4da.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2506/2506171825df0000264df9e4da.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+调用了 censor() 函数，只会匹配和替换屏蔽脏话、广告词，不会过滤，没有过滤XSS<br>
+<br>
+正确的处理方法&nbsp;&nbsp;dhtmlspecialchars&nbsp; &nbsp;*（不知道为什么没有写要写个censor）<div id="code1"><pre><code>$POST['subject'] = dhtmlspecialchars($POST['subject']);</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2506/2506171826f6793ae07b6db55e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2506/2506171826f6793ae07b6db55e.png" class="size-full visible animated" width="480px"></a></div><div id="code2"><pre><code>'subject' =&gt; $POST['subject'],&nbsp; &nbsp;&nbsp;&nbsp;&lt;-- xss脚本在这里被放入数组（日志标题）</code></pre></div>xss写入数据库的数组 赋值给了 $blogarr 中没有过滤<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2506/2506171826ec0b67df174b44cc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2506/2506171826ec0b67df174b44cc.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+执行数据库 函数调用分析: 这里调用了 C::t('home_blog')-&gt;insert()。这个方法会接收 $blogarr 数组，并生成一条SQL INSERT 语句，将数据写入 pre_home_blog 数据表。<br>
+<br>
+<br>
+html模板<br>
+<br>
+template\default\touch\home\space_blog_view.htm<div id="code3"><pre><code>&lt;div class="viewthread"&gt;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class="view_tit"&gt;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;!--{if $classarr['classname']}--&gt;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;em&gt;[&lt;a href="home.php?mod=space&amp;uid=$blog['uid']&amp;do=blog&amp;classid=$blog['classid']&amp;view=me"&gt;{$classarr['classname']}&lt;/a&gt;]&lt;/em&gt;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;!--{/if}--&gt;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;!--{if $blog[catname]}--&gt;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;em&gt;[&lt;a href="home.php?mod=space&amp;do=blog&amp;view=all&amp;catid=$blog['catid']"&gt;$blog['catname']&lt;/a&gt;]&lt;/em&gt;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;!--{/if}--&gt;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $blog['subject']<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;!--{if $blog['status'] == 1}--&gt;&lt;span&gt;({lang pending})&lt;/span&gt;&lt;!--{/if}--&gt;</code></pre></div>$blog[subject]&nbsp;&nbsp;前端直接输出没有过滤<br>
+<br>
+<br>
+后台xss<br>
+日志标题可控<br>
+pre_home_blog&nbsp; &nbsp;数据库（标题）里面直接保存，没有做任何修改<br>
+<br>
+source/admincp/admincp_blog.php 路径<div id="code4"><pre><code>$blog['subject'] = cutstr($blog['subject'], 30);&nbsp; &nbsp;关键代码&nbsp; &nbsp;======日志标题可控，直接输出，没有转义</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2506/25061718270cb3d70b220c3d71.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2506/25061718270cb3d70b220c3d71.png" class="size-full visible animated" width="480px"></a></div><div id="code5"><pre><code>"&lt;a href=\"home.php?mod=space&amp;uid={$blog['uid']}&amp;do=blog&amp;id={$blog['blogid']}\" target=\"_blank\"&gt;{$blog['subject']}&lt;/a&gt;",&nbsp; &nbsp;直接输出</code></pre></div>showtablerow() 函数用于生成 HTML 表格行，它会将传入的字符串参数直接插入到生成的 HTML 中，不会对内容进行自动的 HTML 转义或过滤<br>
+<br>
+2.测试<br>
+<br>
+前台标题插入<br>
+<br>
+&lt;img src=x onerror=alert(1)&gt; <br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2506/25061718295e3fa90e1e786444.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2506/25061718295e3fa90e1e786444.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2506/25061718325dda6f4c4501a2c9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2506/25061718325dda6f4c4501a2c9.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2506/25061718325f11aca0d887d130.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2506/25061718325f11aca0d887d130.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+PS：这个漏洞在手上一年多了。今天发出来<br>
+<br>
+TCV：3<br>
+<br>
+<br>
+</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6638.html"><span>小雨xyu</span></a><span class="posts">16篇文章</span><span class="posts">530篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+            <a href="SCT13694TpfGrOjviF0bidjE8zeR9ZM1y" target="_blank"></a><li><a href="SCT13694TpfGrOjviF0bidjE8zeR9ZM1y" target="_blank"><img src="/images/share/ico_sina.gif" alt="SCT13694TpfGrOjviF0bidjE8zeR9ZM1y" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>部分nginx解析漏洞修补不完整的利用（鸡肋）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>部分nginx解析漏洞修补不完整的利用（鸡肋）</h1>
+
+<div class="meta">
+
+作者：tbird
+
+<br>
+
+发布时间：2012-12-29 16:25:16
+
+<br>
+
+浏览：3469
+
+&nbsp;&nbsp;
+
+评论：18
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">部分nginx解析漏洞修补不完整的利用（鸡肋）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-29 16:25:16</span>
+<span class="meta_comments"><a href="articles-21480.html#comments">18</a></span>
+                        <span class="meta_author"><a href="members-profile-4304.html" title="tbird" rel="author" class="article-meta-data"><i class="fa fa-user"></i>tbird</a></span>
+                        <span class="meta_eyes">3469</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">我表达能力不强，大家凑合看吧~<br>
+大家应该遇到过这样的情况(反正我遇到了很多次),站点是nginx的,而且有解析漏洞,通常都是看根目录robots.txt/.php&nbsp;&nbsp;robots.ttx%00.php&nbsp;&nbsp;这样测试.<br>
+<img width="110" src="https://www.t00ls.com/attachments/swfupload/1212291556195773913d98341c.jpg" border="0" alt=""><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212291556195773913d98341c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212291556195773913d98341c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+明明存在解析漏洞,可是当上传图片的时候却不解析。如图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212291556dc87ea7031cb9596.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212291556dc87ea7031cb9596.jpg" class="size-full visible animated" width="413px"></a></div><br>
+这应该是管理修补方法有问题，具体怎么修的我也不清楚。<br>
+有的管理直接把上传目录的脚本执行权限去掉。那样用1.jpg/123.php or 1.jpg%00.php会直接返回403(这个不在讨论范围之内)<br>
+而针对这种，没取消脚本执行权限，又有解析漏洞的情况，我尝试了多次。终于拿到shell。<br>
+如图，<div id="code0"><pre><code>&lt;?echo date('Y-m-j');?&gt;</code></pre></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12122916035ec21f066adef632.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12122916035ec21f066adef632.jpg" class="size-full visible animated" width="480px"></a></div><br>
+最后得出结论。用edjpgcom.exe 合成 或者cmd copy命令合成的文件都不行。需要用记事本打开文件插入代码即可。有的cms会检<br>
+测文件是否完整，如果直接插入php代码再上传会提示“文件损坏” 或“上传文件类型不允许”。这时可以试试别的文件后缀<br>
+“&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;swf|mpg|mp3|rm|rmvb|wmv|wma|wav|mid|mov|zip|rar|doc|xsl|ppt|wps”&nbsp;&nbsp;文中我用改好的jpg上传提示类型不正确。后来<br>
+用“xsl” “doc” 测试均可以~这方法局限性大，比较鸡肋。大牛不要嘲笑就行~<br>
+PS 小菜文章，不喜勿喷。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/43/04_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4304.html"><span>tbird</span></a><span class="posts">14篇文章</span><span class="posts">941篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

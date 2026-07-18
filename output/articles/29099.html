@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Micro山寨板+Android制作另类蓝牙键盘</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Micro山寨板+Android制作另类蓝牙键盘</h1>
+
+<div class="meta">
+
+作者：anymous
+
+<br>
+
+发布时间：2015-01-19 11:33:14
+
+<br>
+
+浏览：10747
+
+&nbsp;&nbsp;
+
+评论：15
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Micro山寨板+Android制作另类蓝牙键盘</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-01-19 11:33:14</span>
+<span class="meta_comments"><a href="articles-29099.html#comments">15</a></span>
+                        <span class="meta_author"><a href="members-profile-6540.html" title="anymous" rel="author" class="article-meta-data"><i class="fa fa-user"></i>anymous</a></span>
+                        <span class="meta_eyes">10747</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><strong>0x00&nbsp; &nbsp; 吐槽</strong><br>
+<br>
+原创非首发，只为分享<br>
+<br>
+昨天代码快写完了，一点保存，居然消失了，这是在逗我吗？<br>
+<br>
+<strong>0x01&nbsp; &nbsp; &nbsp; &nbsp; 原因</strong><br>
+<br>
+我制作这个是因为一来可以做个蓝牙通讯的例子，为后续的键盘通讯监控做准备。二来HID攻击时，可以按照自己的输入来执行，就是效率有点低。三来是为了我方便使用树莓派。<br>
+<br>
+我有时会把树莓派带出去做些移动，无线，硬件方面的渗透测试，身边没有什么显示器，键盘，网线等。<br>
+<br>
+那么问题来了，该怎么和树莓派保持通讯呢？<br>
+<br>
+一般可能会给树莓派配个无线网卡，让树莓派优先加入到手机的热点中，这样就可以ssh或者vnc了。但这种方法，偶尔树莓派会抽疯，死活连不上。<br>
+<br>
+我一般采用手机通过usb共享给树莓派网络，这样物理连接比无线可靠多了，然后树莓派获取固定ip，然后手机ssh或者vnc。虽然这种方法比上一种可靠许多，但是树莓派有时还会抽疯，死活连不上。<br>
+<br>
+所以在上面的方法之后，有的人可能会想到带个键盘。那么问题是键盘那么大，屌不屌？那么采用硅胶键盘，这种东西用了就会知道，底下没硬东西垫着，连键连到爆。所以<br>
+<br>
+用这个两块小板子一组合，物理键盘就ok了。<br>
+<br>
+<strong>0x02&nbsp; &nbsp; &nbsp; &nbsp; 准备</strong><br>
+<br>
+一个micro板子带排针（正版我还没有体验过。。.)//不到30元<br>
+一个蓝牙模块（我使用的是HC-06）//不到20元<br>
+四根杜邦线<br>
+一个Android<br>
+<br>
+<strong>0x03&nbsp; &nbsp; &nbsp; &nbsp; 组装</strong><br>
+<br>
+连线图。。。还没有画。<br>
+就是把蓝牙的vcc，gnd接到micro板子上的vcc，gnd上，把蓝牙的txd，rxd接到micro板<br>
+<br>
+子上的rxd，txd上。<br>
+<br>
+图片<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/1501191131ba1a048d7a4f86f4.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/1501191131ba1a048d7a4f86f4.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/15011911316db7f6748105f005.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/15011911316db7f6748105f005.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/150119113175ff91dd6e1bf37a.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/150119113175ff91dd6e1bf37a.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+从图中可以看出两个叠加起来也不大（应当忽略排针，杜邦线，实战时是直接焊上去的），完全可以嵌到其他设备上。<br>
+<br>
+<strong>0x04&nbsp; &nbsp; &nbsp; &nbsp; 实现代码</strong><div id="code0"><pre><code class="cpp">String keys = "";<br>
+boolean n = 0 , s = 0;<br>
+<br>
+void setup()<br>
+{<br>
+&nbsp;&nbsp;Serial1.begin(9600);<br>
+&nbsp;&nbsp;Keyboard.begin();<br>
+}<br>
+<br>
+int check(String key)&nbsp; &nbsp;//不知道c语言有啥好方法从输入中识别标识符，只好打表了。。<br>
+{<br>
+if(keys.equalsIgnoreCase("LEFT_CTRL")) { s = 1; return(KEY_LEFT_CTRL); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("LEFT_SHIFT")) { s = 1; return(KEY_LEFT_SHIFT); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("LEFT_ALT")) { s = 1; return(KEY_LEFT_ALT); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("LEFT_GUI")) { s = 1; return(KEY_LEFT_GUI); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("RIGHT_CTRL")) { s = 1; return(KEY_RIGHT_CTRL); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("RIGHT_SHIFT")) { s = 1; return(KEY_RIGHT_SHIFT); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("RIGHT_ALT")) { s = 1; return(KEY_RIGHT_ALT); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("RIGHT_GUI")) { s = 1; return(KEY_RIGHT_GUI); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("UP_ARROW")) { s = 1; return(KEY_UP_ARROW); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("DOWN_ARROW")) { s = 1; return(KEY_DOWN_ARROW); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("LEFT_ARROW")) { s = 1; return(KEY_LEFT_ARROW); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("RIGHT_ARROW")) { s = 1; return(KEY_RIGHT_ARROW); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("BACKSPACE")) { s = 1; return(KEY_BACKSPACE); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("TAB")) { s = 1; return(KEY_TAB); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("RETURN")) { s = 1; return(KEY_RETURN); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("ESC")) { s = 1; return(KEY_ESC); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("INSERT")) { s = 1; return(KEY_INSERT); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("DELETE")) { s = 1; return(KEY_DELETE); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("PAGE_UP")) { s = 1; return(KEY_PAGE_UP); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("PAGE_DOWN")) { s = 1; return(KEY_PAGE_DOWN); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("HOME")) { s = 1; return(KEY_HOME); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("END")) { s = 1; return(KEY_END); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("CAPS_LOCK")) { s = 1; return(KEY_CAPS_LOCK); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F1")) { s = 1; return(KEY_F1); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F2")) { s = 1; return(KEY_F2); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F3")) { s = 1; return(KEY_F3); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F4")) { s = 1; return(KEY_F4); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F5")) { s = 1; return(KEY_F5); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F6")) { s = 1; return(KEY_F6); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F7")) { s = 1; return(KEY_F7); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F8")) { s = 1; return(KEY_F8); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F9")) { s = 1; return(KEY_F9); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F10")) { s = 1; return(KEY_F10); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F11")) { s = 1; return(KEY_F11); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("F12")) { s = 1; return(KEY_F12); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("^p")) { s = 0; return 500; }&nbsp;&nbsp;//开启按模式<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(keys.equalsIgnoreCase("^e")) { s = 0; return 501; } //结束按模式<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else { s = 0;&nbsp;&nbsp;return int(keys[0]); }//单按 <br>
+}<br>
+<br>
+void loop()<br>
+{<br>
+&nbsp;&nbsp;while (Serial1.available() &gt; 0)&nbsp;&nbsp;//有输入?<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;keys += char(Serial1.read());<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;delay(3);<br>
+&nbsp; &nbsp; }<br>
+&nbsp;&nbsp;if (keys.length() &gt; 0)//输入字节 &gt; 0 ?<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp;&nbsp;if(check(keys) == 500)//检测是否开启按模式<br>
+&nbsp; &nbsp;&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;n = 1;&nbsp; &nbsp;//标注已开启按模式<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;keys = "";&nbsp; &nbsp;//字符串复位<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Serial1.println("start the press mode!");&nbsp;&nbsp;//提示手机开启模式了<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;while(n == 1)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;while (Serial1.available() &gt; 0)&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;keys += char(Serial1.read());<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;delay(3);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (keys.length() &gt; 0)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(check(keys) == 501)&nbsp;&nbsp;//检测是否结束按模式<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{ n = 0; Serial1.println("end the mode!");}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Keyboard.press(check(keys));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Serial1.println("pressed");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;keys = "";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp; Keyboard.releaseAll();&nbsp;&nbsp;//释放所有按键<br>
+&nbsp; &nbsp;&nbsp; &nbsp;} <br>
+&nbsp; &nbsp;&nbsp; &nbsp;else if(s == 1 ) Keyboard.write(check(keys));&nbsp;&nbsp;//s标注是否是特殊按键,然后按下特殊按键<br>
+&nbsp; &nbsp;&nbsp; &nbsp;else Keyboard.print(keys);&nbsp;&nbsp;//输出非特殊按键<br>
+&nbsp; &nbsp;}<br>
+&nbsp;&nbsp;keys = "";<br>
+}</code></pre></div>安卓端是使用bluetooth spp进行通讯的。蓝牙模块的密码是1234，可修改。<br>
+<br>
+其实也可以直接写个安卓或者ios程序，直接写成一个键盘程序，每一个键位通过蓝牙传输过去，还可以做出触控板当作鼠标。<br>
+<br>
+那么问题来了-<br>
+<br>
+谁会写安卓/ios程序？<br>
+<br>
+<br>
+注释和程序框图陆续添加ing<br>
+<br>
+<strong>0x05&nbsp; &nbsp; &nbsp; &nbsp; 测试视频</strong><br>
+<br>
+<a href="https://pan.baidu.com/s/1o6GTS" target="_blank">http://pan.baidu.com/s/1o6GTS</a><br>
+<br>
+<strong>0x06&nbsp; &nbsp; 使用说明</strong><br>
+<br>
+默认是输入什么，就输出什么。<br>
+输入"^p"启动按模式，就是按下键位不松开，每次输入一个按键，以此实现组合键。<br>
+输入"^e"结束按模式，释放所有按键，就是把上面依次按下的键位松开，实现组合键<br>
+输入了"^p"后输入完组合键一定要输"^e",要不后面的输入会异常的。<br>
+<br>
+特殊键值表（输入不区分大小写，eg：输入win键，输入left_gui即可）<br>
+<br>
+Key&nbsp; &nbsp; &nbsp; &nbsp; Hexadecimal value&nbsp; &nbsp; &nbsp; &nbsp; Decimal value<br>
+KEY_LEFT_CTRL&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0x80&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;128<br>
+KEY_LEFT_SHIFT&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0x81&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;129<br>
+KEY_LEFT_ALT&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0x82&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;130<br>
+KEY_LEFT_GUI&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0x83&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;131<br>
+KEY_RIGHT_CTRL&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0x84&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;132<br>
+KEY_RIGHT_SHIFT&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0x85&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;133<br>
+KEY_RIGHT_ALT&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0x86&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;134<br>
+KEY_RIGHT_GUI&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0x87&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;135<br>
+KEY_UP_ARROW&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xDA&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;218<br>
+KEY_DOWN_ARROW&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xD9&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;217<br>
+KEY_LEFT_ARROW&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xD8&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;216<br>
+KEY_RIGHT_ARROW&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xD7&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;215<br>
+KEY_BACKSPACE&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xB2&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;178<br>
+KEY_TAB&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xB3&nbsp; &nbsp; 179<br>
+KEY_RETURN&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xB0&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;176<br>
+KEY_ESC&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xB1&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;177<br>
+KEY_INSERT&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xD1&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;209<br>
+KEY_DELETE&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xD4&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;212<br>
+KEY_PAGE_UP&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xD3&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;211<br>
+KEY_PAGE_DOWN&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xD6&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;214<br>
+KEY_HOME&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xD2&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;210<br>
+KEY_END&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xD5&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;213<br>
+KEY_CAPS_LOCK&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;0xC1&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;193<br>
+KEY_F1&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xC2&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;194<br>
+KEY_F2&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xC3&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;195<br>
+KEY_F3&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xC4&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;196<br>
+KEY_F4&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xC5&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;197<br>
+KEY_F5&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xC6&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;198<br>
+KEY_F6&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xC7&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;199<br>
+KEY_F7&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xC8&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;200<br>
+KEY_F8&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xC9&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;201<br>
+KEY_F9&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xCA&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;202<br>
+KEY_F10&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xCB&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;203<br>
+KEY_F11&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xCC&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;204<br>
+KEY_F12&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0xCD&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;205</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/65/40_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6540.html"><span>anymous</span></a><span class="posts">8篇文章</span><span class="posts">186篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

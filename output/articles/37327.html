@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：如何利用.git文件夹下载整个网站泄漏的源码</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：如何利用.git文件夹下载整个网站泄漏的源码</h1>
+
+<div class="meta">
+
+作者：WangYihang
+
+<br>
+
+发布时间：2016-12-18 09:42:15
+
+<br>
+
+浏览：4237
+
+&nbsp;&nbsp;
+
+评论：5
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：如何利用.git文件夹下载整个网站泄漏的源码</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2016-12-18 09:42:15</span>
+<span class="meta_comments"><a href="articles-37327.html#comments">5</a></span>
+                        <span class="meta_author"><a href="members-profile-11019.html" title="WangYihang" rel="author" class="article-meta-data"><i class="fa fa-user"></i>WangYihang</a></span>
+                        <span class="meta_eyes">4237</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><hr>
+<p><strong> 简要介绍git </strong>
+<a href="https://www.t00ls.com/link.html?url=http%3A%2F%2Fbaike.baidu.com%2Flink%3Furl%3DQE6UsFCatv2EkKj6pPj5MKxXGF4KzmuE9acGpm4lCZvngKO0w8wHxjgLsYSTrgGGMm9Wm_c7UMrzdd9k86eiEK" target="_blank">GIT百度百科</a></p>
+<hr>
+<p><strong> 简要介绍git的目录结构 </strong>
+在一个目录中初始化一个仓库以后 , 会在这个目录下产生一个名叫 <code>.git</code> 的隐藏文件夹
+这个文件夹里面保存了这个仓库的所有版本等一系列信息
+后记 : (一般来说 , 一个git仓库还有存在这两个文件 : )</p>
+<ol>
+<li>README.md (项目介绍)</li>
+<li>.gitignore (配置在git进行文件跟踪的时候忽略掉哪些文件 , 从这个文件一般也可以得到一部分网站的目录结构 , 或者一些日志/配置文件等敏感文件) </li>
+</ol>
+<hr>
+<p><strong> 简要介绍利用git的开发模式 </strong>
+一般情况下 , 开发人员为了让版本控制和网站部署比较方便 , 在开发的时候就会走这样的流程</p>
+<ol>
+<li>初始化仓库 , 并将仓库托管在Coding或者Github上 , 便于远程协作/备份/部署</li>
+<li>在本地进行网站开发 , 并定时提交commit , 并push到远程托管网站</li>
+<li>当一个阶段的开发差不多的时候 , 需要远程登陆服务器 , 通过托管网站再将发行版网站pull到Web目录下</li>
+<li>网站正常运行</li>
+</ol>
+<p>　
+这里当网站维护(开发)人员在从托管网站pull代码的时候 , 也会将这个储存了所有的版本信息的<code>.git</code>文件夹下载到服务器的Web目录下 , 这样的话 , 攻击者就可以利用这个目录 , 去下载git文件夹 , 就可以利用其中储存的版本控制信息 , 完全恢复网站后台的代码和目录结构 , 当然 , 一般网站都会涉及到数据库操作 , 而一般来说 , 需要链接数据库就需要用户名/密码/端口/库名等信息 , 而这些信息肯定会在网站后台的源码里面又体现 , 因此这种情况是极其危险的 , 还有 , 一旦服务器开放了数据库的远程连接功能 , 攻击者就可以利用从源码中找到的数据库用户名和密码对远程数据库进行登陆 , 危险性不言而喻</p>
+<hr>
+<p><strong> 如何去利用 ? </strong> </p>
+<ol>
+<li><a href="https://github.com/lijiejie/GitHack" target="_blank">GitHack</a> (一个开源的Git源码泄漏的利用工具)</li>
+<li>爬虫爬取整个git目录 (这个方法比较原始 , 需要具有一定的Git经验 , 这里重点介绍这种方法 , 但是这种方法和使用githack这个工具相比 , 有一个比较好的地方就是 , 可以完全模拟服务器上的代码环境 , 可以跟踪到git的每一次提交 , 但是githack好像只可以将源码恢复到最近的一次提交 , 这里的好处还有可以去查看git的提交日志 , 这个日志信息中会有开发人员对每一次commit的描述 , 比如某个BUG的修复等等 , 对于这些和BUG相关的地方 , 可以有针对性地进行白盒审计 , 有可能这个BUG修复了还不如没修复 , 可能会造成更大的漏洞)</li>
+</ol>
+<hr>
+<p><strong> 具体利用思路 : </strong></p>
+<ol>
+<li>利用爬虫递归下载.git目录的所有文件</li>
+<li>利用git命令对网站的commit历史进行查看</li>
+<li>利用git命令对网站的源码进行恢复</li>
+</ol>
+<hr>
+<p><strong> 具体操作 : </strong></p>
+<p>演示网站 : <a href="https://www.t00ls.com/link.html?url=http%3A%2F%2Fwww.xxx.com%2F.git%2F" target="_blank">http://www.xxx.com/.git/</a></p>
+<ol>
+<li>在ubuntu下利用wget对该目录进行递归下载 (<a href="https://www.t00ls.com/link.html?url=http%3A%2F%2Fblog.163.com%2Flixiangqiu_9202%2Fblog%2Fstatic%2F535750372013113103416892%2F" target="_blank">参考文章</a>) <pre><code class="language-bash">wget&nbsp;-r -p -np -k http://www.xxx.com/.git/
+--recursive（递归）
+-k,&nbsp; --convert-links（转换链接）
+-p,&nbsp; --page-requisites（页面必需元素）
+-np, --no-parent（不追溯至父级）</code></pre>
+</li>
+<li>下载完成后 , 进入下载的网站目录</li>
+<li>利用命令 : <code>git log</code> 查看网站的提交记录</li>
+<li>利用命令 : <code>git reset --hard [log hash]</code> 恢复到指定版本号 (一般如果只需要得到源码的话就恢复到最近的一次提交)</li>
+</ol>
+<hr>
+<p><strong> 如何修复 </strong></p>
+<ol>
+<li>对.git目录的访问权限进行控制</li>
+<li>在每次pull之后删除.git文件夹</li>
+</ol></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11019.html"><span>WangYihang</span></a><span class="posts">3篇文章</span><span class="posts">5篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

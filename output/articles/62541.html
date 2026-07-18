@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Druid未授权漏洞实战利用</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Druid未授权漏洞实战利用</h1>
+
+<div class="meta">
+
+作者：Azjj98
+
+<br>
+
+发布时间：2021-08-30 14:08:04
+
+<br>
+
+浏览：32933
+
+&nbsp;&nbsp;
+
+评论：80
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Druid未授权漏洞实战利用</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2021-08-30 14:08:04</span>
+<span class="meta_comments"><a href="articles-62541.html#comments">80</a></span>
+                        <span class="meta_author"><a href="members-profile-13611.html" title="Azjj98" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Azjj98</a></span>
+                        <span class="meta_eyes">32933</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<strong><font color="Red">本文章仅用于渗透交流学习，由于传播、利用此文所提供的信息而造成的任何直接或者间接的后果及损失，均由使用者本人负责，文章作者不为此承担任何责任</font></strong><br>
+<font size="5">0x00 前言</font><br>
+<br>
+<strong>此文章是在某SRC的某个企业的渗透实战，干货不是很多，但是相信对你的实战思路绝对是有帮助的。</strong><br>
+<br>
+<font size="5">0x01 Druid未授权漏洞发现</font><br>
+<br>
+<strong>对于Druid未授权访问，直接用扫描工具就可以扫描出来，有的不是在网站根目录下，会有二级目录，我这个是直接挂的xray的被动扫描扫出来的。</strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/2108301358eb9fe8b4185766f0.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/2108301358eb9fe8b4185766f0.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2Fdruid%2Fweburi.html" target="_blank"><strong>http://127.0.0.1/druid/weburi.html</strong></a><br>
+<br>
+<strong>泄露了网站后台功能模块的url地址,大多数都是一些api接口，有时候也会泄露一些敏感文件</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/210830135918c22f10d5d85d08.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/210830135918c22f10d5d85d08.jpg" class="size-full visible animated" width="480px"></a></div><br>
+ <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2Fdruid%2Fwebsession.html" target="_blank"><strong>http://127.0.0.1/druid/websession.html</strong></a><br>
+<strong>这里泄露的主要是登录用户的session，不管是登陆成功的，没登陆成功的，还是失效的都会储存在这里.</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21083014006b0aaae928599894.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21083014006b0aaae928599894.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<font size="5">0x02 Druid泄露点利用</font><br>
+<br>
+<strong>如果是单纯的提交一个未授权访问，可能SRC平台也就给个低危，几十块钱，但是如果我们利用泄露的session进行url爆破，可能就能从低危转向高危，具体操作步骤如下</strong><br>
+<br>
+<font size="3">1.</font><strong>将所有的session组成字典，我这是是直接copy下来用sublime正则去提取的，随便找了一个普通的接口去爆破，如果session没失效的话会提示200，如果session失效会提示302跳转登陆页</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/2108301402c9c58ac575f6b700.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/2108301402c9c58ac575f6b700.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<strong>我这里是爆破出来了将近100个没有失效的 session，构造请求包也很简单，就抓一个登录的包，把url跟cookie里面的session替换一下就可以。<br>
+<br>
+利用火狐里面的cookie替换工具，将cookie替换成我们爆破成功的cookie，即可登录页面查看，</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/2108301402a89acdab80331fcf.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/2108301402a89acdab80331fcf.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<strong>利用没失效的session成功访问后台界面</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21083014031e66e2e8962e2ef9.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21083014031e66e2e8962e2ef9.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<strong>这里我碰到了一个小问题，就是访问单页面没有联动，每一个都是静态的页面，只能查看当前页面的东西，对于提交漏洞报告的时候，不是很能表明出漏洞的危害程度。</strong><br>
+<br>
+<font size="3">2.</font><strong>这里我们继续爆破，将泄露的druid/weburi.html组成字典，进行爆破。</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21083014047677fe32a9e9d6fb.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21083014047677fe32a9e9d6fb.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<strong>在爆破url的时候，发现好几处管理员的页面，提示用户权限不足，看了一下是用户管理，这里我们就可以再对当前页面继续进行session爆破，我这里运气比较好，成功爆破到了管理员的session，一般情况来说生产环境的应用系统，管理员一般都是会登录的。<br>
+<br>
+利用管理员的session成功登录到了人员管理界面</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21083014053a1d48e93567503e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21083014053a1d48e93567503e.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<strong> 为了验证是否具有管理权限，我重置了一个测试管理员用户的密码，并且提示重置成功</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21083014056d8cd1626bd7f74d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21083014056d8cd1626bd7f74d.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<strong>利用管理员的session直接管理所有模块</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21083014052b9b395545bf1e22.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21083014052b9b395545bf1e22.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<strong> 已经能够证明出危害了，编写报告提交SRC，完活</strong><br>
+<font size="5"> 0x03 总结</font><br>
+<strong>对于druid未授权，大多数企业以及白帽子在做测试的时候都是当作一个低危的信息泄露来处理，其实如果利用条件都达成了，造成的危害还是不小的，相信你在看到这篇文章后，以后碰到这种未授权，是不是也要来试一下呢？<br>
+</strong><br>
+TCV：1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/36/11_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13611.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Azjj98</span></a><span class="posts">11篇文章</span><span class="posts">185篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">Az 弟弟</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

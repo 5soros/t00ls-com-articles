@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>t00ls python 查域名与签到每日+2 tubi 脚本 (web端) (0414更新)</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>t00ls python 查域名与签到每日+2 tubi 脚本 (web端) (0414更新)</h1>
+
+<div class="meta">
+
+作者：Kriss
+
+<br>
+
+发布时间：2020-04-13 12:17:59
+
+<br>
+
+浏览：6404
+
+&nbsp;&nbsp;
+
+评论：51
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">t00ls python 查域名与签到每日+2 tubi 脚本 (web端) (0414更新)</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-04-13 12:17:59</span>
+<span class="meta_comments"><a href="articles-55917.html#comments">51</a></span>
+                        <span class="meta_author"><a href="members-profile-13182.html" title="Kriss" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Kriss</a></span>
+                        <span class="meta_eyes">6404</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+※写此脚本的目的为希望土司大佬们一起多赚些tubi 可以多发些悬赏帖或不吝于购买其他大佬开发的优秀脚本与程式 一同让土司更热闹繁荣※<br>
+<br>
+签到部分代码与思路请查看 <a href="https://www.t00ls.com/thread-55689-1-1.html" target="_blank">https://www.t00ls.com/thread-55689-1-1.html</a><br>
+<br>
+查询域名思路为<br>
+<br>
+官方登入api --&gt; 取出 formhash 与 cookie<br>
+<br>
+官方查看 tubi 记录api --&gt; 判断今天有无完成查询域名任务<br>
+<br>
+若今天没有查询过 至域名列表站点 --&gt; 随机爬取一个域名 （原本有考虑3～5字母乱数英文域名+后坠 虽然少一个请求 不过域名短多人使用容易重复 域名长容易找到死域名）<br>
+<br>
+然后post 查找域名页面 判断回传内容 若查过或不存在则重新找一个域名查询 查到有+tubi为止<br>
+<br>
+成功运行图片<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20041311470cf0b12a0cf58ec6.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20041311470cf0b12a0cf58ec6.jpg" class="size-full visible animated" width="237px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004131147aaf73e30fb3f3309.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004131147aaf73e30fb3f3309.jpg" class="size-full visible animated" width="266px"></a></div><br>
+<br>
+<br>
+此程式 为 python 3 开发 本人Python版本为 Python 3.6.8<br>
+<br>
+需要安装 requests 与 BeautifulSoup 库<br>
+若为自动每日执行 则还要安装 schedule<br>
+<br>
+pip install requests<br>
+pip install BeautifulSoup4<br>
+pip install schedule<br>
+<br>
+之后自行填入帐号与密码与安全提问问答 即可使用<br>
+<br>
+查询域名代码如下<div id="code0"><pre><code class="py">import requests<br>
+import urllib.request<br>
+import json<br>
+import re<br>
+from datetime import datetime<br>
+from time import sleep<br>
+import random<br>
+from bs4 import BeautifulSoup<br>
+<br>
+uname = 'Kriss' #帐号<br>
+pswd = 'password' #密码MD5 32位(小)<br>
+qesnum = 0 # 安全提问 参考下面<br>
+qan = '' # 安全提问答案<br>
+<br>
+# 0 = 没有安全提问<br>
+# 1 = 母亲的名字<br>
+# 2 = 爷爷的名字<br>
+# 3 = 父亲出生的城市<br>
+# 4 = 您其中一位老师的名字<br>
+# 5 = 您个人计算机的型号<br>
+# 6 = 您最喜欢的餐馆名称<br>
+# 7 = 驾驶执照的最后四位数字<br>
+<br>
+<br>
+def delhtml(html):<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; html=str(html)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; dr = re.compile(r'&lt;[^&gt;]+&gt;',re.S)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; dd = dr.sub('',html)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return dd<br>
+<br>
+def toarr(html):<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; a = delhtml(html)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; a=a.split( ) <br>
+&nbsp; &nbsp; &nbsp; &nbsp; return a<br>
+<br>
+<br>
+def randdm():<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; page = random.randrange(1,84)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; url = 'https://www.yooym.com/mi.php?Page='+ str(page)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; req = requests.get(url)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; soup = BeautifulSoup(req.text,'lxml')<br>
+&nbsp; &nbsp; &nbsp; &nbsp; tra = soup.find_all("tr",class_="")<br>
+&nbsp; &nbsp; &nbsp; &nbsp; del tra[0]<br>
+&nbsp; &nbsp; &nbsp; &nbsp; rkey= random.randrange(0, len(tra))<br>
+&nbsp; &nbsp; &nbsp; &nbsp; randm = toarr(tra[rkey])[0]<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return randm<br>
+<br>
+def tslogin(uname,pswd,qesnum,qan):<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; logindata = {'action': 'login', 'username': uname, 'password': pswd, 'questionid': qesnum, 'answer': qan}<br>
+&nbsp; &nbsp; &nbsp; &nbsp; rlogin = requests.post('https://www.t00ls.com/login.json',data = logindata)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; rlogj = json.loads(rlogin.text)<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if (rlogj["status"]!="success"):<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print ("登入失败，请检查输入资料是否正确！")<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; else:<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print(uname,"登入成功!")<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return rlogin<br>
+<br>
+today = datetime.now()<br>
+print(today.strftime("%Y-%m-%d %H:%M:%S"))<br>
+<br>
+rlogin = tslogin(uname,pswd,qesnum,qan)<br>
+<br>
+if (rlogin != "") :<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; rlogj = json.loads(rlogin.text)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; tscookie = requests.utils.dict_from_cookiejar(rlogin.cookies)<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; tbreq = requests.get('https://www.t00ls.com/members-tubilog.json',cookies=tscookie)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; tblog = json.loads(tbreq.text)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; loglen = len(tblog["loglist"])<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; allreason =""<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; for i in range(loglen):<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; logday = tblog["loglist"][i]["timeline"]<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; logdatetime = datetime.strptime(logday, "%Y-%m-%d %H:%M:%S")<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; logdatetime = logdatetime.strftime("%Y-%m-%d")<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; todaydate = today.strftime("%Y-%m-%d")<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if (logdatetime == todaydate):<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; allreason += tblog["loglist"][i]["reason"]<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; else:<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; break<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if ("查询新com域名" in allreason):<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print("今天已经查询过域名了！")<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; else:<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; while True:<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; domainurl = randdm()<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print ('正在查询域名:',domainurl)<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; querydomainsubmit = urllib.parse.quote("查询")<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; postdata = {'formhash': rlogj["formhash"], 'querydomainsubmit': querydomainsubmit, 'domain': domainurl}<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; rpost = requests.post('https://www.t00ls.com/domain.html',data = postdata,cookies=tscookie)<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if ("域名查询可以积累域名的信息，为进一步了解做准备，不要为了TuBi而查询。" in rpost.text):<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print ("每日域名查询成功，+1 tubi！")<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; break<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; elif("Error:查询出错！域名不存在或接口有误，返回为空！" in rpost.text):<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print ("此域名:",domainurl,"不存在！")<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; else:<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print ("此域名:",domainurl,"已查询过！")<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; sleep(1)<br>
+<br>
+print ('------------------------')</code></pre></div>可以直接复制上面代码直接使用查找域名脚本 也欢迎善心大佬下载档案乐捐 2tubi <img src="images/smilies/default/bq50.gif" smilieid="420" border="0" alt=""> <br>
+<br>
+下载压缩档内容为 自动签到+查找域名 2合一脚本 分为单次版以及每日版～<br>
+<br>
+有拿去用的兄弟希望可以给个回复 让我知道可以正常使用 或是有任何错误欢迎私信我<br>
+<br>
+---------------0413更新-------------------<br>
+<br>
+此为旧版 若需要请购买0414更新版<br>
+<br>
+<br>
+---------------0414更新-------------------<br>
+<br>
+<br>
+<br>
+tubi.py 43 行<br>
+tuby2.py 41 行<br>
+<br>
+原本為<br>
+page = random.randrange(1,200)<br>
+改為<br>
+page = random.randrange(1,84)<br>
+<br>
+不影响使用 不过原本会容易超出页数 导致只爬取第一页域名 时间久了容易重复<br>
+请已购买的大佬私信我拿新版 或是自行更新<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20041315007c4d7f3b40bb3f1d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20041315007c4d7f3b40bb3f1d.jpg" class="size-full visible animated" width="480px"></a></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/31/82_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13182.html"><span>Kriss</span></a><span class="posts">7篇文章</span><span class="posts">289篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

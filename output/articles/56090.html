@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>红蓝对抗——加密Webshell“冰蝎” 流量 100%识别</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>红蓝对抗——加密Webshell“冰蝎” 流量 100%识别</h1>
+
+<div class="meta">
+
+作者：BeichenDream
+
+<br>
+
+发布时间：2020-04-21 15:38:14
+
+<br>
+
+浏览：6581
+
+&nbsp;&nbsp;
+
+评论：6
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">红蓝对抗——加密Webshell“冰蝎” 流量 100%识别</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-04-21 15:38:14</span>
+<span class="meta_comments"><a href="articles-56090.html#comments">6</a></span>
+                        <span class="meta_author"><a href="members-profile-12799.html" title="BeichenDream" rel="author" class="article-meta-data"><i class="fa fa-user"></i>BeichenDream</a></span>
+                        <span class="meta_eyes">6581</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><strong>0x01 "冰蝎" 获取密钥过程</strong><br>
+冰蝎执行流程&nbsp;&nbsp;图片来自(<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxz.aliyun.com%2Ft%2F6550" target="_blank">红蓝对抗——加密Webshell“冰蝎”攻防</a>)<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20042115252aa32b30d70a33c5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20042115252aa32b30d70a33c5.png" class="size-full visible animated" width="480px"></a></div><br>
+冰蝎在连接webshell的时,会对webshell进行两次请求访问<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20042115267db1e9c947e6a9f5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20042115267db1e9c947e6a9f5.png" class="size-full visible animated" width="480px"></a></div><br>
+为什么进行两次访问? 我在别的文章没有看到关于这个问题的答案,于是我去反编译冰蝎源码<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/200421152655654eb82f300818.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/200421152655654eb82f300818.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20042115270893dcf0ae06ce55.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20042115270893dcf0ae06ce55.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20042115279c454c14749b0009.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20042115279c454c14749b0009.png" class="size-full visible animated" width="480px"></a></div><br>
+通过对代码阅读,我发现冰蝎为了实现可以在webshell内添加任意内容 (比如gif89a子类的文件头或者其它标示字符) 冰蝎在初始化密钥时会对webshell进行两次访问,然后比较两次页面返回的差异,把两次请求都相同的字符记录一个位置,后续加密会用到这两个位置(beginIndex,endIndex)<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004211528805d5e1b1d09f073.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004211528805d5e1b1d09f073.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004211529bbcbcb820a64cc5e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004211529bbcbcb820a64cc5e.png" class="size-full visible animated" width="351px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/200421152969b2b57cd1d85f48.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/200421152969b2b57cd1d85f48.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20042115309301fc7bcad60c1a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20042115309301fc7bcad60c1a.png" class="size-full visible animated" width="480px"></a></div><br>
+如图,根据数据包,beginIndex:8 endIndex:4 (含换行),冰蝎开始从数据流中截取被加密的数据从下标8开始到(数据包总长度-4) Waf可以针对于返回类型为 "text/html" 的数据包中加一些空格或者换行,来扰乱冰蝎的数据包,导致冰蝎无法运行 (为什么要对返回类型为 "text/html" 的扰乱,别的格式不可以吗? 答案:jsp默认返回类型就是 "text/html" html添加一些空格或者换行,并不会影响网页的正常运行)<br>
+<strong>0x02 "冰蝎" 解析Cookie流程</strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004211531265c17f3be0fabf8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004211531265c17f3be0fabf8.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004211531ad8681930274d180.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004211531ad8681930274d180.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20042115310c59268787c9fec2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20042115310c59268787c9fec2.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+我们可以看到请求协议头中的Cookie字段,冰蝎在合并处理Cookie的时候没有考虑到,Cookie的一些属性 (比如 Path 或者 HttpOnly 之类或者其它的) 冰蝎直接把返回协议头中的Set-Cookie字段直接添加到下一个请求包的Cookie字段中<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004211535d40d1f8b55952922.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004211535d40d1f8b55952922.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+正常的请求是不会携带Cookie属性的,这可是识别冰蝎流量最直接的一种办法<br>
+<br>
+<strong>0x03 "冰蝎" 动态加载</strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20042115366d6056aa5f46d05c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20042115366d6056aa5f46d05c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+冰蝎动态加载的原理就是每次都发送一个class字节码(其它语言也一样) 冰蝎通过asm动态修改class字节码变量内容,实现携带参数动态执行,冰蝎在获取完密钥之后(2个请求),第三个请求就是获取BasicInfo(服务器的一些信息),冰蝎的BasicInfo功能并没有动态修改参数(一个获取服务器信息的能有啥参数),这会导致每次获取BasicInfo的数据包都是固定的大小<br>
+<br>
+<strong>0x04 总结</strong><br>
+<br>
+Waf可以对一个ip连续访问2次的数据包进行截取,比对相同字符,比对之后,截取两次不同的数据,如果剩下的是16位的key,就可以证明这两个数据包就是冰蝎发出的,第三个数据包通过 0x02,0x03 中的一些bug,可以100%的匹配到冰蝎流量,不会误报<br>
+<br>
+自评TCV 2</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12799.html"><span>BeichenDream</span></a><span class="posts">20篇文章</span><span class="posts">142篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

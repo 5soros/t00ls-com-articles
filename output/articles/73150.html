@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>通过云端入侵汽车摄像头</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>通过云端入侵汽车摄像头</h1>
+
+<div class="meta">
+
+作者：whoami
+
+<br>
+
+发布时间：2025-02-16 17:23:15
+
+<br>
+
+浏览：2151
+
+&nbsp;&nbsp;
+
+评论：17
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">通过云端入侵汽车摄像头</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2025-02-16 17:23:15</span>
+<span class="meta_comments"><a href="articles-73150.html#comments">17</a></span>
+                        <span class="meta_author"><a href="members-profile-7855.html" title="whoami" rel="author" class="article-meta-data"><i class="fa fa-user"></i>whoami</a></span>
+                        <span class="meta_eyes">2151</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>来源：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.00xbyte.com%2Fposts%2Fhacking-dash-cams%2F" target="_blank">https://www.00xbyte.com/posts/hacking-dash-cams/</a></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2502/2502161723fe0efacc0ef4e5b6.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2502/2502161723fe0efacc0ef4e5b6.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>简介</h2>
+<p>随着全世界都在努力实现互联互通，上市时间往往比安全性更重要。
+今天的文章中将介绍如何发现智能汽车应用中的漏洞！</p>
+<p>如果您认出了上图中的某个徽标，那么您可能面临风险！授权不当可能会导致未经授权访问智能汽车应用程序（行车记录仪、车载信息娱乐系统），允许访问位置历史记录、视频等。</p>
+<h3>受影响的供应商：</h3>
+<ul>
+<li>Szime</li>
+<li>Proof.co.il（已修复）</li>
+</ul>
+<p>作者于 2023 年 11 月发现了此漏洞，在一年多的时间里多次尝试联系两家供应商（通过多种渠道）后，作者发布了此漏洞的详细信息，以便用户可以保护自己免受车辆监控。
+Proof.co.il 已确认并修复了该问题，但 Szime 尚未做出回应。</p>
+<h2>漏洞</h2>
+<h3>系统简介</h3>
+<p>当客户购买新设备时，他们会下载相关应用程序，并用一个名为 <code>IMEI</code> 的唯一标识符将其设备注册到应用程序中。此过程称为设备绑定。一旦用户将摄像头绑定到手机后，就可以完全控制摄像头，并访问摄像头的所有功能，包括定位历史记录和视频。</p>
+<h3>问题 1 - IMEI 号码可预测</h3>
+<p>作者发现 IMEI 号码由 14 位数字组成，其中前 13 位数字是标识符，最后一位数字是Luhn算法（<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FLuhn_algorithm" target="_blank">https://en.wikipedia.org/wiki/Luhn_algorithm</a>）计算出的校验和数字。
+问题是 IMEI 号码是连续的。例如，如果您的车载摄像头有 IMEI 01234567891233，那么之前的 IMEI 很有可能01234567891225属于另一台摄像头。</p>
+<p>还有一个 API 请求用于检查 IMEI 是否存在：
+首先，登录以获取<code>access_token</code></p>
+<pre><code class="language-POST">...
+
+grant_type=password&amp;client_id=app&amp;client_secret=api1234&amp;scope=SCOPE_READ&amp;username=xxxxxxxxxx&amp;password=yyyyyyyyyy</code></pre>
+<p>(🤦‍♂️让我们花点时间来欣赏一下嵌入在客户端应用程序中的这个神奇的 api 密钥：api1234）</p>
+<p><code>username</code>是一个电话号码。</p>
+<p>然后检查 IMEI 是否存在：</p>
+<pre><code>GET /api/v2/user/sendbindreq?access_token=xxxxxxxxx&amp;did=yyyyyyyyyyyyyy HTTP/1.1
+...
+</code></pre>
+<p><code>did</code>是设备 ID - 也就是 IMEI。</p>
+<p>这样，攻击者就可以通过暴力手段获取所有现有的 IMEI。
+由于 api 无法验证绑定新摄像头的手机所有者是否也是该摄像头的所有者，因此：
+任何用户都可以通过猜测 IMEI 为自己注册任何未注册的摄像头。</p>
+<p>此外，IMEI 号码在某些设备（如行车记录仪）上可见，行人可以透过车窗查看并获取 IMEI 号码。</p>
+<p>由于所有的 IMEI 都已经刷入摄像头，遗憾的是这个问题无法修复！</p>
+<h3>问题 #2 - “窃取”已绑定的摄像头</h3>
+<p>我们已经确定，一旦将摄像头绑定到手机上，只有手机才能使用其功能。
+但如果攻击者能够通过将摄像头绑定到手机来“窃取”摄像头怎么办？不幸的是，这是可能的。
+作者发现解除绑定的过程没有得到适当的授权。看一看：</p>
+<p>如果攻击者发送此“解除绑定”请求，并且其中<code>imei</code>包含受害者设备的 IMEI：</p>
+<pre><code>POST /api/v2/user/debinddev?access_token=xxxxxxxxx HTTP/1.1
+...
+
+{"imei":"yyyyyyyyyyyyyy" }</code></pre>
+<p>无需验证请求发起者是否是设备所有者，设备会立即解绑！
+这意味着任何有帐户的用户都可以根据设备的 IMEI 号码解绑任何设备！</p>
+<p>接下来，攻击者需要做的就是使用以下请求将设备绑定到他们的帐户：</p>
+<pre><code>POST /api/v2/user/binddev?access_token=xxxxxxxxx HTTP/1.1
+...
+
+{"name":"yyyyyyyyyy","imei":"zzzzzzzzzzzzzz", "nick":"notImportant"}</code></pre>
+<p><code>name</code>是电话号码。</p>
+<p>就是这样！现在，设备已绑定到他们的账户，他们可以访问设备的所有实时数据和录制数据！</p>
+<h3>后端代码（猜测）</h3>
+<p>虽然无法知道后端服务器上运行的是什么代码，但如果使用 flask 框架用 python 编写，作者猜测代码应该是这样的：</p>
+<pre><code>@app.route('/api/v2/user/debinddev', methods=['POST'])
+def debind_dev():
+    access_token = request.args.get('access_token')
+    imei = request.json.get('imei')
+
+    if not access_token or not imei:
+        return "Bad Args"
+
+    response = db.verify_access_token_valid(access_token)
+    if not response.is_ok:
+        return "Bad Token" 
+
+    db.debind_camera(imei)
+    return "OK"</code></pre>
+<h3>解决办法（猜测）</h3>
+<p>作者认为修复方法如下：</p>
+<pre><code>@app.route('/api/v2/user/debinddev', methods=['POST'])
+def debind_dev():
+    access_token = request.args.get('access_token')
+    imei = request.json.get('imei')
+
+    if not access_token or not imei:
+        return "Bad Args"
+
+    response = db.verify_access_token_valid(access_token)
+    if not response.is_ok:
+        return "Bad Token" 
+
+    db.debind_camera(imei)
+    return "OK"</code></pre>
+<h3>额外问题 - 无需电话验证即可注册</h3>
+<p>没有验证注册的电话号码是否属于用户。没有短信，什么都没有。
+这个问题使这些攻击变得更容易，因为这消除了对活跃电话号码的要求，并允许整个攻击从脚本执行！</p>
+<pre><code>POST /api/v2/user/register HTTP/1.0
+...
+
+{"pn":"xxxxxxxxxx", "pwd":"yyyyyyyyyy"}</code></pre>
+<p><code>pn</code>代表电话号码，<code>pwd</code>代表密码</p>
+<h2>缓解措施</h2>
+<p>目前已得到证实，Proof.co.il 已在其服务器上修复了该问题。另一方面，Szime 没有回应，因此在他们修复这个问题之前，作者建议 Szime 用户断开设备与互联网的连接。</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/78/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7855.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">whoami</span></a><span class="posts">119篇文章</span><span class="posts">187篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">勤快的搬运工。</span></span></p>
+        <ul class="social_icons">
+            <a href="whoaminicaibudao" target="_blank"></a><li><a href="whoaminicaibudao" target="_blank"><img src="/images/share/ico_sina.gif" alt="whoaminicaibudao" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

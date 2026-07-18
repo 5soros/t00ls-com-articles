@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Intellij IDEA调试ysoserial等Java项目的方法</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Intellij IDEA调试ysoserial等Java项目的方法</h1>
+
+<div class="meta">
+
+作者：ph12h0n
+
+<br>
+
+发布时间：2019-03-30 21:35:35
+
+<br>
+
+浏览：8051
+
+&nbsp;&nbsp;
+
+评论：7
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Intellij IDEA调试ysoserial等Java项目的方法</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-03-30 21:35:35</span>
+<span class="meta_comments"><a href="articles-50486.html#comments">7</a></span>
+                        <span class="meta_author"><a href="members-profile-6566.html" title="ph12h0n" rel="author" class="article-meta-data"><i class="fa fa-user"></i>ph12h0n</a></span>
+                        <span class="meta_eyes">8051</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>用Intellij IDEA调试Java项目是研究Java安全的必备技能点，之前在其他地方分享过相关方法，这次在土司也分享一下，省点复活币 。</p>
+<p>以 <a href="https://github.com/frohoff/ysoserial" target="_blank">https://github.com/frohoff/ysoserial</a> 为例，下载源码，然后用Intellij IDEA打开。如果这个项目里面包含了pom.xml文件，说明这个是用maven打包的项目，这时候Intelliy IDEA会自动根据其中的配置下载依赖。如果依赖有问题，你可以手工点击菜单里的Files - Project Structure，然后配置Libraries：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1903/190330213115982d4da21ec0c5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1903/190330213115982d4da21ec0c5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>依赖弄好了，我们需要干一件事，就是找找整个项目里有哪些入口点（其实就是主类和main函数）。这个其实可以在maven的配置文件里找到，比如ysoserial的主类在这里配置的：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1903/1903302131f461d467e35bd71c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1903/1903302131f461d467e35bd71c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>maven-assembly-plugin就是一个用来打包项目的插件，可以把依赖、类文件什么的都打包在一起。这里的mainClass的值是<code>ysoserial.GeneratePayload</code>，这个就是主类。</p>
+<p>根据这个配置，打开文件src/main/java/ysoserial/GeneratePayload.java，看到其中的main函数了吗，如图1。点左边的小箭头，里面有个debug，这就是调试了。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1903/1903302131048f9960b1c353a8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1903/1903302131048f9960b1c353a8.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>点击之后发现下面只会打印usage，因为你这会没加任何参数。所以，我们打开Debug Configurations：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1903/1903302131dc48574cd6828f7e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1903/1903302131dc48574cd6828f7e.png" class="size-full visible animated" width="289px"></a></div><p></p>
+<p>修改Program arguments，加上运行时的命令行参数即可：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1903/190330213156e43d07ec4fa5a9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1903/190330213156e43d07ec4fa5a9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>调试，可见我在CommonsCollections1这个gadget的代码里下拉个断点，这里已经成功断下，command的值是id：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1903/190330213140b59fe4211928ec.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1903/190330213140b59fe4211928ec.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>调试任何Java的项目其实都大同小异，找主类，然后设置运行的参数，点击debug的按钮，调试就开始了。之后按F8是单步运行，F7是进入函数内部单步运行，一步步地跟进，就能够分析与挖掘漏洞了。</p>
+<p>TCV：0</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/65/66_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6566.html"><span>ph12h0n</span></a><span class="posts">40篇文章</span><span class="posts">338篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                        <a href="http://weibo.com/101yx" target="_blank"></a><li><a href="http://weibo.com/101yx" target="_blank"><img src="/images/share/ico_qqweibo.png" alt="http://weibo.com/101yx" style="vertical-align:text-top;"></a></li>        </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

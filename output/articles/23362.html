@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>linux架设VPN，转载＋自己的总结</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>linux架设VPN，转载＋自己的总结</h1>
+
+<div class="meta">
+
+作者：kevin200
+
+<br>
+
+发布时间：2013-06-30 09:44:14
+
+<br>
+
+浏览：8090
+
+&nbsp;&nbsp;
+
+评论：38
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">linux架设VPN，转载＋自己的总结</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-30 09:44:14</span>
+<span class="meta_comments"><a href="articles-23362.html#comments">38</a></span>
+                        <span class="meta_author"><a href="members-profile-6306.html" title="kevin200" rel="author" class="article-meta-data"><i class="fa fa-user"></i>kevin200</a></span>
+                        <span class="meta_eyes">8090</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+一、CentOS 5.3 下 PPTP VPN 服务器安装<br>
+　　1、安装相关软件<br>
+　　32位版：<br>
+&nbsp; &nbsp; &nbsp; &nbsp; yum install -y ppp iptables<br>
+&nbsp; &nbsp; &nbsp; &nbsp; wget <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpoptop.sourceforge.net%2Fyum%2Fstable%2Fpackages%2Fpptpd-1.3.4-2.rhel5.i386.rpm" target="_blank">http://poptop.sourceforge.net/yum/stable/packages/pptpd-1.3.4-2.rhel5.i386.rpm</a><br>
+&nbsp; &nbsp; &nbsp; &nbsp; rpm -ivh pptpd-1.3.4-2.rhel5.i386.rpm<br>
+　　64位版：<br>
+&nbsp; &nbsp; &nbsp; &nbsp; yum install -y ppp iptables<br>
+&nbsp; &nbsp; &nbsp; &nbsp; wget <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpoptop.sourceforge.net%2Fyum%2Fstable%2Fpackages%2Fpptpd-1.3.4-2.rhel5.x86_64.rpm" target="_blank">http://poptop.sourceforge.net/yum/stable/packages/pptpd-1.3.4-2.rhel5.x86_64.rpm</a><br>
+&nbsp; &nbsp; &nbsp; &nbsp; rpm -ivh pptpd-1.3.4-2.rhel5.x86_64.rpm<br>
+　　2、配置文件编写<br>
+　　①、配置文件/etc/ppp/options.pptpd<br>
+&nbsp; &nbsp; &nbsp; &nbsp; mv /etc/ppp/options.pptpd /etc/ppp/options.pptpd.bak<br>
+&nbsp; &nbsp; &nbsp; &nbsp; vi /etc/ppp/options.pptpd<br>
+　　输入以下内容：<br>
+&nbsp; &nbsp; &nbsp; &nbsp; name pptpd<br>
+&nbsp; &nbsp; &nbsp; &nbsp; refuse-pap<br>
+&nbsp; &nbsp; &nbsp; &nbsp; refuse-chap<br>
+&nbsp; &nbsp; &nbsp; &nbsp; refuse-mschap<br>
+&nbsp; &nbsp; &nbsp; &nbsp; require-mschap-v2<br>
+&nbsp; &nbsp; &nbsp; &nbsp; require-mppe-128<br>
+&nbsp; &nbsp; &nbsp; &nbsp; proxyarp<br>
+&nbsp; &nbsp; &nbsp; &nbsp; lock<br>
+&nbsp; &nbsp; &nbsp; &nbsp; nobsdcomp<br>
+&nbsp; &nbsp; &nbsp; &nbsp; novj<br>
+&nbsp; &nbsp; &nbsp; &nbsp; novjccomp<br>
+&nbsp; &nbsp; &nbsp; &nbsp; nologfd<br>
+&nbsp; &nbsp; &nbsp; &nbsp; idle 2592000<br>
+&nbsp; &nbsp; &nbsp; &nbsp; ms-dns 8.8.8.8<br>
+&nbsp; &nbsp; &nbsp; &nbsp; ms-dns 8.8.4.4&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+　　②、配置文件/etc/ppp/chap-secrets<br>
+&nbsp; &nbsp; &nbsp; &nbsp; mv /etc/ppp/chap-secrets /etc/ppp/chap-secrets.bak<br>
+&nbsp; &nbsp; &nbsp; &nbsp; vi /etc/ppp/chap-secrets<br>
+　　输入以下内容<br>
+&nbsp; &nbsp; &nbsp; &nbsp; # Secrets for authentication using CHAP<br>
+&nbsp; &nbsp; &nbsp; &nbsp; # client&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;server&nbsp;&nbsp;secret&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;IP addresses<br>
+&nbsp; &nbsp; &nbsp; &nbsp; myusername pptpd mypassword *<br>
+　　注：这里的myusername和mypassword即为PPTP VPN的登录用户名和密码<br>
+　　③、配置文件/etc/pptpd.conf<br>
+&nbsp; &nbsp; &nbsp; &nbsp; mv /etc/pptpd.conf /etc/pptpd.conf.bak<br>
+&nbsp; &nbsp; &nbsp; &nbsp; vi /etc/pptpd.conf<br>
+　　输入以下内容：<br>
+&nbsp; &nbsp; &nbsp; &nbsp; option /etc/ppp/options.pptpd<br>
+&nbsp; &nbsp; &nbsp; &nbsp; logwtmp<br>
+&nbsp; &nbsp; &nbsp; &nbsp; localip 192.168.9.1<br>
+&nbsp; &nbsp; &nbsp; &nbsp; remoteip 192.168.9.11-30<br>
+　　注：为拨入VPN的用户动态分配192.168.9.11～192.168.9.30之间的IP<br>
+　　④、配置文件/etc/sysctl.conf<br>
+&nbsp; &nbsp; &nbsp; &nbsp; vi /etc/sysctl.conf<br>
+　　修改以下内容：<br>
+&nbsp; &nbsp; &nbsp; &nbsp; net.ipv4.ip_forward = 1<br>
+　　保存、退出后执行：<br>
+&nbsp; &nbsp; &nbsp; &nbsp; /sbin/sysctl -p<br>
+　　3、启动PPTP VPN 服务器端：<br>
+&nbsp; &nbsp; &nbsp; &nbsp; /sbin/service pptpd start<br>
+　　4、启动iptables：<br>
+&nbsp; &nbsp; &nbsp; &nbsp; /sbin/service iptables start<br>
+&nbsp; &nbsp; &nbsp; &nbsp; /sbin/iptables -t nat -A POSTROUTING -o eth0 -s 192.168.9.0/24 -j MASQUERADE<br>
+ <br>
+二、Debian 下 PPTP VPN 服务器安装<br>
+ <br>
+&nbsp; &nbsp; 1.安装PPTP VPN<br>
+&nbsp; &nbsp; &nbsp; &nbsp; apt-get update<br>
+&nbsp; &nbsp; &nbsp; &nbsp; apt-get upgrade<br>
+&nbsp; &nbsp; &nbsp; &nbsp; apt-get install pptpd<br>
+&nbsp; &nbsp; 2.配置PPTP VPN<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 使用你喜欢的编辑器，编辑/etc/pptpd.conf 。修改localip,remoteip的ip地址段，例如修改为:<br>
+&nbsp; &nbsp; &nbsp; &nbsp; localip 10.10.10.1<br>
+&nbsp; &nbsp; &nbsp; &nbsp; remoteip 10.10.10.100-200&nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; 编辑/etc/ppp/pptpd-options,修改ms-dns 的dns地址，例如可以修改为:<br>
+&nbsp; &nbsp; &nbsp; &nbsp; ms-dns 208.67.222.222<br>
+&nbsp; &nbsp; &nbsp; &nbsp; ms-dns 208.67.220.220<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 编辑/etc/ppp/chap-secrets,设置用户名密码，格式如下:<br>
+&nbsp; &nbsp; &nbsp; &nbsp; user1 pptpd password1 *<br>
+&nbsp; &nbsp; &nbsp; &nbsp; user2 pptpd password2 10.10.10.102<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 格式一为不限定分配ip地址，格式二为限定分配ip地址。<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 编辑/etc/sysctl.conf,修改#net.ipv4.ip_forward=1为net.ipv4.ip_forward=1。执行命令:sysctl -p<br>
+&nbsp; &nbsp; 3.iptables防火墙设置<br>
+&nbsp; &nbsp; &nbsp; &nbsp; iptables -A INPUT -p gre -j ACCEPT<br>
+&nbsp; &nbsp; &nbsp; &nbsp; iptables -A OUTPUT -p gre -j ACCEPT<br>
+&nbsp; &nbsp; &nbsp; &nbsp; iptables -A INPUT -p tcp –sport 1723 -j ACCEPT<br>
+&nbsp; &nbsp; &nbsp; &nbsp; iptables -A OUTPUT -p tcp –dport 1723 -j ACCEPT<br>
+&nbsp; &nbsp; &nbsp; &nbsp; iptables -t nat -A POSTROUTING -s 10.10.10.0/24 -o eth0 -j MASQUERADE<br>
+&nbsp; &nbsp; &nbsp; &nbsp; Debian默认防火墙是全通的，因此前四行可以选择不执行。建议将第五行加入到/etc/rc.local，或者iptables-save。<br>
+&nbsp; &nbsp; 4.启动PPTP 服务<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 执行如下命令,启动PPTP服务:/etc/init.d/pptpd restart<br>
+三、利用linux服务器布置远控上线<br>
+&nbsp; &nbsp; 1、首先安装一个pptpd服务在服务器中.(linux环境下的pptp安装见上面)<br>
+&nbsp; &nbsp; 2、设置的网关是 192.168.0.1 然后分配给vpn的ip只有一个192.168.0.2，如下所示：<br>
+&nbsp; &nbsp; &nbsp; &nbsp; [root@mini ~]# cat /etc/pptpd.conf<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; option /etc/ppp/options.pptpd<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; localip 192.168.0.1<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; remoteip 192.168.0.2-2<br>
+&nbsp; &nbsp; 3、启用iptables进行中转数据（主要端口的映射）<br>
+&nbsp; &nbsp; &nbsp; &nbsp; iptables -t nat -A PREROUTING -p tcp -m tcp --dport 3460 -j DNAT --to-destination 192.168.0.2<br>
+&nbsp; &nbsp; &nbsp; &nbsp; iptables -t nat -A POSTROUTING -d 192.168.0.2 -p tcp -m tcp --dport 3460 -j SNAT --to-source 192.168.0.1<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 木马端口是3460 拨入vpn后本机的内网地址是192.168.0.2 服务器的内网地址是 192.168.0.1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6306.html"><span>kevin200</span></a><span class="posts">7篇文章</span><span class="posts">28篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

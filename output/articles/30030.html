@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Aspx下调用DLL加解密思路</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Aspx下调用DLL加解密思路</h1>
+
+<div class="meta">
+
+作者：anlfi
+
+<br>
+
+发布时间：2015-05-15 17:23:38
+
+<br>
+
+浏览：5557
+
+&nbsp;&nbsp;
+
+评论：10
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Aspx下调用DLL加解密思路</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-05-15 17:23:38</span>
+<span class="meta_comments"><a href="articles-30030.html#comments">10</a></span>
+                        <span class="meta_author"><a href="members-profile-5520.html" title="anlfi" rel="author" class="article-meta-data"><i class="fa fa-user"></i>anlfi</a></span>
+                        <span class="meta_eyes">5557</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+如果大家觉得有用就请管理转板块我只是稍微说一下非常简单<br>
+另一个角度来说我觉得大家都知道但好像是没人提过<br>
+<br>
+一个童靴遇到一个问题 正常情况下遇到Password加密 首先去bin下下载dll <br>
+反编译加密算法 找类似加密的算法 比如RSA AES DES <br>
+然后重编译代码或者用公开加密代码进行解密<br>
+可偏偏人家是变异的加密算法<br>
+加解密不一致 且有时候进行全库加密 有什么快捷的方法<br>
+===========&gt;资源阅读<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1505/1505151707ccc8993e3d294354.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1505/1505151707ccc8993e3d294354.png" class="size-full visible animated" width="161px"></a></div><br>
+pass为类base64编码<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1505/15051517102a07fece66cbdcfa.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1505/15051517102a07fece66cbdcfa.png" class="size-full visible animated" width="411px"></a></div><br>
+通过下载bin反编译dll 可知为des<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1505/150515171377eacac9bd56d608.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1505/150515171377eacac9bd56d608.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1505/150515170709bd7ebb79343554.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1505/150515170709bd7ebb79343554.png" class="size-full visible animated" width="480px"></a></div><br>
+通用解密算法登录失败<br>
+================<br>
+解决方法很简单<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1505/1505151715f4c7b088e01ed266.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1505/1505151715f4c7b088e01ed266.png" class="size-full visible animated" width="428px"></a></div><br>
+找到目标的函数 直接复制到命名空间<br>
+ASPX<div id="code0"><pre><code class="vb">&lt;%@ Import namespace="Library.Util.DESBase64" %&gt;<br>
+&lt;%@ Page Language="Jscript"%&gt;<br>
+&lt;%Response.Write('Unknown_decode[&gt;'+Library.Util.DESBase64.Decrypt("eFM0rW****g==")+'&lt;]&lt;/br&gt;');%&gt;</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1505/15051519133b5a5421de426fbf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1505/15051519133b5a5421de426fbf.png" class="size-full visible animated" width="362px"></a></div><br>
+完成解密 如果你想调用其他函数也是同理写个backdoor api什么的</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/55/20_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5520.html"><span>anlfi</span></a><span class="posts">56篇文章</span><span class="posts">3702篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

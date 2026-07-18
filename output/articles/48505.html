@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>xss到获取cookie入门级大佬勿喷</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>xss到获取cookie入门级大佬勿喷</h1>
+
+<div class="meta">
+
+作者：HQDGG
+
+<br>
+
+发布时间：2018-11-14 08:34:14
+
+<br>
+
+浏览：14902
+
+&nbsp;&nbsp;
+
+评论：49
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">xss到获取cookie入门级大佬勿喷</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-11-14 08:34:14</span>
+<span class="meta_comments"><a href="articles-48505.html#comments">49</a></span>
+                        <span class="meta_author"><a href="members-profile-10144.html" title="HQDGG" rel="author" class="article-meta-data"><i class="fa fa-user"></i>HQDGG</a></span>
+                        <span class="meta_eyes">14902</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">TCV 新手写第一次写不足还请大佬多多指教，图片上传太麻烦了有的图片上传的位置估计不对，还请大家多多海量<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/1811140823120b92203c5f1b5f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/1811140823120b92203c5f1b5f.jpg" class="size-full visible animated" width="480px"></a></div><br>
+通过对Tips的读取我们明白了这题是一道存储型XSS偷取cookie的题目。（因为flag在cookie中，XSS BOT每10秒就带着有flag的cookie去访问查看留言的页面）<br>
+<br>
+既然是存储型XSS，那么我们先用弹窗去尝试那么就开始插入&lt;script&gt;alert('HQDGG')&lt;/script&gt;<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/18111408245bd59ee52967cef4.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/18111408245bd59ee52967cef4.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+把能插的地方都放了一遍因为我们不知道哪里可以插入成功<br>
+<br>
+然后提交<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/1811140825ed2de331f89a1f14.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/1811140825ed2de331f89a1f14.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+弹窗说明我们插入成功右击审查元素看看是哪里提交成功了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/181114082629d28635e29e2b5c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/181114082629d28635e29e2b5c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里执行了我们的js脚本<br>
+接下来我们用xss平台获取他的cookie<br>
+<br>
+点击创建项目然后我们把他命名为H描述可以不填然后点击下一步<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/18111408287b3e5a96575f8cc4.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/18111408287b3e5a96575f8cc4.jpg" class="size-full visible animated" width="480px"></a></div><br>
+记得选取这两个模块<br>
+<br>
+这个插到我们刚刚实验可以执行脚本的地方<br>
+然后点击下面的完成<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/18111408301f6821056cfa166b.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/18111408301f6821056cfa166b.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+插入成功<br>
+没显示说明是执行了我插入的语句。我们可以在谷歌浏览器可以选择到Sources,然后就可以看到了网页加载了xsspt.com说明XSS成功<br>
+<br>
+然后返回我们xss平台查看<br>
+<br>
+成功了<br>
+然后我们来用这个cookie进行登入不要输入账号密码<br>
+我们用burp进行抓包<br>
+<br>
+把这个cookie换成我们刚刚抓到的管理员的cookie<br>
+<br>
+然后点击下一步<br>
+<br>
+登入成功</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-10144.html"><span>HQDGG</span></a><span class="posts">篇文章</span><span class="posts">篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

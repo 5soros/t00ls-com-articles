@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>内网渗透方面的总结以及对群里大牛的感谢</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>内网渗透方面的总结以及对群里大牛的感谢</h1>
+
+<div class="meta">
+
+作者：Anonymous
+
+<br>
+
+发布时间：2013-05-02 22:45:18
+
+<br>
+
+浏览：8821
+
+&nbsp;&nbsp;
+
+评论：54
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">内网渗透方面的总结以及对群里大牛的感谢</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-02 22:45:18</span>
+<span class="meta_comments"><a href="articles-22663.html#comments">54</a></span>
+                        <span class="meta_author"><a href="members-profile-888.html" title="Anonymous" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Anonymous</a></span>
+                        <span class="meta_eyes">8821</span>
+                        <span class="meta_thumbs_up">7</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+最近在内网渗透方面，发了几个帖子，得到了群里的大牛们的积极帮助，我把大牛们给经验整理了一下，以表示对t00ls的感谢，内网渗透不得不说是门艺术，越学越感觉有意思，俗话说的好，师傅领进门，学习在个人。<br>
+<br>
+<br>
+大牛给的是个思路，条条大道通罗马。能否灵活多变的去内网渗透，关键还是在于个人。<br>
+<br>
+希望与t00ls共同发展与提高。<br>
+<br>
+问题一：跨域渗透<br>
+在一个内网中a域(a.ab.abc.com的)的域管权限已获取，整个域已经控制。通过net view /domain:b看到b域(b.ab.abc.com)内有很多机器，用A域的机器，能ping通B域内的机器，想跨域渗透b域内的机器，拿b域的域管权限。<br>
+请教群里的大牛有什么好的办法，能跳到B域内吗？<br>
+<br>
+1、查看域控本地管理员，是否有主域用户管理 <br>
+2、查看本域用户和另一域的管理用户同名情况，密码可能一样<br>
+3，查看域控管理员，查看用户同名情况，看有没有其他信任域管理<br>
+找到信任的树或者深林，找到有信任关系的x.ab.abc.com和a.ab.abc.com验证信任关系通过么？<br>
+<br>
+查看信任关系的方法 nltest /domain_trusts<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ftechnet.microsoft.com%2Fzh-cn%2Flibrary%2Fcc731935" target="_blank">http://technet.microsoft.com/zh-cn/library/cc731935</a><br>
+4、查看是不是信任域，假如是的话 用A的企业管理员去登录B域控<br>
+5、用A的用户登录B的机子 假如有guest权限就可以用enum查看机子管理员<br>
+6、ping B域内的服务器查看是不是和A在同一个C段，假如是有可能本地管理员密码一致。<br>
+<br>
+<br>
+问题二 关于内网渗透的讨论<br>
+<br>
+若一内网,是个域环境,目前只有域内的一台PC以及一个普通域帐号密码,大牛们都有哪些方法可以逐步的拿到域管权限?<br>
+俺先抛砖引玉了<br>
+一 用普通域用户进行遍历,若运气好,域管权限设置不严格,可以逐步拿到域内其它机器的权限,通过抓hash破解等<br>
+<br>
+方法,可以拿域管权限.<br>
+二 翻机器文件,找惊喜.<br>
+<br>
+....................<br>
+<br>
+希望大牛们多发表下自己的思路,让菜鸟学习!<br>
+<br>
+1 先把域的各种信息拉过来，然后找管理员在哪登录，搞他<br>
+2 找内网web，相对外部的web较为薄弱<br>
+3 找域登录脚本，那里一般对所有人开放，有可能搞到一些账号密码<br>
+4 ipc一个个的试其它机器<br>
+5 主要还是收集信息，用现在的账户，读取域全部用户的信息<br>
+6 扫弱口令，内网溢出<br>
+7 其实，常规的方法就是那些东西，主要是大胆心细，深入的话就考虑IPS IDS等各种蛋疼的设备了，再就是<br>
+<br>
+route dns vpn的使用，权限死的话还是从app <br>
+server下手<br>
+ <br>
+8 先找日常通讯用的工具，比如邮件，通讯工具聊天记录，这些都是收集信息的重要步骤，比如你可以从通讯录<br>
+<br>
+里面找到企业的结构，然后看看肉鸡的日常工作内容，在按内容发一封邮件给他们领导，这时候键盘记录和木马就<br>
+<br>
+很重要了。<br>
+<br>
+9 内网扫描不建议用，ARP之类的更不要用...防护严的内网被发现的几率接近100%<br>
+10 内网渗透不能急 先稳住当前机器，dump当前机器的本地hash,用本地管理员账号去ipc其它机器试试...或者本<br>
+<br>
+地管理密码变换一下与domain admins的账号对应起来试试，运气好的话，能多扩几台机器，运气更好的话，让你<br>
+<br>
+猜到domain admins账号。<br>
+<br>
+11 wce -w一下，说不定让你抓到域管密码<br>
+12 当前机器中键盘记录，记录下此人有没有登录内网的其他应用<br>
+<br>
+<br>
+问题三&nbsp;&nbsp;如何根据域用户,查找其对应的机器名<br>
+<br>
+<br>
+环境是域,域最高权限有,知道域里面的一个用户名.<br>
+如何才能找到这个用户名在域里面的机器名?<br>
+<br>
+求大牛指教?<br>
+<br>
+<br>
+1 netsess.exe(得用户在线+运气不错)<br>
+2 列出所有计算机的详细信息，运气好可能机器备注是谁的<br>
+3 拖回所有域控登录日志(最好是命令行查阅，动静较小)<br>
+4 如果有exchange服务器，去找登录日志，exchange的日志很详细<br>
+5 其它域内服务日志<br>
+6 查看用户最后登录域的时间，然后利用windows自带的脚本去导出相应时间短的日志，看日志直接搞定<br>
+7 域控写登录脚本<br>
+8 eventquery.vbs -s server -u -p /l security /fi "id eq 540"|find /i "your user"<br>
+9 查询所有登录、注销相关的日志语法：<br>
+&nbsp; &nbsp;wevtutil qe security /rd:true /f:text /q:"*[system/eventid=4624 and 4623 4627]"<br>
+&nbsp; &nbsp;远程查询时在后面加入/r:computer /u:user /p:password，比如查询dc1上的登录注销日志：<br>
+&nbsp; &nbsp;wevtutil qe security /rd:true /f:text /q:"*[system/eventid=4624 and 4623 and 4672]" /r:dc1 <br>
+<br>
+/u:administrator /p:password<br>
+<br>
+<br>
+<br>
+希望对大家有帮助，勿拍砖！ 关于内网渗透，大家有好的经验，希望多分享.............</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/08/88_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-888.html"><span>Anonymous</span></a><span class="posts">0篇文章</span><span class="posts">0篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">We are Anonymous!</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

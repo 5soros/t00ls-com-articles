@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>搭建简易OpenSSH暴力破解口令采集蜜罐</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>搭建简易OpenSSH暴力破解口令采集蜜罐</h1>
+
+<div class="meta">
+
+作者：误打误撞
+
+<br>
+
+发布时间：2016-08-07 21:20:18
+
+<br>
+
+浏览：4006
+
+&nbsp;&nbsp;
+
+评论：16
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">搭建简易OpenSSH暴力破解口令采集蜜罐</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2016-08-07 21:20:18</span>
+<span class="meta_comments"><a href="articles-35220.html#comments">16</a></span>
+                        <span class="meta_author"><a href="members-profile-9181.html" title="误打误撞" rel="author" class="article-meta-data"><i class="fa fa-user"></i>误打误撞</a></span>
+                        <span class="meta_eyes">4006</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">基于Eric Wedaa的LongTail-Log-Analysis提取部分功能实现OpenSSH暴力破解口令采集蜜罐。<br>
+<a href="https://github.com/wedaa/LongTail-Log-Analysis" target="_blank">https://github.com/wedaa/LongTail-Log-Analysis</a><br>
+1. 组装蜜罐<br>
+OpenSSH 6.7p1源码包，两个修改的C文件，一个OpenSSH的配置文件。<div id="code0"><pre><code>openssh-6.7p1：http://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-6.7p1.tar.gz<br>
+auth-passwd.c：https://github.com/wedaa/LongTail-Log-Analysis/blob/master/auth-passwd.c<br>
+sshd.c：https://github.com/wedaa/LongTail-Log-Analysis/blob/master/sshd.c<br>
+sshd_config-22：https://github.com/wedaa/LongTail-Log-Analysis/blob/master/sshd_config-22</code></pre></div>2. 编译安装<br>
+sshd-22是OpenSSH的服务器端，sshd_config-22是对应配置文件。<div id="code1"><pre><code>./configure<br>
+make<br>
+make install<br>
+cp sshd /usr/local/sbin/sshd-22<br>
+chmod a+rx sshd /usr/local/sbin/sshd-22<br>
+cp sshd_config-22 /usr/local/etc<br>
+注意：启动sshd-22之前要修改原有OpenSSH的默认监听端口，以确保服务器能够正常维护。<br>
+启动蜜罐：/usr/local/sbin/sshd-22 -f /usr/local/etc/sshd_config-22</code></pre></div>3. 查看蜜罐效果<br>
+OpenSSH客户端的IP、用户名、密码都存放在/var/log/messages文件内，用下面的语句提取。<div id="code2"><pre><code>grep -e "sshd-22.*IP.*Username" /var/log/messages | awk '{print $7, $10, $12}'</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1608/1608072111403e103073f0b3df.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1608/1608072111403e103073f0b3df.png" class="size-full visible animated" width="480px"></a></div><br>
+再未去重的情况下，不到一天时间捕获了3万多口令。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1608/16080721189d98aa3dd9ffd4f0.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1608/16080721189d98aa3dd9ffd4f0.jpg" class="size-full visible animated" width="480px"></a></div><br>
+4. 伪装蜜罐<br>
+a: 使用LongTail-Log-Analysis的install_openssh.sh脚本安装的话，默认会监听TCP 22和2222，建议不监听TCP 2222端口，减少OpenSSH蜜罐特征。<br>
+b: 修改version.h里面的SSH_VERSION和SSH_PORTABLE进一步减少OpenSSH蜜罐特征。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-9181.html"><span>误打误撞</span></a><span class="posts">8篇文章</span><span class="posts">55篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

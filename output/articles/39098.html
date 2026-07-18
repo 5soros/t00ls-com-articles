@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>php黑魔法</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>php黑魔法</h1>
+
+<div class="meta">
+
+作者：Xman21
+
+<br>
+
+发布时间：2017-04-04 19:34:54
+
+<br>
+
+浏览：7580
+
+&nbsp;&nbsp;
+
+评论：25
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">php黑魔法</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-04-04 19:34:54</span>
+<span class="meta_comments"><a href="articles-39098.html#comments">25</a></span>
+                        <span class="meta_author"><a href="members-profile-7604.html" title="Xman21" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Xman21</a></span>
+                        <span class="meta_eyes">7580</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><strong>零、前言</strong><br>
+php的很多特性再带来编程方面的同时也会带来很多安全隐患，其中一些漏洞在CTF中经常出现，本文大部分示例也是取自CTF题目。这里首先说一下==和===区别。==是比较运算，它不会去检查条件式的表达式的类型，===是恒等，它会检查查表达式的值与类型是否相等，NULL,0,”0″,array()使用==和false比较时，都是会返回true的，而使用===却不会。<br>
+注：本文部分内容及代码并非原创，而是从网上搜集而得。<br>
+<br>
+<strong>一、数组</strong><br>
+<strong>0x01 数组的hash计算</strong><br>
+很多时候，PHP数组都发挥了至关重要的作用，比如下面代码<div id="code0"><pre><code class="php">&lt;?php<br>
+error_reporting(0);<br>
+$flag = 'flag{test}';<br>
+if (isset($_GET['username']) and isset($_GET['password'])) {<br>
+&nbsp; &nbsp; if ($_GET['username'] == $_GET['password'])<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print 'Your password can not be your username.';<br>
+&nbsp; &nbsp; else if (md5($_GET['username']) === md5($_GET['password']))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;die('Flag: '.$flag);<br>
+&nbsp; &nbsp; else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print 'Invalid password';<br>
+}<br>
+?&gt;</code></pre></div>首先判断name和password是否一致，一致的话提示'Your password can not be your name.'，不一致的话无法通过第二个if判断，但是php对数组进行hash计算都会得出null的空值。比如下面代码，当我们直接进行数组的MD5运算时会提示警告<div id="code1"><pre><code class="php">&lt;?php<br>
+#error_reporting(0);<br>
+echo md5($_GET['username']);<br>
+?&gt;</code></pre></div>警告信息说MD5()函数需要一个string类型的参数<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1704/170404191030baa12acb765bcf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1704/170404191030baa12acb765bcf.png" class="size-full visible animated" width="480px"></a></div><br>
+我们加几条调试信息，并将error_reporting(0)取消注释<div id="code2"><pre><code class="php">&lt;?php<br>
+error_reporting(0);<br>
+$flag = 'flag{test}';<br>
+if (isset($_GET['username']) and isset($_GET['password'])) {<br>
+echo 'null md5 is ';echo md5(null);<br>
+echo '&lt;br&gt;';<br>
+echo 'null length is '; echo strlen((md5($_GET['username'])));<br>
+echo '&lt;br&gt;';<br>
+echo 'md5(md5($_GET["username"])) md5 is ';<br>
+echo md5(md5($_GET["username"]));<br>
+echo '&lt;br&gt;';<br>
+echo 'md5(md5($_GET["password"])) md5 is ';<br>
+echo md5(md5($_GET["password"]));<br>
+echo '&lt;br&gt;';<br>
+&nbsp; &nbsp; if ($_GET['username'] == $_GET['password'])<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print 'Your password can not be your username.';<br>
+&nbsp; &nbsp; else if (md5($_GET['username']) === md5($_GET['password']))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;die('Flag: '.$flag);<br>
+&nbsp; &nbsp; else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print 'Invalid password';<br>
+}<br>
+?&gt;</code></pre></div>给username和password传入数组，<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F192.168.219.3%2FCTF%2Findex.php%3Fusername" target="_blank">http://192.168.219.3/CTF/index.php?username</a>[]=1&amp;password[]=2<br>
+其运行结果为<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1704/1704041910728dbfb0018d2fe9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1704/1704041910728dbfb0018d2fe9.png" class="size-full visible animated" width="480px"></a></div><br>
+因为usrename和password是两个不同的数组，通过第一个判断，又因为他们都是数组，MD5结果都是null，通过第二个判断，输出flag。<br>
+<br>
+<strong>0x02 strcmp()</strong><br>
+Strcmp()函数的比较作用<div id="code3"><pre><code class="php">&lt;?php <br>
+if (isset($_GET['password'])) {&nbsp;&nbsp;<br>
+&nbsp; &nbsp; if (strcmp($_GET['password'], $flag) == 0)&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;die('Flag: '.$flag);&nbsp;&nbsp;<br>
+&nbsp; &nbsp; else&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print 'Invalid password';&nbsp;&nbsp;<br>
+}<br>
+?&gt;</code></pre></div>这里，使用strcmp去比较password和flag，如果==0的话，就给出flag，但是strcmp比较，如果相等才会返回0，如果不相等的 话，要么大于0，要么小于0，但是strcmp只会处理字符串参数，如果给个数组的话呢，就会返回NULL,而判断使用的是==，NULL==0是 bool(true)的，所以运行结果<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1704/1704041910c75c4000ba25ca09.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1704/1704041910c75c4000ba25ca09.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>0x03 ereg()和strpos() </strong><div id="code4"><pre><code class="php">&lt;?php&nbsp;&nbsp;<br>
+require 'flag.php';&nbsp;&nbsp;<br>
+&nbsp; &nbsp;<br>
+if (isset ($_GET['password'])) {&nbsp;&nbsp;<br>
+&nbsp; &nbsp; if (ereg ("^[a-zA-Z0-9]+$", $_GET['password']) === FALSE)&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;echo 'You password must be alphanumeric';&nbsp;&nbsp;<br>
+&nbsp; &nbsp; else if (strpos ($_GET['password'], '--') !== FALSE)&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;die('Flag: ' . $flag);&nbsp;&nbsp;<br>
+&nbsp; &nbsp; else&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;echo 'Invalid password';&nbsp;&nbsp;<br>
+}&nbsp;&nbsp;<br>
+?&gt;</code></pre></div>数组 ereg是处理字符串的，所以，按照原理，我们将password构造一个arr[]，传入之后，ereg是返回NULL的，===判断NULL和 FALSE，是不相等的，所以可以进入第二个判断，而strpos处理数组，也是返回NULL，注意这里的是!==，NULL!==FALSE,条件成 立，拿到flag<br>
+<br>
+<strong>二、数字的比较<br>
+0x01 十六进制与数字</strong><div id="code5"><pre><code class="php">&lt;?php<br>
+error_reporting(0);<br>
+function noother_says_correct($temp)<br>
+{<br>
+&nbsp; &nbsp; $flag = 'flag{test}';<br>
+&nbsp; &nbsp; $one = ord('1');<br>
+&nbsp; &nbsp; $nine = ord('9');<br>
+&nbsp; &nbsp; $number = '3735929054';<br>
+&nbsp; &nbsp; // Check all the input characters!<br>
+&nbsp; &nbsp; for ($i = 0; $i &lt; strlen($number); $i++)<br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;// Disallow all the digits!<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$digit = ord($temp{$i});<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ( ($digit &gt;= $one) &amp;&amp; ($digit &lt;= $nine) )<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;// Aha, digit not allowed!<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return "flase";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; if($number == $temp)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return $flag;<br>
+}<br>
+$temp = $_GET['password'];<br>
+echo noother_says_correct($temp);<br>
+?&gt;</code></pre></div>这里，它不让输入1到9的数字，但是后面却让比较一串数字，平常的方法肯定就不能行了，大家都知道计算机中的进制转换，当然也是可以拿来比较的，0x开 头则表示16进制，将这串数字转换成16进制之后发现，是deadc0de，在开头加上0x，代表这个是16进制的数字，然后再和十进制的 3735929054比较，答案当然是相同的，返回true拿到flag。<br>
+<br>
+<strong>0x02数字运算（一）</strong><div id="code6"><pre><code class="php">&lt;?php<br>
+error_reporting(0);<br>
+$flag = 'flag{test}';<br>
+if&nbsp;&nbsp;("POST" == $_SERVER['REQUEST_METHOD']) <br>
+{ <br>
+&nbsp; &nbsp; $password = $_POST['password']; <br>
+&nbsp; &nbsp; if (0 &gt;= preg_match('/^[[:graph:]]{12,}$/', $password)) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;echo 'Wrong Format'; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;exit; <br>
+&nbsp; &nbsp; } <br>
+&nbsp; &nbsp; while (TRUE) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$reg = '/([[:punct:]]+|[[:digit:]]+|[[:upper:]]+|[[:lower:]]+)/'; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (6 &gt; preg_match_all($reg, $password, $arr)) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;break; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$c = 0; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$ps = array('punct', 'digit', 'upper', 'lower'); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;foreach ($ps as $pt) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (preg_match("/[[:$pt:]]+/", $password)) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $c += 1; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ($c &lt; 3) break; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ("42" == $password) echo $flag; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else echo 'Wrong password'; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;exit; <br>
+&nbsp; &nbsp; } <br>
+}</code></pre></div>这里的意思就是：接收post参数password的值，必须满足12位以上字符，必须是非空格非TAB之外的内容，然后就是你的password要有大小写数字，字符内容，而且匹配到的次数要大于6次，最后还有一个考点：<div id="code7"><pre><code class="php">if ("42" == $password) echo $flag; <br>
+else echo 'Wrong password';</code></pre></div>最后的答案就是：42.00e+00000000000<br>
+当然也可以这样：420.000000000e-1<br>
+<br>
+<strong>0x03数字运算（二）</strong><div id="code8"><pre><code class="php">&lt;?php<br>
+$flag = "flag{test}";<br>
+$temp = "1337a";<br>
+is_numeric($temp)?die("nope"):NULL;&nbsp; &nbsp; <br>
+if($temp&gt;1336){<br>
+&nbsp; &nbsp; echo $flag;<br>
+} <br>
+?&gt;</code></pre></div>代码中先将变量放到is_numeric函数中判断，如果数字或数字字符串则返回true，否咋返回false。然后一个判断，如果temp大于1336则显示flag。这里用到了PHP弱类型的一个特性，当一个整形和一个其他类型行比较的时候，会先把其他类型intval再比。如果输入一个1337a这样的字符串，在is_numeric中返回true，然后在比较时被转换成数字1337，这样就绕过判断输出flag。<br>
+<br>
+<strong>0x04 MD5的巧合（一）</strong><div id="code9"><pre><code class="php">&lt;?php<br>
+error_reporting(0);<br>
+$flag = 'flag{test}';<br>
+$temp = $_GET['password'];<br>
+if(md5($temp)==0){<br>
+&nbsp; &nbsp; echo $flag;<br>
+}<br>
+?&gt;</code></pre></div>输入password，要求其MD5值为0，这里有两个字符串，经过MD5运算后，为0e******的形式，其结果为0*10的n次方，结果还是零<br>
+240610708<br>
+QNKCDZO<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1704/1704041910e94bc5cae080d3b3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1704/1704041910e94bc5cae080d3b3.png" class="size-full visible animated" width="480px"></a></div><br>
+<strong><br>
+0x05 MD5的巧合（二）</strong><div id="code10"><pre><code class="php">&lt;?php <br>
+error_reporting(0);<br>
+$link = mysql_connect('localhost', 'root', 'root');<br>
+if (!$link) { <br>
+&nbsp;&nbsp;die('Could not connect to MySQL: ' . mysql_error()); <br>
+} <br>
+// 选择数据库<br>
+$db = mysql_select_db("security", $link);<br>
+if(!$db)<br>
+{<br>
+&nbsp;&nbsp;echo 'select db error';<br>
+&nbsp;&nbsp;exit();<br>
+}<br>
+// 执行sql<br>
+$password = $_GET['password'];<br>
+$sql = "SELECT * FROM users WHERE password = '".md5($password,true)."'";<br>
+var_dump($sql);<br>
+$result=mysql_query($sql) or die('&lt;pre&gt;' . mysql_error() . '&lt;/pre&gt;' );<br>
+$row1 = mysql_fetch_row($result);<br>
+var_dump($row1);<br>
+mysql_close($link);<br>
+?&gt;</code></pre></div>这里的sql语句是<div id="code11"><pre><code class="sql">$sql = "SELECT * FROM users WHERE password = '".md5($password,true)."'";</code></pre></div>其中md5运算函数有一个true参数，它的作用是将md5后的hex转换成字符串，这里如果后的字符串又单引号之类的字符就可以注入了。比如字符串：ffifdyop<br>
+md5后，276f722736c95d99e921722cf9ed621c<br>
+将其转成字符串的话就是<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1704/1704041910fe1ac2aa70fa4716.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1704/1704041910fe1ac2aa70fa4716.png" class="size-full visible animated" width="480px"></a></div><br>
+可以看到起字符串类似于 ‘ or ‘6………..这样的字符串，其中’or’6是个永真的条件，如果把它放到查询中就可以where语句的判断，比如我们在url输入password=ffifdyop可以看到dump出的数据<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1704/1704041910348f0d5333550f0c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1704/1704041910348f0d5333550f0c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>三、控制语句<br>
+0x01 switch没有break</strong><div id="code12"><pre><code class="php">&lt;?php<br>
+error_reporting(0);<br>
+if (isset($_GET['which']))<br>
+{<br>
+&nbsp; &nbsp; $which = $_GET['which'];<br>
+&nbsp; &nbsp; switch ($which)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp; case 0:<br>
+&nbsp; &nbsp; case 1:<br>
+&nbsp; &nbsp; case 2:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;require_once $which.'.php';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;echo $flag;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;break;<br>
+&nbsp; &nbsp; default:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;echo GWF_HTML::error('PHP-0817', 'Hacker NoNoNo!', false);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;break;<br>
+&nbsp; &nbsp; }<br>
+}<br>
+?&gt;</code></pre></div>这个代码是关于switch的小bug，比如让我们包含当前目录中的flag.php，给which为flag，这里会发现在case 0和case 1的时候，没有break，按照常规思维，应该是0比较不成功，进入比较1，然后比较2，再然后进入default，但是事实却不是这样，事实上，在 case 0的时候，字符串和0比较是相等的，进入了case 0的方法体，但是却没有break，这个时候，默认判断已经比较成功了，而如果匹配成功之后，会继续执行后面的语句，这个时候，是不会再继续进行任何判断的。也就是说，我们which传入flag的时候，case 0比较进入了方法体，但是没有break，默认已经匹配成功，往下执行不再判断，进入2的时候，执行了require_once flag.php。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="CTF-articles.html">CTF交流</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/76/04_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7604.html"><span>Xman21</span></a><span class="posts">16篇文章</span><span class="posts">260篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">有些梦虽然遥不可及，但并不是可不已实现，只要我足够的强！</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

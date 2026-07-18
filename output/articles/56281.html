@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>pipePotato复现</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>pipePotato复现</h1>
+
+<div class="meta">
+
+作者：zhiyu
+
+<br>
+
+发布时间：2020-05-06 22:04:02
+
+<br>
+
+浏览：18521
+
+&nbsp;&nbsp;
+
+评论：57
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">pipePotato复现</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-05-06 22:04:02</span>
+<span class="meta_comments"><a href="articles-56281.html#comments">57</a></span>
+                        <span class="meta_author"><a href="members-profile-12631.html" title="zhiyu" rel="author" class="article-meta-data"><i class="fa fa-user"></i>zhiyu</a></span>
+                        <span class="meta_eyes">18521</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+今天见安全客发了篇"<a href="https://mp.weixin.qq.com/s?__biz=MzA5ODA0NDE2MA==&amp;mid=2649721577&amp;idx=1&amp;sn=63492135184603b429aa582ba1aaae14&amp;chksm=888cba86bffb33906f6240256fc1221c2d7f8634f585945300f06c7b41fc89c8d842938e47ad&amp;scene=126&amp;sessionid=1588771605&amp;key=b152a177cb32a70e1b306b467192c663cd1fdce048ef5fd610ecd579442d68f99b42489b7b4a236b4225dcdfd2e5e1391b409f72d49b1bb0f87dd271417a0b350c0b30dec106acc36f486e31c6028fca&amp;ascene=1&amp;uin=MTA4NDQ2OTQyNQ%3D%3D&amp;devicetype=Windows+10+x64&amp;version=62090070&amp;lang=zh_CN&amp;exportkey=A1nxB%2BVmcEwCBPW%2FaI67iwA%3D&amp;pass_ticket=0xebiPfVsRrXZEc9Svu4bjBx%2FQndL34gmcp6e9jrjx4kbPtNEBkXSNC36M9%2FiP2u" target="_blank">首发披露！pipePotato：一种新型的通用提权漏洞</a>"的文章，找了找资料复现了一下<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005062131f91140c53ba56735.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005062131f91140c53ba56735.png" class="size-full visible animated" width="480px"></a></div><br>
+这里是原文对于漏洞的简介，废话不多说直接起环境开始复现。<br>
+这里用到的环境是Windows Server 2019 Datacenter，起一个iis，做个简单的web<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005062138fd5832fbf303cb7b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005062138fd5832fbf303cb7b.png" class="size-full visible animated" width="480px"></a></div><br>
+随便挂个asp的shell上去，蚁剑直接连上<br>
+当前webshell权限是iis apppool\web，也就是现在这个应用池的权限，很低。实战里面这个权限基本上什么也干不了，相信很多人在一顿操作之后把webshell挂上去之后一看权限只有个iis apppool权限心里应该难受的一批吧<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005062142ac7fac0bd21e358d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005062142ac7fac0bd21e358d.png" class="size-full visible animated" width="449px"></a></div><br>
+重头戏：这里我引用了国外一个表哥关于利用spoolsv.exe进程的RPC服务强制Windows主机向其他计算机进行身份验证的一篇文章中提到的技术内容进行复现原文连接<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fitm4n.github.io%2Fprintspoofer-abusing-impersonate-privileges%2F" target="_blank">PrintSpoofer - Abusing Impersonation Privileges on Windows 10 and Server 2019</a><br>
+国外的表哥也是很贴心的直接在github上放出了利用工具的源代码，这里给出链接<a href="https://github.com/itm4n/PrintSpoofer" target="_blank">https://github.com/itm4n/PrintSpoofer</a>，不得不感慨下国内的安全环境.......捂脸<br>
+工具下载下来之后直接编译出来放进目标环境<br>
+这里有一个关键条件，在表哥的文章中提到，我们需要有SeImpersonatePrivileg这个权限<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/20050621558feebfe812fcd90e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/20050621558feebfe812fcd90e.png" class="size-full visible animated" width="480px"></a></div><br>
+查阅微软官方给出的<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fdocs.microsoft.com%2Fzh-cn%2Fwindows%2Fsecurity%2Fthreat-protection%2Fsecurity-policy-settings%2Fimpersonate-a-client-after-authentication" target="_blank">相关资料</a>后发现，默认情况下，除普通用户外，基本上管理员，服务用户都有这个权限<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005062158b840dc11bdbefbbd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005062158b840dc11bdbefbbd.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005062200d0cf81b214c0d609.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005062200d0cf81b214c0d609.png" class="size-full visible animated" width="480px"></a></div><br>
+运行exp<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2005/2005062202e3370c8ccb97681e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2005/2005062202e3370c8ccb97681e.png" class="size-full visible animated" width="480px"></a></div><br>
+defender暂时是不杀的<br>
+实战常见利用场景：iis权限下本地提权<br>
+另外再给大家推荐一篇关于Windows Token权限利用的文章，配合食用，效果更佳，<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F3gstudent.github.io%2F3gstudent.github.io%2F%25E6%25B8%2597%25E9%2580%258F%25E6%258A%2580%25E5%25B7%25A7-Windows-Token%25E4%25B9%259D%25E7%25A7%258D%25E6%259D%2583%25E9%2599%2590%25E7%259A%2584%25E5%2588%25A9%25E7%2594%25A8%2F" target="_blank">连接</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/26/31_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12631.html"><span>zhiyu</span></a><span class="posts">7篇文章</span><span class="posts">140篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

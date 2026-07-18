@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【僵尸复活申请】分享项目中遇到的App Mpaas加密的问题解决</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【僵尸复活申请】分享项目中遇到的App Mpaas加密的问题解决</h1>
+
+<div class="meta">
+
+作者：F6Joker
+
+<br>
+
+发布时间：2022-10-21 11:21:43
+
+<br>
+
+浏览：2284
+
+&nbsp;&nbsp;
+
+评论：2
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【僵尸复活申请】分享项目中遇到的App Mpaas加密的问题解决</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2022-10-21 11:21:43</span>
+<span class="meta_comments"><a href="articles-67533.html#comments">2</a></span>
+                        <span class="meta_author"><a href="members-profile-15103.html" title="F6Joker" rel="author" class="article-meta-data"><i class="fa fa-user"></i>F6Joker</a></span>
+                        <span class="meta_eyes">2284</span>
+                        <span class="meta_thumbs_up">3</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">移动开发平台（Mobile PaaS，简称 mPaaS）是源于支付宝 App 的移动开发平台，为移动开发、测试、运营及运维提供云到端的一站式解决方案，能有效降低技术门槛、减少研发成本、提升开发效率，协助企业快速搭建稳定高质量的移动 App。<br>
+<br>
+这次是某银行项目，需要对手机银行app进行渗透测试，但挂代理抓包后发现请求体响应体都是类似二进制的内容进行加密过的，无法改包测试。经过百度发帖啥的得到大佬的解决，发现这种方式是用了蚂蚁金服的mPaas进行了加密，需要进行逆向及hook。这是抓到的包的样子。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2210/22102111125b7d9244db2f4163.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2210/22102111125b7d9244db2f4163.png" class="size-full visible animated" width="480px"></a></div><br>
+经过大量文章和大佬的解答，最终定位到三个类。这三个类好像是所有用了mPaas平台通用的，我看了一下支付宝app的也是这三个类<br>
+<br>
+com.alipay.mobile.common.rpc.transport.http.HttpCaller<br>
+com.alipay.mobile.common.rpc.RpcInvoker<br>
+com.alipay.mobile.common.rpc.protocol.json.JsonSerializerV2<br>
+<br>
+<br>
+<br>
+第一个看到的是com.alipay.mobile.common.rpc.transport.http.HttpCaller类，这个类的构造方法第五个参数reqData传入的是请求体，但是这里hook无法修改请求包，因为之前还有一个校验请求包完整的逻辑。<br>
+需要再hook早一点。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2210/2210211112882a5eba3d6520f8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2210/2210211112882a5eba3d6520f8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+于是这里找调用了HttpCaller类的用例，发现只有一个地方调用了这个类，就是com.alipay.mobile.common.rpc.RpcInvoker类。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2210/2210211112e59e92158906e62a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2210/2210211112e59e92158906e62a.png" class="size-full visible animated" width="480px"></a></div><br>
+进入到com.alipay.mobile.common.rpc.RpcInvoker类的a方法，此处调用了HttpCaller，并且方法返回一个Response，经测试此处可以hook返回值用Response.getResData()来修改响应<br>
+<br>
+但是请求体的body，是在中间调用serializer.packet获取到的，无法在这个方法内修改，<font style="font-size: 12px">要继续跟进Serializer<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2210/2210211112116f6ed0abc61f5a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2210/2210211112116f6ed0abc61f5a.png" class="size-full visible animated" width="480px"></a></div><br>
+这里看了一下Serializer接口，此接口定义了packet方法，并且返回byte[]类型。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2210/2210211112cacb85f8035cafa3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2210/2210211112cacb85f8035cafa3.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里继续跟进getSerializer方法，跟进之后发现这个方法会返回五种实现了Serializer接口的类。<br>
+这里全部hook查看，经过测试<br>
+com.alipay.mobile.common.rpc.protocol.json.JsonSerializerV2 主要的业务请求都是经过此类，<br>
+直接hook此类的packet方法就能修改请求体，并且这里还是在请求包完整性校验生成之前。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2210/221021111283875516769cb5a4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2210/221021111283875516769cb5a4.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2210/22102111124338b2110f8a316a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2210/22102111124338b2110f8a316a.png" class="size-full visible animated" width="480px"></a></div><br>
+于是逆向结束，直接hook JsonSerializerV2类的packet方法即可修改请求包，于是参考MpaasPentestTool项目写了个frida脚本导入到burp，运行流程如下。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2210/221021111299312e99f5cb50ec.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2210/221021111299312e99f5cb50ec.png" class="size-full visible animated" width="480px"></a></div><br>
+运行后burp可以抓到包并修改请求。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2210/2210211112fcd36523943645dd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2210/2210211112fcd36523943645dd.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+具体代码放到了github：<a href="https://github.com/F6JO/mPaas-frida-hook" target="_blank">https://github.com/F6JO/mPaas-frida-hook</a> 有兴趣的师傅可以看下。<br>
+</font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-15103.html"><span>F6Joker</span></a><span class="posts">4篇文章</span><span class="posts">35篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

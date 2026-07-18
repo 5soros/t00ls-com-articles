@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>最近研究py。找到的一个批量处理域名成顶级域名的一个小脚本分享给各位老哥</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>最近研究py。找到的一个批量处理域名成顶级域名的一个小脚本分享给各位老哥</h1>
+
+<div class="meta">
+
+作者：zhangzhi451
+
+<br>
+
+发布时间：2022-01-02 21:30:54
+
+<br>
+
+浏览：9507
+
+&nbsp;&nbsp;
+
+评论：5
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">最近研究py。找到的一个批量处理域名成顶级域名的一个小脚本分享给各位老哥</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2022-01-02 21:30:54</span>
+<span class="meta_comments"><a href="articles-64052.html#comments">5</a></span>
+                        <span class="meta_author"><a href="members-profile-14837.html" title="zhangzhi451" rel="author" class="article-meta-data"><i class="fa fa-user"></i>zhangzhi451</a></span>
+                        <span class="meta_eyes">9507</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">最近想写个自动化工具。因为想要配合oneforall 所以 必须将收集到的域名处理成顶级域名。其实是想自己写的，可真是写起来才知道还是比较难处理的。于是想着网上找找看有没有前辈写好的，找到个靠谱的小脚本，已经忘了具体出处了 <img src="images/smilies/default/bq7.gif" smilieid="441" border="0" alt="">&nbsp;&nbsp;这种数据处理可真是难搞啊，看了前辈写的代码才算是明白了思路了<br>
+代码直接贴出来<div id="code0"><pre><code class="py">path=r'xxxxx' #当前路径<br>
+readfilename="indomain.txt"<br>
+writefilename="outdomain.txt"<br>
+alldomainend=(".com", ".cn", ".com.cn", ".gov", ".net", ".edu.cn", ".net.cn", ".org.cn", ".co.jp", ".gov.cn",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ".co.uk", "ac.cn", ".edu", ".tv",".info", ".ac", ".ag", ".am", ".at", ".be", ".biz", ".bz",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ".cc", ".de", ".es", ".eu", ".fm", ".gs", ".hk", ".in", ".info", ".io", ".it", ".jp", ".la",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ".md", ".ms", ".name", ".nl", ".nu", ".org", ".pl", ".ru", ".sc", ".se", ".sg", ".sh", ".tc",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ".tk", ".tv", ".tw", ".us", ".co",".uk", ".vc", ".vg", ".ws", ".il", ".li", ".nz" )<br>
+<br>
+#倒叙输出字符串<br>
+def string_reverse(m):<br>
+&nbsp; &nbsp; num = len(m)<br>
+&nbsp; &nbsp; a = []<br>
+&nbsp; &nbsp; for i in range(num):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;a.append(m[num - 1 - i])&nbsp;&nbsp;# 从最后一位的元素开始往新list内添加元素<br>
+&nbsp; &nbsp; return a<br>
+<br>
+def checkTopDomain(pDomain):<br>
+&nbsp; &nbsp; tmpDomain="".join(pDomain)<br>
+&nbsp; &nbsp; for i in alldomainend:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if i==tmpDomain:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return True<br>
+&nbsp; &nbsp; return False<br>
+<br>
+def GetTopDomain(pDomain):<br>
+&nbsp; &nbsp; tmpDomain=pDomain.decode()<br>
+&nbsp; &nbsp; reversestr=string_reverse(tmpDomain)<br>
+&nbsp; &nbsp; n = len(reversestr)<br>
+&nbsp; &nbsp; i = 0<br>
+&nbsp; &nbsp; tmpbuf=''<br>
+&nbsp; &nbsp; for i in range(n):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if reversestr[i] !='.':<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if reversestr[i] !='/':<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; tmpbuf+=reversestr[i]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; #print( tmpbuf)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; rebuf = string_reverse(tmpbuf)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; #print(rebuf)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return (rebuf)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;tmpbuf+='.'<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;rebuf=string_reverse(tmpbuf)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if checkTopDomain(rebuf) ==False:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; #print(rebuf[1:])<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return rebuf[1:]<br>
+&nbsp; &nbsp; return list(tmpDomain)<br>
+<br>
+<br>
+print("GetTopDomain start")<br>
+<br>
+rfile=open(path+readfilename,'rb')<br>
+wfile=open(path+writefilename,'a')<br>
+line=rfile.readline()<br>
+while line:<br>
+&nbsp; &nbsp; nline = line.split( )<br>
+&nbsp; &nbsp; rDomain=nline[0]<br>
+&nbsp; &nbsp; strreturn="".join(GetTopDomain(rDomain))<br>
+&nbsp; &nbsp; #print(type(strreturn))<br>
+&nbsp; &nbsp; wfile.writelines(strreturn)<br>
+&nbsp; &nbsp; wfile.write('\n')<br>
+&nbsp; &nbsp; line = rfile.readline()<br>
+<br>
+print("GetTopDomain end")<br>
+rfile.close()<br>
+wfile.close()</code></pre></div>这小代码写的真挺漂亮的。可以批量的处理各式各样的域名成顶级域名，但是ip类的不行。贴给各位师傅瞧瞧。<img src="images/smilies/default/bq62.gif" smilieid="433" border="0" alt=""></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/48/37_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-14837.html"><span>zhangzhi451</span></a><span class="posts">4篇文章</span><span class="posts">37篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

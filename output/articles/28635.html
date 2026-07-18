@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Supesite 各种注入组合。</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Supesite 各种注入组合。</h1>
+
+<div class="meta">
+
+作者：′雨。
+
+<br>
+
+发布时间：2014-11-29 13:36:05
+
+<br>
+
+浏览：8330
+
+&nbsp;&nbsp;
+
+评论：16
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Supesite 各种注入组合。</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-11-29 13:36:05</span>
+<span class="meta_comments"><a href="articles-28635.html#comments">16</a></span>
+                        <span class="meta_author"><a href="members-profile-6847.html" title="′雨。" rel="author" class="article-meta-data"><i class="fa fa-user"></i>′雨。</a></span>
+                        <span class="meta_eyes">8330</span>
+                        <span class="meta_thumbs_up">3</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">小菜刚来t00ls&nbsp; &nbsp;啥权限都没。。 发个帖子挣点权限。。<br>
+其他板块没啥权限 发这来了。<br>
+<br>
+已经wooyun过了 不过supesite 早就停止维护了 也就没补丁。<br>
+<br>
+select update insert delete &amp;&amp; 二次注入。<br>
+<br>
+_______________________________________________________________________________<br>
+<br>
+0x01 update注入 可提升自己为管理<br>
+<br>
+在index.php中<div id="code0"><pre><code class="php">if($_SGET['action'] != 'index') {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(empty($channels['menus'][$_SGET['action']]['upnameid']) &amp;&amp; $channels['menus'][$_SGET['action']]['upnameid'] != 'news') {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $scriptfile = S_ROOT.'./'.$_SGET['action'].'.php';<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $scriptfile = S_ROOT.'./news.php';<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div>这里包含文件进来。 来看看$_SGET 怎么来的。<div id="code1"><pre><code class="php">if(empty($parsegetvar)) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $parsegetvar = empty($_SERVER['QUERY_STRING'])?'':$_SERVER['QUERY_STRING'];<br>
+<br>
+}<br>
+<br>
+<br>
+<br>
+if(!empty($parsegetvar)) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $parsegetvar = addslashes($parsegetvar); //这里转义了<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $_SGET = parseparameter(str_replace(array('-','_'), '/', $parsegetvar)); // 这里 注册了这变量<br>
+<br>
+}</code></pre></div><div id="code2"><pre><code class="php">function parseparameter($param, $nofix=1) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; global $_SCONFIG;<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $paramarr = array();<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if($nofix &amp;&amp; !empty($_SCONFIG['pagepostfix'])) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(strrpos($param, $_SCONFIG['pagepostfix'])) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $param = substr($param, 0, strrpos($param, $_SCONFIG['pagepostfix']));<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $sarr = explode('/', $param);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(empty($sarr)) return $paramarr;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(is_numeric($sarr[0])) $sarr = array_merge(array('uid'), $sarr);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(count($sarr)%2 != 0) $sarr = array_slice($sarr, 0, -1);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; for($i=0; $i&lt;count($sarr); $i=$i+2) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!empty($sarr[$i+1])) $paramarr[$sarr[$i]] = addslashes(str_replace(array('/', '\\'), '', rawurldecode(stripslashes($sarr[$i+1]))));<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return $paramarr;<br>
+<br>
+}</code></pre></div>这里用/来切割成数组 然后就return 。<br>
+<br>
+在viewcomment.php中<div id="code3"><pre><code class="php">if(!empty($_SGET['op']) &amp;&amp; $_SGET['op'] == 'delete') {<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $cid = empty($_SGET['cid'])?0:intval($_SGET['cid']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $ismodle = empty($_SGET['ismodle']) ? 0 : intval($_SGET['ismodle']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $table_name = ( $ismodle &amp;&amp; !empty($_SGET['type']) ? $_SGET['type'] : 'space' ).'items';<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(empty($cid)) showmessage('not_found', S_URL);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $itemid = empty($_SGET['itemid'])?0:intval($_SGET['itemid']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(empty($itemid)) showmessage('not_found', S_URL);<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $deleteflag = false;<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(empty($_SGLOBAL['group'])) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; showmessage('no_permission');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if($cid &amp;&amp; $itemid &amp;&amp; $_SGLOBAL['supe_uid']) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query('SELECT * FROM '.tname('spacecomments').' WHERE cid=\''.$cid.'\'');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($comment = $_SGLOBAL['db']-&gt;fetch_array($query)) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($_SGLOBAL['group']['groupid'] == 1 || $comment['authorid'] == $_SGLOBAL['supe_uid']) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $_SGLOBAL['db']-&gt;query('UPDATE '.tname($table_name).' SET replynum=replynum-1 WHERE itemid=\''.$comment['itemid'].'\'');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $_SGLOBAL['db']-&gt;query('DELETE FROM '.tname('spacecomments').' WHERE cid=\''.$cid.'\'');</code></pre></div>这里 我们来看这里 UPDATE '.tname($table_name).<div id="code4"><pre><code class="php">$ismodle = empty($_SGET['ismodle']) ? 0 : intval($_SGET['ismodle']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $table_name = ( $ismodle &amp;&amp; !empty($_SGET['type']) ? $_SGET['type'] : 'space' ).'items';&nbsp;&nbsp;//这里如果$ismodle为true的话 那么$table_name 就为$_SGET['type'] 刚好$ismodle 也是$_SGET来的&nbsp;&nbsp;在结合index.php里的注册$_SGET 那么则table_name可控了</code></pre></div><div id="code5"><pre><code class="php">if($cid &amp;&amp; $itemid &amp;&amp; $_SGLOBAL['supe_uid']) { //这里cid 和 itemid 都是index.php中注册的$_SGET来的 $_SGLOBAL['supe_uid'] 这个只要登录了用户就行<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query('SELECT * FROM '.tname('spacecomments').' WHERE cid=\''.$cid.'\'');//把评论查询出来<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($comment = $_SGLOBAL['db']-&gt;fetch_array($query)) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($_SGLOBAL['group']['groupid'] == 1 || $comment['authorid'] == $_SGLOBAL['supe_uid'])//这里必须是管理员 或者 你查看的是自己的评论 那么我们就自己评论一个<br>
+<br>
+ {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $_SGLOBAL['db']-&gt;query('UPDATE '.tname($table_name).' SET replynum=replynum-1 WHERE itemid=\''.$comment['itemid'].'\'')//table_name可控 注入;</code></pre></div>首先先注册一个会员<br>
+<br>
+这里我们先随便找一个新闻页面 然后自己评论一下<br>
+<br>
+'SELECT * FROM '.tname('spacecomments').' WHERE cid=\''.$cid.'\''<br>
+<br>
+这里由于我们只能查看自己的评论<br>
+<br>
+这里怎么查看自己评论的cid呢?<br>
+<br>
+首先自己评论一下<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411291318b11fa0e96c0da1a6.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411291318b11fa0e96c0da1a6.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+然后&nbsp;&nbsp;<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14112913195094ada4cb14b195.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14112913195094ada4cb14b195.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+点一下引用 然后抓下包 就能看到 我们发的这个评论的cid为7<br>
+<br>
+然后构造一下参数 在index.php中 把viewcomments.php中包含进来<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14112913196062f7aef138ce01.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14112913196062f7aef138ce01.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+成功报错<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14112913197d7a6c234202f233.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14112913197d7a6c234202f233.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+可以看到如果查看的不是自己发的评论 就出错额。<br>
+<br>
+因为是update 所以自己update自己的groupid 为1 即可直接提升自己为管理。<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2Fdan%2Fsupesite%2Fspace.php%3Fuid%3D13" target="_blank">http://127.0.0.1/dan/supesite/space.php?uid=13</a><br>
+<br>
+首先进一下我们的个人主页 可以看到uid为13<br>
+<br>
+然后构造一下语句<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14112913196f39f78133fc869f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14112913196f39f78133fc869f.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+没报错了 语句成功执行<br>
+<br>
+这里语句成功执行后<br>
+<br>
+$_SGLOBAL['db']-&gt;query('DELETE FROM '.tname('spacecomments').' WHERE cid=\''.$cid.'\'');<br>
+<br>
+就会执行这delete了。 就会删除这评论了 不过权限已提升了<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14112913190ea030a098a705c7.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14112913190ea030a098a705c7.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+提升权限 成功进后台<br>
+<br>
+_________________________________________________________________________________<br>
+<br>
+0x02 insert注入<br>
+<br>
+先来看看全局文件<div id="code6"><pre><code class="php">if(!(get_magic_quotes_gpc())) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $_GET = saddslashes($_GET);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $_POST = saddslashes($_POST);<br>
+<br>
+&nbsp; &nbsp; $_COOKIE = saddslashes($_COOKIE);<br>
+<br>
+}</code></pre></div>判断gpc 是否开启 如果没有开启 就对get post cookie 转义<br>
+<br>
+这里没有对files转义。<br>
+<br>
+在batch.upload.php中<div id="code7"><pre><code class="php">elseif (!empty($_POST)) { //如果POST不为空<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //编辑标题<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(!empty($_GET['editaid']) &amp;&amp; $editaid = intval($_GET['editaid'])) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $editsubject = cutstr(trim(shtmlspecialchars($_POST['editsubject'])), 50);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; updatetable('attachments', array('subject'=&gt;$editsubject), array('aid'=&gt;$editaid));<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print &lt;&lt;&lt;END<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;script language="javascript"&gt;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; var div = parent.document.getElementById("div_upload_" + $editaid);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; var pf = parent.document.getElementById("phpframe");<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; pf.src = "about:blank";<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; div.innerHTML = "$editsubject";<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &lt;/script&gt;<br>
+<br>
+END;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; exit;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //上传文件<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //上传模式<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $mode = intval(postget('mode')); <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if($mode&gt;3) exit; //mode 直接让他为空<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $hash = trim(preg_replace("/[^a-z0-9\-\_]/i", '', trim($_POST['hash'])));<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(strlen($hash) != 16) showresult($blang['unable_to_complete_this_craft']);//这里只判断hash的长度为不为16 没有进一步的验证 那么就让hash为1111111111111111<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //个数<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $filecount = 1;<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query('SELECT COUNT(*) FROM '.tname('attachments').' WHERE hash=\''.$hash.'\'');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $count = $_SGLOBAL['db']-&gt;result($query, 0);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $allowmax = intval($_POST['uploadallowmax']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if($allowmax &gt; 0 &amp;&amp; $count + $filecount &gt; $allowmax) showresult($blang['the_number_has_reached_maximum']);<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //类型<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $allowtypearr = getallowtype(trim($_POST['uploadallowtype']));//取得上传的类型<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //空间<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $attachsize = 0;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; include_once(S_ROOT.'./function/upload.func.php');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(empty($mode)) { //让$mode为空即可<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //本地上传<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //检查<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $filearr = $_FILES['localfile'];//获取files<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(empty($filearr['size']) || empty($filearr['tmp_name'])) showresult($blang['failure_to_obtain_upload_file_size']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $fileext = fileext($filearr['name']);//获取后缀<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!empty($allowtypearr)) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(empty($allowtypearr[$fileext])) showresult($blang['upload_not_allow_this_type_of_resources']." ($allowtype_ext)");<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($filearr['size'] &gt; $allowtypearr[$fileext]['maxsize']) showresult($blang['file_size_exceeded_the_permissible_scope']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //缩略图<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!empty($_POST['uploadthumb0']) &amp;&amp; !empty($_SCONFIG['thumbarray'][$_POST['uploadthumb0']])) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $thumbarr = $_SCONFIG['thumbarray'][$_POST['uploadthumb0']];<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $thumbarr = array($_POST['thumbwidth'], $_POST['thumbheight']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //上传<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $newfilearr = savelocalfile($filearr, $thumbarr);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(empty($newfilearr['file'])) showresult($blang['uploading_files_failure']);<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //数据库<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(empty($_POST['uploadsubject0'])) $_POST['uploadsubject0'] = cutstr(filemain($filearr['name']), 50);<br>
+<br>
+//下面就带入到insert当中啦<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $insertsqlarr = array(<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'uid' =&gt; $uid,<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'dateline' =&gt; $_SGLOBAL['timestamp'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'filename' =&gt; saddslashes($filearr['name']),//对文件的名字转义<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'subject' =&gt; trim(shtmlspecialchars($_POST['uploadsubject0'])),<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'attachtype' =&gt; $fileext,//这里没有对文件的后缀转义<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'isimage' =&gt; (in_array($fileext, array('jpg','jpeg','gif','png'))?1:0),<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'size' =&gt; $filearr['size'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'filepath' =&gt; $newfilearr['file'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'thumbpath' =&gt; $newfilearr['thumb'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'hash' =&gt; $hash<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; );<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; inserttable('attachments', $insertsqlarr)//insert;</code></pre></div>'filename' =&gt; saddslashes($filearr['name']) 在查询的时候名字被转义了<br>
+<br>
+'attachtype' =&gt; $fileext 来看一下$fileext<br>
+<br>
+$fileext = fileext($filearr['name']);<div id="code18"><pre><code>function fileext($filename) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return strtolower(trim(substr(strrchr($filename, '.'), 1)));<br>
+<br>
+}</code></pre></div>获取点以后的 没做转义 所以可以在后缀这进行注入了。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/141129131971891e69e79718b6.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/141129131971891e69e79718b6.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+可以看到 名字被转义 后缀那成功引入单引号<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14112913196480ee23ad6369bb.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14112913196480ee23ad6369bb.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里uploadallowtype那里乱写一个<br>
+<br>
+成功出数据。<br>
+<br>
+_____________________________________________________________________________<br>
+<br>
+0x03 delete注入<br>
+<br>
+在cp.php中<div id="code8"><pre><code class="php">$ac = empty($_GET['ac']) ? 'profile' : trim($_GET['ac']);<br>
+<br>
+<br>
+<br>
+if(in_array($ac, array('index', 'news', 'profile', 'credit', 'models'))) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; include_once(S_ROOT.'./source/cp_'.$ac.'.php');</code></pre></div>包含进来<br>
+<br>
+在source/cp_news.php中<div id="code9"><pre><code class="php">if(empty($itemid)) { //这里让$itemid 不为空<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!empty($_SCONFIG['posttime']) &amp;&amp; $_SGLOBAL['group']['groupid'] != 1) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($_SGLOBAL['timestamp'] - $_SGLOBAL['member']['lastposttime'] &lt; $_SCONFIG['posttime']) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; showmessage('post_too_much');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $newsarr['uid'] = $_SGLOBAL['supe_uid'];<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $newsarr['username'] = $_SGLOBAL['supe_username'];<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $newsarr['dateline'] = $_SGLOBAL['timestamp'];<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($_POST['fromtype'] == 'newspost') {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $newsarr['fromtype'] = 'newspost';<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $newsarr['fromid'] = intval($_POST['id']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $newsarr['fromtype'] = 'userpost';<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!checkperm('allowdirectpost')) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $itemarr['itemid'] = inserttable('spaceitems', $newsarr, 1);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; inserttable('spacenews', $itemarr);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; getreward('postinfo');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; postspacetag('add', $_POST['type'], $itemarr['itemid'], $tagarr,1);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $do = 'pass';<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $itemarr['itemid'] = inserttable('postitems', $newsarr, 1);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; inserttable('postmessages', $itemarr);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; postspacetag('add', $_POST['type'], $itemarr['itemid'], $tagarr,0);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $do = 'me';<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //更新用户最新更新时间<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($_SGLOBAL['supe_uid']) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; updatetable('members', array('updatetime'=&gt;$_SGLOBAL['timestamp'], 'lastposttime'=&gt;$_SGLOBAL['timestamp']), array('uid'=&gt;$_SGLOBAL['supe_uid']));&nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; } else { //进入else<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(empty($_SGLOBAL['supe_uid'])) showmessage('no_permission');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; updatetable('postitems', $newsarr, array('itemid'=&gt;$itemid));<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; updatetable('postmessages', $itemarr, array('itemid'=&gt;$itemid));<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $itemid = empty($_POST['oitemid']) ? $itemid : $_POST['oitemid'];//没有intval<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; postspacetag('update', $_POST['type'], $itemid, $tagarr, 0);//跟这里<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div><div id="code10"><pre><code class="php">function postspacetag($op, $type, $itemid, $tagarr, $status) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; global $_SGLOBAL;<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $deletetagidarr = $addtagidarr = $spacetagidarr = array();<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if($op == 'add') {&nbsp; &nbsp; &nbsp; &nbsp; //已经存在的tag,执行加入操作<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!empty($tagarr['existsid'])) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $addtagidarr = $tagarr['existsid'];<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $_SGLOBAL['db']-&gt;query('UPDATE '.tname('tags').' SET spacenewsnum=spacenewsnum+1 WHERE tagid IN ('.simplode($tagarr['existsid']).')');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query('SELECT * FROM '.tname('spacetags').' WHERE itemid=\''.$itemid.'\' AND status=\''.$status.'\'');//查询<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; while ($spacetag = $_SGLOBAL['db']-&gt;fetch_array($query)) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!empty($tagarr['existsid']) &amp;&amp; in_array($spacetag['tagid'], $tagarr['existsid'])) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $spacetagidarr[] = $spacetag['tagid'];<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $deletetagidarr[] = $spacetag['tagid'];//赋值<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; foreach ($tagarr['existsid'] as $etagid) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!empty($spacetagidarr) &amp;&amp; in_array($etagid, $spacetagidarr)) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $addtagidarr[] = $etagid;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!empty($deletetagidarr)) { <br>
+<br>
+//这里要$deletetagidarr不为空 <br>
+<br>
+那么也就是要让<br>
+<br>
+$query = $_SGLOBAL['db']-&gt;query('SELECT * FROM '.tname('spacetags').' WHERE itemid=\''.$itemid.'\' AND status=\''.$status.'\'')这个查询出来的有内容<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $_SGLOBAL['db']-&gt;query('DELETE FROM '.tname('spacetags').' WHERE itemid='.$itemid.' AND tagid IN ('.simplode($deletetagidarr).') AND status=\''.$status.'\'');//这里delete查询 WHERE itemid='.$itemid.'&nbsp;&nbsp;没有被单引号引住。。 并且没intval导致注入<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $_SGLOBAL['db']-&gt;query('UPDATE '.tname('tags').' SET&nbsp;&nbsp;spacenewsnum=spacenewsnum-1 WHERE tagid IN ('.simplode($deletetagidarr).')');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div>这里主要是出来一个小的设计缺陷。<br>
+<br>
+这里把 $query = $_SGLOBAL['db']-&gt;query('SELECT * FROM '.tname('spacetags').' WHERE itemid=\''.$itemid.'\' AND status=\''.$status.'\'') <br>
+$itemid 首先带入到了查询当中 是被单引号了的。。 如果查询出来的有结果 才会带入到delete中 如果无结果 就不执行delete的语句了。<br>
+而在数据库中$itemid中 存储的是int类型 所以他这里本来是想要用户只能提交数字型才能查询出结果。<br>
+但是由于mysql的类型转换 因为他这里储存的是int类型&nbsp; &nbsp;所以我们提交4xxxxx 跟我们提交4 是一样的<br>
+<br>
+首先我们注册一个会员 然后投稿 <br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14112913193faedbb49bb1acae.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14112913193faedbb49bb1acae.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+投稿 这里tag 随便写一个<br>
+<br>
+<br>
++--------+-------+------------+------+--------+<br>
+<br>
+| itemid | tagid | dateline | type | status |<br>
+<br>
++--------+-------+------------+------+--------+<br>
+<br>
+| 3 | 1 | 1412680532 | news | 0 |<br>
+<br>
+| 4 | 2 | 1412680930 | news | 0 |<br>
+<br>
+<br>
+数据库里也就创建了。。<br>
+<br>
+这里的itemid 在<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2Fdan%2Fsupesite%2Fcp.php%3Fac%3Dnews%26amp%3Bop%3Dview%26amp%3Bitemid%3D4" target="_blank">http://127.0.0.1/dan/supesite/cp.php?ac=news&amp;op=view&amp;itemid=4</a><br>
+<br>
+地址中就能看到为4 <br>
+<br>
+然后在$query = $_SGLOBAL['db']-&gt;query('SELECT * FROM '.tname('spacetags').' WHERE itemid=\''.$itemid.'\' AND status=\''.$status.'\'');<br>
+<br>
+这里查询 <br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411291319cdcdc56f3e404fbd.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411291319cdcdc56f3e404fbd.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里查询 后面虽然跟了一些字符 提示warning 但是还是能查询出来。<br>
+<br>
+$_SGLOBAL['db']-&gt;query('DELETE FROM '.tname('spacetags').' WHERE itemid='.$itemid.' AND tagid IN ('.simplode($deletetagidarr).') AND status=\''.$status.'\'');<br>
+<br>
+然后就进来delete 里面没单引号 且无intval 导致注入。<br>
+<br>
+投稿的时候抓包一下<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411291319f573e03e3fb38e50.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411291319f573e03e3fb38e50.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14112913290b47c1db2b229a0c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14112913290b47c1db2b229a0c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+成功出数据<br>
+______________________________________________________________________<br>
+<br>
+0x04 select注入<br>
+<br>
+batch.common.php中<div id="code11"><pre><code class="php">$name = empty($_GET['name'])?'':trim($_GET['name']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $cid = empty($_GET['cid'])?0:intval($_GET['cid']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $html = false;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(!empty($name) &amp;&amp; !empty($cid)) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $item = array();<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query('SELECT * FROM '.tname($name.'comments').' WHERE cid=\''.$cid.'\'');</code></pre></div>像其他文件中的 例如 comment.php里面的 $_GET[name]都做正则了 而这个没有做正则。 导致了注入<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411291329f557ba657409f5b0.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411291329f557ba657409f5b0.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+成功出数据。<br>
+<br>
+_______________________________________________________________<br>
+<br>
+0x05 鸡肋的二次注入<br>
+<br>
+在cp.php中<div id="code12"><pre><code class="php">$ac = empty($_GET['ac']) ? 'profile' : trim($_GET['ac']);<br>
+<br>
+<br>
+<br>
+if(in_array($ac, array('index', 'news', 'profile', 'credit', 'models'))) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; include_once(S_ROOT.'./source/cp_'.$ac.'.php');</code></pre></div>包含文件进来<br>
+<br>
+在source/cp_news.php中<div id="code13"><pre><code class="php">$newsarr = array('subject' =&gt; $_POST['subject'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;'catid' =&gt; $_POST['catid'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;'type' =&gt; $_POST['type'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;'lastpost' =&gt; $_SGLOBAL['timestamp']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $itemarr = array('message' =&gt; $_POST['message'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 'relativetags' =&gt; addslashes(serialize($tagnamearr)),&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //相关TAG<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;'newsfrom' =&gt; $_POST['newsfrom'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;'newsauthor' =&gt; $_POST['newsauthor'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;'newsfromurl' =&gt; $_POST['newsfromurl'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;'postip' =&gt; $_SGLOBAL['onlineip'],<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;'includetags' =&gt; postgetincludetags($_POST['message'], $tagnamearr)<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; );</code></pre></div>这里对投稿时的处理。<div id="code14"><pre><code class="php">$itemarr['itemid'] = inserttable('spaceitems', $newsarr, 1); //这里&nbsp;&nbsp;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; inserttable('spacenews', $itemarr);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; getreward('postinfo');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; postspacetag('add', $_POST['type'], $itemarr['itemid'], $tagarr,1);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $do = 'pass';<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $itemarr['itemid'] = inserttable('postitems', $newsarr, 1);</code></pre></div>全局对_POST转义了 然后转义入库 转义符就没了。<br>
+<br>
+找找出库的地方。<br>
+<br>
+在viewcomment.php中<div id="code15"><pre><code class="php">if($channels['menus'][$type]['type'] == 'model') {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; include_once(S_ROOT.'./function/model.func.php');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $cacheinfo = getmodelinfoall('modelname', $type);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(empty($cacheinfo['models'])) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; showmessage('visit_the_channel_does_not_exist', S_URL);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $modelsinfoarr = $cacheinfo['models'];<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $categories = $cacheinfo['categories'];<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query('SELECT i.*, ii.* FROM '.tname($type.'items').' i, '.tname($type.'message').' ii WHERE i.itemid = ii.itemid AND i.itemid=\''.$itemid.'\' AND i.allowreply=\'1\'');<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $ismodle = '1';<br>
+<br>
+} else {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query('SELECT i.*, ii.* FROM '.tname('spaceitems').' i, '.tname('spacenews').' ii WHERE i.itemid = ii.itemid AND i.itemid=\''.$itemid.'\' AND i.allowreply=\'1\'');//这里查询出来<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $ismodle = '0';<br>
+<br>
+}<br>
+<br>
+if(!$item = $_SGLOBAL['db']-&gt;fetch_array($query)) showmessage('not_found', S_URL)//出库;</code></pre></div>$channel = $type = empty($item['type']) ? $type : $item['type'];<br>
+<br>
+赋值的是查询出来的 就能引入单引号了。<div id="code16"><pre><code class="php">$sql = "SELECT COUNT(*) FROM ".tname('spacecomments')." WHERE itemid='$itemid' AND status='1' AND `type`='$type' $wherestr ";<br>
+<br>
+$listcount = $_SGLOBAL['db']-&gt;result($_SGLOBAL['db']-&gt;query($sql), 0);<br>
+<br>
+$iarr = array();</code></pre></div>再把出库的带入到了查询当中<br>
+<br>
+造成了注入。<br>
+<br>
+在viewnews.php中 也有出库的<div id="code17"><pre><code class="php">if(!empty($_SCONFIG['viewspace_pernum']) &amp;&amp; $listcount) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $repeatids = array();<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $j = 1;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $sql = "SELECT c.* FROM ".tname('spacecomments')." c WHERE c.itemid='$news[itemid]' AND c.type='$news[type]' AND status='1' ORDER BY c.dateline ".($_SCONFIG['commorderby']?'DESC':'ASC')." LIMIT 0, $_SCONFIG[viewspace_pernum]";<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query($sql);</code></pre></div>注册一个会员 然后发帖<br>
+<br>
+入库<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411291329eb15d36a9cca3218.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411291329eb15d36a9cca3218.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411291329fcd4289fe6fbed9a.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411291329fcd4289fe6fbed9a.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+因为数据库存储的有长度限制 所以鸡肋。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6847.html"><span>′雨。</span></a><span class="posts">1篇文章</span><span class="posts">1篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

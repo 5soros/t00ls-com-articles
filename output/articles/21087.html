@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Windows server 2012 用户hash抓取方法研究（本地+域）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Windows server 2012 用户hash抓取方法研究（本地+域）</h1>
+
+<div class="meta">
+
+作者：Twi1ight
+
+<br>
+
+发布时间：2012-11-21 10:17:37
+
+<br>
+
+浏览：25381
+
+&nbsp;&nbsp;
+
+评论：69
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Windows server 2012 用户hash抓取方法研究（本地+域）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-11-21 10:17:37</span>
+<span class="meta_comments"><a href="articles-21087.html#comments">69</a></span>
+                        <span class="meta_author"><a href="members-profile-5997.html" title="Twi1ight" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Twi1ight</a></span>
+                        <span class="meta_eyes">25381</span>
+                        <span class="meta_thumbs_up">18</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+在<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fmsdn.itellyou.cn%2F" target="_blank">http://msdn.itellyou.cn/</a>下载了一个windows server 2012 (64) - DVD (Chinese-Simplified)，然后去官方下了个vmware 9.0 （8也是可以装的，但是对于有强迫症的我来说，选windows 2008装2012总是不舒服）。<br>
+顺便提供俩注册码，方便基友们安装，windows 2012: XC9B7-NBPP2-83J2H-RHMBY-92BT4 <br>
+vmware 9.0: 5U63Y-6QL1K-GZ7K0-ZV17M-3CMQ0<br>
+安装时有点需要注意，注意选择GUI版本，我就因为无脑next装成了Core版，没有桌面，悲剧的重装了。<br>
+<br>
+<font size="6">本地hash抓取测试</font><br>
+<br>
+为避免文章过长，这里就不贴出详细测试过程了。经过我的测试，发现本地用户hash抓取的方法中，以下几种方式是可行的：<br>
+注册表导出+cain<br>
+Pwdump7.exe<br>
+QuarksPwDump.exe<br>
+mimikatz.exe<br>
+<br>
+这几种方式都可以抓到本地用户hash,其中mimikatz.exe只能抓到登陆过的账户的hash值,<br>
+已经抓取不到明文的密码了，但是，有一些有意思的东西，直接上图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/12112109516207762e8a7d6676.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/12112109516207762e8a7d6676.png" class="size-full visible animated" width="480px"></a></div><br>
+仔细看图，可以发现，wdigest的内容为n.a. ，也就是没有抓取到明文密码。看来微软还是有一点改进的，注入lsass.exe进程已经抓不到明文了。<br>
+但是，重点是！！！<font color="Red"><font size="5">LM hash被抓出来了，而且完全是正确的！！！</font></font><br>
+ 当密码长度小于等于14位，只要有lm hash基本上都是秒破，我见过很多管理员的密码根本没有14位长。从vista开始就已经不保存lm hash了，但是没想到2012里还能抓到lm……<br>
+<br>
+然后wce.exe gethashes.exe gsecdump.exe抓取本地用户hash都失败了，其中wce更让人无语<br>
+执行后会导致服务器直接重启<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/12112109593a70c9c1aba04063.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/12112109593a70c9c1aba04063.png" class="size-full visible animated" width="480px"></a></div><br>
+不过我倒是顺带发现psexec启用system权限的方法对于2012还是适用的<br>
+<br>
+<br>
+<font size="6">域用户hash抓取测试</font><br>
+<br>
+在虚拟机中搭建好域，域控制器就是这台windows server 2012，另外再加入一台windows server 2003的成员机器作为测试。<br>
+域中添加AdminUser, User1用户，其中AdminUser是域管理员，再加上本地用户Administrator在安装域时会自动添加成域管理员，所以总共是3个有效用户，2个域管理员。<br>
+<br>
+首先测试在2003的成员机器上登陆域用户时的情况，可以用mimikatz和各种工具直接抓取明文，这个和以前的情况一样，就不贴图了。<br>
+<br>
+在windows server 2012上用mimikatz直接抓取域登陆用户hash，测试成功<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/121121100224a3964c87b564f2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/121121100224a3964c87b564f2.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+接下来是重头戏，如何抓取所有域用户的hash<br>
+gethashes.exe 和gsecdump.exe都直接悲剧，这意味着想要轻量级的抓取所有域用户hash已经很难了。<br>
+<br>
+在线抓取失败，没办法只能祭出终极武器：离线抓取！<br>
+<font size="4"><font color="Red">第一种办法： vssown.vbs + libesedb + NtdsXtract</font></font><br>
+详细出处参考这里：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpauldotcom.com%2F2011%2F11%2Fsafely-dumping-hashes-from-liv.html" target="_blank">http://pauldotcom.com/2011/11/safely-dumping-hashes-from-liv.html</a><br>
+　　首先用vssown.vbs把域数据库ntds.dit和SYSTEM文件复制一份，然后把复制文件下载回本地，再利用libesedb分解ntds.dit文件，最后用NtdsXtract分析出用户hash信息，<br>
+这种方法除了能获取用户当前密码hash外，还能获取历史密码hash值，能给社工带来更多的帮助。除此之外还能获取很多其他的信息，比如所有计算机列表，操作系统等等保存在域数据库中的数据。<br>
+具体的操作过程就直接上图了，不懂得可以去看那篇英文的文章<br>
+不过有一点需要注意，那篇文章过后vssown.vbs有更新过，在创建shadow copy时需要指定盘符，不然会有个下标越界的错误，这是为了方便当域数据库保存在D盘时的情况。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/12112110051aac7ff497c05a91.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/12112110051aac7ff497c05a91.png" class="size-full visible animated" width="480px"></a></div><br>
+然后把ntds.dit和SYSTEM这两个文件下载回本地，放到BT5里面提取hash:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/1211211006bc221f229487f42e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/1211211006bc221f229487f42e.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/12112110065c689f40948ee8de.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/12112110065c689f40948ee8de.png" class="size-full visible animated" width="480px"></a></div><br>
+可以看到成功的提取了域里面所有用户的密码hash<br>
+在实际渗透时需要注意的问题：<br>
+域的数据库根据域的规模大小不一，我见过最大的有5G，所以下载回本地时推荐压缩后再下载<br>
+提取hash时最好导出到文件中，直接在后面加 &gt;filename.txt<br>
+<br>
+<font size="4"><font color="Red">第二种办法：ntdsutil.exe + QuarksPwDump.exe</font></font><br>
+　　Ntdsutil.exe 是域控制器自带的域数据库管理工具。从windows server 2008 开始就有了。<br>
+这个方法在QuarksPwDump.exe程序的Readme.txt里面有详细的讲解（windows 2008那个，适用于windows server 2012）。按顺序运行下列命令，不用带#号<br>
+ #ntdsutil<br>
+ #snapshot<br>
+ #activate instance ntds<br>
+ #create<br>
+ #mount {GUID}<br>
+ #copy c:\MOUNT_POINT\WINDOWS\NTDS\NTDS.dit c:\NTDS_saved.dit<br>
+ #unmount {GUID}<br>
+ #quit<br>
+ #quit<br>
+上图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/121121100835e22e3e14c02132.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/121121100835e22e3e14c02132.png" class="size-full visible animated" width="480px"></a></div><br>
+然后用QuarksPwDump.exe导出hash值，运行命令：<br>
+QuarksPwDump.exe --dump-hash-domain --ntds-file c:\ntds.dit<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/1211211008a5078ba5ef9a4437.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/1211211008a5078ba5ef9a4437.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+注意：我发现其实作者忘了一个步骤，是删除快照信息，如果域管理员是利用这个工具进行管理的话，会很容易发现有人创建过快照，所以在quit之前应该执行delete {GUID}命令<br>
+　　<br>
+　　以上就是两种比较重量级的抓取hash的方法了。第一种方法我经常用，从2003-2012通杀，有时候会遇到vssown.vbs出错，<br>
+一般是在windows 2008 R2上面出错比较多，这时候改用vssadmin.exe就OK的，vssadmin.exe的用法、功能和vssown.vbs差不多，vssadmin.exe在2008 R2中自带。<br>
+具体使用方法参考：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ftechnet.microsoft.com%2Fen-us%2Flibrary%2Fcc754968%2528v%3Dws.10%2529.aspx" target="_blank">http://technet.microsoft.com/en-us/library/cc754968%28v=ws.10%29.aspx</a><br>
+　　第二种也可以通杀2003到2012，但是2003里面比较麻烦，需要在图形界面中手动备份数据库才行，2008 和 2012则可以在命令行下搞定。另外用vssown.vbs复制出来的ntds.dit数据库不能用QuarksPwDump抓取。<br>
+<br>
+<font size="4"><font color="Red">补充：cmd shell下的抓取方式</font></font><br>
+　　前面讲了两种抓取所有域用户hash的方法，但是都是在交互的图形化界面中进行的。实际的渗透中，最好不要用mstsc登录域控制器，<br>
+&nbsp; &nbsp;&nbsp;&nbsp;很可能上面装有监控远程桌面登录信息的各种工具。更实际的情况应该是我们从一台成员服务器上通过远程的cmd shell抓取域用户信息。<br>
+　　我一般用psexec开启一个远程cmdshell，如果没有域管理员密码明文，就用wce进行hash注入，再用psexec就可以了。<br>
+　　第一种方法主要是vssown.vbs的操作，没有任何交互式的命令需要执行，所以没有什么特别的,在psexec下面直接操作即可<br>
+　　第二种方法中ntdsutil.exe的命令是交互式的，需要一步步输入，而psexec开启的shell是没办法这么做的，会直接卡死在那。<br>
+　　于是我尝试了下把命令写在一起，就像用netsh配置网络信息时一样，发现是可以用的，只不过有空格的地方用引号就行了。<br>
+　　所以ntdsutil的命令就可以写成<br>
+ntdsutil&nbsp;&nbsp;snapshot&nbsp;&nbsp;"activate&nbsp;&nbsp;instance&nbsp;&nbsp;ntds"&nbsp;&nbsp;create&nbsp;&nbsp;quit&nbsp;&nbsp;quit<br>
+ntdsutil&nbsp;&nbsp;snapshot&nbsp;&nbsp;"mount {GUID}"&nbsp;&nbsp;quit&nbsp;&nbsp;quit<br>
+copy&nbsp;&nbsp;MOUNT_POINT\windows\NTDS\ntds.dit&nbsp;&nbsp;c:\ntds.dit<br>
+ntdsutil&nbsp;&nbsp;snapshot&nbsp;&nbsp;"unmount {GUID}"&nbsp;&nbsp;quit&nbsp;&nbsp;quit<br>
+ntdsutil&nbsp;&nbsp;snapshot&nbsp;&nbsp;"delete {GUID}"&nbsp;&nbsp;quit&nbsp;&nbsp;quit<br>
+接下来就是导出hash，执行： QuarksPwDump.exe --dump-hash-domain --ntds-file c:\ntds.dit<br>
+具体的过程如下：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/12112110104ee2198a2105edbc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/12112110104ee2198a2105edbc.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/1211211010188fa8957532a6d8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/1211211010188fa8957532a6d8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+总结：<br>
+　　测试了这么多，最大的收获应该是mimikatz还能抓到lm hash。其实还是有很多工具可以抓到hash的，期待wce的更新，他的hash注入功能还是很实用的。<br>
+另外我发现有时候psexec在退出后，远程服务器的psexec的服务并没有被删除，这点相当危险，而且psexec会安装服务，很容易被管理员发现。<br>
+理论上psexec可以用wmi远程执行命令代替，但是一直没有去研究那个，如果哪位大牛了解，望不吝赐教。<br>
+　　最后，吐槽下windows server 2012烂到掉渣的用户体验，用起来跟翔一样……<br>
+<br>
+附件是一份详细测试的pdf，跟这里内容差不多，就多了点本地测试的图片，第一次发帖，技术含量不高，各位大牛贱笑了。。。<br>
+<br>
+<br>
+补充下各工具的下载地址：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fcode.google.com%2Fp%2Fquarkspwdump%2F" target="_blank">http://code.google.com/p/quarkspwdump/</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fptscripts.googlecode.com%2Fsvn%2Ftrunk%2Fwindows%2Fvssown.vbs" target="_blank">http://ptscripts.googlecode.com/svn/trunk/windows/vssown.vbs</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fsourceforge.net%2Fprojects%2Flibesedb%2F" target="_blank">http://sourceforge.net/projects/libesedb/</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.ntdsxtract.com%2Fdownloads%2Fntdsxtract%2Fntdsxtract_v1_0.zip" target="_blank">http://www.ntdsxtract.com/downloads/ntdsxtract/ntdsxtract_v1_0.zip</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/59/97_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5997.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Twi1ight</span></a><span class="posts">41篇文章</span><span class="posts">1644篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><a href="http://twi1ight.com" target="_blank">昊天金阙无上至尊自然妙有弥罗至真玉皇大天尊玄穹高上帝</a></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

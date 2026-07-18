@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>不用cookie 一个盲打储存XSS对“某btc平台”攻城略地</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>不用cookie 一个盲打储存XSS对“某btc平台”攻城略地</h1>
+
+<div class="meta">
+
+作者：Shrimp
+
+<br>
+
+发布时间：2018-04-10 11:09:22
+
+<br>
+
+浏览：15999
+
+&nbsp;&nbsp;
+
+评论：75
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">不用cookie 一个盲打储存XSS对“某btc平台”攻城略地</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-04-10 11:09:22</span>
+<span class="meta_comments"><a href="articles-45171.html#comments">75</a></span>
+                        <span class="meta_author"><a href="members-profile-7520.html" title="Shrimp" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Shrimp</a></span>
+                        <span class="meta_eyes">15999</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font size="5"><font color="#ff0000">首先说一下，其实“这类”文章土司论坛是有的，只是大家很少去翻。今天简单的分享一下。</font><br>
+<br>
+前一阵一直在玩比特币，但是无奈又TM站在了人生的最高点，别问我为什么用“又”，WCTMD投了1500最后剩几十元。然后这次的目标是朋友推荐的一个站点，据说送币子，注册就送。。。<br>
+<br>
+这篇文章主要讲的是思路，还有XSS平台的使用。。。没有思路你只能止步不前。某日对某站点。然后我就随手测试一下放了一段XSS代码，然后没过多久发现，我的邮箱居然收到了XSS平台发来的信息，然后登录XSS平台一看，发现居然有收货，很是意外，这就是传说中的盲打XSS，然后简单的看了一下，如下图。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1804/1804101056e4f2c80a5f3730c8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/1804101056e4f2c80a5f3730c8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+既然有cookie，还有后台地址，那么尝试登录一下吧。结果发现。登录不进去，跳转到了登录界面。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1804/180410105833e07964d9888748.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/180410105833e07964d9888748.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+经过查看，估测应该是打到的cookie有问题，对方可能设置了httponly，这样对方网站关键的cookie我是获取不到的，那就无法登录对方的后台。不过这里看到一个好消息，那就是对方网站的后台对外开放，在互联网上居然可以访问。那就妥妥的了。咱们继续看刚才XSS平台收到的信息，这里已经收到对方中招的后台URL地址了。<br>
+<br>
+后台地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2FuserCert%2Findex" target="_blank">https://xxxx.com/admin/userCert/index</a><br>
+<br>
+还有这个地址的html源码，如下图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1804/1804101059c590581a4fa151f2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/1804101059c590581a4fa151f2.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里要注意，很多时候获取到的对方的html源码都是“<font color="#ff0000">相对地址</font>”，需要你自己补全为“<font color="#0000ff">绝对地址</font>”,上图中红色的就是相对地址，没有网站的域名地址，绿色圈中的就是绝对地址。把源码中的所有连接地址都补全像图中绿色圈中的样子。<br>
+<br>
+然后本地打开(因为对方的后台对外开放，互联网可访问了)，所以补全后，我们本地打开。如下图：</font><font size="5"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1804/18041011002ba6d9c906d90fd7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/18041011002ba6d9c906d90fd7.png" class="size-full visible animated" width="480px"></a></div></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">这里可以看到，他人实名信息，这里有身份证正反面，还有手持照片。为了好奇，我点击了一下其中一个手持照片。地址如下：</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><br>
+</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">https://xxxx.com/admin/userCert/getImageFile?fileId=M00/00/06/rB_4MxxxxxBBBG87xTGg.bbbb</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><br>
+</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">当然我打开这个地址的时候，URL直接跳转到了登录界面。没办法，毕竟没登录。没办法登录，那么刚才一直什么补全html中连接为何？这里先不做解答，卖个关子，先说眼前的问题，这个图片看不了怎么办？就在我在前台，也就是用户界面操作各个功能的时候发现。</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><br>
+</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1804/1804101101f9ed8ecdd870def6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/1804101101f9ed8ecdd870def6.png" class="size-full visible animated" width="480px"></a></div></font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">我们看一下咱们上传的这个图片地址。</font></font></font><br>
+<font face="&amp;quot "><font size="5"><font color="#555555">https://xxxx.com/portal/getImageFile?fileId=</font><font color="#0000ff">M00/00/06/rB_4MVxxxxxxAMtVc.aaaa</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><br>
+</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">然后这里我们在返回看一下后台的读取图片的地址。</font></font></font><br>
+<font size="5"><font color="#555555"><font face="&amp;quot ">https://xxxx.com/admin/userCert/getImageFile?fileId=</font></font><font face="&amp;quot ">M00/00/06/rB_4MxxxxxBBBG87xTGg.bbbb</font></font><br>
+<font face="&amp;quot "><font size="5"><br>
+</font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">相信聪明的你是不是已经思路打开了呢？</font></font></font><br>
+<font face="&amp;quot "><font size="5"><br>
+</font></font><br>
+<font face="&amp;quot "><font size="5">如果我们吧后台URL地址的红色的那个值替换到上面个人中心那里，是不是就可以显示了呢？</font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">https://xxxx.com/portal/getImageFile?fileId=M00/00/06/rB_4MxxxxxBBBG87xTGg.bbbb</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">我访问了一下这个地址。然后如下图：</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1804/18041011025e3a82f483ffa45f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/18041011025e3a82f483ffa45f.png" class="size-full visible animated" width="480px"></a></div></font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">这里其实想说明的是思路很重要。要利用一切可以利用的。当然了，获取他人信息不是咱们的主要目的，咱们要直捣黄龙，说好的。</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><br>
+</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">------------------小插曲暂时停一下，继续刚才那个补全html开始------------------</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><br>
+</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5">这里要重点说一下，为什么要补全html呢，其实不光是为了看样式，它的重点在于让你通过html源码能对 对方网站结构有一个大概的梳理。这里我给出重点的html源码中的内容。</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><br>
+</font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><div id="code0"><pre><code class="javascript">&lt;script&gt;<br>
+&nbsp; &nbsp; $(document).ready(function () {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $("#table_list").bootstrapTable({<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;method: "POST",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;contentType: "application/x-www-form-urlencoded",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;url: "/admin/userCertx/list",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;striped: true,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;pagination: true,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;pageSize: 10,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;pageNumber: 1,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;pageList: [5, 10, 15, 20, 25],<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;search: false,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;detailView:false,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;sidePagination: "server",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;queryParamsType: "undefined",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;responseHandler: function(res) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; "rows": res.list,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; "total": res.total<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;};<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;},<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;columns: [{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;title: "ID",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;field: "id",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;sortable: true<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;},{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;title: "用户名",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;field: "username"<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;},{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;title: "全名",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;field: "firstName",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;formatter: function(value, row, index) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return row.firstName + " " + row.lastName;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;},{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; title: "证件号码",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; field: "idNo"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;},{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;title: "身份证正面照",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;field: "idCardFront",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; formatter: function(value, row, index) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(!value){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return "无";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return '&lt;a target="_blank" href="getImageFile?fileId=' + value + '"&gt;查看&lt;/a&gt;';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;},{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; title: "身份证反面照",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; field: "idCardBack",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; formatter: function(value, row, index) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(!value){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return "无";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return '&lt;a target="_blank" href="getImageFile?fileId=' + value + '"&gt;查看&lt;/a&gt;';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;},{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; title: "身份证正面照",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; field: "idCardInhand",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; formatter: function(value, row, index) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(!value){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return "无";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return '&lt;a target="_blank" href="getImageFile?fileId=' + value + '"&gt;查看&lt;/a&gt;';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;},{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; title: "状态",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; field: "verifiedStatus"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;},{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;title: "操作",<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;field: "verifiedStatus",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; formatter: function (value, row, index) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(value === 'REJECTED' || value === 'PASSED') {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(row.operReason) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return '&lt;button class="btn btn-primary btn-xs" type="button"&gt;&lt;i class="fa fa-edit"&gt;&lt;/i&gt; 查看备注&lt;/button&gt;&nbsp;&nbsp;';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return "";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(value !== 'SUBMITTED') {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return "";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var operateHtml = '&lt;button class="btn btn-primary btn-xs" type="button"&gt;&lt;i class="fa fa-edit"&gt;&lt;/i&gt; 通过&lt;/button&gt;&nbsp;&nbsp;';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;operateHtml = operateHtml + '&lt;button class="btn btn-danger btn-xs" type="button"&gt;&lt;i class="fa fa-remove"&gt;&lt;/i&gt; 拒绝&lt;/button&gt;&nbsp;&nbsp;';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return operateHtml;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}]<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; });<br>
+&nbsp; &nbsp; });<br>
+ <br>
+&nbsp; &nbsp; function query() {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var username=$("#username").val();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var status=$("#status").val();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$('#table_list').bootstrapTable("refresh",{url:"/admin/userCertx/list?username=" + username + "&amp;status=" + status}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;);<br>
+&nbsp; &nbsp; }<br>
+ <br>
+&nbsp; &nbsp; function pass_reject(id, passed){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(!passed) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;layer.prompt({title: '"请输入审核未通过原因"', formType: 2}, function(text, index){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; layer.close(index);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $.ajax({<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;type: "POST",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;dataType: "text",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;url: "/admin/userCertx/passReject",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;data: {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;userCertId: id,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;passed: passed,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;operReason: text<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;},<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;success: function(msg){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;layer.msg("操作成功", {time: 2000},function(){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $('#table_list').bootstrapTable("refresh");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; layer.close(index);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;});<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; });<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;});<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;layer.confirm("是否确定？", function () {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $.ajax({<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;type: "POST",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;dataType: "text",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;url: "/admin/userCertx/passReject",<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;data: {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;userCertId: id,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;passed: passed,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;operReason: null<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;},<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;success: function(msg){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;layer.msg("操作成功", {time: 2000},function(){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $('#table_list').bootstrapTable("refresh");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; layer.close(index);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;});<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; });<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;});<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+&lt;/script&gt;</code></pre></div></font></font></font><br>
+<font color="#555555"><font face="&amp;quot "><font size="5"><br>
+</font></font></font><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">整个HTML源码中的内容，也就这一块。通过分析这段HTML代码，可以大致分析出网站如下结构。这段是HTML代码里面的JS代码，网站的大部分功能都是ajax操作的。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">网站后台首页地址：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2F" target="_blank">https://xxxx.com/admin/</a> 或者 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2Findex" target="_blank">https://xxxx.com/admin/index</a></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"> </font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">网站后台会员列表页(经过测试，这个页面确实是正常访问的网站会有列表页，但是这个页面会通过ajax调用其他页面来显示数据)：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2FuserCertx%2F" target="_blank">https://xxxx.com/admin/userCertx/</a></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"> </font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">网站后台会员列表数据页面：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2FuserCertx%2Flist%3FpageSize%3D100%26amp%3BpageNumber%3D1" target="_blank">https://xxxx.com/admin/userCertx/list?pageSize=100&amp;pageNumber=1</a><br>
+(通过上面的JS分析，需要携带两个参数pageSize为显示多少条信息，pageNumber显示第几页)。<br>
+这个URL地址为通过上面代码分析自己组合的地址，这里参数为什么是100还有1，后续讲。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"> </font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">网站后台会员状态列表(例如只查看某用户名的会员，例如只看是否通过审核的会员)：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2FuserCertx%2Flist%3Fusername%3D" target="_blank">https://xxxx.com/admin/userCertx/list?username=</a>" + username + "&amp;status=" + status<br>
+username 疑为会员名称<br>
+status 疑为会员状态</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"> </font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">针对网站后台会员功能操作（审核通过功能）：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2FuserCertx%2FpassReject" target="_blank">https://xxxx.com/admin/userCertx/passReject</a><br>
+应该向此URL提交3个参数：<br>
+userCertId: id 应该是会员ID<br>
+passed: passed 应该审核状态，REJECTED代表未通过。passed代表通过。<br>
+operReason: text 应该是随意值，指备注。<br>
+还有几个可能无关紧要，这里就不做分析了。既然分析出来这么多URL结构及作用了。咱们就可以写JS代码，通过CSRF配合来做操作啦。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">好，废话不多说，注意，这里最好修改对方中招的项目。这里有个小技巧。如图。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"></font></p><div class="wp-caption aligncenter"><font size="5"><a href="https://www.t00ls.com/attachments/month_1804/1804101103e9b0aa381c189245.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/1804101103e9b0aa381c189245.png" class="size-full visible animated" width="480px"></a></font></div><font size="5"><br>
+</font><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">首先进入XSS平台，然后使用【指定多URL页面源码读取】这个插件。我整理了，我现在需要探测对方后台首页的代码，这样更利于分析对方网站结构。然后还有会员列表，这样我能获得对方的数据。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"></font></p><div class="wp-caption aligncenter"><font size="5"><a href="https://www.t00ls.com/attachments/month_1804/1804101104c66332478479629d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/1804101104c66332478479629d.png" class="size-full visible animated" width="480px"></a></font></div><font size="5"><br>
+</font><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">那就第一个filename填入如下地址：</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">https://xxxx.com/admin/</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">那就第二个filename1填入如下地址：</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">https://xxxx.com/admin/userCertx/</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">那就第三个filename2填入如下地址(如果URL没那么多，可以为空不填写)：</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">https://xxxx.com/admin/userCertx/list?pageSize=100&amp;pageNumber=1</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">更改完之后，坐等管理员继续中招。结果没等几分钟，管理员果真又中招了。XSS平台来信息了。如图：</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"></font></p><div class="wp-caption aligncenter"><font size="5"><a href="https://www.t00ls.com/attachments/month_1804/18041011046b7ca3b11048ec7e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/18041011046b7ca3b11048ec7e.png" class="size-full visible animated" width="480px"></a></font></div><font size="5"><br>
+</font><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">这里我只举例首页（<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2F" target="_blank">https://xxxx.com/admin/</a>）html源代码组合后的样式结果吧如下图(动图)：</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"></font></p><div class="wp-caption aligncenter"><font size="5"><a href="https://www.t00ls.com/attachments/month_1804/18041011056b87950fc896ee3c.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/18041011056b87950fc896ee3c.gif" class="size-full visible animated" width="480px"></a></font></div><font size="5"><br>
+</font><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">相信这么看之后，对整个网站的整体的结构已经相当之一目了然了吧。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">https://xxxx.com/admin/userCertx/</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">https://xxxx.com/admin/userCertx/list?pageSize=100&amp;pageNumber=1</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">也很有收货，上面的确实如我所想，html源码里面没什么内容，只是一个JS代码，能看到一些简单的架构。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">而下面的URL地址，直接就返回100条用户的数据，JSON格式的，我们只需要格式化一下。然后分分钟到手平台用户的数据。各种高清无码身份㊣等信息。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"></font></p><div class="wp-caption aligncenter"><font size="5"><a href="https://www.t00ls.com/attachments/month_1804/18041011057f991b685ddd79db.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/18041011057f991b685ddd79db.png" class="size-full visible animated" width="480px"></a></font></div><font size="5"><br>
+</font><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">到此网站结构已经分析的很明确了。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"> </font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">然后再次通过更改XSS平台的项目直接获取<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2Fuser%2Findex" target="_blank">https://xxxx.com/admin/user/index</a> 后台管理员地址。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">通过分析直接获取到了后台管理员的帐号和密码，无奈无法解开加密后的密码。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"></font></p><div class="wp-caption aligncenter"><font size="5"><a href="https://www.t00ls.com/attachments/month_1804/18041011061a3a7861a731e3c1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/18041011061a3a7861a731e3c1.png" class="size-full visible animated" width="480px"></a></font></div><font size="5"><br>
+</font><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">不过不要灰心，因为刚才上面获取到了<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxxx.com%2Fadmin%2Fuser%2Findex" target="_blank">https://xxxx.com/admin/user/index</a> 管理员后台的源码，所以通过源码分析出，添加后台管理员的代码。然后写一段JS脚本，如下：</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"></font></p><div class="wp-caption aligncenter"><font size="5"><a href="https://www.t00ls.com/attachments/month_1804/18041011068f1d60166d1dac75.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/18041011068f1d60166d1dac75.png" class="size-full visible animated" width="480px"></a></font></div><font size="5"><br>
+</font><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">最后等了半天，晚上21点管理员又登录了。结果中招确实添加了一个我指定的管理员帐号。但是我发现最终还是登录不进去。如图：</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"></font></p><div class="wp-caption aligncenter"><font size="5"><a href="https://www.t00ls.com/attachments/month_1804/1804101106b0719bcbd9c3b41d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/1804101106b0719bcbd9c3b41d.png" class="size-full visible animated" width="480px"></a></font></div><font size="5"><br>
+</font><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">不过不用担心，因为对后台的功能基本已经了如指掌，所以我留了一个后门。没进去怎么留的后门？当然是通过CSRF + XSS留的，以后只要管理员上线浏览到了后门的页面地址，那么他绝笔会中招。。。中招就可以继续玩他了。<br>
+现在，他整个网站基本可以掌控。只不过没办法进后台，所以还需要管理员浏览中招的页面才可以。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">没过多久可能因为我分析对方网站代码分析某个地方失误，导致对方运营人员进不去后台了，然后技术通过数据库查看代码看到了我留的后门。如图，里面有我创建的管理员帐号：admis 还有我更改的其他管理员的信息留的后门。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"></font></p><div class="wp-caption aligncenter"><font size="5"><a href="https://www.t00ls.com/attachments/month_1804/180410110701597fd7b10ec845.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1804/180410110701597fd7b10ec845.jpg" class="size-full visible animated" width="480px"></a></font></div><font size="5"><br>
+</font><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">其实到这里就结束了，整个网站后台的功能全部都分析的明明白白了【因为这个平台可能才创立没多久，所以后台功能暂时没那么强大，没办法XXOO】。不过这里我想说的是，我是好人，所以我并没有动人家的数据，而且也没有做恶意破坏，做人还是有点原则的好(你信么？ )。<img src="images/smilies/default/bq39.gif" smilieid="407" border="0" alt="">&nbsp;&nbsp;好了，到这里暂时结束了，不说了，警察叔叔来找我说请我吃饭了。</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5"><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font size="5">自评TCV=2</font></p><br>
+<br>
+<font size="5">文章来源(自己博客首发，其他任何地方没发过，最近才公开的文章)： <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fcoao.co%2F3035.html" target="_blank">http://coao.co/3035.html</a></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/75/20_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7520.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">Shrimp</span></a><span class="posts">65篇文章</span><span class="posts">713篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">互相学习技术而已。<br>
+请有空多访问一下本人的个人博客：<br>
+https://woj.app/</span></span></p>
+        <ul class="social_icons">
+                        <a href="http://weibo.com/qq411161555" target="_blank"></a><li><a href="http://weibo.com/qq411161555" target="_blank"><img src="/images/share/ico_qqweibo.png" alt="http://weibo.com/qq411161555" style="vertical-align:text-top;"></a></li>        </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>深析基于元素剥离的多种html注入实现Attack以及浅析防范措施</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>深析基于元素剥离的多种html注入实现Attack以及浅析防范措施</h1>
+
+<div class="meta">
+
+作者：nandi
+
+<br>
+
+发布时间：2013-06-14 15:04:33
+
+<br>
+
+浏览：11254
+
+&nbsp;&nbsp;
+
+评论：22
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">深析基于元素剥离的多种html注入实现Attack以及浅析防范措施</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-14 15:04:33</span>
+<span class="meta_comments"><a href="articles-23147.html#comments">22</a></span>
+                        <span class="meta_author"><a href="members-profile-6287.html" title="nandi" rel="author" class="article-meta-data"><i class="fa fa-user"></i>nandi</a></span>
+                        <span class="meta_eyes">11254</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+======================================================================================================<br>
+<br>
+<font color="DarkOrange"><font face="微软雅黑 "><font size="4"><br>
+作者：Nandi<br>
+博客：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fruo.me%2F" target="_blank">http://ruo.me/</a><br>
+邮箱：<a href="/cdn-cgi/l/email-protection#8febe6fcece9e0fdede6ebcfe8e2eee6e3a1ece0e2"><span class="__cf_email__" data-cfemail="e88c819b8b8e879a8a818ca88f85898184c68b8785">[email&nbsp;protected]</span></a><br>
+</font></font></font><br>
+======================================================================================================<br>
+<br>
+<font size="4"><font face="微软雅黑 ">什么0x01 、step1这种格式我不懂，也就不用这种格式了。。</font></font><br>
+<br>
+======================================================================================================<br>
+<br>
+<strong><font color="Blue"><font size="5">一、原理说明</font></font></strong><br>
+<br>
+<font color="Sienna"><font size="3"><font face="宋体 ">1、我这里说的HTML注入并不是什么伪静态注入，而是通过向浏览器插入额外的字段代码，混入其他的登陆表单中，从而让用户看起来额外的代码是合法的，一种说白了就是窃取一切用户信息的手段。类似行为的比如Zeus、Fakelas、还有我天朝的11wer等。</font></font></font><br>
+<br>
+<strong><font size="5"><font color="Blue">二、攻击手法</font></font></strong><br>
+<br>
+<strong><font size="4"><font color="Green">1、MIM（中间人攻击）手法实现HTML注入</font></font></strong><br>
+<br>
+<font color="Sienna"><font face="微软雅黑 "><font size="3">&nbsp; &nbsp;&nbsp; &nbsp;中间人攻击，意思是把我们发起攻击的主机放置在web服务器和受害者PC之间的通信中。从而可以在服务器响应报文到达受害者PC之前，我们可以替换或者插入数据来修改报文。从而达到了欺骗的效果。<br>
+<br>
+&nbsp; &nbsp;&nbsp;&nbsp;但是现在一般由于SSL复杂性以及要做到MIM攻击需要一个独立的网络位置侦察点，所以MIM攻击注入HTML也只是一种鸡肋的手法。不管在windows下还是linux下，有兴趣的朋友可以自己测试下。这里不多赘述。</font></font></font><br>
+<br>
+<strong><font size="4"><font color="Green">2、修改IE浏览器的文档模型（DOM）实现HTML注入</font></font></strong><br>
+<br>
+<font color="Sienna"><font size="3"><font face="微软雅黑 ">&nbsp; &nbsp;&nbsp; &nbsp; 首先向部分不清楚DOM的朋友简单解释一下DOM。DOM，全称Document Object Model，即文档对象模型，它是组成web网页多个元素的集合。<br>
+<br>
+&nbsp; &nbsp;&nbsp;&nbsp;因为网页中的元素，比如链接、表单、文本框、表格等都是可以通过特殊的接口进行操作，所以我们才说是基于DOM的HTML注入，这里要引入两个与操作DOM最相关的接口，分别是IWebBrowser2和IHTMLDocument2。<br>
+ <br>
+&nbsp; &nbsp;&nbsp;&nbsp;当我们构造好恶意代码，连接到浏览器网页的DOM后，可以执行一些监视用户访问过的URL、强行操控浏览器发送POST数据报文到我们控制的接收地址、从HTML表格中删除一些余额明细报表的交易数据等（银行木马窃取用户信息的基本手法）。<br>
+<br>
+&nbsp; &nbsp; 我们要先通过加载一个DLL（动态链接库）到IE浏览器，用来访问我们需要的接口，或者直接从IE的独立进程中访问需要的接口。<br>
+<br>
+&nbsp; &nbsp;&nbsp;&nbsp;这里演示一下，一个简单的HTML登陆表单，如图，地址是：http://localhost/login.php </font></font></font><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13061422007c6e475d3fc3af6c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13061422007c6e475d3fc3af6c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<font color="Sienna"><font size="3"><font face="微软雅黑 ">&nbsp; &nbsp;&nbsp; &nbsp;代码如下：<div id="code0"><pre><code>&lt;table width="300" align="center"&gt;<br>
+&lt;tr&gt;<br>
+&lt;form method="post" action="checklogin.php"&gt;<br>
+&lt;td&gt;<br>
+&lt;table width="100%"&gt;<br>
+&lt;tr&gt;<br>
+&lt;td colspan="2"&gt;&lt;b&gt;会员登录&lt;/b&gt;&lt;/td&gt;<br>
+&lt;/tr&gt;<br>
+&lt;tr&gt;<br>
+&lt;td&gt;用户名:&lt;/td&gt;<br>
+&lt;td&gt;&lt;input name="user" type="text" /&gt;&lt;/td&gt;<br>
+&lt;/tr&gt;<br>
+&lt;tr&gt;<br>
+&lt;td&gt;密码:&lt;/td&gt;<br>
+&lt;td&gt;&lt;input name="pass" type="text" /&gt;&lt;/td&gt;<br>
+&lt;/tr&gt;<br>
+&lt;tr&gt;<br>
+&lt;td&gt;&amp;nbsp;&lt;/td&gt;<br>
+&lt;td&gt;&lt;input type="submit" name="submit" value="login" /&gt;&lt;/td&gt;<br>
+&lt;/tr&gt;<br>
+&lt;/table&gt;<br>
+&lt;/td&gt;<br>
+&lt;/form&gt;<br>
+&lt;/tr&gt;<br>
+&lt;/table&gt;</code></pre></div>提交表单的method为POST，action为checklogin.php。我们知道了这个表单的行为，那么我们就要开始分析如何进行攻击。方法是对其进行HTML注入来改写表单中的action，这样当用户点击Login按钮时，浏览器可以将证书发送到我们控制的接收地址。<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;确定了方向，我们开始构造恶意代码，让它来完成我们所需要的行为。下面我简单写了一个exe程序，运行后将等待用户访问http://localhost/login.php，然后使用DOM的接口挖掘表单中的元素，最后将表单里的action地址更改为我们伪造的另一个接收地址 http://localhost/nandi.php ，这样就完成了一次伪造的基于浏览器DOM实现的HTML注入。<br>
+</font></font></font><br>
+<br>
+<br>
+<font color="Sienna"><font size="3"><font face="微软雅黑 ">&nbsp; &nbsp;&nbsp; &nbsp;我们构造的代码如下：<div id="code1"><pre><code>由于字数限制，请访问http://ruo.me/doc.php</code></pre></div></font></font></font><br>
+<br>
+<br>
+<strong><font size="4"><font color="Green">3、利用API钩子实现HTML注入</font></font></strong><br>
+<br>
+<font color="Sienna"><font size="3"><font face="微软雅黑 ">&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;API钩子来实现HTML注入简单并且有效，但是非常容易被检测出来，任何反rootkit的扫描器都可以列出被拦截的函数。我们所利用的API钩子通常拦截的可疑函数是IneternetReadFile和HttpSendRequest。<br>
+<br>
+&nbsp; &nbsp; IE浏览器调用InternetReadFile获取来自服务器的数据字节，然后在浏览器中显示，所以可以通过来接这个函数，让我们的程序可以在数据回显给用户之前更改应答数据。另一面，HttpSendRequest发送了一个包含POST的请求到web服务器，通过拦截HttpSendRequest函数，我们构造的恶意代码可以从POST中提取出证书，即使是HTTPS，也就是经过SSL加密的网页也会存在该注入。<br>
+<br>
+&nbsp; &nbsp; 稍微懂一点的人都清楚，InternetReadFile接收的是解密后的数据，而HttpSendRequest接收的是加密前的数据。所以我们构造的代码编译好依然可以截获到一切数据。<br>
+<br>
+<br>
+我们构造好的利用代码如下：<div id="code2"><pre><code>由于字数限制，请访问<br>
+http://ruo.me/api.php</code></pre></div></font></font><br>
+</font><br>
+<br>
+<strong><font size="5"><font color="Blue">三、防范与检测HTML注入</font></font></strong><br>
+<br>
+<font size="3"><font color="DarkRed"><font face="微软雅黑 ">&nbsp; &nbsp;&nbsp; &nbsp; 一般来说，API钩子是很容易被反rootkit扫描器检测出来的，这一点前面我也说到过。相对于API钩子，DOM修改更加具有欺骗性，因为一般没有什么正当理由去拦截InternetReadFile和HttpSendRequest，而修改DOM不会拦截任何函数。<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;大家想，这说明了什么呢？有些朋友可能已经想到了，那就是说，无论用的是API钩子还是修改DOM，对于HTML的注入都仅仅是在浏览器进程的内存中显示。特别是浏览器开启的缓存功能会在缓存文件夹下生成用户访问页面的原始副本。于是当我们执行doc.exe后（相关代码请参考前面，后缀名为php只是为了方便大家在网络上查看相关代码，实际需要编译。），我们再来访问http://localhost/login.php&nbsp;&nbsp;，选择“查看源代码”，这个时候浏览器将访问磁盘中的缓存页面而不是从内存中访问修改后页面。<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp; 所以如果通过”查看源代码“的方式并不能分辨出浏览器中的页面元素是否已被修改。如图所示：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306142200495c5e3e8c2b2b88.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306142200495c5e3e8c2b2b88.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;对于检测HTML注入，我这里写了一个工具，思路原理如下：<br>
+<br>
+a.针对我们指定需要检查的每个页面启动一个新的IE进程，并等待加载，并且额外等待几秒钟，目的为了让我们的恶意代码执行HTML注入。<br>
+b.访问浏览器的DOM，使用和恶意代码相同的API，但是不执行任何修改，只是把页面内容副本转存到程序目录，并命名为url_dom.txt。<br>
+c.检查浏览器是否使用GetUrlCacheEntryInfo API缓存了指定页面的副本。如果是，那么将Internet临时文件夹中的缓存文件以url_cache.txt复制到程序目录中。<br>
+d.截取IE窗口，并保存到程序目录，以便查看浏览器中Html页面的外观。<br>
+<br>
+&nbsp; &nbsp;&nbsp;&nbsp;下面是程序演示示例：<div id="code3"><pre><code>C:\&gt;echo http://localhost/login.php -&gt;url.txt<br>
+C:\&gt;HtmlInjectionDetector.exe -f url.txt -s</code></pre></div>结果如下：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306142200719aadccd1e855a9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306142200719aadccd1e855a9.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+现在应有三个文件：<br>
+<br>
+a -- url_dom.txt&nbsp;&nbsp;--&nbsp; &nbsp;IE浏览器中显示的Html副本。<br>
+b -- url_cache.txt --&nbsp;&nbsp;web服务器返回的原始Html副本。<br>
+c -- url.bmp --&nbsp; &nbsp;&nbsp;&nbsp;访问页面的屏幕截图<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;如图所示，通过浏览这些文件，可以很容易确定页面的修改情况<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306142200c5ec62d54605a45e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306142200c5ec62d54605a45e.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;不过如果替换了Https网页中的表单并以POST方式将数据提交到Http网页，那么浏览器会弹出提示或警告。但是我们可以再加入一些代码来通过修改IE设置中的错误消息模式来禁用这些提示或警告，这里就不多说了。<br>
+<br>
+工具打包，想来想去，还是不收费了，用法注意 -- 工具会自动打开需检查的url，在页面上停留2秒左右不要关闭，否则无法抓取缓存和当前副本！<br>
+<br>
+（The End）<br>
+<br>
+</font></font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/62/87_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6287.html"><span>nandi</span></a><span class="posts">63篇文章</span><span class="posts">499篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><font color="Red"><font size="7"><strong>毛主席万岁</strong></font></font></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

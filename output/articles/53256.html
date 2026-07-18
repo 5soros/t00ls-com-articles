@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>挖掘网站支付漏洞中突然想到的一个骚思路</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>挖掘网站支付漏洞中突然想到的一个骚思路</h1>
+
+<div class="meta">
+
+作者：da2tie
+
+<br>
+
+发布时间：2019-10-10 17:15:52
+
+<br>
+
+浏览：10678
+
+&nbsp;&nbsp;
+
+评论：157
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">挖掘网站支付漏洞中突然想到的一个骚思路</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-10-10 17:15:52</span>
+<span class="meta_comments"><a href="articles-53256.html#comments">157</a></span>
+                        <span class="meta_author"><a href="members-profile-11244.html" title="da2tie" rel="author" class="article-meta-data"><i class="fa fa-user"></i>da2tie</a></span>
+                        <span class="meta_eyes">10678</span>
+                        <span class="meta_thumbs_up">4</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">对一个产商做渗透测试已经三天了，大大小小的传统、逻辑漏洞已经挖掘的差不多了，抱着最后在试一试的心态，于是认真把整个购物的流程仔细分析了一次，就有了下面这个案例。<br>
+截图比较模糊，师傅们将就着看看哈<img src="images/smilies/default/bq49.gif" smilieid="418" border="0" alt=""> <br>
+目标是一个购物网站，直接挑选4件商品下购物车，（129一件、256一件、299两件），总金额是983块钱。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1910/19101016459881fa21b75809a8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1910/19101016459881fa21b75809a8.png" class="size-full visible animated" width="480px"></a></div><br>
+陈结算的时候截获流量-修改299商品的参数为负2，平台等于欠我两件商品钱。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1910/1910101646c83ae623f55e7175.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1910/1910101646c83ae623f55e7175.png" class="size-full visible animated" width="480px"></a></div><br>
+放开数据服务器响应后，价格就会变成-598块<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1910/19101016475059df12888c8392.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1910/19101016475059df12888c8392.png" class="size-full visible animated" width="480px"></a></div><br>
+这里由于修改了参数，价格变成了负213块，提交订单的时候会提示无法下单，<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1910/19101016484cedce1bc831ba76.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1910/19101016484cedce1bc831ba76.png" class="size-full visible animated" width="480px"></a></div><br>
+无法下单意味着前面修改的参数无效，如果点击"我知道了"，肯定会回退到没修改过参数的购物车商品那里。这下可犯难了。。<br>
+停留在错误的提示页面思考了十几分钟，那如果，我不点击错误提示，而是点返回呢？会不会有啥变化。试一试，发现点击浏览器坐上角的返回键后，<br>
+不会重新刷新购物车，而是执行了我修改负2的操作，发现那件商品的数量那里渲染颜色加深了，变成不可操作。但是此时的金额变成负数了，如果这个时候我提交订单的话肯定是不会执行成功的，前面说了有校验。<br>
+于是我试着在这个页面增加另外一个商品的数量，让新加的商品来还欠我的两件商品的钱，这么一来，订单就成正数了。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1910/1910101658cce458e7fb752ee4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1910/1910101658cce458e7fb752ee4.png" class="size-full visible animated" width="480px"></a></div><br>
+然后再一次提交订单的时候，由于订单是正数，所以提交成功<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1910/1910101706705039af206f30ae.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1910/1910101706705039af206f30ae.png" class="size-full visible animated" width="480px"></a></div><br>
+然后就跳到支付页面去了，不过我这里没有支付，在账户里看下订单就知道有没有成功。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1910/191010171296682a5b2bad79b8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1910/191010171296682a5b2bad79b8.png" class="size-full visible animated" width="480px"></a></div><br>
+其实这个金额还可以算的更低些，不过当时只是为了证明，就没有去细算。当然，厂商也很快确认并修复了这个问题。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11244.html"><span>da2tie</span></a><span class="posts">6篇文章</span><span class="posts">249篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

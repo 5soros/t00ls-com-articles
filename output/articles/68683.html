@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：解密APP加密数据</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：解密APP加密数据</h1>
+
+<div class="meta">
+
+作者：superheiye
+
+<br>
+
+发布时间：2023-03-06 23:29:47
+
+<br>
+
+浏览：6949
+
+&nbsp;&nbsp;
+
+评论：6
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：解密APP加密数据</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2023-03-06 23:29:47</span>
+<span class="meta_comments"><a href="articles-68683.html#comments">6</a></span>
+                        <span class="meta_author"><a href="members-profile-15818.html" title="superheiye" rel="author" class="article-meta-data"><i class="fa fa-user"></i>superheiye</a></span>
+                        <span class="meta_eyes">6949</span>
+                        <span class="meta_thumbs_up">4</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>简介：</p>
+<p>如今，在做APP安全测试的时候，越来越多的APP数据使用加密传输，一般的做法都需要去逆向APP并寻找到加解密算法。</p>
+<p>ps：针对两款有不同加密方式的iOS应用，难度由低到高进行展开叙述。</p>
+<p>案例一：
+首先解决挂代理抓不到包的问题</p>
+<p>使用objection ios sslpinning disable绕过证书绑定</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303021633cd3dc9cb307526dc.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303021633cd3dc9cb307526dc.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>在登录处抓包发现，request包和response包都为加密传输：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/230302163332546c23dd07744f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/230302163332546c23dd07744f.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>appmon提供的scripts
+<code>[url]https://github.com/dpnishant/appmon/tree/master/scripts/iOS</code>[/url]</p>
+<p>hack.lu提供的scripts
+<code>[url]https://github.com/theart42/hack.lu/tree/master/IOS/Notes</code>[/url]</p>
+<p>通过参考github上的js脚本，改写了个较为全面的hook.js脚本:</p>
+<pre><code class="language-python">// Intercept the CCCrypt call.
+Interceptor.attach(Module.findExportByName('libcommonCrypto.dylib', 'CCCrypt'), {
+    onEnter: function (args) {
+        // Save the arguments
+        this.operation   = args[0]
+        this.CCAlgorithm = args[1]
+        this.CCOptions   = args[2]
+        this.keyBytes    = args[3]
+        this.keyLength   = args[4]
+        this.ivBuffer    = args[5]
+        this.inBuffer    = args[6]
+        this.inLength    = args[7]
+        this.outBuffer   = args[8]
+        this.outLength   = args[9]
+        this.outCountPtr = args[10]
+
+        console.log('CCCrypt(' + 
+            'operation: '   + this.operation    +', ' +
+            'CCAlgorithm: ' + this.CCAlgorithm  +', ' +
+            'CCOptions: '   + this.CCOptions    +', ' +
+            'keyBytes: '    + this.keyBytes     +', ' +
+            'keyLength: '   + this.keyLength    +', ' +
+            'ivBuffer: '    + this.ivBuffer     +', ' +
+            'inBuffer: '    + this.inBuffer     +', ' +
+            'inLength: '    + this.inLength     +', ' +
+            'outBuffer: '   + this.outBuffer    +', ' +
+            'outLength: '   + this.outLength    +', ' +
+            'outCountPtr: ' + this.outCountPtr  +')')
+
+        if (this.operation == 0) {
+            // Show the buffers here if this an encryption operation
+            console.log("In buffer:")
+            console.log(hexdump(ptr(this.inBuffer), {
+                length: this.inLength.toInt32(),
+                header: true,
+                ansi: true
+            }))
+            console.log("Key: ")
+            console.log(hexdump(ptr(this.keyBytes), {
+                length: this.keyLength.toInt32(),
+                header: true,
+                ansi: true
+            }))
+            console.log("IV: ")
+            console.log(hexdump(ptr(this.ivBuffer), {
+                length: this.keyLength.toInt32(),
+                header: true,
+                ansi: true
+            }))
+        }
+    },
+    onLeave: function (retVal) {
+        if (this.operation == 1) {
+            // Show the buffers here if this a decryption operation
+            console.log("Out buffer:")
+            console.log(hexdump(ptr(this.outBuffer), {
+                length: Memory.readUInt(this.outCountPtr),
+                header: true,
+                ansi: true
+            }))
+            console.log("Key: ")
+            console.log(hexdump(ptr(this.keyBytes), {
+                length: this.keyLength.toInt32(),
+                header: true,
+                ansi: true
+            }))
+            console.log("IV: ")
+            console.log(hexdump(ptr(this.ivBuffer), {
+                length: this.keyLength.toInt32(),
+                header: true,
+                ansi: true
+            }))
+        }
+    }
+})</code></pre>
+<p>使用frida hook CCCrypt函数</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303021637f17fbbb739ab0062.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303021637f17fbbb739ab0062.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>Tips：operation: 0x0代表加密，0x1代表解密，CCAlgorithm: 0x0指加密方式是kCCAlgorithmAES128，CCOptions: 0x1指模式是cbc，key=DATA_KEY20150116和iv=20150116</p>
+<p>案例二：</p>
+<p>在登录处抓包发现，request包和response包都为加密传输：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030216381192c94acc8ca20f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030216381192c94acc8ca20f.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>使用hook.js脚本发现hook不到</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030216387e76a8f22a9311b3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030216387e76a8f22a9311b3.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>老方法，首先使用frida-ios-dump对该APP进行一键dump</p>
+<p>ps：frida-ios-dump，该工具基于frida提供的强大功能通过注入js实现内存dump
+然后通过python自动拷贝到电脑生成ipa文件，通过配置完成之后真的就是一条命令砸壳。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030216392459643604b8fd02.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030216392459643604b8fd02.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>砸壳完成后会生成ipa文件，我们解压缩然后使用IDA加载完二进制文件
+然后在String窗口搜索loginbypassword（这个是登录时的信息），搜索后进入对应的类，接下来我们进入这个类看它用了哪些方法</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030216404feb4fd5227ac3aa.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030216404feb4fd5227ac3aa.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303021640b542ccb806664791.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303021640b542ccb806664791.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>找到这个字符串引用的代码位置</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/230302164042bd188269bd524b.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/230302164042bd188269bd524b.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>之后双击callWebAPI:data:method:ssl:completionHandler:
+找到[WebService callWebAPI:data:method:ssl:completionHandler:]
+然后F5一下</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303021641582bbcca3509b09f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303021641582bbcca3509b09f.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>浏览该类发现可以看到data等关键加密信息，接着我们尝试搜索data前面的setValue:forKey</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303021641287b43c276a7aeb8.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303021641287b43c276a7aeb8.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>[_priv_NBSSafeMutableDictionary setValue:forKey:]查看该类发现无结果，返回上一步重新查看加密所在的类</p>
+<p><code>v87由v86 = -[WebService returnDictionaryWithDataPath:](v11, “returnDictionaryWithDataPath:”, v201)返回</code></p>
+<p>查看returnDictionaryWithDataPath:</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303021657b5b1d3ff07e99adf.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303021657b5b1d3ff07e99adf.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p><code>v8 = +[RSA encryptString:privateKey:](&amp;OBJC_CLASS___RSA, “encryptString:privateKey:”, v4, v6); v4由convertToJsonData:返回（明文）v6由AppPrivate返回（密钥）</code></p>
+<p>查看密钥返回函数AppPrivate和encryptString:privateKey函数</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030216485de1074bcf99097a.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030216485de1074bcf99097a.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>然后使用frida进行hook</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303021649b54aa00b7acdee75.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303021649b54aa00b7acdee75.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>使用objection</p>
+<pre><code class="language-python">ios hooking watch method “+[RSA encryptString:privateKey:]” –dump-args
+ios hooking watch method “+[RSA encryptString:privateKey:]” –dump-return</code></pre>
+<p>Tips：直接使用objection的这两句命令可以达到同样的效果</p>
+<p>附JS：</p>
+<pre><code class="language-python">if (ObjC.available){
+    try{
+        var className = "RSA";
+        var funcName = "+ encryptString:privateKey:";
+        var hook = eval('ObjC.classes.' + className + '["' + funcName + '"]');
+        console.log("&lt;li&gt; Class Name: " + className);
+        console.log("&lt;li&gt; Method Name: " + funcName);
+        Interceptor.attach(hook.implementation, {
+          onEnter: function(args) {
+            var param1 = new ObjC.Object(args[2]);
+            console.log("args[2] -&gt; " + param1);
+
+            var param2 = new ObjC.Object(args[3]);
+            console.log("args[3] -&gt; " + param2);
+          },
+          onLeave: function(retval) {
+            var retur = new ObjC.Object(retval);
+            console.log("retval -&gt; " + retur);     
+          }
+        });
+    }
+    catch(err){
+        console.log("[!] Exception2: " + err.message);
+    }
+}
+else{
+    console.log("Objective-C Runtime is not available!");
+}</code></pre>
+<hr>
+<p>管理注：</p>
+<p>本文系抄袭，投稿账号已经永久封禁。</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-15818.html"><span>superheiye</span></a><span class="posts">篇文章</span><span class="posts">篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>[翻译]PostgreSQL数据库服务器哈希传递攻击(摘要)</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>[翻译]PostgreSQL数据库服务器哈希传递攻击(摘要)</h1>
+
+<div class="meta">
+
+作者：intosec
+
+<br>
+
+发布时间：2015-03-11 16:59:57
+
+<br>
+
+浏览：6372
+
+&nbsp;&nbsp;
+
+评论：1
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">[翻译]PostgreSQL数据库服务器哈希传递攻击(摘要)</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-03-11 16:59:57</span>
+<span class="meta_comments"><a href="articles-29418.html#comments">1</a></span>
+                        <span class="meta_author"><a href="members-profile-5892.html" title="intosec" rel="author" class="article-meta-data"><i class="fa fa-user"></i>intosec</a></span>
+                        <span class="meta_eyes">6372</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+原文在此：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fhashcat.net%2Fmisc%2Fpostgres-pth%2Fpostgres-pth.pdf" target="_blank">https://hashcat.net/misc/postgres-pth/postgres-pth.pdf</a><br>
+原文内容摘要：<br>
+<br>
+一、漏洞说明<br>
+PostgreSQL服务器默认使用以下函数来计算并存储用户的密码：<div id="code0"><pre><code>MD5($pass.$username)</code></pre></div>为了方便描述，这里令MD5()=H()，P=$pass.$username，下面是PostgreSQL的登录认证流程：<div id="code1"><pre><code>1)服务器产生一个4字节的随机数R<br>
+2)服务器发送R给客户端<br>
+3)客户端计算F_c=H(H(P_c).R)<br>
+4)客户端发送F_c到服务器<br>
+5)服务器的系统表里已经保存了H(P_s)<br>
+6)服务器直接计算F_s=H(H(P_s).R)并比对F_s和F_c</code></pre></div>注：P_c是客户端提交的&lt;密码+用户名&gt;，P_s是服务器端的&lt;密码+用户名&gt;，显然只要P_s=P_c就能通过认证。<br>
+<br>
+问题就存在于第三步，虽然R是随机产生的，但是只要用户获得H(P_s)，无需知道明文口令，直接计算出F_c发送到服务器即可通过认证。而实际上H(P_s)直接就保存在系统表里。所以只要获得了这段hash，就可以登录到服务器上。而且，如果其他的PostgreSQL服务器也使用了相同的用户名和口令，这段hash一样可以直接用于登录其他的PostgreSQL服务器。<br>
+另外，原文强调MD5加密方式是这个漏洞的关键。<br>
+<br>
+二、漏洞测试<br>
+原文给了两个补丁，把这两个补丁其中之一打到PostgreSQL的源码上，编译一份新的客户端程序，即可支持hash登录。<br>
+下面我在自己的测试环境（kali 1.0.9，PostgreSQL 9.1）里对该漏洞进行测试：<br>
+1)先检查pg_hba.conf文件，确认服务器使用了md5对密码进行加密：<div id="code2"><pre><code>cat /etc/postgresql/9.1/main/pg_hba.conf</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/15031116563a043286153c66b5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/15031116563a043286153c66b5.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+2)下载PostgreSQL源码，由于要用git打补丁，所以按照原文的说明，git clone一下。当然，也可以直接下载官网上最新的源码包，但是可能需要手动打补丁。<div id="code3"><pre><code>git clone git://git.postgresql.org/git/postgresql.git</code></pre></div>由于不知道官网上最新的源码是否已经修复此漏洞，为了方便测试，这里回滚到原文中指定的版本：<div id="code4"><pre><code>cd postgresql<br>
+git reset --hard ee4ddcb38a0abfdb8f7302bbc332a1cb92888ed1</code></pre></div>3)然后给源码打上补丁，postgresql_diff_clean.txt与postgresql_diff_minimal.txt任选一个，不用都打上。<div id="code5"><pre><code>wget&nbsp;&nbsp;https://hashcat.net/misc/postgres-pth/postgresql_diff_clean.txt<br>
+git apply postgresql_diff_clean.txt</code></pre></div>4)编译一下<div id="code6"><pre><code>./configure <br>
+make</code></pre></div>由于kali已经安装过PostgreSQL了，所以不需要 make install了，编译完成后，找到psql文件，直接执行即可。<br>
+5)先获取服务器上的hash，kali里面已经有一个msf3的用户了，直接获取其hash即可<div id="code7"><pre><code>sudo -u postgres -i<br>
+pg_dumpall -r|grep md5</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/150311165615b3613556e3b628.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/150311165615b3613556e3b628.png" class="size-full visible animated" width="480px"></a></div><br>
+这里就是md5cf036f9abf7249aeea34894c16359aaf<br>
+6)找到编译好的psql文件<div id="code8"><pre><code>cd src/bin/psql<br>
+./psql -V</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/1503111657d3225e211f3ff795.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/1503111657d3225e211f3ff795.png" class="size-full visible animated" width="480px"></a></div><br>
+已经是9.5的了，根据postgresql_diff_clean.txt可知，原文作者主要是修改了libpq的代码，所以这里还要将libpq.so.5暂时指向刚才编译生成的新文件上<br>
+先查看当前引用的位置<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/150311165750dc1f6722f95e4b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/150311165750dc1f6722f95e4b.png" class="size-full visible animated" width="480px"></a></div><div id="code9"><pre><code>cp ../../interfaces/libpq/libpq.so.5.8 /usr/lib<br>
+cd /usr/lib<br>
+ln -fs libpq.so.5.8 libpq.so.5</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/150311165705a6c47d919cf92f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/150311165705a6c47d919cf92f.png" class="size-full visible animated" width="480px"></a></div><br>
+已经让libpq.so.5指向新生成的文件了<br>
+7)回到刚才PostgreSQL编译后生成的文件目录，用刚才抓到的hash登录数据库服务器<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/1503111657e988b0b35a1f311f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/1503111657e988b0b35a1f311f.png" class="size-full visible animated" width="480px"></a></div><br>
+登录成功。用另外一个账户也测试一下：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/1503111657b961641035f14d88.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/1503111657b961641035f14d88.png" class="size-full visible animated" width="480px"></a></div><br>
+也是可以的。<br>
+<br>
+到这里就测试结束了。把刚才的libpq.so.5还原一下：<div id="code10"><pre><code>cd /usr/lib<br>
+ln -fs libpq.so.5.4 libpq.so.5</code></pre></div>……原文剩下的内容主要是提出了漏洞修复的思路。<br>
+<br>
+三、小结<br>
+根据上面的分析可知，这个漏洞主要跟PostgreSQL的服务端有关，只要是版本低于9.5并且使用了md5方式对用户口令进行存储的服务器，都可以用hash传递的方式绕过登录验证。推测其他操作系统下的PostgreSQL也同样会受到影响。<br>
+不知道PostgreSQL能否像MySQL那样，利用低权限用户以读文件的方式读取数据库文件，因为PostgreSQL只有superuser可以访问pg_shadow表以及使用读文件的相关函数，所以目前来看，这个漏洞最大的用处就是利用已经获得的hash去测试其他的PostgreSQL服务器，类似口令暴破吧，只不过可以在不知道口令明文的情况下进行暴破。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/58/92_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5892.html"><span>intosec</span></a><span class="posts">27篇文章</span><span class="posts">419篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

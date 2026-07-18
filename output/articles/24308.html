@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>在SQL注入中利用MySQL隐形的类型转换绕过WAF检测</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>在SQL注入中利用MySQL隐形的类型转换绕过WAF检测</h1>
+
+<div class="meta">
+
+作者：妖妖灵
+
+<br>
+
+发布时间：2013-09-17 06:40:53
+
+<br>
+
+浏览：5894
+
+&nbsp;&nbsp;
+
+评论：24
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">在SQL注入中利用MySQL隐形的类型转换绕过WAF检测</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-09-17 06:40:53</span>
+<span class="meta_comments"><a href="articles-24308.html#comments">24</a></span>
+                        <span class="meta_author"><a href="members-profile-5857.html" title="妖妖灵" rel="author" class="article-meta-data"><i class="fa fa-user"></i>妖妖灵</a></span>
+                        <span class="meta_eyes">5894</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font color="Red">挺好的，看完后就想给大家分享。<br>
+图片太多了，实在不好传啊。<br>
+感谢管理员或是版主贴的图片（没显示谁编辑的帖子）<br>
+完了，在本帖多交流。<br>
+<font size="5">先分享点个人心得，心得版权归t00ls。：<br>
+有的输入框会限制字符长度。但是你的注入语句很长，已经超出了它限制输入的长度，怎么办呢？<br>
+有办法，你把源代码保存到本地。本地修改限制，再提交。</font></font><br>
+<br>
+web应用一般采用基于表单的身份验证方式（页面雏形如下图所示），处理逻辑就是将表单中提交的用户名和密码传递到后台数据库去查询，并根据查询结果判断是否通过身份验证。对于LAMP架构的web应用而言，处理逻辑采用PHP，后台数据库采用MySQL。而在这一处理过程，由于种种处理不善，会导致不少严重的漏洞，除去弱口令与暴力破解，最常见的就是SQL注入。SQL注入可以在SQLNuke——mysql 注入load_file Fuzz工具看到如何利用，而本篇博客的重点是利用MySQL隐形的类型转换绕过WAF的检测。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309170827756d0d7cdc6b38ec.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309170827756d0d7cdc6b38ec.png" class="size-full visible animated" width="310px"></a></div><br>
+<br>
+下面使用实例来展示这一过程。<br>
+<br>
+实例包括2个脚本login.html与login.php，1张存放用户名与密码的member.user表<br>
+（1）表单login.html<div id="code0"><pre><code class="html">&lt;html&gt;<br>
+&lt;body&gt;<br>
+&lt;form id="form1" name="form1" method="post" action="login.php"&gt;<br>
+&lt;label&gt;UserName<br>
+&lt;input name="user" type="text" id="user"/&gt;<br>
+&lt;/label&gt;<br>
+&lt;br/&gt;<br>
+&lt;label&gt;Password<br>
+&lt;input name="password" type="text" id="password"/&gt;<br>
+&lt;/label&gt;<br>
+&lt;br/&gt;<br>
+&lt;label&gt;<br>
+&lt;input name="login" type="submit" id="login" value="Login"/&gt;<br>
+&lt;/label&gt;<br>
+&lt;/body&gt;<br>
+&lt;/html&gt;</code></pre></div>（2）认证处理login.php<div id="code1"><pre><code class="php">&lt;?php<br>
+if(isset($_POST["login"]))<br>
+{<br>
+$link = mysql_connect("localhost","root","toor") or die ("cannot connect database".mysql_error());<br>
+<br>
+mysql_select_db("member") or die ("cannot select the db");<br>
+<br>
+$query = "select * from user where user='".$_POST["user"]."'and password='".md5($_POST["password"])."'";<br>
+<br>
+echo $query."&lt;br/&gt;";<br>
+<br>
+$result = mysql_query($query) or die ("the query failed:".mysql_error());<br>
+echo "&lt;br/&gt;";<br>
+<br>
+$match_count = mysql_num_rows($result);<br>
+<br>
+if($match_count){<br>
+while($row = mysql_fetch_assoc($result)){<br>
+echo "&lt;strong&gt;User: &lt;/strong&gt;".$row["user"]."&lt;br/&gt;";<br>
+echo "&lt;strong&gt;Password: &lt;/strong&gt;".$row["password"]."&lt;br/&gt;";<br>
+echo "&lt;br/&gt;";<br>
+}<br>
+}<br>
+else {<br>
+<br>
+echo "Wrong User or password &lt;br/&gt;";<br>
+<br>
+echo '&lt;a href="http://10.1.36.34/login.html"&gt;Back&lt;/a&gt;&lt;br/&gt;';<br>
+}<br>
+<br>
+<br>
+mysql_free_result($result);<br>
+<br>
+mysql_close($link);<br>
+}</code></pre></div>注意红色字体部分，为用户输入的用户名和密码，没有进行任何过滤就传入到数据库中去进行查询. 该脚本将查询字符串及查询结果展示在页面中以供直观的演示SQL查询结果。<br>
+<br>
+（3）member.user<br>
+大家看一张常见的用户表user表，由两个字段构成user用户名和password字段。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309170827ad9484317e237815.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309170827ad9484317e237815.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+表中包含8行数据<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/130917082767c6400a1d051812.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/130917082767c6400a1d051812.png" class="size-full visible animated" width="421px"></a></div><br>
+ <br>
+很明显这是一段有SQL注入的程序，接下来我们来看看下面这些有趣的查询结果<br>
+<br>
+(1) 输入用户名 <font color="DarkRed">a'+'b#</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13091708276073bf396c847c74.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13091708276073bf396c847c74.png" class="size-full visible animated" width="307px"></a></div><br>
+查询结果如下图所示<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/130917082769be71a629bdc1c2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/130917082769be71a629bdc1c2.png" class="size-full visible animated" width="480px"></a></div><br>
+ （2）输入用户名<font color="DarkRed">45a'+'b'#</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13091708272147cd15cbe47443.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13091708272147cd15cbe47443.png" class="size-full visible animated" width="325px"></a></div><br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309170827122ec917bb53b70c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309170827122ec917bb53b70c.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+<br>
+<font color="Magenta"> 产生以上结果的原因是算术操作符＋的出现将字符型的user转换为了数值性的user</font><br>
+<br>
+dani，tanjiti，dani123，0dani 对应的数值为0<br>
+123dani，123tanjiti对应的数值为123<br>
+45dani，045tanjiti对应的数值为45<br>
+<br>
+'a'+'b'对应数值为0+0=0，会把类型转换后为0的用户名搜索出来<br>
+'45a'＋'b'对应数值为45+0=45，会把类型转换后为45的用户名搜索出来<br>
+<br>
+<font color="Magenta">除了＋号，其他算术操作符号也会发生类型的类型转换，例如MOD，DIV，＊，／，％，－，</font><br>
+<br>
+ （3）输入用户名<font color="DarkRed">a'MOD'1'#</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13091708276ececebe8865c09f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13091708276ececebe8865c09f.png" class="size-full visible animated" width="318px"></a></div><br>
+ <br>
+ 'a'MOD'1'对应的数值为0 MOD 1 ＝0，会把user对应数值为0的搜索出来<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309170827e71a008c75aceb72.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309170827e71a008c75aceb72.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+（4）输入用户名<font color="DarkRed">'-''#</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13091708275719ab2181b0e8cc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13091708275719ab2181b0e8cc.png" class="size-full visible animated" width="327px"></a></div><br>
+<br>
+ ''-''对应的数值为0 -0 ＝0，会把user对应数值为0的搜索出来<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13091708273702be499a4ef1ba.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13091708273702be499a4ef1ba.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+<br>
+（5）输入用户名<font color="DarkRed">'/'1'#</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309170827759c6bd9b670f3e3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309170827759c6bd9b670f3e3.png" class="size-full visible animated" width="324px"></a></div><br>
+&nbsp;&nbsp;<br>
+''/'1'对应的数值为0 /1 ＝0，会把user对应数值为0的搜索出来<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13091708278dba6bf495082cd2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13091708278dba6bf495082cd2.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+<br>
+<font color="Magenta">bit操作符&amp;，｜，^，&lt;&lt; ，&gt;&gt;也有同样的效果</font><br>
+<br>
+（6）输入用户名<font color="DarkRed">a'&amp;'b'#</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309170827c1e71f491a6b7518.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309170827c1e71f491a6b7518.png" class="size-full visible animated" width="318px"></a></div><br>
+ <br>
+ 'a'&amp;'b'对应的数值为0&amp;0 ＝0，会把user对应数值为0的搜索出来<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13091708273a5b11c78a0f6919.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13091708273a5b11c78a0f6919.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+<br>
+ <br>
+对应WAF防火墙而言，当输入' or 1='1 时，ModSecurity防火墙会报错（我没有试验过ModSecurity，博客中有介绍）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309170827ab46910cf6e5dc2b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309170827ab46910cf6e5dc2b.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+而上面的实例则可以绕过防火墙.<br>
+<br>
+总的来说，利用MySQL隐性的类型转换来绕过WAF对SQL注入的检测是蛮有想法的。<br>
+<br>
+参考：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fvagosec.org%2F2013%2F04%2Fmysql-implicit-type-conversion%2F" target="_blank">http://vagosec.org/2013/04/mysql-implicit-type-conversion/</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/58/57_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5857.html"><span>妖妖灵</span></a><span class="posts">106篇文章</span><span class="posts">1890篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

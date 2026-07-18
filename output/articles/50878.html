@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次从cs架构挖洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次从cs架构挖洞</h1>
+
+<div class="meta">
+
+作者：Fidcer
+
+<br>
+
+发布时间：2019-04-20 04:00:26
+
+<br>
+
+浏览：4853
+
+&nbsp;&nbsp;
+
+评论：7
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次从cs架构挖洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-04-20 04:00:26</span>
+<span class="meta_comments"><a href="articles-50878.html#comments">7</a></span>
+                        <span class="meta_author"><a href="members-profile-12802.html" title="Fidcer" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Fidcer</a></span>
+                        <span class="meta_eyes">4853</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font size="7">前言</font><br>
+<br>
+Author : Fidcer<br>
+在对一个企业进行渗透测试时发现他们有一个客户端程序，对其进行测试挖到高危漏洞。注：很多图片都丢失了所以放不出来，有问题可以直接问。。。<font size="6"><br>
+</font><br>
+<font size="6">0x00 登陆验证码可被爆破</font><br>
+<br>
+首先通过Wireshark在登陆处进行抓包，再通过burp把数据包构造出来对验证码进行爆破就可以了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19042002571f0e44bc81e31895.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19042002571f0e44bc81e31895.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904200255782d97e0411f3ccd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904200255782d97e0411f3ccd.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904200339a38f0335e1b037d7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904200339a38f0335e1b037d7.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="6">0x01 构造cookie任意登陆</font><br>
+<br>
+<br>
+猜测客户端的api安全性应该不会很高，然后客户端登陆的时候向服务器传了一个mid所以我猜测cookie和mid有关（图片不在了），zip是域名，猜测为md5（zip_xxxxx+mid），写一个python对xxxxx这个地方进行爆破后md5，然后和cookie匹配是否一样，成功跑出zip_1kT，所以cookie的构造为md5(zip_1kt+mid)。这时候问题来了，虽然我们知道了cookie的构造但是我们还得获得mid，我在web的地方找了一大圈终于找到<br>
+一个地方能获取任意用户mid。mid获取的地方（是一个举报文章的功能，返回包里有作者的mid）<br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190420032780efca9360405f7f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190420032780efca9360405f7f.png" class="size-full visible animated" width="480px"></a></div><p></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font style="font-size: 12px">成功获取到指定用户的个人数据</font></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font style="font-size: 12pt"></font></p><div class="wp-caption aligncenter"><font style="font-size: 12pt"><a href="https://www.t00ls.com/attachments/month_1904/1904200321bed9f7b981d829f0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904200321bed9f7b981d829f0.png" class="size-full visible animated" width="480px"></a></font></div><p></p><br>
+<font size="6">0x02 sql延时注入</font><font size="6"><br>
+</font>继续通过客户端寻找漏洞，还是在mid参数处我手工测试了下注入。。然后他报错了。。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/1904200337f886d89808e692cb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/1904200337f886d89808e692cb.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+构造<font face="宋体 "><font style="font-size: 12pt">Payload</font></font><font face="宋体 "><font style="font-size: 12pt">：</font></font><font face="宋体 "><font style="font-size: 12pt">or 1!=sleep(3)))limit 1#between</font></font><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/19042004201303a72fcad9d113.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/19042004201303a72fcad9d113.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1904/190420034469f29ee8a4c5c5c8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1904/190420034469f29ee8a4c5c5c8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+又挖到漏洞一枚<br>
+<br>
+<font size="6">0x03 尾记</font><br>
+<br>
+这篇文章主要想说挖漏洞可以从各个方向挖掘，可能从客户端层面或其他地方都会有意想不到的收获，技术不一定是关键主要是思路要与众不同。<br>
+<br>
+自评TCV值:1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/28/02_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12802.html"><span>Fidcer</span></a><span class="posts">13篇文章</span><span class="posts">122篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">[email=2&amp;quot;onmouseover=&amp;quot;alert(2)]2[/email]<br>
+&amp;lt;img&amp;amp;nbsp;src=1&amp;amp;nbsp;onerror=alert(1)&amp;gt;</span></span></p>
+        <ul class="social_icons">
+            <a href="TnjyUXR3UN9LLCmB65DTRn" target="_blank"></a><li><a href="TnjyUXR3UN9LLCmB65DTRn" target="_blank"><img src="/images/share/ico_sina.gif" alt="TnjyUXR3UN9LLCmB65DTRn" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

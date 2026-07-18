@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Modoer 点评系统注射 几个版本通杀</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Modoer 点评系统注射 几个版本通杀</h1>
+
+<div class="meta">
+
+作者：Rices
+
+<br>
+
+发布时间：2012-09-23 02:08:45
+
+<br>
+
+浏览：6584
+
+&nbsp;&nbsp;
+
+评论：20
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Modoer 点评系统注射 几个版本通杀</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-09-23 02:08:45</span>
+<span class="meta_comments"><a href="articles-20817.html#comments">20</a></span>
+                        <span class="meta_author"><a href="members-profile-5336.html" title="Rices" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Rices</a></span>
+                        <span class="meta_eyes">6584</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font color="#ff0000">不给力的注射, 搞某站挖的, 查了下没什么大站用这个 影响不大 发出来大家交流学习, 废话不多说, 看我们的猪肉点~~~~~<img src="images/smilies/default/bq40.gif" smilieid="409" border="0" alt=""></font><font color="#ff0000"><br>
+</font><br>
+<font color="#ff0000"><br>
+</font><font color="#0000ff">首先\core\modules\item\ajax.php开始调用~</font><div id="code0"><pre><code class="php">$do = trim($_GET['do']);<br>
+$op = trim($_GET['op']);<br>
+// 允许的操作行为<br>
+$allowacs = array( 'respond', 'review', 'subject', 'picture', 'guestbook'); <br>
+// By.Rices -&gt; Forum: T00ls.Net -&gt; Blog: Rices.so<br>
+// 需要登录的操作<br>
+$loginacs = array( 'post_respond', 'delete_respond', 'add_flower', 'post_membereffect', 'add_favorite', 'post_guestbook' );<br>
+// 可返回地址<br>
+$_G['forward'] = $_G['web']['referer'] ? $_G['web']['referer'] : $_G['cfg']['siteurl'];<br>
+<br>
+$act = empty($do) || !in_array($do, $allowacs) ? '' : $do;<br>
+<br>
+if(!$do) redirect('global_op_unkown');<br>
+include MOD_ROOT . 'ajax' . DS . $do . '.php';&nbsp;&nbsp;//op=get_membereffect&amp;do=subject 开始调用subject.php</code></pre></div><font color="#0000ff">\core\modules\item\ajax\subject.php 148行</font><div id="code1"><pre><code class="php">case 'get_membereffect':<br>
+<br>
+&nbsp; &nbsp; if(!$sid = _post('sid', 0, 'intval')) redirect(lang('global_sql_keyid_invalid', 'sid'));<br>
+&nbsp; &nbsp; if(!isset($_POST['effect'])) redirect(lang('member_effect_unkown_effect'));<br>
+&nbsp; &nbsp; $S =&amp; $_G['loader']-&gt;model('item:subject');<br>
+&nbsp; &nbsp; if(!$subject = $S-&gt;read($sid,'pid,name,subname,pid,status',false)) redirect(lang('item_empty'));<br>
+&nbsp; &nbsp; if(!$model = $S-&gt;get_model($subject['pid'], TRUE)) redirect('item_model_empty');<br>
+&nbsp; &nbsp; // By.Rices -&gt; Forum: T00ls.Net -&gt; Blog: Rices.so<br>
+&nbsp; &nbsp; $idtype = $model['tablename'];<br>
+&nbsp; &nbsp; $effect = $_POST['effect']; //没过滤<br>
+<br>
+&nbsp; &nbsp; $M =&amp; $_G['loader']-&gt;model('member:membereffect');<br>
+&nbsp; &nbsp; $M-&gt;add_idtype($idtype, 'subject', 'sid');<br>
+<br>
+&nbsp; &nbsp; if($_POST['member'] &amp;&amp; $_POST['member'] != '0') {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if($list = $M-&gt;get_member($sid, $idtype, $effect)) { //注射开始 get_member函数在\core\modules\member\model\membereffect_class.php文件中<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;while($val = $list-&gt;fetch_array()) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; echo '&lt;li&gt;&lt;div&gt;&lt;a title="'.$val['username'].'" href="'.url("space/index/uid/$val[uid]").'" target="_blank"&gt;&lt;img src="'.get_face($val['uid']).'" /&gt;'.$val['username'].'&lt;/a&gt;&lt;/div&gt;&lt;/li&gt;';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;redirect('global_empty_info');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; } else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$totals = $M-&gt;total($sid, $idtype);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if($totals) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;foreach($totals as $key =&gt; $val) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(substr($key, 0, 6) == 'effect') {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;echo $split . $val;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$split = '|';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;echo '0|0';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; output();<br>
+&nbsp; &nbsp; break;</code></pre></div><font color="#0000ff">\core\modules\member\model\membereffect_class.php 86行</font><div id="code2"><pre><code class="php">&nbsp; &nbsp; function get_member($id, $idtype, $effect) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;db-&gt;from($this-&gt;table);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;db-&gt;where('id', $id); //where函数会使用addslashes处理第二个参数 <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;db-&gt;where('idtype', $idtype);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;db-&gt;where($effect, 1); //第一个参数只有简单的验证 且无双引号包围 直接带入where函数 继续注射....<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return $this-&gt;db-&gt;get(); //经过where处理后就进入get执行了~<br>
+&nbsp; &nbsp; }</code></pre></div><font color="#0000ff">\core\lib\database.php 155行</font><div id="code3"><pre><code class="php">&nbsp; &nbsp; // 设置查询字段<br>
+&nbsp; &nbsp; function where($key, $value='', $split='AND') {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(is_array($key)) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;foreach ($key as $k =&gt; $v) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(is_array($v) &amp;&amp; count($v)==2 &amp;&amp; is_array($v[1])) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;echo '&lt;br&gt;'.$k.$v.'&lt;br&gt;';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$fun = $v[0];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$args = array_merge(array($k), $v[1]);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;call_user_func_array(array(&amp;$this, $fun), $args);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; } else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;where($k, $v, $split);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+// By.Rices -&gt; Forum: T00ls.Net -&gt; Blog: Rices.so<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} elseif($key=='{sql}') {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$this-&gt;_exp_where('sql', $value, $split);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} elseif(is_array($value)) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$this-&gt;where_in($key, $value, $split);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} else {<br>
+//关键是这里的第一个参数是没过滤的&nbsp;&nbsp;如果可控值在value就没办法了<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$where = $this-&gt;_ck_field($key) . " = " . $this-&gt;_escape($value); <br>
+//_escape 会使用addslashes 处理值 <br>
+//而_ck_field 只会使用 preg_match("/[\'\\\"\&lt;\&gt;]+/", $field)来处理 只要 $key的值没单引号即可绕过<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$this-&gt;where .= ($this-&gt;where ? " $split " : '') . $where;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//echo $where;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/12092302144219e29b9a7f6291.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/12092302144219e29b9a7f6291.png" class="size-full visible animated" width="480px"></a></div><br>
+<font color="#ff0000">这点还是有点意思的&nbsp;&nbsp;过滤了value却没过滤key&nbsp;&nbsp;so..有兴趣的朋友可以去挖挖看&nbsp;&nbsp;只要where函数第一个值可控就可以轻松搞定~</font><br>
+<font color="#ff0000">exp不发了&nbsp;&nbsp;改版权的去死吧&nbsp;&nbsp;土司万岁<img src="images/smilies/default/bq41.gif" smilieid="410" border="0" alt=""></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/53/36_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5336.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">Rices</span></a><span class="posts">154篇文章</span><span class="posts">2133篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

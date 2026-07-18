@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>mssql大数据高效率导入mysql</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>mssql大数据高效率导入mysql</h1>
+
+<div class="meta">
+
+作者：lostwolf
+
+<br>
+
+发布时间：2014-02-13 12:26:40
+
+<br>
+
+浏览：7786
+
+&nbsp;&nbsp;
+
+评论：48
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">mssql大数据高效率导入mysql</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-02-13 12:26:40</span>
+<span class="meta_comments"><a href="articles-25712.html#comments">48</a></span>
+                        <span class="meta_author"><a href="members-profile-5653.html" title="lostwolf" rel="author" class="article-meta-data"><i class="fa fa-user"></i>lostwolf</a></span>
+                        <span class="meta_eyes">7786</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+之前在网络上 看到 qqqun数据库&nbsp;&nbsp;就将其下载下来玩玩大数据(纯属研究)<br>
+下载下来发现是mssql 的，个人不怎么喜欢mssql 数据库<br>
+<br>
+<br>
+<font color="black">同样的负载压力，MySQL要消耗更少的CPU和内存，MS SQL的确是很耗资源<br>
+mysql 运行不需要启动那么多的服务 体积更小 mssql 体积很大<br>
+mysql 可以跨平台 可以绿色启动 无需安装</font><br>
+<br>
+<br>
+<font color="black"><font size="6">于是乎就将该数据库转换成mysql (相信很多人转过)<br>
+之前尝试用Navicat 转换 发现速度巨慢</font></font><br>
+<br>
+<br>
+下面分享下我的思路<br>
+1、将所有数据库和表合并成一库一表(这样方便更好的处理数据)<div id="code0"><pre><code>@echo off<br>
+::echo 该操作会覆盖原有数据 且会执行很长时间 按任意键将继续执行<br>
+::pause&gt;nul<br>
+::echo delete from qqinfo..qqinfo&gt;1.sql<br>
+del /q 1.sql<br>
+setlocal Enabledelayedexpansion<br>
+set&nbsp;&nbsp;p=0<br>
+for /l %%i in (1,1,11) do (<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for /l %%j in (1,1,100) do (<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; set /a p=!p!+1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; echo INSERT INTO qqinfo.dbo.qqinfo^([QQNum],[Nick],[QunNum]^) SELECT [QQNum],[Nick] ,[QunNum] FROM GroupData%%i.dbo.Group!p!&gt;&gt;1.sql<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; echo go&gt;&gt;1.sql<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; )<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;)<br>
+ <br>
+osql -E -i 1.sql<br>
+echo 执行完毕！</code></pre></div>2、使用bcp导出为文本文件(mssql自带工具 导出编码默认为gbk)<div id="code1"><pre><code>bcp "SELECT [QQNum],[Nick] ,[QunNum] FROM qqinfo.dbo.qqinfo"&nbsp;&nbsp;queryout qun.txt -c -S127.0.0.1 -Usa -Psasa</code></pre></div>3、使用split命令分割成若干文件以方便快速导入mysql<br>
+<br>
+4、将数据导入到mysql数据库(自动创建库 表 和索引 如果只是一个库一表 创建索引会卡很久很久 很久)<div id="code2"><pre><code>@echo off<br>
+::延时脚本<br>
+IF EXIST time.vbs @del /q /s time.vbs<br>
+ <br>
+@echo wscript.sleep 1000&gt;time.vbs<br>
+ <br>
+ <br>
+::创建数据库和表脚本<br>
+ <br>
+IF EXIST tables.sql @del /q /s tables.sql<br>
+for /l %%i in (1,1,15) do (<br>
+echo create table if not exists qqinfo_%%i&nbsp;&nbsp;^(^`ID^` int^(11^) NOT NULL AUTO_INCREMENT,^`QQNum^` int^(11^) NOT NULL,^`Nick^` char^(20^) ,^`QunNum^` int^(11^) ,PRIMARY<br>
+ <br>
+KEY ^(^`ID^`^),KEY ^`inx_qqinfo^` ^(^`QQNum^`,^`QunNum^`^) ^) ENGINE=MyISAM DEFAULT CHARSET=utf8^;&gt;&gt;tables.sql<br>
+)<br>
+ <br>
+ <br>
+::创建导入数据脚本<br>
+setlocal EnableDelayedExpansion<br>
+set&nbsp;&nbsp;num=0<br>
+set p=H:/mysql/data/tmp/<br>
+IF EXIST load.sql @del /q /s load.sql<br>
+for /r %%i in (qun_a*.txt) do (<br>
+set /a num=!num!+1<br>
+echo load data infile ^'!p!%%~nxi^' into table qqinfo_2.qqinfo_!num! fields terminated by ^':^' ^(ID,QQNum,Nick,QunNum^)^;&gt;&gt;load.sql<br>
+)<br>
+ <br>
+::创建数据库<br>
+mysql -u root -p123456 -e "create database if not exists `qqinfo_2` DEFAULT CHARACTER SET gbk;"<br>
+echo 正在创建表...<br>
+@cscript.exe //nologo time.vbs<br>
+mysql -u root -p123456 qqinfo_2 &lt; tables.sql<br>
+@cscript.exe //nologo time.vbs<br>
+echo 创建完成...<br>
+ <br>
+mysql -u root -p123456 -e "show tables;" qqinfo_2<br>
+ <br>
+@cscript.exe //nologo time.vbs<br>
+cls<br>
+echo 导入数据 ...<br>
+echo 可能需要很久 请耐心等待...<br>
+@cscript.exe //nologo time.vbs<br>
+ <br>
+mysql -u root -p123456 qqinfo_2 &lt; load.sql<br>
+ <br>
+cls<br>
+echo 导入成功!<br>
+@del /q /s time.vbs<br>
+@del /q /s tables.sql<br>
+@del /q /s load.sql<br>
+pause&gt;nul</code></pre></div>说明：<br>
+<br>
+ 编码 (库、表)统一为gbk 因为bcp导出的数据 为gbk<br>
+所用到工具均为数据库自带 注意路径<br>
+<br>
+<font color="red">3个小时处理完所有 比传统方法快 不是一点两点....</font><br>
+<font color="green">分表插入数据并创建索引(分表是重点 如果插入到一库一表 会非常非常慢 估计一个星期吧 甚至更长！！！)</font><br>
+<font color="green"><font color="red">本人非专业人士 了解的知识很粗浅&nbsp;&nbsp;如果您有更好的见解 欢迎指点 重在交流</font> </font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/56/53_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5653.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">lostwolf</span></a><span class="posts">152篇文章</span><span class="posts">2168篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

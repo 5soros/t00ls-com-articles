@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>探讨windows系统下的runas命令提权</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>探讨windows系统下的runas命令提权</h1>
+
+<div class="meta">
+
+作者：怕冷的企鹅
+
+<br>
+
+发布时间：2017-07-25 11:42:02
+
+<br>
+
+浏览：2535
+
+&nbsp;&nbsp;
+
+评论：11
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">探讨windows系统下的runas命令提权</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-07-25 11:42:02</span>
+<span class="meta_comments"><a href="articles-41282.html#comments">11</a></span>
+                        <span class="meta_author"><a href="members-profile-11407.html" title="怕冷的企鹅" rel="author" class="article-meta-data"><i class="fa fa-user"></i>怕冷的企鹅</a></span>
+                        <span class="meta_eyes">2535</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+我这里有个目标机器，在我装vpn服务时导致服务器的80、3389端口无法访问，有个443端口可以访问并且可以执行cmd命令，但是权限很低，我之前已经获取了该服务器的管理员帐号和密码，现在想通过命令“shutdown /r /t 0”让目标机器重启看看能不能恢复，但是由于权限不够无法执行shutdown，于是我想到了linux的sudo命令，百度了一下，windows也有类似的runas命令，但是需要交互输入管理员的帐号和密码，网上也找了一堆脚本，例如<div id="code1"><pre><code>dim WshShell,cmd <br>
+cmd="%SystemRoot%\system32\cmd.exe" <br>
+Set WshShell=WScript.CreateObject("WScript.Shell") <br>
+WshShell.Run cmd <br>
+WScript.Sleep 1000 <br>
+WshShell.SendKeys"runas /user:admin whoami{ENTER}"<br>
+WScript.Sleep 2000 <br>
+WshShell.SendKeys"zxcv1234" <br>
+WScript.Sleep 2000 <br>
+WshShell.SendKeys"{ENTER}" </code></pre></div>但是我不懂VBscript，这个脚本执行不成功，总是跳出新的cmd窗口，想跟大神探讨一下，如何在shell下面让runas命令不需要交互自动输入密码来获取管理员权限。<br>
+各位大表哥，求教了。<br>
+<br>
+更新：<br>
+利用如下脚本本地测试成功了：<div id="code0"><pre><code class="vb">Set objNet = createobject("Wscript.Network")<br>
+set ws=createobject("wscript.shell")<br>
+wscript.sleep 1000<br>
+ws.run "cmd.exe"<br>
+wscript.sleep 1000<br>
+ws.SendKeys"runas /user:aaa "<br>
+wscript.sleep 1000<br>
+ws.SendKeys chr(34)<br>
+ws.SendKeys"cmd"<br>
+ws.SendKeys chr(34)<br>
+wscript.sleep 1000<br>
+ws.SendKeys"{ENTER}"<br>
+wscript.sleep 1000<br>
+ws.SendKeys "q"<br>
+wscript.sleep 100<br>
+ws.SendKeys "w"<br>
+wscript.sleep 100<br>
+ws.SendKeys "e"<br>
+wscript.sleep 100<br>
+ws.SendKeys "r"<br>
+wscript.sleep 100<br>
+ws.SendKeys "_"<br>
+wscript.sleep 100<br>
+ws.SendKeys "1"<br>
+wscript.sleep 100<br>
+ws.SendKeys "2"<br>
+wscript.sleep 100<br>
+ws.SendKeys "3"<br>
+wscript.sleep 100<br>
+ws.SendKeys "4"<br>
+wscript.sleep 100<br>
+ws.SendKeys "5"<br>
+wscript.sleep 100<br>
+ws.SendKeys "6"<br>
+wscript.sleep 100<br>
+ws.SendKeys "7"<br>
+wscript.sleep 100<br>
+ws.SendKeys "8"<br>
+wscript.sleep 100<br>
+ws.SendKeys "9"<br>
+wscript.sleep 1000<br>
+ws.SendKeys "{ENTER}"</code></pre></div>密码一个一个的send进去，兼容性比较好，一次性全部send进去经常会出现密码错误，因为send进去的不全<br>
+以上脚本本地虚拟机测试正常，为什么在腾讯云服务器会无限弹窗cmd呢，求哪位大神告知。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/14/07_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11407.html"><span>怕冷的企鹅</span></a><span class="posts">48篇文章</span><span class="posts">536篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

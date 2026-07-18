@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【新兵申请转正】绕过串口设备实战</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【新兵申请转正】绕过串口设备实战</h1>
+
+<div class="meta">
+
+作者：gowabby
+
+<br>
+
+发布时间：2016-07-28 10:14:37
+
+<br>
+
+浏览：3883
+
+&nbsp;&nbsp;
+
+评论：5
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【新兵申请转正】绕过串口设备实战</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2016-07-28 10:14:37</span>
+<span class="meta_comments"><a href="articles-34930.html#comments">5</a></span>
+                        <span class="meta_author"><a href="members-profile-7643.html" title="gowabby" rel="author" class="article-meta-data"><i class="fa fa-user"></i>gowabby</a></span>
+                        <span class="meta_eyes">3883</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">串口数据抓取及串口通信模拟<br>
+<br>
+<strong>前言</strong><br>
+<br>
+对于串口通信大多时候是固定的，所以对于大多数的攻击主要就是对数据的抓取然后模拟通信就可以了。如何确定设别是不是串口通信的最简单办法，windows系统右键计算机，管理的设备管理中可以查看是否增加com口。<br>
+<br>
+<strong>0x00 使用的工具</strong><br>
+<br>
+在抓取时要使用类似于wireshark的抓包工具SerialMonitor。<br>
+SerialMonitor程序截图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607281306d61a4e59f1d0cc8e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607281306d61a4e59f1d0cc8e.png" class="size-full visible animated" width="480px"></a></div><br>
+在进行模拟串口时，为了方便采用虚拟串口工具Virtual Serial Port Driver，在调试时采用串口调试助手（当然这里也可以自己写个串口程序调试），然后就是模拟数据通信程序，这个要自己编写个人建议采用C#编写（原因简单方便）。<br>
+Virtual Serial Port Driver程序截图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16072813084126aad646cf604f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16072813084126aad646cf604f.png" class="size-full visible animated" width="480px"></a></div><br>
+串口调试助手程序截图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607281308f4a57bc9e6cc20d6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607281308f4a57bc9e6cc20d6.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>0x01 串口数据抓取</strong><br>
+<br>
+安装完SerialMonitor后，打开程序选择Session——&gt;new Session后会跳出配置，框这里选择增加的com口和Select all后，点击Start monitoring。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/1607281308f14e2a882e5baaf6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/1607281308f14e2a882e5baaf6.png" class="size-full visible animated" width="350px"></a></div><br>
+这个时候就开启了监听com口了。接下来就是就是使用设置正常操作，从而抓取通信的数据内容。这里拿一次SS628M10芯片的身份证读卡器的数据来做演示。<br>
+抓取的数据如图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/160728130887916e4d40840ab5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/160728130887916e4d40840ab5.png" class="size-full visible animated" width="480px"></a></div><br>
+这里我们主要看Dump view窗口。从窗口数据我们可以看见开启端口然后使用的程序会向设备发送一段请求码，然后会返回多次数据，对于抓取一次完整的通信要从com口打开到com口关闭，暂时遇到一直通信的是GPS模块，其它都是通信结束就会关闭。<br>
+到此通信数据抓取完毕。<br>
+<br>
+<strong>0x02 模拟串口数据通信</strong><br>
+<br>
+先说一下模拟串口通信的原因，由于使用串口通信设备的程序在通信时是搜索本机还有的com然后打开未被占用的最小的com口进行通信，于是我们就可以创建一个虚拟的串口对，在然后使用数值比较小的串口号这样就可以替代设备进行通信。这里要使用串口对，要不然的话你发送数据没有回复，串口对相当于一条数据线在设备程序和虚拟串口程序间连接。<br>
+使用虚拟串口程序创建虚拟串口对如图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1607/16072813087b28508de1d65747.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1607/16072813087b28508de1d65747.png" class="size-full visible animated" width="480px"></a></div><br>
+创建完串口后，按照上面分析设备使用程序会打开COM1进行通信。这样程序把数据发给COM1，通过串口对，数据会发送给COM2从而读出，这时只要对COM2口进行串口编程就可以模拟数据通信了。<br>
+<br>
+PS：这里要说下大多程序都可以使用这种方法进行模拟通信，不过在利用ActiveX控件的web页面调用时会出现识别不出串口的问题，这里要插一条相同芯片的数据线即可。<br>
+<br>
+读取身份证信息后可以分析其数据，汉字是由unicode编码转换的是明文的，性别有2个地方确认，民族占两位住址和发证的地址都是unicode编码，后面有一段附加信息。<br>
+通过修改性别和生日可以修改身份的几位编码从而使用无效的身份证信息录入系统。<br>
+<br>
+<br>
+原文地址我的博客blog.gowabby.net硬件部分内容</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/76/43_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7643.html"><span>gowabby</span></a><span class="posts">4篇文章</span><span class="posts">115篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

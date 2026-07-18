@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>T00ls庆五一礼物之一：Ucenter Home SQL Injection 【GPC=OFF】</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>T00ls庆五一礼物之一：Ucenter Home SQL Injection 【GPC=OFF】</h1>
+
+<div class="meta">
+
+作者：Rices
+
+<br>
+
+发布时间：2013-05-01 01:55:58
+
+<br>
+
+浏览：10167
+
+&nbsp;&nbsp;
+
+评论：101
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">T00ls庆五一礼物之一：Ucenter Home SQL Injection 【GPC=OFF】</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-01 01:55:58</span>
+<span class="meta_comments"><a href="articles-22623.html#comments">101</a></span>
+                        <span class="meta_author"><a href="members-profile-5336.html" title="Rices" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Rices</a></span>
+                        <span class="meta_eyes">10167</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font color="#006400">苦逼的屌丝祝土司各位黑客五一节快乐啊, 玩的开心!</font><img src="images/smilies/default/bq26.gif" smilieid="393" border="0" alt=""><br>
+<br>
+<font color="#006400">最近实在太累太忙, 稍微闲下来就读了下, 程序整体还是比较安全的, 反正我等小菜是没读到GETSHELL什么的</font><font color="#006400"><br>
+</font><br>
+<font color="#006400">先炒个冷饭吧, 11年alibaba大牛发的注射至今未补, 康盛估计是不管这程序了 </font>- -<br>
+<br>
+<br>
+<strong><font color="#ff0000">SQL Injection 1:</font></strong><div id="code0"><pre><code class="php">&lt;?php //&nbsp;&nbsp;\source\cp_profile.php<br>
+<br>
+.......省略.......<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; //性别<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $_POST['sex'] = intval($_POST['sex']);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if($_POST['sex'] &amp;&amp; empty($space['sex'])) $setarr['sex'] = $_POST['sex'];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; foreach ($profilefields as $field =&gt; $value) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if($value['formtype'] == 'select') $value['maxsize'] = 255;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$setarr['field_'.$field] = getstr($_POST['field_'.$field], $value['maxsize'], 1, 1);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if($value['required'] &amp;&amp; empty($setarr['field_'.$field])) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;showmessage('field_required', '', 1, array($value['title']));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; updatetable('spacefield', $setarr, array('uid'=&gt;$_SGLOBAL['supe_uid']));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; //隐私<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $inserts = array();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; foreach ($_POST['friend'] as $key =&gt; $value) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$value = intval($value);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$inserts[] = "('base','$key','$space[uid]','$value')"; //这是要干嘛? key没过滤 11年至今未修复<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if($inserts) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$_SGLOBAL['db']-&gt;query("DELETE FROM ".tname('spaceinfo')." WHERE uid='$space[uid]' AND type='base'");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$_SGLOBAL['db']-&gt;query("INSERT INTO ".tname('spaceinfo')." (type,subtype,uid,friend)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;VALUES ".implode(',', $inserts)); //带入了 不解释...<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }</code></pre></div><font color="#006400">贴上alibaba的帖子:<a href="https://www.t00ls.com/viewthread.php?tid=14523" target="_blank">https://www.t00ls.com/viewthread.php?tid=14523</a></font><br>
+<font color="#006400">那个帖子里alibaba大牛已经说的很清楚了, 程序只过滤了VALUE, 没过滤KEY, 所以GPC=OFF的情况下可以秒</font><br>
+<font color="#006400">和ECSHOP的一些注射一样, 你们懂的 - </font>-<br>
+<br>
+<br>
+<strong><font color="#ff0000">SQL Injection 2:</font></strong><br>
+<br>
+<font color="#006400">通读了一遍, 除了上面那个冷饭以外还有一个地方对KEY也没做处理, 导致注射:</font><div id="code1"><pre><code class="php">&lt;?php //&nbsp;&nbsp;\source\cp_privacy.php<br>
+<br>
+.......省略.......<br>
+<br>
+} elseif(submitcheck('privacy2submit')) {<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//类型筛选<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$space['privacy']['filter_icon'] = array();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;foreach ($_POST['privacy']['filter_icon'] as $key =&gt; $value) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $space['privacy']['filter_icon'][$key] = 1;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//用户组设置<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$space['privacy']['filter_gid'] = array();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;foreach ($_POST['privacy']['filter_gid'] as $key =&gt; $value) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $space['privacy']['filter_gid'][$key] = intval($value);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//通知筛选<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$space['privacy']['filter_note'] = array();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;foreach ($_POST['privacy']['filter_note'] as $key =&gt; $value) { //此处开始把key转到$space['privacy']['filter_note'][$key]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $space['privacy']['filter_note'][$key] = 1;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;privacy_update();<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//更新好友缓存<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;friend_cache($_SGLOBAL['supe_uid']);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;showmessage('do_success', 'cp.php?ac=privacy&amp;op=view');<br>
+}<br>
+<br>
+if($_GET['op'] == 'view') {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//好友组<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$groups = getfriendgroup();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//屏蔽<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$filter_icons = empty($space['privacy']['filter_icon'])?array():$space['privacy']['filter_icon']; //赋值到$filter_icons<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$filter_note = empty($space['privacy']['filter_note'])?array():$space['privacy']['filter_note'];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$iconnames = $appids = $icons = $uids = $users = array();<br>
+<br>
+.......省略65536.......<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+<br>
+foreach ($filter_icons as $key =&gt; $value) {<br>
+<br>
+list($icon, $uid) = explode('|', $key); //使用|分割 将key赋值到$uid 并未做任何过滤<br>
+<br>
+$icons[$key] = $icon;<br>
+<br>
+$uids[$key] = $uid; //此处写进$uids也没过滤<br>
+<br>
+if(is_numeric($icon)) {<br>
+<br>
+$appids[$key] = $icon;<br>
+<br>
+}<br>
+}<br>
+<br>
+if($uids) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query("SELECT uid, username FROM ".tname('space')." WHERE uid IN (".simplode($uids).")"); //射了射了射了射了射了射了射了射了射了射了射了射了射了射了射了射了<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $_SGLOBAL['db']-&gt;fetch_array($query);<br>
+while ($value = $_SGLOBAL['db']-&gt;fetch_array($query)) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$users[$value['uid']] = $value['username'];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//获取应用名称<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if($appids) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $query = $_SGLOBAL['db']-&gt;query("SELECT appid, appname FROM ".tname('myapp')." WHERE appid IN (".simplode($appids).")");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; while ($value = $_SGLOBAL['db']-&gt;fetch_array($query)) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$iconnames[$value['appid']] = $value['appname'];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$cat_actives = array('view' =&gt; ' class="active"');<br>
+<br>
+}</code></pre></div><font color="DarkGreen">看看simplode函数吧~</font><div id="code2"><pre><code class="php">function simplode($ids) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return "'".implode("','", $ids)."'"; //虽然有单引号, 但是程序并没有过滤post过去的KEY值, 所以在GPC=OFF的情况下可射.<br>
+}</code></pre></div><font color="#006400">测试图:</font><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/130501015251490e5d042e519c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/130501015251490e5d042e519c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13050101521d60e49a3f6dca35.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13050101521d60e49a3f6dca35.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<font color="#006400">上个EXP吧: </font><font color="#ff00ff"></font><br>
+<br>
+<font color="#006400">注意必须要先登录并且找到formhash, 登陆后源码里面就能找到</font><font color="#006400"><br>
+谢谢二楼补充的, 说明下. 低版本的康盛程序搞到uckey都能getshell(包括ucenter home全版本)</font><br>
+<font color="#006400">uckey存放在uc数据库的uc_applications表下的authkey字段 详情参考<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.oldjun.com%2Fblog%2Findex.php%2Farchives%2F76%2F" target="_blank">http://www.oldjun.com/blog/index.php/archives/76/</a></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/53/36_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5336.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">Rices</span></a><span class="posts">154篇文章</span><span class="posts">2133篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

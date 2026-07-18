@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>XssFleet-自动化XSS检测利用工具</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>XssFleet-自动化XSS检测利用工具</h1>
+
+<div class="meta">
+
+作者：Easy07Li
+
+<br>
+
+发布时间：2026-05-02 18:33:43
+
+<br>
+
+浏览：1359
+
+&nbsp;&nbsp;
+
+评论：15
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">XssFleet-自动化XSS检测利用工具</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2026-05-02 18:33:43</span>
+<span class="meta_comments"><a href="articles-75164.html#comments">15</a></span>
+                        <span class="meta_author"><a href="members-profile-18873.html" title="Easy07Li" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Easy07Li</a></span>
+                        <span class="meta_eyes">1359</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font size="5"><strong>XssFleet介绍</strong></font><br>
+XssFleet是笔者耗时两天做出来的一个脚本，也是笔者真正意义上做的第一个渗透测试工具，本款工具学习了多个实验靶场，高度参照sqlmap的自动化检测与利用的特性，同样实现了Xss的从检测到利用的一体化模式，尽管目前1.0.0版本仍有不足之处，之后会逐渐优化的<br>
+<br>
+工具开源地址：<a href="https://github.com/jhli07/XssFleet" target="_blank">https://github.com/jhli07/XssFleet</a><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605021808ea9e785d2844ffde.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605021808ea9e785d2844ffde.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="4">工具使用 测试</font><br>
+为验证此工具的可用性，笔者将使用xss-lab进行工具演示（此实验在本地进行）<br>
+<br>
+<strong>level1</strong><br>
+url:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2Fxss-lab%2Fxss-labs-master%2Flevel1.php%3Fname%3D123" target="_blank">http://127.0.0.1/xss-lab/xss-labs-master/level1.php?name=123</a><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/26050218118989a5cef9b90c70.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/26050218118989a5cef9b90c70.png" class="size-full visible animated" width="480px"></a></div><br>
+运行如下命令<br>
+python xssfleet.py -u "http://127.0.0.1/xss-lab/xss-labs-master/level1.php?name=123"<br>
+运行结果如下（本次展示全部内容截图，之后仅展示所需结果截图）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605021811b28d60a6c1506282.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605021811b28d60a6c1506282.png" class="size-full visible animated" width="480px"></a></div><br>
+结果显示此处有反射型xss，并给了payload为 "\"&gt;&lt;script&gt;alert(1)&lt;/script&gt;"，以及将例子url也给了出来<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605021812e5ca85b0481ef960.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605021812e5ca85b0481ef960.png" class="size-full visible animated" width="480px"></a></div><br>
+访问：127.0.0.1/xss-lab/xss-labs-master/level1.php?name=123"\"&gt;&lt;script&gt;alert(1)&lt;/script&gt;"<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/26050218125a001cbb9bd98b31.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/26050218125a001cbb9bd98b31.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>level2</strong><br>
+url:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2Fxss-lab%2Fxss-labs-master%2Flevel2.php%3Fkeyword%3Dtest" target="_blank">http://127.0.0.1/xss-lab/xss-labs-master/level2.php?keyword=test</a><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605021824c2edb314c493581a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605021824c2edb314c493581a.png" class="size-full visible animated" width="480px"></a></div><br>
+运行：python xssfleet.py -u "http://127.0.0.1/xss-lab/xss-labs-master/level2.php?keyword=test"<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605021825406a0355c297f8f4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605021825406a0355c297f8f4.png" class="size-full visible animated" width="480px"></a></div><br>
+可得结果，测试payload<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/260502182582846ba430fe7415.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/260502182582846ba430fe7415.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>level5</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/260502182605f64f904eb519e1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/260502182605f64f904eb519e1.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605021826343a5c879ecc900a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605021826343a5c879ecc900a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>level8</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/26050218281cced622e4857a26.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/26050218281cced622e4857a26.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/260502182892b030c9c53bae4d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/260502182892b030c9c53bae4d.png" class="size-full visible animated" width="480px"></a></div><br>
+这里将payload输入进，然后点击“友情链接”<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/260502182858896e078de4b8f3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/260502182858896e078de4b8f3.png" class="size-full visible animated" width="480px"></a></div><br>
+后续不逐个测试了，这里只挑选有代表性的<br>
+<br>
+<font size="6"><strong>漏洞利用测试</strong></font><br>
+此功能也是本工具的一大核心功能，可以利用发现的xss漏洞，这里以某一靶场进行测试<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/260502182968711ba8e72f6a9f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/260502182968711ba8e72f6a9f.png" class="size-full visible animated" width="480px"></a></div><br>
+成功检测到payload，进行验证<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/26050218304598a3d32cffe6da.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/26050218304598a3d32cffe6da.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+验证成功，进行利用<br>
+<br>
+使用 xssfleet.py --exploit命令，进行漏洞利用模式<br>
+<br>
+（这里需要提前自行下载配置ngrok ）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/26050218315a9786c2be8f7e21.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/26050218315a9786c2be8f7e21.png" class="size-full visible animated" width="480px"></a></div><br>
+我们测试获取用户cookie值，输入steal_cookie ，后边可以直接选择auto 模式<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605021831b792634201fb523a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605021831b792634201fb523a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这样我们就可以利用xss漏洞，进行监听了 ，应用工具给出的payload<br>
+当用户访问时，我们就可以捕获到cookie值<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/260502183263e83ae0e1455b36.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/260502183263e83ae0e1455b36.png" class="size-full visible animated" width="480px"></a></div><br>
+至此测试就完成了<br>
+<br>
+附加<br>
+此工具还有其他多种功能以及附加参数，例如<div id="code0"><pre><code>普通输出<br>
+python xssfleet/xssfleet.py -u "http://target.com"<br>
+ <br>
+详细输出 (-v)<br>
+python xssfleet/xssfleet.py -u "http://target.com" -v<br>
+ <br>
+更详细 (-vv)<br>
+python xssfleet/xssfleet.py -u "http://target.com" -vv<br>
+ <br>
+最详细 (-vvv)<br>
+python xssfleet/xssfleet.py -u "http://target.com" -vvv</code></pre></div><div id="code1"><pre><code>GET 请求<br>
+python xssfleet/xssfleet.py -u "http://target.com/search?q=test"<br>
+ <br>
+POST 请求<br>
+python xssfleet/xssfleet.py -u "http://target.com/login" --method POST --data "user=admin&amp;pass=test"</code></pre></div><div id="code2"><pre><code>自定义请求头<br>
+ <br>
+python xssfleet/xssfleet.py -u "http://target.com/api" --headers "Content-Type:application/json;Authorization:Bearer token123"</code></pre></div>详细的信息各位师傅可以去github 上查看，感谢各位师傅。<br>
+<br>
+自评TCV:5</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="OSINT-articles.html">开源工具</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/88/73_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-18873.html"><span>Easy07Li</span></a><span class="posts">7篇文章</span><span class="posts">24篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

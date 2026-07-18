@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>无聊对某动作小视频网站的渗透</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>无聊对某动作小视频网站的渗透</h1>
+
+<div class="meta">
+
+作者：yhxdsg
+
+<br>
+
+发布时间：2020-03-27 18:32:45
+
+<br>
+
+浏览：13702
+
+&nbsp;&nbsp;
+
+评论：64
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">无聊对某动作小视频网站的渗透</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-03-27 18:32:45</span>
+<span class="meta_comments"><a href="articles-55607.html#comments">64</a></span>
+                        <span class="meta_author"><a href="members-profile-12847.html" title="yhxdsg" rel="author" class="article-meta-data"><i class="fa fa-user"></i>yhxdsg</a></span>
+                        <span class="meta_eyes">13702</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>某小网站getshell全过程</h1>
+<h2>起因</h2>
+<p>看到论坛里key师傅的一篇看va逻辑漏洞绕过付费限制，也想体验一把，哦不，是也想去举报一下这些不符合社会主义核心价值观的网站，于是就打开了收藏夹找一个网站试一试。<br>
+首先发现有个记录IP，不难想到伪造ip去xss或者sql注入<br>
+</p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003271735ab709437d80d2122.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003271735ab709437d80d2122.png" class="size-full visible animated" width="480px"></a></div><br>
+x他<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/20032717367d9d6b1cf8645656.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/20032717367d9d6b1cf8645656.png" class="size-full visible animated" width="480px"></a></div><br>
+可以打到xss，不过感觉一般管理员也不会去看登录记录，所以需要再找一个<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/20032717382da7423c6b1fe8c4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/20032717382da7423c6b1fe8c4.png" class="size-full visible animated" width="480px"></a></div><br>
+这边有个反馈意见，一样可以x<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003271738aa591c904ff39cf4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003271738aa591c904ff39cf4.png" class="size-full visible animated" width="480px"></a></div><br>
+不过等了很久都没等到管理员的cookie，测了半天也没法欣赏到一部付费视频，于是就想着还是先看看还有没有其他的点，发现有个上传视频的功能，于是就去尝试了<br>
+抓包测试，可以上传php文件 且测出了绝对路径，不过我始终访问不到这个文件，还发现了一个注入，不过是insert/update注入，就先放一边。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003271825e03242c7a7f44a22.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003271825e03242c7a7f44a22.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003271738db4ae9d24d0f5127.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003271738db4ae9d24d0f5127.png" class="size-full visible animated" width="480px"></a></div><br>
+在测试注入的过程中发现了网站的绝对路径，这也解释了我为什么访问不到那个php文件<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003271821c426cebf40aff581.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003271821c426cebf40aff581.png" class="size-full visible animated" width="246px"></a></div><br>
+因为一开始我看到返回包里有路径，以为这个就是上传之后的包了，还以为是我抓不到真正上传的包，后来不经意间的一个forward，发现了真正的上传包<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/20032717384cb6127d7d115a08.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/20032717384cb6127d7d115a08.png" class="size-full visible animated" width="480px"></a></div><br>
+返回了一堆奇怪的东西，也不知道他输出这些是想干嘛，和一条很关键的命令 rm -f<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003271738479219ce487fe22a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003271738479219ce487fe22a.png" class="size-full visible animated" width="480px"></a></div><br>
+那么很容易想到命令执行，拿dnslog试一下<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003271738654f2862475ed72e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003271738654f2862475ed72e.png" class="size-full visible animated" width="480px"></a></div><br>
+那么接下来就是正常的命令执行getshell了,有过滤了/，不过影响不是特别大<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/200327173883b14ad499bc9192.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/200327173883b14ad499bc9192.png" class="size-full visible animated" width="480px"></a></div><br>
+后续对源码进行了审计，发现了其实这个站还有挺多问题的，比如这边还有个正常的注入<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/20032718056b8972802961cceb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/20032718056b8972802961cceb.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/200327180529aee7d354fa0fe1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/200327180529aee7d354fa0fe1.png" class="size-full visible animated" width="480px"></a></div><p></p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/28/47_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12847.html"><span>yhxdsg</span></a><span class="posts">3篇文章</span><span class="posts">64篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

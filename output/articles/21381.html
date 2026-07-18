@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>建站之星最新0DAY</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>建站之星最新0DAY</h1>
+
+<div class="meta">
+
+作者：darkmoon
+
+<br>
+
+发布时间：2012-12-26 15:56:34
+
+<br>
+
+浏览：4506
+
+&nbsp;&nbsp;
+
+评论：17
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">建站之星最新0DAY</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-26 15:56:34</span>
+<span class="meta_comments"><a href="articles-21381.html#comments">17</a></span>
+                        <span class="meta_author"><a href="members-profile-5440.html" title="darkmoon" rel="author" class="article-meta-data"><i class="fa fa-user"></i>darkmoon</a></span>
+                        <span class="meta_eyes">4506</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+//xo 怎么检测版块发不了帖子 //xo我这个好人有删号危险 //压力之下 把藏在多年的day发出来<br>
+<br>
+建站之星最新0DAY <br>
+<br>
+//code by helen<div id="code0"><pre><code class="php">public function save_profile() {<br>
+&nbsp; &nbsp;&nbsp; &nbsp; $user_info =@ ParamHolder::get('user', array());//获取数组 <br>
+&nbsp; &nbsp;&nbsp; &nbsp; if (sizeof($user_info) &lt;= 0) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;assign('json', Toolkit::jsonERR(__('Missing user information!')));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return '_result';//www.moonhack.org<br>
+&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp; $passwd_changed = false;<br>
+&nbsp; &nbsp;&nbsp; &nbsp; try {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$o_user = new User(SessionHolder::get('user/id'));<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ($user_info['email'] != $o_user-&gt;email) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;/* Check duplicates */<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if ($o_user-&gt;count("email=?", array($user_info['email'])) &gt; 0) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $this-&gt;assign('json', Toolkit::jsonERR(__('User E-mail address exists!')));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return '_result';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$o_user-&gt;set($user_info);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;/* Check password */<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$passwd_info =@ ParamHolder::get('passwd', array());<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (sizeof($passwd_info) != 2) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$this-&gt;assign('json', Toolkit::jsonERR(__('Invalid Password!')));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return '_result';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (strlen(trim($passwd_info['passwd'])) &gt; 0 ||<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;strlen(trim($passwd_info['re_passwd'])) &gt; 0) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if ($passwd_info['passwd'] == $passwd_info['re_passwd']) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $o_user-&gt;passwd = sha1($passwd_info['passwd']);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $passwd_changed = true;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$o_user-&gt;save(); //可以xo了 这里我不跟踪了 这个源码看的我蛋疼<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp; } catch (Exception $ex) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;assign('json', Toolkit::jsonERR($ex-&gt;getMessage()));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return '_result';<br>
+&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp; if ($passwd_changed) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; SessionHolder::destroy();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;assign('json', Toolkit::jsonOK(array('forward' =&gt; 'index.php')));<br>
+&nbsp; &nbsp;&nbsp; &nbsp; } else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $forward_url = Html::uriquery('mod_user', 'edit_profile');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;assign('json', Toolkit::jsonOK(array('forward' =&gt; $forward_url)));<br>
+&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp; return '_result';<br>
+&nbsp; &nbsp;}</code></pre></div>数据库user表结构<br>
+<img src="https://www.t00ls.com/images/logo.jpg" onload="thumbImg(this)" alt=""><br>
+直接改一下包可以秒了<br>
+<img src="https://www.t00ls.com/images/logo.jpg" onload="thumbImg(this)" alt=""><br>
+后台解析漏洞可以秒<br>
+上传文件注意可以看到这个函数<div id="code1"><pre><code class="php">public static function fire_virus($imgfile){<br>
+$val_file = str_replace(strchr($imgfile,'.'),'.txt',$imgfile);<br>
+copy($imgfile,str_replace(strchr($imgfile,'.'),'.txt',$imgfile));<br>
+$i = 0;<br>
+$flag_img = 0;<br>
+if (file_exists($val_file)) {<br>
+$f= fopen($val_file,"r");<br>
+while (!feof($f)){<br>
+$line = fgets($f);<br>
+if (strpos($line,'eval(') ||strpos($line,'phpinfo') ||strpos($line,'fopen')) {//绕过很简单 <br>
+@unlink($val_file);<br>
+@unlink($imgfile);<br>
+echo '该图片文件可能是伪装木马文件，已经将其删除，请换张上传,';<br>
+$flag_img = 1;<br>
+}<br>
+$i++;<br>
+if ($i==50) {<br>
+break;<br>
+}<br>
+}<br>
+fclose($f);<br>
+}<br>
+@unlink($val_file);<br>
+if ($flag_img) {<br>
+exit('上传已经停止');<br>
+}else{<br>
+return true;<br>
+}<br>
+}</code></pre></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/54/40_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5440.html"><span>darkmoon</span></a><span class="posts">23篇文章</span><span class="posts">760篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

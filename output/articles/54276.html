@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：sql注入篇简单技术</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：sql注入篇简单技术</h1>
+
+<div class="meta">
+
+作者：Null二狗子
+
+<br>
+
+发布时间：2019-12-14 11:36:31
+
+<br>
+
+浏览：3410
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：sql注入篇简单技术</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-12-14 11:36:31</span>
+<span class="meta_comments"><a href="articles-54276.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-13347.html" title="Null二狗子" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Null二狗子</a></span>
+                        <span class="meta_eyes">3410</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">继《我的wafbypass之道（注入篇之sql）》之后<br>
+Author：二狗子<br>
+看见大佬：tr3jer_conprong写的《wafbypass之道（注入篇之sql）》之后深有感触也经行了多方面研究，一直希望大佬一直写下去，无奈我再也没有看到作品，于是我决定写续集至于之前的我就不在一一提，如果不懂查阅《wafbypass之道（注入篇之sql）》。<br>
+<br>
+废话不多说开始：<br>
+<br>
+Union注入：<br>
+常见的union注入都是union select 1,2,3…………<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/191113143622aa7894a254f43a.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/191113143622aa7894a254f43a.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+过滤了空格和逗号就没有办法了吗？有的:<br>
+SELECT * FROM `2019_11_6_yg` where id=1 and 1=1有空格，看我咋绕过：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/191113143739b1d632e1aa0b99.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/191113143739b1d632e1aa0b99.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+全部没有空格，还有就是用length函数：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/19111314381d78390c464af90e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/19111314381d78390c464af90e.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+你也可以用注释 还有编码比如%09%0a等等<br>
+下面是重点用join进行无逗号无空格绕过<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131440df8ab50899082833.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131440df8ab50899082833.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+注：select * from 无需空格<br>
+<br>
+布尔型注入：<br>
+<br>
+《wafbypass之道（注入篇之sql）》已经写的很详细了我就不过多介绍，如果不懂请查阅<br>
+主要介绍case when then&nbsp;&nbsp;end函数：<br>
+这个函数其实与if函数没有啥区别，并且这个函数只能是等于，在过滤if和逗号还有大于小于等于的时候使用：<br>
+Case 语句 when 条件 then 执行 end<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131442d14cc81853aa05a5.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131442d14cc81853aa05a5.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+其他的字符 截取过逗号等等查阅《wafbypass之道（注入篇之sql）》<br>
+<br>
+注入:空格也可以绕过union注入提到了，不懂研究union注入<br>
+<br>
+重点来了现在很多都是延迟注入，几乎上面的很难找到了，不是没有是很少，反正我遇到的不多，如果有错请谅解本人小菜<br>
+<br>
+延迟注入：<br>
+<br>
+延迟注入一般都要用到sleep（）<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/191113144774530e730ec8f669.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/191113144774530e730ec8f669.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+这种是典型的延迟注入，如果过滤掉sleep是不是没有办法，答案肯定是有的，我就介绍两种，其他的自己去研究，搞我们这行的主要就是研究 <br>
+<br>
+第一种用BENCHMARK 函数<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131449c8be8abb4fa53116.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131449c8be8abb4fa53116.jpg" class="size-full visible animated" width="381px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131449121322d8834c673d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131449121322d8834c673d.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131449c9f2690162d53e38.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131449c9f2690162d53e38.jpg" class="size-full visible animated" width="433px"></a></div><br>
+<br>
+<br>
+明显延长了时间，如果不懂这个函数请查阅mysql手册<br>
+<br>
+第二中用笛卡尔<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/191113145086c9f6020760ff67.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/191113145086c9f6020760ff67.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131451a249af4357777d32.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131451a249af4357777d32.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+明显延长时间，不懂函数还是查阅mysql手册，我想了一下这里不是菜鸟教学，而是一种研究。<br>
+<br>
+你如果要问绕WAF哪，你可以不用学安全了，基础都没有了解还学，学个屁，并且大佬的《wafbypass之道（注入篇之sql）》已经将的很清楚，请你重新回去研究，我这里只是做一些补充，向大佬致敬<br>
+<br>
+这一章sql注入篇到此结束，有时间出下一篇其他绕过。大家拜拜，师傅领进门修行靠个人</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13347.html"><span>Null二狗子</span></a><span class="posts">篇文章</span><span class="posts">篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

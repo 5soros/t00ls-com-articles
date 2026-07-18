@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>搜集子域名的两个技巧</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>搜集子域名的两个技巧</h1>
+
+<div class="meta">
+
+作者：lovehack
+
+<br>
+
+发布时间：2018-11-28 09:52:05
+
+<br>
+
+浏览：3616
+
+&nbsp;&nbsp;
+
+评论：11
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">搜集子域名的两个技巧</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-11-28 09:52:05</span>
+<span class="meta_comments"><a href="articles-48730.html#comments">11</a></span>
+                        <span class="meta_author"><a href="members-profile-8125.html" title="lovehack" rel="author" class="article-meta-data"><i class="fa fa-user"></i>lovehack</a></span>
+                        <span class="meta_eyes">3616</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">在推上看到的，算一个可搜集的tips吧，原理是利用archive自己抓取的历史页面引用源，筛选去重即可<br>
+<br>
+<div class="quote"><blockquote>web.archive.org互联网档案馆（Internet Archive）是一家以普及利用所有知识为目标的非营利性数字图书馆。它提供永久存储和免费的公共访问的数字化材料信息集合，其中包括：网站、音乐、运动图像、以及近300万册公共领域书籍。它让公众上传和下载数字材料到其数据集群，但其大部分数据是靠其网络爬虫自动收集。它的Web归档文件系统Wayback机器包含了超过1500亿以上的网页存档。它还负责监督世界上最大的图书数字化项目。</blockquote></div><br>
+
+<br>
+命令 ：<br>
+<strong><div id="code0"><pre><code>curl -s "http://web.archive.org/cdx/search/cdx?url=*.qq.com/*&amp;output=text&amp;fl=original&amp;collapse=urlkey" |sort| sed -e 's_https*://__' -e "s/\/.*//" -e 's/:.*//' -e 's/^www\.//' | sort -u</code></pre></div></strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/181128095087297a9535b941cd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/181128095087297a9535b941cd.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/1811280950c20c60b94bc7ebaa.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/1811280950c20c60b94bc7ebaa.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+tips 2<br>
+利用证书查询子域名，crt.sh这个工具可以按通配符域名查询所有证书的详情。<br>
+<br>
+<div class="quote"><blockquote>crt.sh is a web interface to a distributed database called the certificate transparency logs.</blockquote></div><br>
+
+<br>
+<strong><div id="code1"><pre><code>curl 'https:​//crt​.sh/?q=%.example​.com&amp;output=json' | jq '.name_value' | sed 's/\"//g' | sed 's/\*\.//g' | sort -u</code></pre></div></strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/18112809593a2336b1e8db2a5a.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/18112809593a2336b1e8db2a5a.jpg" class="size-full visible animated" width="480px"></a></div><br>
+如果没有jq命令就这样<br>
+<strong><div id="code2"><pre><code>curl -s "https://crt.sh/?q=%.example.com&amp;output=json" | grep -Po '"name_value":.*?[^\\]",' | cut -d\" -f4 | sed 's/\*\.//g' | sort -u</code></pre></div></strong></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/81/25_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-8125.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">lovehack</span></a><span class="posts">7篇文章</span><span class="posts">311篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">[fly]溜得飞起[/fly]</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

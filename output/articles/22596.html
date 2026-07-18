@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Multiple Vulnerabilities in phpMyAdmin</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Multiple Vulnerabilities in phpMyAdmin</h1>
+
+<div class="meta">
+
+作者：godblack
+
+<br>
+
+发布时间：2013-04-27 17:21:04
+
+<br>
+
+浏览：4312
+
+&nbsp;&nbsp;
+
+评论：8
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Multiple Vulnerabilities in phpMyAdmin</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-04-27 17:21:04</span>
+<span class="meta_comments"><a href="articles-22596.html#comments">8</a></span>
+                        <span class="meta_author"><a href="members-profile-4976.html" title="godblack" rel="author" class="article-meta-data"><i class="fa fa-user"></i>godblack</a></span>
+                        <span class="meta_eyes">4312</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">Author: Janek Vind "waraxe"<br>
+ Date: 25. April 2013<br>
+ Location: Estonia, Tartu<br>
+ Web: <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.waraxe.us%2Fadvisory-103.html" target="_blank">http://www.waraxe.us/advisory-103.html</a><br>
+<br>
+<br>
+ Description of vulnerable software:<br>
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~<br>
+<br>
+ phpMyAdmin is a free software tool written in PHP, intended to handle the<br>
+ administration of MySQL over the World Wide Web. phpMyAdmin supports a wide<br>
+ range of operations with MySQL.<br>
+<br>
+ <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.phpmyadmin.net%2Fhome_page%2Findex.php" target="_blank">http://www.phpmyadmin.net/home_page/index.php</a><br>
+<br>
+<br>
+ ###############################################################################<br>
+ 1. Remote code execution via preg_replace() in "libraries/mult_submits.inc.php"<br>
+ ###############################################################################<br>
+<br>
+ Reason:<br>
+ 1. insufficient sanitization of user data before using in preg_replace<br>
+ Attack vectors:<br>
+ 1. user-supplied parameters "from_prefix" and "to_prefix"<br>
+ Preconditions:<br>
+ 1. logged in as valid PMA user<br>
+ 2. PHP version &lt; 5.4.7 (Newer versions: Warning: preg_replace(): Null byte in regex)<br>
+<br>
+ PMA security advisory: PMASA-2013-2<br>
+ CVE id: CVE-2013-3238<br>
+<br>
+ Affected phpMyAdmin versions: 3.5.8 and 4.0.0-RC2<br>
+<br>
+ Result: PMA user is able to execute arbitrary PHP code on webserver<br>
+<br>
+ Let's take a look at the source code:<br>
+<br>
+ Php script "libraries/mult_submits.inc.php" line 426 (PMA version 3.5.8):<br>
+ ------------------------[ source code start ]----------------------------------<br>
+ case 'replace_prefix_tbl':<br>
+ $current = $selected[$i];<br>
+ $newtablename = preg_replace("/^" . $from_prefix . "/", $to_prefix, $current);<br>
+ $a_query = 'ALTER TABLE ' . PMA_backquote($selected[$i]) . ' RENAME ' . <br>
+ PMA_backquote($newtablename) ; // CHANGE PREFIX PATTERN<br>
+ $run_parts = true;<br>
+ break;<br>
+<br>
+ case 'copy_tbl_change_prefix':<br>
+ $current = $selected[$i];<br>
+ $newtablename = preg_replace("/^" . $from_prefix . "/", $to_prefix, $current);<br>
+ $a_query = 'CREATE TABLE ' . PMA_backquote($newtablename) . ' SELECT * FROM '<br>
+ . PMA_backquote($selected[$i]) ; // COPY TABLE AND CHANGE PREFIX PATTERN<br>
+ $run_parts = true;<br>
+ break;<br>
+ ------------------------[ source code end ]------------------------------------<br>
+<br>
+ We can see, that PHP variables "$from_prefix" and "$to_prefix" are used in<br>
+ preg_replace function without any sanitization. It appears, that those variables<br>
+ are coming from user submitted POST request as parameters "from_prefix" and<br>
+ "to_prefix". It is possible to inject e-modifier with terminating null byte via<br>
+ first parameter and php code via second parameter. In case of successful<br>
+ exploitation injected PHP code will be executed on PMA webserver.<br>
+<br>
+ Tests:<br>
+<br>
+ 1. Log in to PMA and select database:<br>
+<br>
+ http://localhost/PMA/index.php?db=test&amp;token=25a6ce9e288070bd28c3f9aebffad1b8<br>
+<br>
+ 2. select one table from database by using checkbox and then select <br>
+ "Replace table prefix" from select control "With selected:".<br>
+<br>
+ 3. We can see form named "Replace table prefix:" with two input fields.<br>
+ Type "/e%00" to the "From" field and "phpinfo()" to the "To" field.<br>
+<br>
+ 4. Activate Tamper Data Firefox add-on:<br>
+<br>
+ <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Faddons.mozilla.org%2Fen-us%2Ffirefox%2Faddon%2Ftamper-data%2F" target="_blank">https://addons.mozilla.org/en-us/firefox/addon/tamper-data/</a><br>
+<br>
+ 5. Click "Submit", Tamper Data pops up, choose "Tamper".<br>
+<br>
+ 6. Now we can modify POST request. Look for parameter "from_prefix".<br>
+ It should be "%2Fe%2500", remove "25", so that it becomes "%2Fe%00".<br>
+ Click "OK" and Firefox will send out manipulated POST request.<br>
+<br>
+ 7. We are greeted by phpinfo function output - code execution is confirmed.<br>
+<br>
+ PMA version 4.0.0-RC2 contains almost identical vulnerability:<br>
+<br>
+ Php script "libraries/mult_submits.inc.php" line 482 (PMA version 4.0.0-RC2):<br>
+ ------------------------[ source code start ]----------------------------------<br>
+ case 'replace_prefix_tbl':<br>
+ $current = $selected[$i];<br>
+ $newtablename = preg_replace("/^" . $_POST['from_prefix'] . "/", $_POST['to_prefix'], $current);<br>
+ $a_query = 'ALTER TABLE ' . PMA_Util::backquote($selected[$i]) . <br>
+ ' RENAME ' . PMA_Util::backquote($newtablename); // CHANGE PREFIX PATTERN<br>
+ $run_parts = true;<br>
+ break;<br>
+<br>
+ case 'copy_tbl_change_prefix':<br>
+ $current = $selected[$i];<br>
+ $newtablename = preg_replace("/^" . $_POST['from_prefix'] . "/", $_POST['to_prefix'], $current);<br>
+ $a_query = 'CREATE TABLE ' . PMA_Util::backquote($newtablename) . <br>
+ ' SELECT * FROM ' . PMA_Util::backquote($selected[$i]); // COPY TABLE AND CHANGE PREFIX PATTERN<br>
+ $run_parts = true;<br>
+ break;<br>
+ ------------------------[ source code end ]------------------------------------<br>
+<br>
+<br>
+ ############################################################################<br>
+ 2. Locally Saved SQL Dump File Multiple File Extension Remote Code Execution<br>
+ ############################################################################<br>
+<br>
+ Reason:<br>
+ 1. insecure names of locally saved dump files<br>
+ Attack vectors:<br>
+ 1. user-supplied POST parameter "filename_template"<br>
+ Preconditions:<br>
+ 1. logged in as valid PMA user<br>
+ 2. configuration setting "SaveDir" defined and pointed to<br>
+ directory, which is writable for php and directly accessible over web<br>
+ (by default "SaveDir" is empty and PMA is secure)<br>
+ 3. Apache webserver with unknown MIME for "sql" extension<br>
+<br>
+ PMA security advisory: PMASA-2013-3<br>
+ CVE id: CVE-2013-3239<br>
+<br>
+ Affected are PMA versions 3.5.8 and 4.0.0-RC2<br>
+<br>
+ There is a security weakness in a way, how PMA handles<br>
+ locally saved database dump files. It is possible, that saved<br>
+ dump file has multiple extensions and if Apache webserver does not<br>
+ know MIME type of "sql" extension (that's how it is by default),<br>
+ then for example "foobar.php.sql" file will be treated as php file.<br>
+<br>
+ More information:<br>
+<br>
+<br>
+ <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fhttpd.apache.org%2Fdocs%2F2.2%2Fmod%2Fmod_mime.html" target="_blank">http://httpd.apache.org/docs/2.2/mod/mod_mime.html</a><br>
+<br>
+ section "Files with Multiple Extensions"<br>
+<br>
+<br>
+ <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.acunetix.com%2Fwebsitesecurity%2Fupload-forms-threat%2F" target="_blank">http://www.acunetix.com/websitesecurity/upload-forms-threat/</a><br>
+<br>
+ section "Case 4: Double extensions (part 1)"<br>
+<br>
+<br>
+ Test:<br>
+<br>
+ 1. activate export to local server, be sure, that directory is writable:<br>
+<br>
+ $cfg['SaveDir'] = './';<br>
+<br>
+ 2. select database for test, insert row into table with included<br>
+ php code like "&lt;?php phpinfo();?&gt;"<br>
+<br>
+ 3. try to export that database or table, you have now additional option:<br>
+<br>
+ "Save on server in the directory ./"<br>
+<br>
+ Confirm that option, let the format be as "SQL".<br>
+ "File name template" change to "@<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2f6b6e7b6e6d6e7c6a6f015f475f">[email&nbsp;protected]</a>" and click "Go" button.<br>
+<br>
+ Server responds with "Dump has been saved to file ./test.php.sql."<br>
+<br>
+ 4. Request created file with webbrowser:<br>
+<br>
+ http://localhost/PMA/test.php.sql<br>
+<br>
+ In case of success we can see output of phpinfo() function, which<br>
+ confirms remote code execution.<br>
+<br>
+<br>
+ ###############################################################################<br>
+ 3. Local File Inclusion in "export.php"<br>
+ ###############################################################################<br>
+<br>
+ Reason:<br>
+ 1. insufficient sanitization of user data before using in include_once<br>
+ Attack vectors:<br>
+ 1. user-supplied POST parameter "what"<br>
+ Preconditions:<br>
+ 1. logged in as valid PMA user<br>
+ 2. PHP must be &lt; 5.3.4 for null-byte attacks to work<br>
+<br>
+ PMA security advisory: PMASA-2013-4<br>
+ CVE id: CVE-2013-3240<br>
+<br>
+ Affected is PMA version 4.0.0-RC2<br>
+<br>
+<br>
+ Php script "export.php" line 20:<br>
+ ------------------------[ source code start ]----------------------------------<br>
+ foreach ($_POST as $one_post_param =&gt; $one_post_value) {<br>
+ $GLOBALS[$one_post_param] = $one_post_value;<br>
+ }<br>
+<br>
+ PMA_Util::checkParameters(array('what', 'export_type'));<br>
+<br>
+ // export class instance, not array of properties, as before<br>
+ $export_plugin = PMA_getPlugin(<br>
+ "export",<br>
+ $what,<br>
+ 'libraries/plugins/export/',<br>
+ array(<br>
+ 'export_type' =&gt; $export_type,<br>
+ 'single_table' =&gt; isset($single_table)<br>
+ )<br>
+ );<br>
+ ------------------------[ source code end ]------------------------------------<br>
+<br>
+<br>
+ We can see, that user-supplied parameter "what" is used as second argument for<br>
+ the function PMA_getPlugin(). Let's follow execution flow:<br>
+<br>
+<br>
+ Php script "libraries/plugin_interface.lib.php" line 20:<br>
+ ------------------------[ source code start ]----------------------------------<br>
+ function PMA_getPlugin(<br>
+ $plugin_type,<br>
+ $plugin_format,<br>
+ $plugins_dir,<br>
+ $plugin_param = false<br>
+ ) {<br>
+ $GLOBALS['plugin_param'] = $plugin_param;<br>
+ $class_name = strtoupper($plugin_type[0])<br>
+ . strtolower(substr($plugin_type, 1))<br>
+ . strtoupper($plugin_format[0])<br>
+ . strtolower(substr($plugin_format, 1));<br>
+ $file = $class_name . ".class.php";<br>
+ if (is_file($plugins_dir . $file)) {<br>
+ include_once $plugins_dir . $file;<br>
+ ------------------------[ source code end ]------------------------------------<br>
+<br>
+ As seen above, second argument "$plugin_format" is used in variable "$file"<br>
+ and after that in functions is_file() and include_once(). No sanitization<br>
+ is used against user submitted parameter "what", which leads to directory<br>
+ traversal and local file inclusion vulnerability. In case of older PHP version<br>
+ it may be possible to use null byte attack and include arbitrary files on server.<br>
+<br>
+<br>
+ ###############################################################################<br>
+ 4. $GLOBALS array overwrite in "export.php"<br>
+ ###############################################################################<br>
+<br>
+ Reason:<br>
+ 1. insecure POST parameters importing<br>
+ Attack vectors:<br>
+ 1. user-supplied POST parameters<br>
+ Preconditions:<br>
+ 1. logged in as valid PMA user<br>
+<br>
+ PMA security advisory: PMASA-2013-5<br>
+ CVE id: CVE-2013-3241<br>
+<br>
+ Affected is PMA version 4.0.0-RC2<br>
+<br>
+<br>
+ Php script "export.php" line 20:<br>
+ ------------------------[ source code start ]----------------------------------<br>
+ foreach ($_POST as $one_post_param =&gt; $one_post_value) {<br>
+ $GLOBALS[$one_post_param] = $one_post_value;<br>
+ }<br>
+<br>
+ PMA_Util::checkParameters(array('what', 'export_type'));<br>
+ ------------------------[ source code end ]------------------------------------<br>
+<br>
+ We can see, that arbitrary values in $GLOBALS array can be overwritten by<br>
+ submitting POST parameters. Such way of input data importing can be considered<br>
+ as very insecure and in specific situation it is possible to overwrite any<br>
+ variable in global scope. This can lead to many ways of exploitation. Below is<br>
+ presented one of the possibilities.<br>
+<br>
+<br>
+ Php script "export.php" line 59:<br>
+ ------------------------[ source code start ]----------------------------------<br>
+ $onserver = false;<br>
+ $save_on_server = false;<br>
+ ...<br>
+ if ($quick_export) {<br>
+ $onserver = $_REQUEST['quick_export_onserver'];<br>
+ } else {<br>
+ $onserver = $_REQUEST['onserver'];<br>
+ }<br>
+ // Will we save dump on server?<br>
+ $save_on_server = ! empty($cfg['SaveDir']) &amp;&amp; $onserver;<br>
+ ...<br>
+ // Open file on server if needed<br>
+ if ($save_on_server) {<br>
+ $save_filename = PMA_Util::userDir($cfg['SaveDir'])<br>
+ . preg_replace('@[/\\]@', '_', $filename);<br>
+ ...<br>
+ if (! $file_handle = @fopen($save_filename, 'w')) {<br>
+ $message = PMA_Message::error(<br>
+ ...<br>
+ /* If we saved on server, we have to close file now */<br>
+ if ($save_on_server) {<br>
+ $write_result = @fwrite($file_handle, $dump_buffer);<br>
+ fclose($file_handle);<br>
+ ------------------------[ source code end ]------------------------------------<br>
+<br>
+ As seen above, when configuration setting "SaveDir" is set, then it is possible<br>
+ to save database dump to the PMA webserver. By default "SaveDir" is unset and <br>
+ this prevents possible security problems. As we can overwrite any variables in<br>
+ global scope, it is possible to set "SaveDir" to arbitrary value. This will<br>
+ lead to directory traversal vulnerability - attacker is able to save database<br>
+ dump to any directory in webserver, if only filesystem permissions allow that.<br>
+ Database dump can be with extension ".sql". If attacker can dump database<br>
+ with php code and tags in it, this content will be in dump file. If filename<br>
+ is something like "foobar.php.sql", then by default most Apache webserver<br>
+ installations will try to parse this dump file as php file, which can finally<br>
+ lead to the remote code execution vulnerability.<br>
+<br>
+<br>
+<br>
+ Disclosure timeline:<br>
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~<br>
+<br>
+ 16.04.2013 -&gt; Sent email to developers<br>
+ 16.04.2013 -&gt; First response email from developers<br>
+ 16.04.2013 -&gt; Sent detailed information to developers<br>
+ 24.04.2013 -&gt; New PMA versions and security advisories released<br>
+ 25.04.2013 -&gt; Current advisory released<br>
+<br>
+<br>
+ Contact:<br>
+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~<br>
+<br>
+ <a href="/cdn-cgi/l/email-protection#3d5e5250580f4a5c4f5c45587d445c555252135e5250"><span class="__cf_email__" data-cfemail="41222e2c2473362033203924013820292e2e6f222e2c">[email&nbsp;protected]</span></a><br>
+ Janek Vind "waraxe"<br>
+<br>
+ Waraxe forum: <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.waraxe.us%2Fforums.html" target="_blank">http://www.waraxe.us/forums.html</a><br>
+ Personal homepage: <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.janekvind.com%2F" target="_blank">http://www.janekvind.com/</a><br>
+ Random project: <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Falbumnow.com%2F" target="_blank">http://albumnow.com/</a><br>
+ ---------------------------------- [ EOF ] ------------------------------------</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/49/76_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4976.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">godblack</span></a><span class="posts">494篇文章</span><span class="posts">1209篇回复</span><span class="verify"><img src="/images/certification.png" alt="T00ls认证专家。" title="T00ls认证专家。"></span>
+        <p><span class="vcard author"><span class="fn">一个高尚的人，一个纯粹的人，一个有道德的人，一个脱离了低级趣味的人，一个有益于人民的人。</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

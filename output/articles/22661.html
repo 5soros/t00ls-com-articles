@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>检测ColdFusion  --1.科普</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>检测ColdFusion  --1.科普</h1>
+
+<div class="meta">
+
+作者：cnssrstar
+
+<br>
+
+发布时间：2013-05-02 22:12:47
+
+<br>
+
+浏览：4901
+
+&nbsp;&nbsp;
+
+评论：29
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">检测ColdFusion  --1.科普</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-02 22:12:47</span>
+<span class="meta_comments"><a href="articles-22661.html#comments">29</a></span>
+                        <span class="meta_author"><a href="members-profile-5472.html" title="cnssrstar" rel="author" class="article-meta-data"><i class="fa fa-user"></i>cnssrstar</a></span>
+                        <span class="meta_eyes">4901</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">慢慢往上贴，关于ColdFusion的攻击，希望能一点一点覆盖到所有流行的对ColdFusion的攻击手法。<br>
+<font size="4">1.什么是ColdFusion</font><br>
+<br>
+&nbsp; &nbsp;&nbsp;&nbsp;这东西在国内遇到的确实不多，所以可能很多人感到挺陌生，但是国外用的多啊，全球用户貌似比asp的多，因为我用google搜”inurl:index.cfm”的数量要比”inurl:index.asp”多。<br>
+<br>
+下面摘自百度百科：<br>
+<div class="quote"><blockquote>Coldfusion 最早是由 Allaire 公司开发的一种应用服务器平台，其运行的 CFML（ColdFusion Markup Language） 针对Web应用的一种脚本语言。文件以*.cfm为文件名，在ColdFusion专用的应用服务器环境下运行。在 Allaire 公司被 Macromedia 公司收购以后,推出了 Macromedia ColdFusion 5.0，类似于其他的应用程序语言, cfm文件被编译器翻译为对应的 c++ 语言程序，然后运行并像浏览器返回结果。<br>
+自Macromedia接收Allaire公司后，把原来基于C++开发的ColdFusion改为基于JRun的J2EE平台的一个Web Application（JRun也是Allaire公司的一个J2EE服务器产品），并正式推出 Macromedia ColdFusion MX 6.0 版本,此时的cfm运行原理就和java非常的类似，cfm文件被应用服务器编译为对应的 java 代码并编译成 .class 文件在 jvm 虚拟机上运行。从此ColdFusion完全从一个功能齐全的动态Web服务器转变为一个J2EE应用服务器。同时依旧保留了原有版本的所有特性。<br>
+ColdFusion 的页面后缀通常为.cfm，同时 Macromeida 公司在发布 ColdFusion MX 的时候借鉴于 java 面向对象设计风格，设置了 .cfc 这样的 ColdFusion 文件后缀，他们被称作 ColdFusion Components [CFM组件]。 cfc 文件就好比一组 cfm function 的集合，使对应的代码具有高度的可重用性。虽然 .cfc 和 custom tag 具有类似的重用性，但 cfc 提供了更加灵活的调用方式，例如 webservice 方式的调用支持。</blockquote></div><br>
+
+<br>
+CFM 并不等同于 ColdFusion。 CFM 是一种标志语言，而 ColdFusion 是一种应用服务器环境。对于标准的语法结构的 cfm,cfc 文件，它们不仅仅可以运行在 Macromedia ColdFusion 服务器上，同样的也可以直接在BlueDragon服务器环境下。<br>
+<br>
+<br>
+上面说了那么多，对于我们做渗透测试的就别管他们什么历史了，就把他们当作Adobe的一个产品都行了，然后可以为用户提供网站的服务。可以搭建在IIS、Apache等webserver上使用，扩展性很强。&nbsp; &nbsp;&nbsp; &nbsp;——-PS：我不是专业CF开发人员，不懂请见谅。<br>
+<font size="4">2. 谁在用ColdFusion</font><br>
+<br>
+&nbsp; &nbsp; 这个太多了，当然国内用的比较少。在美帝用的很多，包括很多很多政府、学校、企业。不像天朝，逮住都是动易+IIS、phpcms、dedecms什么的，所以手握0day秒天朝很多站啊。<br>
+<br>
+&nbsp; &nbsp; 举几个例子吧：英特尔、BMW、美帝第一信用卡中心、美国银行、NASA、思科、Ebay、赛门铁克神马神马的。并且用户量在高速增长。<br>
+<br>
+<font size="4">3. 我怎么知道是不是用了ColdFusion</font><br>
+<br>
+&nbsp; &nbsp; 很简单，看到.cfm的差不多就是了。或者报错信息里有的也是。所以GoogleDork也很简单了，直接：inurl:index.cfm出来的都是了。<br>
+<br>
+未完待续…..</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5472.html"><span>cnssrstar</span></a><span class="posts">27篇文章</span><span class="posts">542篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">做最好的自己！</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

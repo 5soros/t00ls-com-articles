@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>dvwa鉴权问题导致漏洞环境失陷</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>dvwa鉴权问题导致漏洞环境失陷</h1>
+
+<div class="meta">
+
+作者：Tomsec
+
+<br>
+
+发布时间：2021-08-14 21:05:05
+
+<br>
+
+浏览：11229
+
+&nbsp;&nbsp;
+
+评论：16
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">dvwa鉴权问题导致漏洞环境失陷</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2021-08-14 21:05:05</span>
+<span class="meta_comments"><a href="articles-62364.html#comments">16</a></span>
+                        <span class="meta_author"><a href="members-profile-14181.html" title="Tomsec" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Tomsec</a></span>
+                        <span class="meta_eyes">11229</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<strong>主题：</strong>dvwa鉴权问题导致漏洞环境失陷<br>
+<strong>背景:</strong>某个上午，阴沉沉的天，乌云没有一丝空隙是白的，整个天空就一片乌青色。我拿着刚做好的“区域技术能力提升计划表“走向了老大，正式开始了带领小伙伴玩dvwa的第一阶段课程学习。（记着上次碰dvwa，还是给学员搭网页篡改应急培训环境的时候）。<br>
+<strong>原因：</strong>简单明了，未授权 + 任意命令执行 = 漏洞环境失陷<br>
+<strong>正文：</strong><br>
+下载最新版的<a href="https://github.com/digininja/DVWA" target="_blank">dvwa</a><br>
+dvwa配置好后，主页就长这样： <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/2108142128c86566387fc0696d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/2108142128c86566387fc0696d.png" class="size-full visible animated" width="480px"></a></div><br>
+如果主页路径是：http://127.0.0.1/dvwa/login.php<br>
+则任意命令执行的脚本文件的url就为：<br>
+http://127.0.0.1/dvwa/vulnerabilities/exec/source/low.php<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/2108142129b022fa5831f6c90f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/2108142129b022fa5831f6c90f.png" class="size-full visible animated" width="480px"></a></div><br>
+来看/vulnerabilities/exec/source/low.php源码：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21081421309df4e42381284bad.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21081421309df4e42381284bad.png" class="size-full visible animated" width="480px"></a></div><br>
+源码逻辑：第一步判断post方式提交的Submit参数值是否存在，第二步request方式获取用户传入的ip值，然后在未对ip做任何过滤的情况下引入shell_exec函数中执行（毕竟我选的是low.php，就是这么简单）。标准的任意命令执行漏洞了<br>
+<strong>漏洞利用：</strong><br>
+post方式提交Submit和ip的值，ip的值做url编码<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21081421317cd3a55618f1bf25.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21081421317cd3a55618f1bf25.png" class="size-full visible animated" width="480px"></a></div><br>
+发起请求<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/2108142131acf9befcd0b8852b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/2108142131acf9befcd0b8852b.png" class="size-full visible animated" width="480px"></a></div><br>
+验证：<br>
+然后访问同一目录下的1.php：<br>
+http://127.0.0.1/dvwa/vulnerabilities/exec/source/1.php<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21081421322de846655261e939.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21081421322de846655261e939.png" class="size-full visible animated" width="480px"></a></div><br>
+<strong>公网环境</strong><br>
+Fofa搜索一下,公网存在1000多个dvwa开放环境：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/2108142132ea1b9b2adea9efe9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/2108142132ea1b9b2adea9efe9.png" class="size-full visible animated" width="480px"></a></div><br>
+随机选择一个幸运观众：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21081421337ac55586ee94d2d0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21081421337ac55586ee94d2d0.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/2108142133b9bd2a8706f66acf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/2108142133b9bd2a8706f66acf.png" class="size-full visible animated" width="480px"></a></div><br>
+<strong>搜索引擎查一下漏洞</strong><br>
+发现了一个安全问题，习惯性去google一下，万一是哪位大哥先发现了，那我不是就撞车了吗。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2108/21081421345ebf0d0398982591.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2108/21081421345ebf0d0398982591.png" class="size-full visible animated" width="480px"></a></div><br>
+看来只有我这么无聊啊<img src="images/smilies/default/bq70.gif" smilieid="442" border="0" alt=""> <br>
+自评TCV值</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-14181.html"><span>Tomsec</span></a><span class="posts">3篇文章</span><span class="posts">37篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

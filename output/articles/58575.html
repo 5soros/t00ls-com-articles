@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>What?我竟然用游戏修改器卸载了X擎</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>What?我竟然用游戏修改器卸载了X擎</h1>
+
+<div class="meta">
+
+作者：F1tzzz
+
+<br>
+
+发布时间：2020-11-06 18:20:36
+
+<br>
+
+浏览：21238
+
+&nbsp;&nbsp;
+
+评论：22
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">What?我竟然用游戏修改器卸载了X擎</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-11-06 18:20:36</span>
+<span class="meta_comments"><a href="articles-58575.html#comments">22</a></span>
+                        <span class="meta_author"><a href="members-profile-13896.html" title="F1tzzz" rel="author" class="article-meta-data"><i class="fa fa-user"></i>F1tzzz</a></span>
+                        <span class="meta_eyes">21238</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>前言</h1>
+<blockquote>
+<p>声明：本人是Web选手，对逆向知识掌握浅薄，文中如有错误还请多多包含，不吝赐教。</p>
+<p>声明2：该问题已经在8、9月提交过补天，给的回复是不关注、无影响，据说新版本中已经修复。</p>
+</blockquote>
+<p>某次去客户那边做渗透，现场使用X擎做了准入系统，要求我们必须安装X擎，可是等到项目结束，想要卸载的时候，客户那边的技术负责人也不知道卸载密码，说是只有总部的人才有，最后就是建议我重装系统。</p>
+<p>重装系统是不可能重装系统的，辣么麻烦。祭出OD用我三脚猫的逆向功夫搞一把试试？</p>
+<blockquote>
+<p>这篇文章是基于之前测试的记录来写的，所以截图里客户端更新日期也是当时的</p>
+</blockquote>
+<h1>Bypass原理</h1>
+<p>下面说说我是如何绕过卸载密码并成功卸载掉X擎的，总体思路是<code>爆破</code>。</p>
+<p>1、正常启动卸载x擎客户端，发现是一个进程为uninst.exe的程序，使用OD加在并启动，设置一个消息框断点<code>BP MessageBoxW</code>，因为密码错误会弹窗。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2011/2011061817df8cb17c5ab60978.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2011/2011061817df8cb17c5ab60978.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>2、输入任意错误密码，程序便会断线，堆栈窗口中跟随到函数调用处。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2011/20110618178b38a75e50cf43d7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2011/20110618178b38a75e50cf43d7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>3、往上拉一点发现一个0x6DF5585C的地址，可以跳过关键函数，因此可以通过修改这里的je为jmp，达到bypass卸载密码的目的。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2011/2011061817d07db01ae386c94f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2011/2011061817d07db01ae386c94f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>4、记住该函数包含在模块名为<code>360trayexit.dll</code>里</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2011/2011061817d2c57b918a45e7ed.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2011/2011061817d2c57b918a45e7ed.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h1>编写修改器</h1>
+<p>1、打开CheatEngine，使用自动汇编功能制作修改器，这里的地址使用的是模块名加地址的方式</p>
+<pre><code class="language-lua">[ENABLE]
+360trayexit.dll+585C:
+jmp 360trayexit.dll+58B0
+
+[DISABLE]
+360trayexit.dll+585C:
+je 360trayexit.dll+58B0</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2011/2011061817ae752a26125e227b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2011/2011061817ae752a26125e227b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>2、使用CE直接，画一下界面，绑定F2热键来触发自动汇编脚本，然后生成修改器。这样在卸载窗口按下F2就可以输入任意密码卸载了</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2011/2011061817554fe221991fce30.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2011/2011061817554fe221991fce30.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>版本为测试时的最新版</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2011/201106181712953d83beaaf032.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2011/201106181712953d83beaaf032.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h1>总结</h1>
+<p>这篇文章首发T00ls，同时也会放在我的Github里，卸载演示视频、CT脚本、PoC程序我会打包放在这里：<a href="https://github.com/f1tz/SecurityNotes" target="_blank">https://github.com/f1tz/SecurityNotes</a></p>
+<p>由于X擎客户端都是每家公司定制的，可能地址偏移会不同，如果想用CE做通用的卸载工具，个人觉得可以考虑使用特征码来定位关键代码再修改，我这里之前只是为了证明一下，就没做那么麻烦。</p>
+<p>通过演示视频可以看出，X擎保护全开的情况下，不会对修改器进行查杀（WindowsDefender会查杀），整个过程也没有出现任何告警的。这里不需要使用任何驱动技术，直接修改内存就bypass了，证明X擎并没有保护卸载程序的进程。</p>
+<p>下图这是补天的回复，X擎厂商在6.7版本后应该就解决了这个问题，由于我也搞不到6.7版本（自动升级好像不能提升程序版本）的安装包，所以无法进行测试。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2011/20110618177ef568b55c86481e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2011/20110618177ef568b55c86481e.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>自评TCV:1</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/38/96_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13896.html"><span>F1tzzz</span></a><span class="posts">6篇文章</span><span class="posts">66篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

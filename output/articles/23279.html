@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>分享下自己用vps搭建vpn，并用radius做认证的操作步骤</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>分享下自己用vps搭建vpn，并用radius做认证的操作步骤</h1>
+
+<div class="meta">
+
+作者：goobey
+
+<br>
+
+发布时间：2013-06-24 22:32:59
+
+<br>
+
+浏览：16772
+
+&nbsp;&nbsp;
+
+评论：47
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">分享下自己用vps搭建vpn，并用radius做认证的操作步骤</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-24 22:32:59</span>
+<span class="meta_comments"><a href="articles-23279.html#comments">47</a></span>
+                        <span class="meta_author"><a href="members-profile-5753.html" title="goobey" rel="author" class="article-meta-data"><i class="fa fa-user"></i>goobey</a></span>
+                        <span class="meta_eyes">16772</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+不想写太多的文字说明，能看懂的自然也不需要说明，命令规范可用。如果有空的话，我还是尽量整理清晰点，这是给自己看的。我只摘录了重点配置，如果你想搭建一个，下面的配置你肯定需要<br>
+<font color="Red">这个玩意能实现，用户自动注册帐号并且自动开通vpn服务，如果想增加vpn节点，上新的vps上部署一个radius client就行了，总之，弄好让扔在那就行了。</font><br>
+环境为centos5.6+mysql+php+freeradius+radiusmanager<br>
+<br>
+<strong>虚拟网卡建立</strong><br>
+vim /etc/rc.local 中增加并执行<br>
+yum search tunctl<br>
+yum install tunctl.i386<br>
+tunctl -t vpn_tap1<br>
+ifconfig vpn_tap1 hw ether 00:D0:09:B8:B7:34<br>
+ifconfig vpn_tap1 172.168.100.100 netmask 255.255.255.255<br>
+ifconfig vpn_tap1 up<br>
+<br>
+yum -y install gcc php mysql mysql-server mysql-devel php-mysql php-mcrypt curl php-curl compat-libstdc++-33 libtool-ltdl-devel httpd gcc-c++<br>
+/sbin/chkconfig --add mysqld &amp;&amp;/sbin/chkconfig httpd on &amp;&amp;/sbin/chkconfig mysqld on &amp;&amp;/sbin/service httpd start &amp;&amp;/sbin/service mysqld start<br>
+vim /etc/selinux/config<br>
+centos 6.2的selinux位置，一般都是disabled<br>
+wget <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.dmasoftlab.com%2Fcont%2Fdownload%2Fioncube_loaders_lin_x86.tar.gz" target="_blank">http://www.dmasoftlab.com/cont/download/ioncube_loaders_lin_x86.tar.gz</a><br>
+tar zxvf ioncube_loaders_lin_x86.tar.gz <br>
+cp -rf ioncube /usr/local/<br>
+php -v<br>
+echo "zend_extension=/usr/local/ioncube/ioncube_loader_lin_5.1.so"&gt;&gt;/etc/php.ini <br>
+<br>
+vim /etc/raddb/sql.conf<br>
+mysqladmin -u root password 'caonima123'<br>
+CREATE DATABASE radius;<br>
+CREATE DATABASE conntrack;<br>
+CREATE USER 'radius'@'localhost' IDENTIFIED BY 'radius123';<br>
+CREATE USER 'conntrack'@'localhost' IDENTIFIED BY 'conn123';<br>
+GRANT ALL ON radius.* TO radius@localhost;<br>
+GRANT ALL ON conntrack.* TO conntrack@localhost;<br>
+<br>
+pscp c:/radiusmanager-3.9.0.tar.gz <a href="/cdn-cgi/l/email-protection#33415c5c47730203051d020b051d02041d020102"><span class="__cf_email__" data-cfemail="c7b5a8a8b387f6f7f1e9f6fff1e9f6f0e9f6f5f6">[email&nbsp;protected]</span></a>:/tmp<br>
+vim /tmp/radiusmanager-3.9.0/install.sh<br>
+把raddb的路径改成本机的路径，如下面<br>
+chown $httpusr /etc/raddb<br>
+chown $httpusr /etc/raddb/clients.conf<br>
+tar zxvf radiusmanager-3.9.0.tar.gz<br>
+cd radiusmanager-3.9.0<br>
+./install.sh <br>
+<br>
+vim /etc/crontab<br>
+02 0 * * * root /usr/bin/php /var/www/html/radiusmanager/rmscheduler.php 12345<br>
+<br>
+cp /tmp/radiusmanager-3.9.0/www/radiusmanager/lic.txt /var/www/html/radiusmanager<br>
+cp /tmp/radiusmanager-3.9.0/www/radiusmanager/mod.txt /var/www/html/radiusmanager<br>
+<br>
+vim /etc/httpd/conf/httpd.conf<br>
+DocumentRoot “/var/www/html/radiusmanager”<br>
+DocumentRoot "/tmp/www"<br>
+DirectoryIndex index.html index.html.var user.php<br>
+重启httpd<br>
+<br>
+<strong>centos 5.6安装办法</strong><br>
+yum install -y ppp<br>
+wget <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpoptop.sourceforge.net%2Fyum%2Fstable%2Fpackages%2Fpptpd-1.3.4-2.rhel5.i386.rpm" target="_blank">http://poptop.sourceforge.net/yum/stable/packages/pptpd-1.3.4-2.rhel5.i386.rpm</a> <br>
+rpm -ivh pptpd-1.3.4-2.rhel5.i386.rpm <br>
+wget <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpoptop.sourceforge.net%2Fyum%2Fstable%2Fpackages%2Fpptpd-1.3.4-2.el6.i686.rpm" target="_blank">http://poptop.sourceforge.net/yum/stable/packages/pptpd-1.3.4-2.el6.i686.rpm</a><br>
+rpm -ivh pptpd-1.3.4-2.el6.i686.rpm<br>
+<br>
+vim /etc/pptpd.conf <br>
+修改成<br>
+localip 192.168.0.1<br>
+remoteip 192.168.0.234-238,192.168.0.245<br>
+<br>
+vim /etc/ppp/options.pptpd<br>
+将<br>
+#ms-dns 10.0.0.1<br>
+#ms-dns 10.0.0.2<br>
+改成<br>
+ms-dns 8.8.8.8<br>
+ms-dns 8.8.4.4<br>
+<br>
+vim /etc/ppp/chap-secrets<br>
+chap pptpd chap *<br>
+<br>
+vim /etc/sysctl.conf <br>
+改成<br>
+net.ipv4.ip_forward=1<br>
+#net.ipv4.tcp_syncookies = 1<br>
+sysctl -p<br>
+<br>
+iptables -t nat -A POSTROUTING -s 192.168.0.0/24 -o eth0 -j MASQUERADE<br>
+service iptables save<br>
+service iptables restart<br>
+<br>
+service pptpd start<br>
+chkconfig pptpd on<br>
+chkconfig --list<br>
+<br>
+<br>
+<strong>pptpd安装脚本</strong><br>
+yum install -y ppp<br>
+wget <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpoptop.sourceforge.net%2Fyum%2Fstable%2Fpackages%2Fpptpd-1.3.4-2.el6.i686.rpm" target="_blank">http://poptop.sourceforge.net/yum/stable/packages/pptpd-1.3.4-2.el6.i686.rpm</a><br>
+rpm -ivh pptpd-1.3.4-2.el6.i686.rpm<br>
+echo "localip 192.168.0.1" &gt;&gt; "/etc/pptpd.conf"<br>
+echo "remoteip 192.168.0.234-238,192.168.0.245"&gt;&gt; "/etc/pptpd.conf"<br>
+sed -i 's#\#ms-dns 10.0.0.1#ms-dns 8.8.8.8#' /etc/ppp/options.pptpd<br>
+sed -i 's#\#ms-dns 10.0.0.2#ms-dns 8.8.4.4#' /etc/ppp/options.pptpd<br>
+echo "username pptpd password *" &gt;&gt; /etc/ppp/chap-secrets<br>
+sed -i 's#net.ipv4.ip_forward = 0#net.ipv4.ip_forward = 1#' /etc/sysctl.conf<br>
+sed -i 's#net.ipv4.tcp_syncookies = 1#\#net.ipv4.tcp_syncookies = 1#' /etc/sysctl.conf<br>
+sysctl -p<br>
+iptables -t nat -A POSTROUTING -s 192.168.0.0/24 -o eth0 -j MASQUERADE<br>
+service iptables save<br>
+service iptables restart<br>
+service pptpd start<br>
+<br>
+<strong>radius client部署</strong><br>
+wget <a href="https://www.t00ls.com/" target="_blank">ftp://ftp.samba.org/pub/ppp/ppp-2.4.5.tar.gz</a><br>
+tar -zxvf ppp-2.4.5.tar.gz<br>
+cp -R ppp-2.4.5/pppd/plugins/radius/etc /etc/radiusclient/<br>
+<br>
+vim /etc/radiusclient/servers<br>
+106.187.35.151&nbsp; &nbsp;&nbsp; &nbsp; testing123（每个服务器不同）&nbsp;&nbsp;或者<br>
+echo "198.74.108.234&nbsp; &nbsp;&nbsp; &nbsp; testing123 " &gt;&gt; "/etc/radiusclient/servers"<br>
+<br>
+vim /etc/radiusclient/radiusclient.conf<br>
+issue /etc/radiusclient/issue<br>
+servers&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;/etc/radiusclient/servers<br>
+dictionary&nbsp; &nbsp;&nbsp; &nbsp;/etc/radiusclient/dictionary<br>
+mapfile&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;/etc/radiusclient/port-id-map<br>
+或者：<br>
+<br>
+authserver&nbsp; &nbsp;&nbsp; &nbsp; 106.187.35.151:1812<br>
+acctserver&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;106.187.35.151:1813<br>
+<br>
+vim /etc/ppp/options.pptpd<br>
+向options.pptpd 增加plugin /usr/lib/pppd/2.4.4/radius.so后就会对用radius做密码验证（这里要注意下是2.4.4，我操）<br>
+向options.pptpd 增加plugin /usr/lib/pppd/2.4.5/radius.so后就会对用radius做密码验证<br>
+<br>
+<strong>radius 服务端nas设置</strong><br>
+vim /etc/raddb/clients.conf<br>
+client 0.0.0.0/0 {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;#&nbsp;&nbsp;Allowed values are:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;#&nbsp; &nbsp;&nbsp; &nbsp; dotted quad (1.2.3.4)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;#&nbsp; &nbsp;&nbsp; &nbsp; hostname&nbsp; &nbsp; (radius.example.com)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;secret&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; = testing123<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;require_message_authenticator = no<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;nastype&nbsp; &nbsp;&nbsp;&nbsp;= other&nbsp; &nbsp;&nbsp;&nbsp;# localhost isn't usually a NAS...<br>
+}</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5753.html"><span>goobey</span></a><span class="posts">2篇文章</span><span class="posts">101篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

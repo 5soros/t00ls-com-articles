@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>WordPress 3.5.1 拒绝服务漏洞分析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>WordPress 3.5.1 拒绝服务漏洞分析</h1>
+
+<div class="meta">
+
+作者：fakes
+
+<br>
+
+发布时间：2013-06-17 17:11:51
+
+<br>
+
+浏览：4853
+
+&nbsp;&nbsp;
+
+评论：12
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">WordPress 3.5.1 拒绝服务漏洞分析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-17 17:11:51</span>
+<span class="meta_comments"><a href="articles-23191.html#comments">12</a></span>
+                        <span class="meta_author"><a href="members-profile-6284.html" title="fakes" rel="author" class="article-meta-data"><i class="fa fa-user"></i>fakes</a></span>
+                        <span class="meta_eyes">4853</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">首先原文地址 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fvndh.net%2Fnote%3Awordpress-351-denial-service" target="_blank">https://vndh.net/note:wordpress-351-denial-service</a>&nbsp;&nbsp;写的步骤比较跳&nbsp; &nbsp;欢迎拍砖<br>
+<br>
+首先看/wp-includes/post-template.php的post_password_required函数，看图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13061716345eea2a43fb55b072.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13061716345eea2a43fb55b072.jpg" class="size-full visible animated" width="480px"></a></div><br>
+包含了 wp-includes/class-phpass.php <br>
+并且执行 CheckPassword()函数<br>
+<br>
+CheckPassword()函数就在/wp-includes/class-phpass.php文件里，看图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306171638da1d902d88b7b3d7.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306171638da1d902d88b7b3d7.jpg" class="size-full visible animated" width="480px"></a></div><br>
+执行 crypt_private()函数 ，还是在class-phpass.php文件里<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/130617164179cd235e9c711ca9.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/130617164179cd235e9c711ca9.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+重点来了, 标志1 <br>
+$count_log2 = strpos($this-&gt;itoa64, $setting[3]);&nbsp; &nbsp;//获取$setting[3]在$this-&gt;itoa64的位置 <br>
+$setting参数来自 图2 CheckPassword()函数的$stored_hash,$stored_hash来自图1的$hash<br>
+$hash = stripslashes( $_COOKIE[ 'wp-postpass_' . COOKIEHASH ] ); 即设置cookie，cookie可控<br>
+<br>
+说到这 $this-&gt;itoa64 是啥，看图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13061716574928ddac8e577dd3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13061716574928ddac8e577dd3.jpg" class="size-full visible animated" width="480px"></a></div><br>
+$this-&gt;itoa64 = './0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';<br>
+<br>
+图2 的标志2 是啥&nbsp; &nbsp;$count = 1 &lt;&lt; $count_log2;<br>
+看标志3 即知道$count是执行MD5的次数，&nbsp;&nbsp;如果执行的次数比较大，大到上亿是不是就产生拒绝服务了呢，哈哈<br>
+怎么触发&nbsp;&nbsp;，标志1 中有限制 <br>
+if ($count_log2 &lt; 7 || $count_log2 &gt; 30)<br>
+/* 124 */&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return $output;<br>
+即在itoa64中出现的位置小于7或者大于30则退出，不会执行md5计算<br>
+我们只要设置$_COOKIE['wp-postpass_' . COOKIEHASH] = "$P$Spaddding"&nbsp;&nbsp;，$setting[3]即$P$Spaddding的第三个，从0开始就是'S'<br>
+S在itoa64正好处在第30个位置，绕过限制，执行MD5计算<br>
+<br>
+$count_log2=30，$count = 1 &lt;&lt; $count_log2; = 1&lt;&lt;30&nbsp; &nbsp;&nbsp;&nbsp;//1左移30 就是&nbsp;&nbsp;1000000...&nbsp; &nbsp; 1后面30个0<br>
+执行1000000000000000000000000....次MD5计算&nbsp; &nbsp; 产生拒绝服务<br>
+<br>
+最后&nbsp;&nbsp;为什么cookie设置成$P$前缀，因为<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/130617170728ff04dc0474f492.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/130617170728ff04dc0474f492.jpg" class="size-full visible animated" width="480px"></a></div><br>
+crypt_private()函数中 <br>
+/* 119 */&nbsp; &nbsp;&nbsp;&nbsp;if ($id != '$P$' &amp;&amp; $id != '$H$')<br>
+/* 120 */&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return $output;<br>
+不等于$P$即退出。<br>
+<br>
+忘了说 设置cookie在 wp-login.php文件中<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13061717108b31cddd079655af.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13061717108b31cddd079655af.jpg" class="size-full visible animated" width="480px"></a></div><br>
+action=postpass&nbsp;&nbsp;。。。<br>
+<br>
+发现写的很乱&nbsp;&nbsp;欢迎拍砖。 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ft.qq.com%2Ffake_wang" target="_blank">http://t.qq.com/fake_wang</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6284.html"><span>fakes</span></a><span class="posts">4篇文章</span><span class="posts">32篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

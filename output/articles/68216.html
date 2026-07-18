@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>一次 SAAS服务商的XSS漏洞思路分享</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>一次 SAAS服务商的XSS漏洞思路分享</h1>
+
+<div class="meta">
+
+作者：bokaLA
+
+<br>
+
+发布时间：2023-01-09 17:20:01
+
+<br>
+
+浏览：6678
+
+&nbsp;&nbsp;
+
+评论：6
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">一次 SAAS服务商的XSS漏洞思路分享</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2023-01-09 17:20:01</span>
+<span class="meta_comments"><a href="articles-68216.html#comments">6</a></span>
+                        <span class="meta_author"><a href="members-profile-14966.html" title="bokaLA" rel="author" class="article-meta-data"><i class="fa fa-user"></i>bokaLA</a></span>
+                        <span class="meta_eyes">6678</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+闲下来重新写一次，当时写的太水被批评了。到现在我也觉得是挺有意思的SAAS渗透思路。这是我第一次碰到SAAS服务商做的渗透测试，如果我分享的内容落伍了请轻喷。<br>
+<br>
+&nbsp; &nbsp; 首先介绍一下SAAS，SaaS是Software-as-a-Service（软件即服务）的首字母缩写，他是21世纪兴起的一种与互联网深度融合的新型模式。SaaS通过互联网提供软件，厂商将应用软件统一部署在自己的服务器上，客户可以根据自己实际需求，通过互联网向厂商定购所需的应用软件服务，按定购的服务多少和时间长短向厂商支付费用，并通过互联网获得厂商提供的服务。用户不用再购买软件，而改用向提供商租用基于Web的软件，来管理企业经营活动，且无需对软件进行维护，服务提供商会全权管理和维护软件，软件厂商在向客户提供互联网应用的同时，也提供软件的离线操作和本地数据存储，让用户随时随地都可以使用其定购的软件和服务。对于许多小型企业来说，SaaS是采用先进技术的最好途径，它消除了企业购买、构建和维护基础设施和应用程序的需要。<br>
+&nbsp; &nbsp; 也就是网站到服务器一条龙提供给客户像以前QQ空间里用户用腾讯提供的各种道具装饰QQ空间。在我测试过程中SAAS服务器上有很多很多不同客户的网站，就是虚拟主机那样的思路隔离开各客户网站。以上是背景<br>
+<br>
+&nbsp; &nbsp;其次介绍一下漏洞产生原因，SAAS服务商会提供很多模块给客户做客制化，比如客服模块，代码模块，评论模块。在抓包分析”创建模块“的过程中发现这家SAAS服务商对于用户创建的所有模块会给一个id然后存入数据库，之后我们的网站通过这个id参数来调用指定模块所以当时我就想到也许可以注册一个网站并创建恶意的模块给用户B访问这个模块id从而攻击用户B。<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;从开发角度来看SAAS服务商这种所有东西放一个箩筐里的代码逻辑十分方便甚至我猜测由于SAAS服务商性质导致SAAS服务商或多或少都会考虑这种逻辑。所以与其说是分享XSS漏洞，不如说是这种思路有意思想与大家分享，轻喷<img src="images/smilies/default/bq40.gif" smilieid="409" border="0" alt=""> 我再经不起这种打击了罢（悲）。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2301/2301091704b8ccb5d31c77aace.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2301/2301091704b8ccb5d31c77aace.png" class="size-full visible animated" width="480px"></a></div><br>
+以上漏洞介绍理解了漏洞利用就没什么复杂的不做过多介绍：1.我去SAAS服务商官网注册并创建网站和恶意XSS模块并抓包到他的模块id，2.用户B网站访问这个模块id弹XSS。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2301/2301091706f57e4af0c0d150bc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2301/2301091706f57e4af0c0d150bc.png" class="size-full visible animated" width="480px"></a></div><br>
+用户B的网站拼接我的模块ID<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2301/2301091708478b6b6f53798f8f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2301/2301091708478b6b6f53798f8f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+想问问大家这算不算存储型XSS？<img src="images/smilies/default/bq73.gif" smilieid="445" border="0" alt=""> <br>
+最后，没讲清楚的地方请回复我。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/49/66_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-14966.html"><span>bokaLA</span></a><span class="posts">7篇文章</span><span class="posts">50篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

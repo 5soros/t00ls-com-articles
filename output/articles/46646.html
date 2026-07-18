@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Python正则使用之无脑小技巧</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Python正则使用之无脑小技巧</h1>
+
+<div class="meta">
+
+作者：胜意科技
+
+<br>
+
+发布时间：2018-07-05 02:14:25
+
+<br>
+
+浏览：4986
+
+&nbsp;&nbsp;
+
+评论：27
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Python正则使用之无脑小技巧</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-07-05 02:14:25</span>
+<span class="meta_comments"><a href="articles-46646.html#comments">27</a></span>
+                        <span class="meta_author"><a href="members-profile-6966.html" title="胜意科技" rel="author" class="article-meta-data"><i class="fa fa-user"></i>胜意科技</a></span>
+                        <span class="meta_eyes">4986</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+最近闲得无聊整理些资料，有时要写点小脚本小插件，无奈本人就爱喝酒不爱敲代码，刚学会敲的代码等喝完酒可能又忘了。。。个人认为渗透思路还是更重要吧，当然代码敲得好更好吧。。。<br>
+百度一路各种抄袭复制粘贴修改也弄了几个脚本出来了。。。<br>
+之后想在国产渗透测试框架MST中加点简单的漏洞插件，如：dede5.7_recommend.php_SQLInject，<br>
+--<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1807/1807050212d93214117ce06da8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1807/1807050212d93214117ce06da8.png" class="size-full visible animated" width="480px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1807/1807050212edb3c8ee0d47a64d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1807/1807050212edb3c8ee0d47a64d.png" class="size-full visible animated" width="480px"></a></div><br>
+这个简单的GET注入，其他没问题，吗的提取html输出的正则不会写，，，虽然很简单哈。<br>
+突然想到结合burpsuite工具的正则提取功能来写，估计很多人知道哈，，，这东西起码比国外那些正则辅助工具看起来简单好用多了，<br>
+首先浏览器访问recommend.php漏洞EXP并burp抓包发送到intruder，随便标注个攻击参数和payload进行attack<br>
+--<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1807/18070502129a6fbe62bcd8cc41.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1807/18070502129a6fbe62bcd8cc41.png" class="size-full visible animated" width="480px"></a></div><br>
+然后右键发送初始payload数据包到define extract grep...选项这里<br>
+--<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1807/1807050212f8e746e5b761698a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1807/1807050212f8e746e5b761698a.png" class="size-full visible animated" width="480px"></a></div><br>
+勾选右边正则选项并鼠标框住下面数据包的账号密码字段，然后正则就默认出来了。。。<br>
+--<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1807/18070502121fb532dcb013c605.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1807/18070502121fb532dcb013c605.png" class="size-full visible animated" width="480px"></a></div><br>
+为了让匹配更准确，对正则稍作修改如下，运行mst工具成功返回正确数据。。。<br>
+--<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1807/1807050212688f3f10d81134cd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1807/1807050212688f3f10d81134cd.png" class="size-full visible animated" width="480px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1807/18070502123837a16b3f48cc1a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1807/18070502123837a16b3f48cc1a.png" class="size-full visible animated" width="480px"></a></div><br>
+无脑的人干无脑的事，少动脑，年轻态。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6966.html"><span>胜意科技</span></a><span class="posts">47篇文章</span><span class="posts">601篇回复</span><span class="verify"><img src="/images/certification.png" alt="深圳市胜意科技发展有限公司 安全工程师" title="深圳市胜意科技发展有限公司 安全工程师"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

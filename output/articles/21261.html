@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>逆向追踪远控作者</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>逆向追踪远控作者</h1>
+
+<div class="meta">
+
+作者：sfsgfr
+
+<br>
+
+发布时间：2012-12-22 19:11:03
+
+<br>
+
+浏览：14205
+
+&nbsp;&nbsp;
+
+评论：54
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">逆向追踪远控作者</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-22 19:11:03</span>
+<span class="meta_comments"><a href="articles-21261.html#comments">54</a></span>
+                        <span class="meta_author"><a href="members-profile-5932.html" title="sfsgfr" rel="author" class="article-meta-data"><i class="fa fa-user"></i>sfsgfr</a></span>
+                        <span class="meta_eyes">14205</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+国外大牛继续发力,人肉追踪了PlugX RAT的作者.<br>
+<br>
+主要利用Microsoft Office的漏洞CVE-2012-0158,当用户打开这些攻击邮件附件时,就会因为CVE-2012-0158漏洞中招<br>
+<br>
+并下载三个文件：Nvidia执行文件NvSmart.exe,DLL文件 (NvSmartMax.dll) 和一个二进制文件(boot.ldr).<br>
+<br>
+<br>
+<br>
+<br>
+赛门铁克也曾经分析报道过：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.symantec.com%2Fconnect%2Fblogs%2Ftibetan-themed-malware-subverts-legitimate-application." target="_blank">http://www.symantec.com/connect/blogs/tibetan-themed-malware-subverts-legitimate-application.</a><br>
+<br>
+似乎NvSmart.exe文件是被Nvidia签名的,有些Nvidia应用会用到这文件.一旦执行,就会导入DLL文件NvSmartMax.dll,而这个dll文件是黑客修改过的<br>
+<br>
+会执行boot.ldr文件内的二进制代码即真正的恶意代码.因为NvSmart.exe被配置为开机启动,而且又有数字签名,因此它可以绕过检测.从而使得恶意代码可以<br>
+<br>
+在系统启动时被执行.研究人员经常在boot.ldr文件里发现了名为PlugX的远控工具,研究人员一直跟踪这些PlugX二进制文件,从中提取了一些调试路径：<br>
+<br>
+ Hash: c1c80e237f6fbc2c61b82c3325dd836f3849ca036a28007617e4e27ba2f16c4b Debug Path: d:\work\plug4.0(nvsmart)(sxl)\shellcode\shellcode\XPlug.h Compilation date: 6/17/2012 16:44:58&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Hash: 1a091c2ddf77c37db3274f649c53acfd2a0f14780479344d808d089faa809a_HHDL’s Birthday Celebration.doc Debug Path: d:\work\Plug3.0(Gf)UDP\Shell6\Release\Shell6.pdb Compilation date: 6/17/2012 16:44:58&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Hash: 42813b3a43611efebf56239a1200f8fc96cd9f3bac35694b842d9e8b02a Debug Path: d:\work\plug4.0(nvsmart)\shellcode\shellcode\XPlug.h Compilation date: 5/26/2012 7:16:08&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Hash: 28762c22b2736ac9728feff579c3256bd5d18bdfbf11b8c00c68d6bd905af5b8 Debug Path: d:\work\plug3.1(icesword)\shellcode\shellcode\XPlug.h Compilation date: 6/14/2012 6:06:00 <br>
+<br>
+<br>
+<br>
+于是研究人员继续从收集到的恶意文档里,找寻这些不同版本的PlugX.结果发现了这次人肉的关键线索“WHG”<br>
+ Hash: 3b01677582e7a56942a91da9728c6251- financial_report.exe Debug Path: C:\Users\whg\Desktop\Plug\FastGui(LYT)\Shell\Release\Shell.pdb Compilation date: 6/17/2012 16:44:58&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Hash: 60ee900d919da8306b7b6dbe7e62fee49f00ccf141b2e396f5a66be51a00e34f Debug Path: C:\Documents and Settings\whg\\Plug\FastGui(LYT)\Shell\Release\Shell.pdb Compilation date: 2012-03-12 07:04:12&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Hash: c00cd2dcddbb24383a3639ed56e68a24dc4561b1248efa4d53aa2b68220b4b2a Debug Path: C:\Users\whg\Desktop\Plug\FastGui(LYT)\Shell\Release\Shell.pdb Compilation date: 3/12/2012 14:23:58 <br>
+<br>
+<br>
+<br>
+很明显是Windows XP、Windows 7系统下的用户名.于是研究人员顺藤摸瓜,查找有类似调试路径信息的二进制文件,研究人员在无花果-编程驿站<a href="https://www.t00ls.com/" target="_blank">www.cnasm.com</a>找到了一个名为SockMon的软件（网络监视工具）<br>
+ C:\Users\whg\Desktop\SockMon2011\SockMon\UnitCache.pas C:\Documents and Settings\whg\SockMon2010\RunProtect\Release\RunProtect.pdb C:\Documents and Settings\whg\\SockMon2010\SmComm\Release\SmComm.pdb <br>
+<br>
+<br>
+<br>
+还有一个名为vtcp开发包（<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnasm.com%2Fvtcpsdk%2F" target="_blank">http://www.cnasm.com/vtcpsdk/</a>）的库文件的debug路径<br>
+<br>
+C:\Users\whg\Desktop\vtcp11.0lib\vtcpT0\UnitMain.pas（当然这个关键的一步,关联起来似乎有些牵强,比较结合国情看,刚好有个叫WHG的人也不是不可能） 通过软件所在网站cnasm.com找到了以下联系信息：<br>
+<br>
+ email：whg0001 at 163.com QQ：312016 <br>
+<br>
+<br>
+<br>
+研究人员继续人肉发现chinansl.com在2000年的注册信息：<br>
+ Domain Name&nbsp; &nbsp;&nbsp; &nbsp;: chinansl.com PunnyCode&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;: chinansl.com Creation Date&nbsp; &nbsp; : 2000-08-08 00:00:00Updated Date&nbsp; &nbsp;&nbsp;&nbsp;: 2012-02-29 11:26:22Expiration Date&nbsp;&nbsp;: 2013-08-08 00:00:00 <br>
+登记信息：<br>
+Organization&nbsp; &nbsp;: chinansl technology co.，itd Name&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;: lishiyun Address&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;: Room E8BC , XiangFu Garden , 3rd Southern portion of 2nd ringroad , Chengdu , Si City&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;: chengdushi Province/State : sichuansheng Country&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;: china Postal Code&nbsp; &nbsp; : 610041&nbsp; &nbsp; Administrative Contact: Name&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;: Organization&nbsp; &nbsp;: chinansl technology co.，itd Address&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;: City&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;: chengdushi Province/State : sichuansheng Country&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;: china Postal Code&nbsp; &nbsp; : 610041Phone Number&nbsp; &nbsp;: Fax&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;: 086-028-85459578Email&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; : <a href="/cdn-cgi/l/email-protection#c3b4aba4f3f3f3f283f2f5f0eda0acae"><span class="__cf_email__" data-cfemail="35425d5205050504750403061b565a58">[email&nbsp;protected]</span></a>&nbsp; &nbsp;&nbsp;&nbsp;公司情况： Company Name: CHINANSL TECHNOLOGY CO.,LTD. Address: Chengdu National Information Security Production Industrialization Base , 2nd Floor ,No.8 Chuangye&nbsp; &nbsp;Road Telephone: 02866853362Custom Code: 5101730218773Company Code: 730Account-opening Bank: Xisanqi Sub-branch, Beijing Branch, Bank of China Account Name: Beijing Lingtong Economic Consulting Co., Ltd Account Number: 813715881608091001 <br>
+<br>
+<br>
+<br>
+研究人员还翻了nfocus的05年的一个老帖子–《国内知名黑客人物与安全界高手联系方法》上面写道：<br>
+<br>
+whg：<a href="/cdn-cgi/l/email-protection#5027383760606061106266637e3e3524"><span class="__cf_email__" data-cfemail="74031c1344444445344642475a1a1100">[email&nbsp;protected]</span></a> 游民 病毒高手 对病毒很有研究的甚至在CSDN网站上找到了whg0001的大头照.<br>
+<br>
+（可能研究人员也觉得通过whg来关联有点牵强） 于是研究人员在更多的远控软件PlugX样本中发现了以下debug信息：<br>
+<br>
+<br>
+1 i:\work\plug2.0()\shellcode\shellcode\XPlug.h <br>
+以及一个url：<br>
+<br>
+<br>
+1 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ftieba.baidu.com%2Ff%3Fkz%3D866965377" target="_blank">http://tieba.baidu.com/f?kz=866965377</a> <br>
+打开后看到whg0001在2010-08-21 15:27的发了几个字符。如图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212221914ad43e9577a71b50c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212221914ad43e9577a71b50c.jpg" class="size-full visible animated" width="480px"></a></div>最后研究人员表示：以上举证起码证明whg跟PlugX开发有关.</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Reverse-articles.html">逆向破解</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5932.html"><span>sfsgfr</span></a><span class="posts">14篇文章</span><span class="posts">415篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

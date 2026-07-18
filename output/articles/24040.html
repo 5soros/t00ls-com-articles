@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>[php代码审计]ecshop的两个鸡肋注入</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>[php代码审计]ecshop的两个鸡肋注入</h1>
+
+<div class="meta">
+
+作者：1006079161
+
+<br>
+
+发布时间：2013-08-31 14:48:09
+
+<br>
+
+浏览：5409
+
+&nbsp;&nbsp;
+
+评论：37
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">[php代码审计]ecshop的两个鸡肋注入</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-08-31 14:48:09</span>
+<span class="meta_comments"><a href="articles-24040.html#comments">37</a></span>
+                        <span class="meta_author"><a href="members-profile-6125.html" title="1006079161" rel="author" class="article-meta-data"><i class="fa fa-user"></i>1006079161</a></span>
+                        <span class="meta_eyes">5409</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+由于刚学php，就试着读一下ecshop的源码，发现两个鸡肋注入，由于都含有单引号，导致无法过gpc<br>
+<br>
+鸡肋注入1：在goods.php文件在代码大概277到278行<div id="code0"><pre><code class="php">/* 更新点击次数 */<br>
+$db-&gt;query('UPDATE ' . $ecs-&gt;table('goods') . " SET click_count = click_count + 1 WHERE goods_id = '$_REQUEST[id]'");</code></pre></div>$_REQUEST[id]可控导致注入，<br>
+<br>
+<br>
+鸡肋注入2：user.php文件在代码大概621到634行<div id="code1"><pre><code class="php">/* 密码找回--&gt;根据注册用户名取得密码提示问题界面 */<br>
+elseif ($action == 'get_passwd_question')<br>
+{<br>
+&nbsp; &nbsp; if (empty($_POST['user_name']))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;show_message($_LANG['no_passwd_question'], $_LANG['back_home_lnk'], './', 'info');<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; else<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$user_name = trim($_POST['user_name']);//在这里$user_name只是简单的去掉空格而已//by 少校 QQ1006079161<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; //取出会员密码问题和答案<br>
+&nbsp; &nbsp; $sql = 'SELECT user_id, user_name, passwd_question, passwd_answer FROM ' . $ecs-&gt;table('users') . " WHERE user_name = '" . $user_name . "'";//$user_name可控,导致注入//by 少校 QQ1006079161<br>
+&nbsp; &nbsp; echo $sql;<br>
+&nbsp; &nbsp; $user_question_arr = $db-&gt;getRow($sql);</code></pre></div><font color="Red">由于得到冰封大牛的指点&nbsp;&nbsp;看到init.php文件中有如下代码：</font><div id="code2"><pre><code class="php">/* 对用户传入的变量进行转义操作。*/<br>
+if (!get_magic_quotes_gpc())<br>
+{<br>
+&nbsp; &nbsp; if (!empty($_GET))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$_GET&nbsp;&nbsp;= addslashes_deep($_GET);<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; if (!empty($_POST))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$_POST = addslashes_deep($_POST);<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; $_COOKIE&nbsp; &nbsp;= addslashes_deep($_COOKIE);<br>
+&nbsp; &nbsp; $_REQUEST&nbsp;&nbsp;= addslashes_deep($_REQUEST);<br>
+}</code></pre></div>对传入的变量进行转义操作，所以我错了，唉&nbsp; &nbsp;抱歉了 各位，读代码不精，<br>
+<br>
+由于是新手，不对的地方 大家多多指点，希望认识几个代码审计的朋友多交流！</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/61/25_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6125.html"><span>1006079161</span></a><span class="posts">52篇文章</span><span class="posts">959篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">热爱就是热爱，不弃不离！</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>浅析java中File.getPath()方法引发命令执行漏洞的成因</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>浅析java中File.getPath()方法引发命令执行漏洞的成因</h1>
+
+<div class="meta">
+
+作者：bt2312
+
+<br>
+
+发布时间：2013-10-23 16:11:46
+
+<br>
+
+浏览：5130
+
+&nbsp;&nbsp;
+
+评论：10
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">浅析java中File.getPath()方法引发命令执行漏洞的成因</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-10-23 16:11:46</span>
+<span class="meta_comments"><a href="articles-24632.html#comments">10</a></span>
+                        <span class="meta_author"><a href="members-profile-4097.html" title="bt2312" rel="author" class="article-meta-data"><i class="fa fa-user"></i>bt2312</a></span>
+                        <span class="meta_eyes">5130</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font color="Red">这个版块有权限，就发这边吧，分析不到位的地方还请大牛提出宝贵意见，转载请注名出处，土司首发</font><br>
+<br>
+今天看到某童鞋的提问，大概意思是某执行命令处代码有没有办法利用,详见<a href="https://www.t00ls.com/thread-24621-1-1.html." target="_blank">https://www.t00ls.com/thread-24621-1-1.html.</a><br>
+看不到的童鞋木有关系，代码我已经摘录了,请看：<br>
+代码片段1：<div id="code0"><pre><code>try {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;String command = "tail -n " + intLineCount + " " + logFile.getPath();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Runtime runtime = Runtime.getRuntime();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Process proc = null;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;BufferedReader br = null;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;proc = runtime.exec(command);</code></pre></div>代码片段2：<div id="code1"><pre><code>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; String dirName = request.getParameter("dirName");<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;String fileName = request.getParameter("fileName");<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;String viewType = request.getParameter("viewType");<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;String lineCount = request.getParameter("lineCount");<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;String pattern = request.getParameter("pattern");</code></pre></div>代码片段3：<div id="code2"><pre><code>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if (lineCount == null ) lineCount = "1000";<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;try {<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;intLineCount = Integer.parseInt(lineCount);<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ( intLineCount &gt; MAXLINE ) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; intLineCount = MAXLINE;<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; lineCount = String.valueOf(MAXLINE);<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;} catch (Exception e) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;intLineCount = 1000;<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}&nbsp; &nbsp;</code></pre></div>我们来先看这段：intLineCount = Integer.parseInt(lineCount),虽然lineCount是可控的且是String类型，但是这一句直接将lineCount转换成int类型，没法用；<br>
+再看File logFile = new File(microHome + File.separator + "logs" + File.separator + dirName + File.separator + fileName); 这里fileName没做任何处理就直接做字符串拼接操作了，假设拼接后的字符串我们把它称为字符串strA，<br>
+看，File logFile = new File(strA),通过将给定路径名字符串strA转换为抽象路径名来创建一个新的File实例,<br>
+直接就创建了新的File实例,有人说这会引发血案吗,我们且看看Oracle官方提供的源码:<br>
+<br>
+源码片段1(摘自File类)：<div id="code3"><pre><code>/**<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* Creates a new &lt;code&gt;File&lt;/code&gt; instance by converting the given<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* pathname string into an abstract pathname.&nbsp;&nbsp;If the given string is<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* the empty string, then the result is the empty abstract pathname.<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* @param&nbsp; &nbsp;pathname&nbsp;&nbsp;A pathname string<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* @throws&nbsp;&nbsp;NullPointerException<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; If the &lt;code&gt;pathname&lt;/code&gt; argument is &lt;code&gt;null&lt;/code&gt;<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*/<br>
+&nbsp; &nbsp; public File(String pathname) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (pathname == null) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;throw new NullPointerException();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;this.path = fs.normalize(pathname);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;this.prefixLength = fs.prefixLength(this.path);<br>
+&nbsp; &nbsp; }</code></pre></div>源码片段2(摘自File类)：<div id="code4"><pre><code>&nbsp; &nbsp; /**<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* Converts this abstract pathname into a pathname string.&nbsp;&nbsp;The resulting<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* string uses the {@link #separator default name-separator character} to<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* separate the names in the name sequence.<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* @return&nbsp;&nbsp;The string form of this abstract pathname<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*/<br>
+&nbsp; &nbsp; public String getPath() {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return path;<br>
+&nbsp; &nbsp; }</code></pre></div>源码片段3(摘自FileSystem类)：<div id="code5"><pre><code>&nbsp; &nbsp; /**<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* Convert the given pathname string to normal form.&nbsp;&nbsp;If the string is<br>
+&nbsp; &nbsp;&nbsp;&nbsp;* already in normal form then it is simply returned.<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*/<br>
+&nbsp; &nbsp; public abstract String normalize(String path);</code></pre></div>且看这句this.path = fs.normalize(pathname);，normalize是抽象类FileSystem中的抽象方法.<br>
+&nbsp; &nbsp; 我们知道Windows 32位环境下java.io包中FileSystem是一个抽象类,FileSystem类被一个Win32FileSystem类继承，从而实现里面的public abstract String normalize(String path);方法。<br>
+&nbsp; &nbsp; 我们来跟进一下，<br>
+&nbsp; &nbsp; 请看构造函数代码1(摘自Win32FileSystem类):<div id="code6"><pre><code>&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;public Win32FileSystem() {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;slash = AccessController.doPrivileged(<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;new GetPropertyAction("file.separator")).charAt(0);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;semicolon = AccessController.doPrivileged(<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;new GetPropertyAction("path.separator")).charAt(0);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;altSlash = (this.slash == '\\') ? '/' : '\\';<br>
+&nbsp; &nbsp; }</code></pre></div>请看关键代码2(摘自Win32FileSystem类)：<div id="code7"><pre><code>&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;/* Check that the given pathname is normal.&nbsp;&nbsp;If not, invoke the real<br>
+&nbsp; &nbsp;&nbsp; &nbsp; normalizer on the part of the pathname that requires normalization.<br>
+&nbsp; &nbsp;&nbsp; &nbsp; This way we iterate through the whole pathname string only once. */<br>
+&nbsp; &nbsp; public String normalize(String path) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;int n = path.length();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;char slash = this.slash;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;char altSlash = this.altSlash;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;char prev = 0;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for (int i = 0; i &lt; n; i++) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;char c = path.charAt(i);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (c == altSlash)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return normalize(path, n, (prev == slash) ? i - 1 : i);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if ((c == slash) &amp;&amp; (prev == slash) &amp;&amp; (i &gt; 1))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return normalize(path, n, i - 1);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if ((c == ':') &amp;&amp; (i &gt; 1))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return normalize(path, n, 0);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;prev = c;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (prev == slash) return normalize(path, n, n - 1);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return path;<br>
+&nbsp; &nbsp; }</code></pre></div>(其他相关的有兴趣的可以自己去翻下源代码)。<br>
+&nbsp; &nbsp; 我们知道this.path = fs.normalize(pathname);此处相关特殊字符没有被过滤及转义，其结果直接被赋予给path变量,接下来我想小伙伴们都知道会发生什么事了吧.<br>
+&nbsp; &nbsp; 对的，好基友你说对了，Java里面new File(String)方法中参数可以被污染，我们可以引入特殊字符了.<br>
+&nbsp; &nbsp; 很好，我们知道，不管是Windows还是*nux系统下面，多个命令是可以放在一行上面的，其执行情况依赖于用在命令之间的分隔符，如：Windows里面的&amp;,*nux下的; &amp;&amp; ||等，那么我们就可以构造出这样的语句了吧，fileName = "xxxxx || id"; fileName = "file.txt &amp; dir";<br>
+&nbsp; &nbsp; 接下来相信大家都知道在哪些场景中可以利用了.<br>
+&nbsp; &nbsp; 另附针对Windows 32位 JRE6环境下File.getPath()方法引发命令执行漏洞的相关Poc源码:<div id="code8"><pre><code>&nbsp; &nbsp; &nbsp; &nbsp; package org.fengzai.test;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; import java.io.BufferedInputStream;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; import java.io.File;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; import java.io.IOException;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; import java.io.InputStream;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; public class ExecTest {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; public static String loadStream(InputStream in) throws IOException {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; int ptr = 0;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; in = new BufferedInputStream(in);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; StringBuffer buffer = new StringBuffer();<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; while ((ptr = in.read()) != -1) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; buffer.append((char) ptr);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return buffer.toString();<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; public static void main(String args[]) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; String fileName = "file.txt | &amp;&amp; ";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; fileName = "file.txt";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; fileName = "file.txt &amp; dir";<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; File logFile = new File("c:" + File.separator + "logs" + File.separator<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; + fileName);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //test special character<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; System.out.println(logFile.getPath());<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; String command = "cmd.exe /C type " + logFile.getPath();<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; try {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Runtime runtime = Runtime.getRuntime();<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Process proc = null;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; proc = runtime.exec(command);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; System.out.println(ExecTest.loadStream(proc.getInputStream()));<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; System.err.println(ExecTest.loadStream(proc.getErrorStream()));<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; } catch (IOException e) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; e.printStackTrace();<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/40/97_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4097.html"><span>bt2312</span></a><span class="posts">12篇文章</span><span class="posts">256篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

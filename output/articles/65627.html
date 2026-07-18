@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【僵尸申请复活】【已通过】bilibili登录协议</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【僵尸申请复活】【已通过】bilibili登录协议</h1>
+
+<div class="meta">
+
+作者：Yao药药Box
+
+<br>
+
+发布时间：2022-04-29 02:33:11
+
+<br>
+
+浏览：1629
+
+&nbsp;&nbsp;
+
+评论：7
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【僵尸申请复活】【已通过】bilibili登录协议</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2022-04-29 02:33:11</span>
+<span class="meta_comments"><a href="articles-65627.html#comments">7</a></span>
+                        <span class="meta_author"><a href="members-profile-13818.html" title="Yao药药Box" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Yao药药Box</a></span>
+                        <span class="meta_eyes">1629</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+这里到bilibili的登陆处，点击登录后refresh.php会发起一个请求，用于获取验证码的地址<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/22042902298a1e663b9a9e020d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/22042902298a1e663b9a9e020d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+发起该请求有两个关键参数，分别是 gt跟challenge<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290229bb9c592f088d880e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290229bb9c592f088d880e.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+尝试翻一下栈<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290230b39a962fac7f9b37.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290230b39a962fac7f9b37.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+尝试在这里下个断点<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/22042902303ea378ee1b38fe2d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/22042902303ea378ee1b38fe2d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+两个参数都在这里，继续往上跟，找到产生这两个值的代码区域<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/220429023131e7690a31524d3a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/220429023131e7690a31524d3a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里也被调用了，同样的代码 并且是个函数<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290231da7f7e9e508feef7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290231da7f7e9e508feef7.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+一直跟，没有跟出来出处代码混的太那个啥了<br>
+<br>
+<br>
+<br>
+我又尝试了一下直接刷新此页，然后分析全部的包，页面加载后会向/x/passport-login/captcha发起请求，然后返回以下的值<div id="code0"><pre><code class="javascript">{"code":0,"message":"0","ttl":1,"data":<br>
+<br>
+{"type":"geetest","token":"2ad1d82309bf40b291bdcc568b68e1a3","geetest":<br>
+<br>
+{"challenge":"92a0a12c24a0ef4284cbcf8b850d5339","gt":"ac597a4506fee079629df5d8b6 6dd4fe"},"tencent":{"appid":""}}}</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/22042902329b7071b4cac3ae03.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/22042902329b7071b4cac3ae03.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+哦... 原来在这儿<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290232f4ca8e3c88637463.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290232f4ca8e3c88637463.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290232a8ee99b4569feb26.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290232a8ee99b4569feb26.png" class="size-full visible animated" width="387px"></a></div><br>
+时间戳吧，这里就不用分析了，接着看后面的请求<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290233d37705bc1be36a3d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290233d37705bc1be36a3d.png" class="size-full visible animated" width="453px"></a></div><br>
+<br>
+提交验证码的包，还有一个login 就是登录的包吧<br>
+<br>
+<br>
+<br>
+这里gt跟challenge参数跟上面找出来的一样，每次刷新获取到的重点是w参数<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290234462366967d488cbc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290234462366967d488cbc.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/22042902341529eb00ba21da1c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/22042902341529eb00ba21da1c.png" class="size-full visible animated" width="480px"></a></div><div id="code1"><pre><code class="javascript">var h = n[$_CAEAQ(751)](),<br>
+<br>
+l = X[$_CAEAQ(385)](ae[$_CADJF(176)](o), n[$_CAEAQ(795)]()),<br>
+<br>
+p = w[$_CAEAQ(796)](l),<br>
+<br>
+d = {<br>
+<br>
+'gt': r[$_CAEAQ(178)],<br>
+<br>
+'challenge': r[$_CAEAQ(181)],<br>
+<br>
+'lang': o[$_CAEAQ(164)],<br>
+<br>
+'pt': n[$_CAEAQ(650)],<br>
+<br>
+'client_type': n[$_CADJF(621)],<br>
+<br>
+'w': p + h<br>
+<br>
+};</code></pre></div>p 跟 h应该就是验证码的值了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290235d136c4d9ecb2c7a8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290235d136c4d9ecb2c7a8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+密码被加密了的<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290235928fd994c4c154f2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290235928fd994c4c154f2.png" class="size-full visible animated" width="480px"></a></div><div id="code2"><pre><code class="javascript">{"code":0,"message":"0","ttl":1,"data":{"hash":"cc559a972f92536c","key":"-----<br>
+<br>
+BEGIN PUBLIC KEY-----<br>
+<br>
+\nMIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDjb4V7EidX/ym28t2ybo0U6t0n\n6p4ej8VjqKHg<br>
+<br>
+100va6jkNbNTrLQqMCQCAYtXMXXp2Fwkk6WR+12N9zknLjf+C9sx\n/+l48mjUU8RqahiFD1XT/u2e0m<br>
+<br>
+2EN029OhCgkHx3Fc/KlFSIbak93EH/XlYis0w+\nXl69GV6klzgxW6d2xQIDAQAB\n-----END PUBLIC<br>
+<br>
+KEY-----\n"}}</code></pre></div>这里对/x/passport-login/web/key发起了一次请求，返回值为一个公钥<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/2204290236feeb8cc82b85755c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/2204290236feeb8cc82b85755c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+使用此公钥对密码进行加密<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2204/22042902363c163951b7fcf9b5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2204/22042902363c163951b7fcf9b5.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+ 刚刚出来没多久，想复活账号，现在手里也没有什么东西了，找到了一份之前发给导师的pdf</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/38/18_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13818.html"><span>Yao药药Box</span></a><span class="posts">10篇文章</span><span class="posts">71篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">网恋找我，我超甜 QQ2768559259</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

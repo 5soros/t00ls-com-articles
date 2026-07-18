@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>mycom-1.0后台登陆盲注漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>mycom-1.0后台登陆盲注漏洞</h1>
+
+<div class="meta">
+
+作者：1006079161
+
+<br>
+
+发布时间：2013-06-25 19:07:50
+
+<br>
+
+浏览：3896
+
+&nbsp;&nbsp;
+
+评论：7
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">mycom-1.0后台登陆盲注漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-25 19:07:50</span>
+<span class="meta_comments"><a href="articles-23294.html#comments">7</a></span>
+                        <span class="meta_author"><a href="members-profile-6125.html" title="1006079161" rel="author" class="article-meta-data"><i class="fa fa-user"></i>1006079161</a></span>
+                        <span class="meta_eyes">3896</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+my动力后台登陆盲注漏洞分析,在admin目录下的login.php登陆文件第26和27行<br>
+用户名和密码没有过滤直接带入了查询如下：<div id="code0"><pre><code class="php">&nbsp; &nbsp;$userName = !empty($_POST['userName']) ? trim($_POST['userName']) : '';#这样的判断弱爆了<br>
+&nbsp; &nbsp;$userPwd = !empty($_POST['userPwd']) ? trim($_POST['userPwd']) : '';#这样的判断弱爆了<br>
+&nbsp; &nbsp;if (!empty($userName))<br>
+&nbsp; &nbsp;{&nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp; require_once($dRootDir . 'inc/classes/db.php');<br>
+&nbsp; &nbsp;&nbsp; &nbsp; $db = new Db($gDb);<br>
+&nbsp; &nbsp;&nbsp; &nbsp; $arr = $db-&gt;fetchRow("SELECT f_id, f_userPwd, f_groupId FROM " . $gDb['prefix'] . "admins WHERE (f_userName='$userName')");#完美注入<br>
+&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp;&nbsp; &nbsp; if (!empty($arr['f_id']) &amp;&amp; ($arr['f_userPwd'] == MD5($userPwd)))<br>
+&nbsp; &nbsp;&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$purviews = $db-&gt;fetchOne("SELECT f_purviews FROM " . $gDb['prefix'] . "admingroups WHERE (f_id='" . $arr['f_groupId'] . "')");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$_SESSION['ses_adminId'] = $arr['f_id'];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$_SESSION['ses_adminName'] = $userName;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$_SESSION['ses_adminPurviews'] = $purviews;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;header("location: ./");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;exit();<br>
+&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp; else<br>
+&nbsp; &nbsp;&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$tpl-&gt;assign("msg", "用户不存在，或是密码错误。");</code></pre></div>利用的话&nbsp;&nbsp;直接抓包用sqlmap跑吧！<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306251938d415ee2fc716fe37.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306251938d415ee2fc716fe37.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306251938dafb0d7d48bd72ce.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306251938dafb0d7d48bd72ce.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062519382d11d42866e3e4f1.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062519382d11d42866e3e4f1.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+谷歌批量：Powered by MyCOM v1.0alpha<br>
+<br>
+by 少校 QQ1006079161<br>
+<a href="https://www.t00ls.com/" target="_blank">https://www.t00ls.com</a><br>
+转载请注明出处！谢谢</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/61/25_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6125.html"><span>1006079161</span></a><span class="posts">52篇文章</span><span class="posts">959篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">热爱就是热爱，不弃不离！</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

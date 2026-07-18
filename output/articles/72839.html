@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>RustiveDump：基于rust开发的lsass内存dump工具</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>RustiveDump：基于rust开发的lsass内存dump工具</h1>
+
+<div class="meta">
+
+作者：whoami
+
+<br>
+
+发布时间：2024-11-27 23:43:02
+
+<br>
+
+浏览：1624
+
+&nbsp;&nbsp;
+
+评论：6
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">RustiveDump：基于rust开发的lsass内存dump工具</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2024-11-27 23:43:02</span>
+<span class="meta_comments"><a href="articles-72839.html#comments">6</a></span>
+                        <span class="meta_author"><a href="members-profile-7855.html" title="whoami" rel="author" class="article-meta-data"><i class="fa fa-user"></i>whoami</a></span>
+                        <span class="meta_eyes">1624</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>LSASS 内存转储器仅使用 NTAPIs，创建了一个最小的迷你转储器，使用 Rust 内建，无 std，独立于 C 运行时（CRT）。它可以编译成 shellcode (PIC)，支持 XOR 加密和远程文件传输。</p>
+<p>Github：<a href="https://github.com/safedv/RustiveDump" target="_blank">https://github.com/safedv/RustiveDump</a></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2411/2411272342ca99fec65af5df36.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2411/2411272342ca99fec65af5df36.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2><strong>RustiveDump</strong></h2>
+<p><strong>RustiveDump</strong> 是一款基于 Rust 的工具，旨在仅使用 <strong>NT 系统</strong> 调用来转储 <strong>lsass.exe</strong> 进程的内存。</p>
+<p>它能从头开始创建最小的 minidump 文件，其中包含 <strong>SystemInfo</strong>、 <strong>ModuleList</strong> 和 <strong>Memory64List</strong>等基本组件，并支持 <strong>XOR 加密</strong> 和 <strong>远程传输</strong>。</p>
+<p>此外，RustiveDump 现在实现了 Rustic64 的设计，允许将其编译为位置独立代码（PIC），使其用途更加广泛。</p>
+<p>该项目是一次个人学习经历，重点是利用本地 Windows API 进行内存转储，并完全从头开始构建一个简约的 minidump 文件。</p>
+<h2><strong>主要功能</strong></h2>
+<ol>
+<li>
+<p><strong>所有操作均使用 NT 系统调用</strong>：
+RustiveDump 绕过标准 API，所有操作均使用 NT 系统调用。</p>
+</li>
+<li>
+<p><strong>不依赖于标准和 CRT</strong>：
+RustiveDump使用了Rust的no_std特性，从而消除了对Rust标准库的依赖，同时它也独立于CRT库。这使得发布版本的代码只有 18KB。</p>
+</li>
+<li>
+<p><strong>位置独立代码 (PIC)</strong>：
+RustiveDump 现在实现了 Rustic64 的设计，允许将其编译为 shellcode (PIC)，使其用途更加广泛。</p>
+</li>
+<li>
+<p><strong>间接 NT 系统调用</strong>：
+该工具使用间接系统调用，通过 <strong>Hell’s Gate</strong>、 <strong>Halo's Gate</strong> 和 <strong>Tartarus' Gate</strong> 等技术检索系统服务号（SSN）。</p>
+</li>
+<li>
+<p><strong>精益内存转储</strong>：
+RustiveDump 会生成一个集中的内存转储，只包含基本数据（即 <strong>SystemInfo</strong>、<strong>ModuleList</strong> 和 <strong>Memory64List</strong>），确保没有臃肿的文件--只需为 <strong>Mimikatz</strong> 或 <strong>Pypykatz</strong> 等内存分析工具提供足够的数据。</p>
+</li>
+<li>
+<p><strong>XOR 加密</strong>:<br>
+RustiveDump 可在保存或传输转储文件前使用 XOR 加密，从而为转储内存添加额外的安全层。</p>
+</li>
+<li>
+<p><strong>远程文件传输</strong>:<br>
+转储文件可以使用 winsock APIs 调用直接发送到远程服务器上。</p>
+</li>
+<li>
+<p><strong>调试模式</strong>:<br>
+调试模式提供每个步骤的详细日志，可在构建过程中启用。</p>
+</li>
+</ol>
+<h2><strong>工作原理</strong></h2>
+<ol>
+<li>
+<p><strong>启用 SeDebugPrivilege</strong>:<br>
+RustiveDump 使用  <code>NtOpenProcessToken</code> 和 <code>NtAdjustPrivilegesToken</code> 来启用 <strong>SeDebugPrivilege</strong>，允许访问受保护的进程，如 <strong>lsass.exe</strong>。</p>
+</li>
+<li>
+<p><strong>LSASS 进程访问</strong>:<br>
+该工具通过查询 <code>NtQuerySystemInformation</code> 来获取活动进程快照，从而找到 <strong>lsass.exe</strong> 进程，然后使用 <code>NtOpenProcess</code> 打开进程句柄，并赋予 <code>PROCESS_QUERY_INFORMATION</code> and <code>PROCESS_VM_READ</code>访问权限。</p>
+</li>
+<li>
+<p><strong>内存区域处理</strong>:<br>
+RustiveDump 使用  <code>NtQueryVirtualMemory</code> 扫描进程的内存区域，并使用 <code>NtReadVirtualMemory</code> 转储已提交和可访问的内存。</p>
+</li>
+<li>
+<p><strong>模块信息</strong>:<br>
+RustiveDump 会使用 <code>NtQueryInformationProcess</code> 从远程 PEB（进程环境块）中提取 <strong>ModuleList</strong>，从而检索 <strong>lsass.exe</strong> 加载的模块列表。</p>
+</li>
+<li>
+<p><strong>创建内存转储</strong>:<br>
+内存转储可使用 <code>NtCreateFile</code> 和 <code>NtWriteFile</code> 保存在本地，或发送到远程服务器。如果需要，还可以在保存或传输前使用 XOR 对转储进行加密。</p>
+</li>
+</ol>
+<h2><strong>构建</strong></h2>
+<p>RustiveDump 通过 <strong>cargo make</strong> 提供了多个可配置的构建选项，以自定义工具的行为。你可以启用 <strong>XOR encryption</strong>、<strong>remote file transmission</strong> 和 <strong>verbose logging</strong> 等功能。</p>
+<p><strong>Available Features:</strong></p>
+<ul>
+<li><strong>xor</strong>: 使用 XOR 加密算法加密转储文件。</li>
+<li><strong>debug</strong>: 启用进程每一步的详细日志。</li>
+<li><strong>remote</strong>: 通过 Winsock 将转储文件发送到远程服务器。</li>
+<li><strong>lsasrv</strong>: 过滤内存转储，只包含 <strong>lsass.exe</strong> 中的 <code>lsasrv.dll</code> 模块。</li>
+</ul>
+<h3><strong>构建选项</strong></h3>
+<p>要以不同的功能组合构建 RustiveDump，请使用以下命令：</p>
+<ul>
+<li>
+<p><strong>基本构建</strong> （本地保存内存转储，不含附加功能）：</p>
+<pre><code class="language-bash">cargo make</code></pre>
+</li>
+<li>
+<p><strong>使用特定功能构建</strong></p>
+<pre><code class="language-bash">cargo make --env FEATURES=xor,remote,lsasrv,debug</code></pre>
+</li>
+<li>
+<p><strong>以 shellcode (PIC) 的形式编译</strong></p>
+<pre><code class="language-bash">cargo make --env FEATURES=xor,remote pic</code></pre>
+</li>
+</ul>
+<h2><strong>内存转储文件结构</strong></h2>
+<p>RustiveDump 会生成一个极简的 minidump 文件，其中只包含 <strong>Mimikatz</strong> 和 <strong>Pypykatz</strong> 等工具所需的基本组件。文件由三个核心流组成：</p>
+<ol>
+<li><strong>SystemInfo Stream</strong>: 操作系统版本和架构详情。</li>
+<li><strong>ModuleList Stream</strong>: 列出加载到 <strong>lsass.exe</strong> 中的模块。</li>
+<li><strong>Memory64List Stream</strong>: <strong>lsass.exe</strong> 中的内存区域。</li>
+</ol>
+<h2>免责声明</h2>
+<p>本项目仅用于教育和研究目的。RustiveDump 是一款以学习为目的的极简内存转储工具。</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="OSINT-articles.html">开源工具</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/78/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7855.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">whoami</span></a><span class="posts">119篇文章</span><span class="posts">187篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">勤快的搬运工。</span></span></p>
+        <ul class="social_icons">
+            <a href="whoaminicaibudao" target="_blank"></a><li><a href="whoaminicaibudao" target="_blank"><img src="/images/share/ico_sina.gif" alt="whoaminicaibudao" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>2014iSCC（网络安全）Web 题解</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>2014iSCC（网络安全）Web 题解</h1>
+
+<div class="meta">
+
+作者：RickGray
+
+<br>
+
+发布时间：2014-06-15 14:00:24
+
+<br>
+
+浏览：9637
+
+&nbsp;&nbsp;
+
+评论：52
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">2014iSCC（网络安全）Web 题解</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-06-15 14:00:24</span>
+<span class="meta_comments"><a href="articles-27012.html#comments">52</a></span>
+                        <span class="meta_author"><a href="members-profile-6684.html" title="RickGray" rel="author" class="article-meta-data"><i class="fa fa-user"></i>RickGray</a></span>
+                        <span class="meta_eyes">9637</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+这次web关基本上都有SQLi，考察的都是一些很基础的东西，但有几题还是比较坑。<br>
+Re的题解写着略显麻烦，所以有需要的小伙伴单独交流吧。（有错误，还请大牛们指出哦，写得有点乱）<br>
+<br>
+<strong><font size="5">0x00 国君之争 Score：100</font></strong><br>
+当年齐国国政混乱，公子小白与公子纠当年争夺齐国国君的地位，管仲一箭将小白射中，小白假装倒地而死，于是管仲与公子纠就放松了警惕。但是这个时候作为公子小白手下的你，能否帮助小白不在齐国，却能取得齐国国君的宝座，把象征执掌齐国权利的flag拿到？<br>
+<br>
+思路：进入关卡后，只有个文件下载链接，down之。打开发现是个elf文件（文件名：crackBynet-意思是需要连网么？），于是在linux中运行了后，发现需要输入一个注册码，随便输入后，无果。既然是elf，载入IDA分析，经过一阵分析后，发现该程序的大致流程-用户输入注册码（32bit int），将该值作为” <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.ty-ing.org%2Fscript%2F1%2Fcat.php%3Fty%3D" target="_blank">http://www.ty-ing.org/script/1/cat.php?ty=</a>”的参数值进行提交，通过接受返回信息，当result=1时，程序才会输出flag，于是就拿起软件一阵乱爆，无果。后来又看了看IDA反汇编出的代码，发现了该程序输出flag的函数，flag的生成与ty值无关（硬编码？），于是直接手算之，得到flag-vs24dedfd343e。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/14061513406bc53cffdff38574.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/14061513406bc53cffdff38574.png" class="size-full visible animated" width="480px"></a></div><br>
+计算脚本如下：<div id="code0"><pre><code class="py">#!/usr/bin/env python<br>
+# -*- coding: utf-8 -*-<br>
+<br>
+s = 'the password is : '<br>
+v15 = 'sdfaer34dfv234523aae3fas'<br>
+v0 = v15[10]<br>
+v1 = v15[0]<br>
+v2 = str(len(v15))<br>
+v3 = v15[1]<br>
+v4 = v15[4]<br>
+v5 = v15[8]<br>
+v6 = v15[21]<br>
+v7 = v15[8]<br>
+v8 = v15[16]<br>
+v9 = v15[13]<br>
+v10 = v15[12]<br>
+v11 = v15[19]<br>
+<br>
+string = s + v0 + v1 + v2 + v3 + v4 + v5 \<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;+ v6 + v7 + v8 + v9 + v10 + v11<br>
+print string</code></pre></div><strong><font size="5">0x01 霸业蓝图 Score：200</font></strong><br>
+即位之初的齐桓公想要杀掉管仲，已报自己的一箭之仇，但是，与管仲交好的你，心里却非常明白管仲心里有一个很清晰的让齐国称霸诸侯国的宏伟蓝图，现在这个能查看图片信息的小工具，你来看看这个管仲霸业蓝图有没有漏洞吧！<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/1406151340f940a2bea78cd816.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/1406151340f940a2bea78cd816.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+思路：进入关卡后，只有个文件上传的表单，尝试各种上传后，回现提示它会显示你上床jpeg文件中的Exif块信息（ps：exif块一般存储数码相机拍摄该片时的一些参数），于是上传一张带有exif块信息的jpeg图片后，果然，返回了图片中exif快的相关信息。到这里，小菜仔细揣摩后，发现此处可能有xss漏洞，于是到网上随便下了个exif信息块修改工具，随便往exif中X入”&lt;scrpt&gt;alert(1)&lt;/script&gt;”后，再将该图片提交，flag成功拿到！（ps：该题考查点略偏）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/1406151340cc23d557ad328afc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/1406151340cc23d557ad328afc.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/14061513406200ca55e75e2624.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/14061513406200ca55e75e2624.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/1406151340fb90031fcc6270fc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/1406151340fb90031fcc6270fc.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong><font size="5">0x02 君臣论证 Score：300</font></strong><br>
+齐桓公听从鲍叔牙的建议，想要重用阶下囚的管仲，但是在此之前还是想考考管仲，他询问管仲如何才能治理好齐国，让齐国成就霸业？假设你是管仲，请你尽快找出齐桓公心里的secret,提交给齐桓公一个满意的答案，让你自己摆脱阶下囚的命运。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/140615134017b8af32852d886f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/140615134017b8af32852d886f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+思路：首先吐槽一下，此题非常非常非常…..坑！通过查看网页源码可以知道，在表单中有个”hidden”的input变量”balance”，经过各种测试，得出只有当”balance”值为2时才可以注入成功，所以直接抓取Request拿到sqlmap下去跑。跑进去就可以找到xiaoming的secret了。<br>
+请求如下：<div id="code1"><pre><code class="xhtml">POST /script/3/ HTTP/1.1<br>
+Host: [url]www.ty-ing.org[/url]<br>
+User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64; rv:29.0) Gecko/20100101 Firefox/29.0<br>
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8<br>
+Accept-Language: zh-cn,zh;q=0.8,en-us;q=0.5,en;q=0.3<br>
+Accept-Encoding: gzip, deflate<br>
+Referer: [url]http://www.ty-ing.org/script/3/[/url]<br>
+Connection: keep-alive<br>
+Content-Type: multipart/form-data; boundary=---------------------------23900124323029<br>
+Content-Length: 445<br>
+<br>
+-----------------------------23900124323029<br>
+Content-Disposition: form-data; name="balance"<br>
+<br>
+2<br>
+-----------------------------23900124323029<br>
+Content-Disposition: form-data; name="year"<br>
+<br>
+2012<br>
+-----------------------------23900124323029<br>
+Content-Disposition: form-data; name="month"<br>
+<br>
+1<br>
+-----------------------------23900124323029<br>
+Content-Disposition: form-data; name="submit"<br>
+<br>
+Let's Go !<br>
+-----------------------------23900124323029—</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/1406151340360adec4f73ff9cb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/1406151340360adec4f73ff9cb.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong><font size="5">0x03 火眼金睛 Score：300</font></strong><br>
+管仲进谏桓公说要以民为本，让国家休养生息，待国家富强，社会安定，自然霸业可成。齐桓公采纳了管仲的全部建议，他同时让管仲到各处搜寻人才，看看有没有 什么兴邦治国之才。今天管仲无意间路过一个名为“TianYa”的论坛，他发现了一名叫做“VeryCD永垂不朽”的用户，认为此人背后肯定隐藏着天大的 秘密。你能帮管仲找出这个秘密吗(flag)？<br>
+<br>
+思路：（由于594sgk被举报，做题过程也删掉了，so，此题就说说解题思路吧<br>
+首先社工到VeryCD永垂不朽的密码，登陆进去后会发现页面上有一张图片，下载下来用Hex查看，在末尾部分有一段auth的代码，可以看出这个和前段时间PPP-CTF的hash扩展攻击那题类似，但这里难度降低了，由于是md5的hash，直接在cmd5上查询（注意带上salt）即可绕过auth认证。admin用户auth成功后，又是一张图片，简单hex打开看看就可以看到flag了（记得？）<br>
+<br>
+<strong><font size="5">0x04 上古神兽 Score：400</font></strong><br>
+齐桓公（lubao515）欲称霸中原，必须先扫清盘踞在靠近齐国边境上的上古神兽，，但是齐国自己的流量不够对付神兽的，于是他想向周围几个他的盟国借 一些流量，于是现在身为盟国国君的你有些犯难，转的少了不够意思，可是你的流量真的没那么多啊！但是也许齐桓公（lubao515）一高兴，就把通关 flag告诉你了呢？<br>
+提示:1.程序员有时候为了省事会犯一些小错误，有时候很严重哦~2.其实通关密码就是lubao515在这个系统中的密码啦~ 3.lubao515.info<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/14061513408c60ce5aa8eed1b5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/14061513408c60ce5aa8eed1b5.png" class="size-full visible animated" width="480px"></a></div><br>
+思路：这是整个Web关最坑的一道题，经过群里激烈地讨论，得出此题的一点蛛丝马迹-auth变量覆盖，但是小伙伴们一直猜不到变量名。最后经历了各种姿势，通过爆破拿到了变量名-G，爆破脚本如下：<div id="code2"><pre><code class="py"># !/usr/bin/env python<br>
+# -*- coding: utf-8 -*-<br>
+__author__ = 'RickGray'<br>
+import urllib<br>
+import urllib2<br>
+<br>
+targetUrl = 'http://script.iscc.org.cn/web05_519a5a01fb6685c1fd13f1442891d0f8/index.php?action=taketransfer'<br>
+<br>
+payload = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890'<br>
+for c in range(0, 255):<br>
+&nbsp; &nbsp; data = {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'receiver': 'lubao515',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'submitbutton': '提 交',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'uploaded': '102',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;chr(c): '1'<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; postData = urllib.urlencode(data)<br>
+&nbsp; &nbsp; request = urllib2.Request(url=targetUrl, data=postData)<br>
+&nbsp; &nbsp; response = urllib2.urlopen(request)<br>
+&nbsp; &nbsp; length = len(response.read())<br>
+&nbsp; &nbsp; if length != 342:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print response.read()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print data<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;break<br>
+<br>
+raw_input('Press Enter!')</code></pre></div>通过爆破得到变量名”G”，然后拿到sqlmap里去跑一跑，很快就拿到了lubao525的密码。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/1406151340de7b56b54e83ee97.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/1406151340de7b56b54e83ee97.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong><font size="5">0x05 老马识途 Score：300</font></strong><br>
+少数民族山戎攻打燕国，燕国向齐桓公求救。齐桓公出兵救援燕国，一直向北讨伐山戎，可是后来渐渐在山谷中迷了路。后来管仲建议桓公找到几匹老马，让老马带 领部队走出山谷。但是马群出现的时间很短，身为齐桓公手下的你能替桓公找到并捕捉到识途的老马，最终找到本方大本营的flag吗？<br>
+提示:密码已经通过某种方式发给你了哦！不过密码的有效期只有3秒，要快哦！<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/1406151340601b6804592fb6fd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/1406151340601b6804592fb6fd.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+思路：进入题目关卡后，可以看到有一个黑漆漆的页面（好吓人的说~！）。看整个页面的提示可以知道，该题隐性给出了一个PassValue（在请求响应头里），且要拿到该关的flag必须计算此PassValue的md5值，并在3s内提交。所以了，这题可以用脚本轻松搞定了:)，发送post请求时记得带上cookie就好了，下面是python代码：<div id="code3"><pre><code class="py">#!/usr/bin/env python<br>
+# -*- coding: utf-8 -*-<br>
+import urllib<br>
+import urllib2<br>
+from hashlib import md5<br>
+<br>
+targetUrl = 'http://script2.iscc.org.cn/web07_e3a95260b7271954aa59460c134cde7e'<br>
+postUrl = 'http://script2.iscc.org.cn/web07_e3a95260b7271954aa59460c134cde7e/index.asp?action=Check'<br>
+data = {<br>
+&nbsp; &nbsp; 'pwd': '',<br>
+&nbsp; &nbsp; 'submit': '提交'<br>
+}<br>
+<br>
+response = urllib.urlopen(targetUrl)&nbsp;&nbsp;# send GET request<br>
+pwd = response.headers['PassWord']&nbsp;&nbsp;# get 'PassWord' value from the response header<br>
+cookie = response.headers['Set-Cookie'].split(';')[0]&nbsp;&nbsp;# get cookie value<br>
+<br>
+hashCode = md5(pwd).hexdigest().upper()&nbsp;&nbsp;# calc the md5 hash of this pwd string, and upper all it's chars<br>
+data['pwd'] = hashCode&nbsp;&nbsp;# update the post data<br>
+<br>
+# add the cookie to request<br>
+header = {<br>
+&nbsp; &nbsp; 'cookie': cookie<br>
+}<br>
+request = urllib2.Request(url=postUrl, headers=header)<br>
+postData = urllib.urlencode(data)<br>
+resp = urllib2.urlopen(request, data=postData)<br>
+<br>
+print resp.read()</code></pre></div><strong><font size="5">0x06 首次会盟 Score：200</font></strong><br>
+（udf.dll的题，后面补上）<br>
+<br>
+<strong><font size="5">0x07 霸业初成 Score：200</font></strong><br>
+齐桓公三十五年，齐国，鲁国，宋国，卫国，郑国，许国以及曹国等国君会盟于葵丘。此次会盟是齐桓公霸业走向起点的标志，但是齐桓公被尊称为霸主却需要周天 子的认可，但是作为周天子，肯定不希望自己的诸侯国中有实力与名望太过强大的国王，所以不打算承认齐桓公霸主的地位，但是作为齐桓公手下的你却要想办法帮 助齐桓公拿到象征周天子认可的flag，即管理员admin的密码，来伪造这样一份认可声明。你能办到吗？<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/14061513400ca36b20022c1876.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/14061513400ca36b20022c1876.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+思路：该关整体下来就一个页面，说明入手点就是这里了，看到GET请求里带了”id”参数，随便带个” ‘ “进去提示非法参数，说明对一些敏感SQLi参数进行了过滤，各种姿势试过后，想起了中转注入，由于服务器端使用了类似request(xxx)的函数且只对post、get参数进行了过滤，导致我们可以使用cookie来进行注入（参考：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.91ri.org%2F4714.html" target="_blank">http://www.91ri.org/4714.html</a>）。所有将整个请求抓下来，把id变量参数改到cookie上，使用sqlmap去跑吧，很快就跑进去拿到flag。<br>
+请求如下：<div id="code4"><pre><code class="xhtml">GET /web08_0cfd59e8aef4f69e9301b8dbd2e057b7/show.asp HTTP/1.1<br>
+Host: script2.iscc.org.cn<br>
+User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64; rv:29.0) Gecko/20100101 Firefox/29.0<br>
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8<br>
+Accept-Language: zh-cn,zh;q=0.8,en-us;q=0.5,en;q=0.3<br>
+Accept-Encoding: gzip, deflate<br>
+Referer: [url]http://iscc.org.cn/challenges/2014/web/web08/[/url]<br>
+Cookie: ASPSESSIONIDASTRRATR=NJBNEJPCAAELBJDMNHOENMDG; id=1<br>
+Connection: keep-alive<br>
+Cache-Control: max-age=0</code></pre></div>（由于在重现过程时，服务器崩掉了，flag就暂时不贴了，等恢复了补上）</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="CTF-articles.html">CTF交流</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/66/84_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6684.html"><span>RickGray</span></a><span class="posts">3篇文章</span><span class="posts">41篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>ECShop_V2.7.3_GBK_release1106 注入 0day</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>ECShop_V2.7.3_GBK_release1106 注入 0day</h1>
+
+<div class="meta">
+
+作者：xiaoxiaoabc
+
+<br>
+
+发布时间：2012-12-21 21:42:57
+
+<br>
+
+浏览：7582
+
+&nbsp;&nbsp;
+
+评论：67
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">ECShop_V2.7.3_GBK_release1106 注入 0day</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-21 21:42:57</span>
+<span class="meta_comments"><a href="articles-21247.html#comments">67</a></span>
+                        <span class="meta_author"><a href="members-profile-5967.html" title="xiaoxiaoabc" rel="author" class="article-meta-data"><i class="fa fa-user"></i>xiaoxiaoabc</a></span>
+                        <span class="meta_eyes">7582</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">C0deplay Team&nbsp; &nbsp; j8g<br>
+<br>
+看代码<div id="code0"><pre><code class="php">/* 修改个人资料的处理 */<br>
+elseif ($action == 'act_edit_profile')<br>
+{<br>
+&nbsp; &nbsp; include_once(ROOT_PATH . 'includes/lib_transaction.php');<br>
+<br>
+&nbsp; &nbsp; $birthday = trim($_POST['birthdayYear']) .'-'. trim($_POST['birthdayMonth']) .'-'.<br>
+&nbsp; &nbsp; trim($_POST['birthdayDay']);<br>
+&nbsp; &nbsp; $email = trim($_POST['email']);<br>
+&nbsp; &nbsp; $other['msn'] = $msn = isset($_POST['extend_field1']) ? trim($_POST['extend_field1']) : '';<br>
+&nbsp; &nbsp; $other['qq'] = $qq = isset($_POST['extend_field2']) ? trim($_POST['extend_field2']) : '';<br>
+&nbsp; &nbsp; $other['office_phone'] = $office_phone = isset($_POST['extend_field3']) ? trim($_POST['extend_field3']) : '';<br>
+&nbsp; &nbsp; $other['home_phone'] = $home_phone = isset($_POST['extend_field4']) ? trim($_POST['extend_field4']) : '';<br>
+&nbsp; &nbsp; $other['mobile_phone'] = $mobile_phone = isset($_POST['extend_field5']) ? trim($_POST['extend_field5']) : '';<br>
+&nbsp; &nbsp; $sel_question = empty($_POST['sel_question']) ? '' : $_POST['sel_question'];<br>
+&nbsp; &nbsp; $passwd_answer = isset($_POST['passwd_answer']) ? trim($_POST['passwd_answer']) : '';<br>
+<br>
+&nbsp; &nbsp; /* 更新用户扩展字段的数据 */<br>
+&nbsp; &nbsp; $sql = 'SELECT id FROM ' . $ecs-&gt;table('reg_fields') . ' WHERE type = 0 AND display = 1 ORDER BY dis_order, id';&nbsp; &nbsp;//读出所有扩展字段的id<br>
+&nbsp; &nbsp; $fields_arr = $db-&gt;getAll($sql);<br>
+<br>
+&nbsp; &nbsp; foreach ($fields_arr AS $val)&nbsp; &nbsp;&nbsp; &nbsp; //循环更新扩展用户信息<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$extend_field_index = 'extend_field' . $val['id'];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(isset($_POST[$extend_field_index]))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$temp_field_content = strlen($_POST[$extend_field_index]) &gt; 100 ? mb_substr(htmlspecialchars($_POST[$extend_field_index]), 0, 99) : htmlspecialchars($_POST[$extend_field_index]);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$sql = 'SELECT * FROM ' . $ecs-&gt;table('reg_extend_info') . "&nbsp;&nbsp;WHERE reg_field_id = '$val[id]' AND user_id = '$user_id'";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if ($db-&gt;getOne($sql))&nbsp; &nbsp;&nbsp; &nbsp;//如果之前没有记录，则插入<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $sql = 'UPDATE ' . $ecs-&gt;table('reg_extend_info') . " SET content = '$temp_field_content' WHERE reg_field_id = '$val[id]' AND user_id = '$user_id'";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $sql = 'INSERT INTO '. $ecs-&gt;table('reg_extend_info') . " (`user_id`, `reg_field_id`, `content`) VALUES ('$user_id', '$val[id]', '$temp_field_content')";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$db-&gt;query($sql);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; /* 写入密码提示问题和答案 */<br>
+&nbsp; &nbsp; if (!empty($passwd_answer) &amp;&amp; !empty($sel_question))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$sql = 'UPDATE ' . $ecs-&gt;table('users') . " SET `passwd_question`='$sel_question', `passwd_answer`='$passwd_answer'&nbsp;&nbsp;WHERE `user_id`='" . $_SESSION['user_id'] . "'";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; echo $sql;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$db-&gt;query($sql);<br>
+&nbsp; &nbsp; }</code></pre></div>上图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12122121411271e9db5f40c218.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12122121411271e9db5f40c218.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212212141a7c10ab4c4957ed7.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212212141a7c10ab4c4957ed7.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+不做过多介绍。大家看热闹就好，别删除我账号呀！</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/59/67_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5967.html"><span>xiaoxiaoabc</span></a><span class="posts">68篇文章</span><span class="posts">777篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

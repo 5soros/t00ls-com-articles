@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>iwebsns1.0 任意文件删除&amp;&amp;2个注入</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>iwebsns1.0 任意文件删除&amp;&amp;2个注入</h1>
+
+<div class="meta">
+
+作者：残花败柳
+
+<br>
+
+发布时间：2013-08-24 21:20:31
+
+<br>
+
+浏览：4699
+
+&nbsp;&nbsp;
+
+评论：22
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">iwebsns1.0 任意文件删除&amp;&amp;2个注入</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-08-24 21:20:31</span>
+<span class="meta_comments"><a href="articles-23966.html#comments">22</a></span>
+                        <span class="meta_author"><a href="members-profile-5339.html" title="残花败柳" rel="author" class="article-meta-data"><i class="fa fa-user"></i>残花败柳</a></span>
+                        <span class="meta_eyes">4699</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+action\users\user_ico_cut_save.action.php<div id="code0"><pre><code class="php">&lt;?php<br>
+&nbsp; &nbsp;//引入模块公共方法文件<br>
+&nbsp;&nbsp;require("foundation/module_users.php");<br>
+require("foundation/aintegral.php");<br>
+require("foundation/fcontent_format.php");<br>
+require("api/base_support.php");<br>
+&nbsp;&nbsp;//语言包引<br>
+&nbsp;&nbsp;$u_langpackage=new userslp;<br>
+&nbsp;&nbsp;//数据库操作<br>
+&nbsp;&nbsp;dbtarget('w',$dbServs);<br>
+&nbsp;&nbsp;$dbo=new dbex();<br>
+&nbsp;&nbsp;$photo_url=short_check(get_argg('pic'));&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;//这里这里.<br>
+&nbsp;&nbsp;$user_id=get_sess_userid();//用户ID<br>
+&nbsp;&nbsp;$user_name=get_sess_username();//用户名<br>
+&nbsp;&nbsp;$ico_url=long_check(get_argp('u_ico_url'));<br>
+往下看<br>
+;<br>
+;<br>
+;<br>
+<br>
+if(preg_match("/uploadfiles\/photo_store/",$photo_url)){<br>
+unlink($photo_url);//删除临时图片文件&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; // you know<br>
+}</code></pre></div>\iwebsns\action\poll\poll_submit.action.php<div id="code1"><pre><code class="php">//变量声明区<br>
+$user_id=get_sess_userid();<br>
+$user_name=get_sess_username();<br>
+$userico=get_sess_userico();<br>
+&nbsp;&nbsp;$cho=get_argp('pol_cho'); //此处可控未过滤<br>
+&nbsp;&nbsp;$pid=intval(get_argg('pid'));<br>
+&nbsp;&nbsp;$anon=short_check(get_argp('anonymity'));<br>
+&nbsp;&nbsp;$total_credit=intval(get_argp('credit'));<br>
+&nbsp;&nbsp;$per_int=intval(get_argp('percredit'));<br>
+&nbsp;&nbsp;$p_subject=short_check(get_argp('subject'));<br>
+往下看<br>
+ foreach($cho as $v){<br>
+&nbsp;&nbsp;$option.=",".$v;<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;$sql="select `option` from $t_polloption where oid in(0.$option)"; //you know too</code></pre></div>action\users\user_info.action<div id="code2"><pre><code class="php">&lt;?php<br>
+require("foundation/module_users.php");<br>
+<br>
+<br>
+//引入语言包<br>
+$u_langpackage=new userslp;<br>
+<br>
+<br>
+//变量获得<br>
+$user_id =get_sess_userid();<br>
+$model = short_check(get_argg('model'));<br>
+$birth_year = short_check(get_argp('birth_year'));<br>
+$birth_month = short_check(get_argp('birth_month'));<br>
+$birth_day = short_check(get_argp('birth_day'));<br>
+$reside_city = short_check(get_argp('reside_city'));<br>
+$reside_province = short_check(get_argp('reside_province'));<br>
+$birth_city = short_check(get_argp('birth_city'));<br>
+$birth_province = short_check(get_argp('birth_province'));<br>
+$is_finish=intval(get_argg('is_finish'));<br>
+$info = get_argp('info');&nbsp; &nbsp; //看这里<br>
+往下看<br>
+//更新自定义信息表<br>
+if(!empty($info)){<br>
+foreach($info as $key =&gt; $value){<br>
+if($value!==''){<br>
+$key=explode('|',$key);<br>
+$sql="insert into $t_user_info (user_id,info_id,info_value) values ($user_id,'".$key[0]."','$value')";//直接查询, 不过受Gpc<br>
+$dbo -&gt; exeUpdate($sql); <br>
+}<br>
+}<br>
+}</code></pre></div>大概看了一下这个程序..&nbsp;&nbsp;远远不止这些<br>
+各位看官.脚下留情....</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/53/39_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5339.html"><span>残花败柳</span></a><span class="posts">19篇文章</span><span class="posts">244篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><a href="http://www.ba1jia.com" target="_blank">败家博客</a></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

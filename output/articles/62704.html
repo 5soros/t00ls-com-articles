@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>tools自动签到脚本</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>tools自动签到脚本</h1>
+
+<div class="meta">
+
+作者：老鱼3141
+
+<br>
+
+发布时间：2021-09-15 11:11:56
+
+<br>
+
+浏览：23187
+
+&nbsp;&nbsp;
+
+评论：48
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">tools自动签到脚本</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2021-09-15 11:11:56</span>
+<span class="meta_comments"><a href="articles-62704.html#comments">48</a></span>
+                        <span class="meta_author"><a href="members-profile-14344.html" title="老鱼3141" rel="author" class="article-meta-data"><i class="fa fa-user"></i>老鱼3141</a></span>
+                        <span class="meta_eyes">23187</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h2>python学习</h2>
+<h3>1、工具</h3>
+<h6>①pycharm</h6>
+<h6>②Try XPath</h6>
+<h6>③Burp suite</h6>
+<h3>2、分析签到流程</h3>
+<p>通过实际的登录流程，配合bup抓包分析，确定脚本签到需要的几个步骤：</p>
+<h4>a、登录</h4>
+<h6>①session保持会话</h6>
+<pre><code class="language-python">s = requests.session()</code></pre>
+<h6>②携带登录数据请求登录页面</h6>
+<pre><code class="language-python">login_url = 'https://www.t00ls.com/login.html' #国内
+                                             #国外 https://www.t00ls.com/login.html
+sign_data = {
+    'username' : username,
+    'password' : password,
+    'questionid': question_num[question],
+    'answer' : answer,
+    'formhash' : '40526fac',
+    'loginsubmit' : '提交',
+    'redirect' : 'https://www.t00ls.com',
+    'cookietime' : '2592000'
+}
+#  登录
+def login():
+    s.post(url=login_url,data=sign_data,verify=False,headers=header,timeout=5)</code></pre>
+<h4>b、签到</h4>
+<h6>①获取签到状态（一天没签/断签可补签/已签到）</h6>
+<h6>②判断是否可以进行签到，可以签到 则 获取签到按钮的onclick属性值(提交数据的时候会携带onclick属性值里面的一组特征字符串来判断，数据来路是否正确。)</h6>
+<h6>③携带onclick值，提交</h6>
+<pre><code class="language-python"># 签到
+def qian_dao(page_text):
+    soup = BeautifulSoup(page_text,'html.parser')
+    qiandao = soup.find_all('input',{'class': 'btn signbtn'})
+    try:
+        if len(qiandao) == 1:
+            if qiandao[0]['value'] == '签到领TuBi':
+                #一天都没签的情况
+                qiandao_onclick = re.findall('\(\'(.*)\'\)',qiandao[0]['onclick'])
+            elif '已签到' in  qiandao[0]['value']:
+                #连续签到的情况
+                return '不可重复签到'
+
+        elif len(qiandao) == 2:
+            #存在漏签，可补签的情况
+            qiandao_onclick = re.findall('\(\'(.*)\'\)', qiandao[1]['onclick'])
+        qiandao_data = {
+            'formhash':qiandao_onclick[0],
+            'signsubmit':'apply'
+        }
+        qiandao_state = s.post(url=qiandao_url,data=qiandao_data,verify=False,timeout=5).text
+        print(qiandao_state)
+        print('1QWE')
+        if 'success' in qiandao_state:
+            return 1
+        else:
+            return 0
+
+    except:
+        exit(print(r'未知错误，脚本执行失败！'))</code></pre>
+<h4>c、获取签到后的数据，并返回签到结果</h4>
+<h6>①重新请求签到页面，xpth提取签到天数，并返回签到情况，写入log</h6>
+<pre><code class="language-python">def login():
+    s.post(url=login_url,data=sign_data,verify=False,headers=header,timeout=5)</code></pre>
+<pre><code class="language-python">        qiandao_stat = f'签到成功：  {result}'
+        print(qiandao_stat)
+        log(start_time,qiandao_stat)
+    else:
+        qiandao_stat = f'签到失败，不可重复签到：  {result}'
+        print(qiandao_stat)
+        log(start_time, qiandao_stat)</code></pre>
+<h3>3、完整代码</h3>
+<p><a href="https://github.com/XMTongXie/tools" target="_blank">github地址</a></p>
+<p><img src="https://www.t00ls.com/link.html?url=https%3A%2F%2Fgitee.com%2Flittle-magician%2Fpicture-resources%2Fraw%2Fmaster%2FMarkDown%2520%2Fimage-20210915102048782.png" alt="image-20210915102048782" target="_blank"></p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Code-articles.html">代码学习</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/43/44_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-14344.html"><span>老鱼3141</span></a><span class="posts">15篇文章</span><span class="posts">193篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">111</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

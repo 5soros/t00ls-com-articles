@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【重发】车联网安全-总线安全（一）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【重发】车联网安全-总线安全（一）</h1>
+
+<div class="meta">
+
+作者：passwords404
+
+<br>
+
+发布时间：2023-08-17 13:29:15
+
+<br>
+
+浏览：6336
+
+&nbsp;&nbsp;
+
+评论：10
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【重发】车联网安全-总线安全（一）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2023-08-17 13:29:15</span>
+<span class="meta_comments"><a href="articles-70138.html#comments">10</a></span>
+                        <span class="meta_author"><a href="members-profile-15603.html" title="passwords404" rel="author" class="article-meta-data"><i class="fa fa-user"></i>passwords404</a></span>
+                        <span class="meta_eyes">6336</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">对于车联网比较陌生的小伙伴可能不太清楚总线是什么，这里给大家简单介绍下，总的来说就是车内各个零部件控制，通信的作用：<br>
+汽车总线（automotive bus）随着汽车各系统的控制逐步向自动化和智能化转变，汽车电气系统变得日益复杂。传统的电气系统大多采用点对点的单一通信方式，相互之间少有联系，这样必然会形成庞大的布线系统。据统计，一辆采用传统布线方法的高档汽车中，其导线长度可达2000米，电气节点可达l5 00个，而且该数字大约每10年就将增加1倍。这进一步加剧了粗大的线束与汽车上有限的可用空间之间的矛盾。无论从材料成本还是工作效率看，传统布线方法都不能适应现代汽车的发展。另外，为了满足各电子系统的实时性要求，须对汽车公共数据（如发动机转速、车轮转速、节气门踏板位置等信息）实行共享，而每个控制单元对实时性的要求又各不相同。因此，传统的电气网络已无法适应现代汽车电子系统的发展，于是新型汽车总线技术便应运而生。（摘自百度）<br>
+<br>
+这里我就来以个人经验来介绍下目前常用的车载总线，在市面上的汽车基本以CAN，CANFD，Flexry，LIN等为主（由于网上文章太多具体知识就不再详细讲解了自行搜索）。而最常用的应该就属CAN和CANFD的，在这里就不具体说CAN，CANFD是什么了简单来说CANFD就是CAN的扩展。那么我们如何进行渗透呢？首先是需要知道怎么接入总线，在零部件中接入总线方式一般为CAN_H和CAN_L接入前提就是需要知道引脚一般使用DB9的头子，而整车得接入一般通过ODB口接入整车。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2308/23081711284b72393ac2d1bdfc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2308/23081711284b72393ac2d1bdfc.png" class="size-full visible animated" width="480px"></a></div><br>
+（ODB转接头）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2308/2308171128b13881f7b262d0d7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2308/2308171128b13881f7b262d0d7.png" class="size-full visible animated" width="480px"></a></div><br>
+（DB9转接头）<br>
+<br>
+说到转接头了那么我们还需要的就是CANBOX了，有了CAN盒子我们才能与之进行通信，CAN盒子的话市面上常见的PEAK-CAN（支持Liunx，性价比较高），USBCAN（可视化操作更便捷），CANOE（功能最强大，最昂贵）等等设备，根据自己的实际情况选择吧，到这里我们就可以进行对CAN的测试了。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2308/230817112907e160172b1fcf06.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2308/230817112907e160172b1fcf06.png" class="size-full visible animated" width="480px"></a></div><br>
+（CANOE）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2308/230817112932cf48af2e4388e2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2308/230817112932cf48af2e4388e2.png" class="size-full visible animated" width="480px"></a></div><br>
+（PEAK-CAN）<br>
+<br>
+CANBOX准备好了那么就可以监听CAN总线了，在接入CAN总线时需要设置波特率，CAN一般为500k，CANFD一般为500k/2m。在Windows下直接根据CAN盒子配套的软件可视化设置就好，Liunx下需要自行配置：<br>
+<br>
+CAN/CANFD：<br>
+<br>
+1、首先关闭can通道：<br>
+<br>
+sudo ip link set down can0<br>
+<br>
+2、设置can通道的波特率：<br>
+<br>
+sudo ip link set can0 type can bitrate 500000 //CAN<br>
+<br>
+sudo ip link set can0 type can sample-point 0.5 bitrate 500000 dbitrate 2000000 dsample 0.5 fd on//CANFD<br>
+<br>
+3、开启CAN通道<br>
+<br>
+sudo ip link set up can0<br>
+<br>
+发送数据使用cansend，接收数据使用candump就能进行监听了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2308/23081711303fd60c49e22a1c44.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2308/23081711303fd60c49e22a1c44.png" class="size-full visible animated" width="448px"></a></div><br>
+（Linux）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2308/2308171130051557d76cec2b5f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2308/2308171130051557d76cec2b5f.png" class="size-full visible animated" width="480px"></a></div><br>
+（Windows）<br>
+<br>
+以上是接入CAN总线的数据，可以开始对总线进行测试了！<br>
+<br>
+TCV 0.5</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-15603.html"><span>passwords404</span></a><span class="posts">5篇文章</span><span class="posts">61篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

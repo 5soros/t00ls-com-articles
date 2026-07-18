@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>WEB渗透检测纪实（二）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>WEB渗透检测纪实（二）</h1>
+
+<div class="meta">
+
+作者：yiz
+
+<br>
+
+发布时间：2014-05-23 10:16:29
+
+<br>
+
+浏览：7101
+
+&nbsp;&nbsp;
+
+评论：27
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">WEB渗透检测纪实（二）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-05-23 10:16:29</span>
+<span class="meta_comments"><a href="articles-26821.html#comments">27</a></span>
+                        <span class="meta_author"><a href="members-profile-3649.html" title="yiz" rel="author" class="article-meta-data"><i class="fa fa-user"></i>yiz</a></span>
+                        <span class="meta_eyes">7101</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">渗透测试二<br>
+目标是sitescope 版本是9<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/14052310139986add101eae565.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/14052310139986add101eae565.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+通过查询网上爆出有远程执行命令以及读取任意文件漏洞,而且都是在msf下面<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/1405231013142fcca41881a9b4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/1405231013142fcca41881a9b4.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+这里exploit /exp/sitescope 这个是网上执行命令那个exp<br>
+<br>
+我们先来验证看看，读取文件漏洞<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/1405231013ed6e8da4434293a6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/1405231013ed6e8da4434293a6.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+成功读取到boot.ini文件<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/1405231013579bfa1f6562509b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/1405231013579bfa1f6562509b.png" class="size-full visible animated" width="480px"></a></div><br>
+在来看看执行命令<br>
+<br>
+我这里是内网环境，当时测试我是在vps下面测试的。这里只演示下，其最终结果是一样的<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/14052310136bc290d0a087ca7d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/14052310136bc290d0a087ca7d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里显示执行完成，我在vps执行就是这样，执行成功应该要反弹一个shell回来，而此时<br>
+<br>
+是没有的。<br>
+<br>
+或许是杀毒软件，又或者是防火墙出不来，我现在的目标是只要能执行命令就可以，因为我<br>
+<br>
+已进内网，所以.......<br>
+<br>
+利用wireshark抓msf包<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/1405231013d6454601529c9713.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/1405231013d6454601529c9713.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/1405231013863954bc247cb07f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/1405231013863954bc247cb07f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+然后将post数据放入bp<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/1405231013c94abcecd8b81df0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/1405231013c94abcecd8b81df0.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里别看我之间 写入一个文件，这中间走了很多弯路，比如读取缓存sam，破解无果，那<br>
+<br>
+个返回命令执行有个错误一直在找是什么原因等，找<br>
+<br>
+配置文件，因为还有个漏洞是上传漏洞，测试没有成功。我直接执行net user 到c盘s.txt<br>
+<br>
+文件，配合任意读取文件漏洞看是否执行成功。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/140523101376e37e78f1499f5c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/140523101376e37e78f1499f5c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/1405231013bd075d1b91523885.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/1405231013bd075d1b91523885.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/140523101396b33dda8b1bd5a6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/140523101396b33dda8b1bd5a6.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+成功读取到文件内容，说明命令执行成功，且不要管返回的错误信息了。<br>
+<br>
+至此成功了。这里感谢一位大牛默默的教我。回来请你吃凉面。<br>
+<br>
+<br>
+太忙了，最近烦躁事情太多了。活着好累啊 。。。。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/36/49_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-3649.html"><span>yiz</span></a><span class="posts">32篇文章</span><span class="posts">607篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">但知行好事，莫要问前程</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>一键实现--强制通过VPN上网,VPN断线就断网</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>一键实现--强制通过VPN上网,VPN断线就断网</h1>
+
+<div class="meta">
+
+作者：dllk
+
+<br>
+
+发布时间：2017-03-24 13:43:34
+
+<br>
+
+浏览：27695
+
+&nbsp;&nbsp;
+
+评论：68
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">一键实现--强制通过VPN上网,VPN断线就断网</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-03-24 13:43:34</span>
+<span class="meta_comments"><a href="articles-38860.html#comments">68</a></span>
+                        <span class="meta_author"><a href="members-profile-5407.html" title="dllk" rel="author" class="article-meta-data"><i class="fa fa-user"></i>dllk</a></span>
+                        <span class="meta_eyes">27695</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">原帖是这里：强制通过VPN上网,VPN断线就断网<br>
+<a href="https://www.t00ls.com/thread-38739-1-1.html" target="_blank">https://www.t00ls.com/thread-38739-1-1.html</a><br>
+<br>
+看了之后好碉堡啊，以前还是通过监控网卡状态来判断VPN是否掉了然后禁用本地网卡，监控网卡状态总还是有延迟的！！！<br>
+BUT，现在GFW什么的很坑啊，时不时的给你掐断一下你的VPN通道，然而你本地VPN还在尝试重连，监听程序判断仍然没有断网，这里就有个延迟，鬼知道中间都发生了什么，是不是已经被登记快递地址了。<br>
+<br>
+看了Twi1ight的文，感觉好猥琐啊。我喜欢！<br>
+但就是本人有点懒，凭什么linux下几条命令就搞定了，windows还要瞅半天的界面！<br>
+找点空子就看了下怎么写命令windows一键实现。<br>
+这里再标原创有点坑了，命令随便研究下就能写了，随意吧，谁让我懒。<br>
+<br>
+很简单，三条命令搞定：<div id="code0"><pre><code>netsh advfirewall set allprofiles firewallpolicy allowinbound,blockoutbound<br>
+netsh advfirewall firewall add rule name="allowvpn1" dir=out action=allow enable=yes remoteip="10.0.0.1"<br>
+netsh advfirewall firewall add rule name="allowvpnremote1" dir=out action=allow enable=yes interfacetype=ras</code></pre></div>还是这三步对防火墙进行设置：<br>
+1. 默认阻止所有出口流量<br>
+2. 在本地连接上设置允许通向VPN服务器的出口流量<br>
+3. 允许所有流量通过vpn链接出去<br>
+<br>
+然后嫌麻烦，弄了个稍微人性化的bat一键版：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1703/1703241336aacdf7a86baa47ea.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1703/1703241336aacdf7a86baa47ea.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>注：适合vista及以上版本，win7 8 10，server2008 2012 2016等</strong>。&nbsp;&nbsp;03本应该也可以，命令好像不太一样，03不安全，抛弃。<br>
+<font color="Red"><strong>需要管理员权限运行！！</strong></font><br>
+说明：<br>
+可以重复添加IP及IP段范围地址，IP地址或范围段以英文逗号,隔开。多次添加会发现规则里有很多个重名的规则信息，这不影响。删除的时候是根据规则命名全部删除！<br>
+bat如下：<div id="code1"><pre><code>@echo off<br>
+TITLE Set forced through the VPN to the Internet , plz run as administrator!&nbsp;&nbsp;by t00ls.net<br>
+:menu<br>
+echo.<br>
+echo ===============================================================================<br>
+echo.<br>
+echo 1. Set forced through the VPN to the Internet , plz run as administrator<br>
+echo 2. Delete your setttings in 1 , plz run as administrator<br>
+echo 3. Query your settings IP<br>
+echo 4. exit<br>
+echo.&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; by t00ls.net<br>
+echo.<br>
+<br>
+set /p select=plz select:&nbsp;&nbsp;<br>
+if /i "%select%"=="1" goto 1<br>
+if /i "%select%"=="2" goto 2<br>
+if /i "%select%"=="3" goto 3<br>
+if /i "%select%"=="4" goto 4<br>
+echo error select&amp;pause&amp;%0<br>
+:1<br>
+echo.<br>
+echo&nbsp;&nbsp;Examples:<br>
+echo&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 10.0.0.1 or 10.0.0.1-10.0.0.254 or 10.0.0.1/24<br>
+echo&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 10.0.0.1,192.168.1.1,10.10.10.0/24<br>
+echo&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; use , to separate multiple IPs<br>
+echo.<br>
+set /p ip=Set Your IP Address: <br>
+echo netsh advfirewall set allprofiles firewallpolicy allowinbound,blockoutbound<br>
+netsh advfirewall set allprofiles firewallpolicy allowinbound,blockoutbound<br>
+echo netsh advfirewall firewall add rule name="allowvpn1" dir=out action=allow enable=yes remoteip="%ip%"<br>
+netsh advfirewall firewall add rule name="allowvpn1" dir=out action=allow enable=yes remoteip="%ip%"<br>
+echo netsh advfirewall firewall add rule name="allowvpnremote1" dir=out action=allow enable=yes interfacetype=ras<br>
+netsh advfirewall firewall add rule name="allowvpnremote1" dir=out action=allow enable=yes interfacetype=ras<br>
+goto menu<br>
+<br>
+:2<br>
+echo.<br>
+echo netsh advfirewall set allprofiles firewallpolicy allowinbound,allowoutbound<br>
+netsh advfirewall set allprofiles firewallpolicy allowinbound,allowoutbound<br>
+echo netsh advfirewall firewall delete rule name="allowvpn1"<br>
+netsh advfirewall firewall delete rule name="allowvpn1"<br>
+echo netsh advfirewall firewall delete rule name="allowvpnremote1"<br>
+netsh advfirewall firewall delete rule name="allowvpnremote1"<br>
+goto menu<br>
+<br>
+:3<br>
+echo.<br>
+echo You have set the IP<br>
+netsh advfirewall firewall show rule name="allowvpn1" |findstr IP<br>
+if %errorlevel% NEQ 0 (echo.<br>
+echo ----Not Found IP----<br>
+echo.<br>
+echo.) else echo.<br>
+goto menu<br>
+<br>
+:4<br>
+exit</code></pre></div>自评TCV：0</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/54/07_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5407.html"><span>dllk</span></a><span class="posts">43篇文章</span><span class="posts">1020篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

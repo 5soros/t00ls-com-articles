@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次渗透实例</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次渗透实例</h1>
+
+<div class="meta">
+
+作者：Henry
+
+<br>
+
+发布时间：2020-10-07 10:23:49
+
+<br>
+
+浏览：20997
+
+&nbsp;&nbsp;
+
+评论：90
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次渗透实例</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-10-07 10:23:49</span>
+<span class="meta_comments"><a href="articles-58187.html#comments">90</a></span>
+                        <span class="meta_author"><a href="members-profile-13795.html" title="Henry" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Henry</a></span>
+                        <span class="meta_eyes">20997</span>
+                        <span class="meta_thumbs_up">3</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>访问测试主页时，发现熟悉的tomcat图标，果断进行8080端口访问，进入tomcat默认页面。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/20100710160bc4652bc01b8723.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/20100710160bc4652bc01b8723.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/20100710169b10816564b4a12a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/20100710169b10816564b4a12a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>这里存在弱口令登录问题（用户名：admin，密码：空），登录以后进入管理界面，可以看到tomcat版本号为：6.0.18;操作系统为windows 2003</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/2010071017f3c61f97101a0ee5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/2010071017f3c61f97101a0ee5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>注意到这里可以上传war包。上传小马shell.war，尝试访问http://localhost:8080/shell 和http://localhost:8080/shell/shell.jsp</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/20100710174e508ca9b1e4724c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/20100710174e508ca9b1e4724c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/2010071017f62109b326020df9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/2010071017f62109b326020df9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>访问http://localhost:8080/shell/shell.jsp 出现报错500，至此shell已上传成功，使用冰蝎进行连接，发现是管理员账号。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/2010071018a0c237c95e205021.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/2010071018a0c237c95e205021.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/2010071018d9558442d7b5dee3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/2010071018d9558442d7b5dee3.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>至此拿到shell了，可以拿着报告跟项目组拍桌子吼道：你们项目组一个能打的都没有吗（浩哥经典语录）！</p>
+<p><strong>远程登录</strong>
+知道了用户administrator的存在，进行3389端口的远程登录口令暴破，失败告终。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/20100710184a4ccf3e749255a2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/20100710184a4ccf3e749255a2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用前面我们都拿到的shell，可以创建一个用户进行远程登录嘛</p>
+<p><strong>创建用户</strong>
+net user username password /add</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/201007101978875cad71b5f60c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/201007101978875cad71b5f60c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>ps：在用户名后面加上”$”后在命令行使用net user查看所有用户时会隐藏该用户。
+将创建的用户加入管理员组
+net localgroup Administrators username /add</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/2010071020848896a913b35670.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/2010071020848896a913b35670.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>现在可以使用创建的用户进行远程登录了</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/201007102018b3a446c5f2fd93.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/201007102018b3a446c5f2fd93.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2010/2010071020d596a5cec1c7fa17.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2010/2010071020d596a5cec1c7fa17.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>至此可以关机回家睡个好觉了。没什么技术难点，关键在于运气很好，哈哈哈。</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/37/95_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13795.html"><span>Henry</span></a><span class="posts">49篇文章</span><span class="posts">323篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">一个在渗透的海洋里摸爬滚打的少年</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

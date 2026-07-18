@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>T00ls元旦献礼之二：DedeEIMS 变量覆盖</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>T00ls元旦献礼之二：DedeEIMS 变量覆盖</h1>
+
+<div class="meta">
+
+作者：冰封
+
+<br>
+
+发布时间：2013-12-31 21:32:17
+
+<br>
+
+浏览：6529
+
+&nbsp;&nbsp;
+
+评论：30
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">T00ls元旦献礼之二：DedeEIMS 变量覆盖</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-12-31 21:32:17</span>
+<span class="meta_comments"><a href="articles-25322.html#comments">30</a></span>
+                        <span class="meta_author"><a href="members-profile-5770.html" title="冰封" rel="author" class="article-meta-data"><i class="fa fa-user"></i>冰封</a></span>
+                        <span class="meta_eyes">6529</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font size="6"><font color="YellowGreen">据不完全统计，每到跨年之时就是t00ls各大潜水巨牛发0day之日，在此我先抛个砖。</font></font><br>
+自己看的版本：DedeEIMS_1.1_B090827 （不知道现在什么版本了 ）<br>
+1. include/common.inc.php<div id="code0"><pre><code class="php">foreach($_REQUEST as $_k=&gt;$_v)<br>
+{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if( strlen($_k)&gt;0 &amp;&amp; eregi('^(cfg_|GLOBALS)',$_k) ) //_POST[GLOBALS][cfg_dbhost] 完美绕过&nbsp;&nbsp;正确写法参考dedecms<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; exit('Request var not allow!');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+}<br>
+<br>
+function _RunMagicQuotes(&amp;$svar)<br>
+{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(!get_magic_quotes_gpc())<br>
+&nbsp; &nbsp; &nbsp; &nbsp; {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if( is_array($svar) )<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; foreach($svar as $_k =&gt; $_v) $svar[$_k] = _RunMagicQuotes($_v);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; else<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $svar = addslashes($svar);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return $svar;<br>
+}<br>
+<br>
+<br>
+foreach(Array('_GET','_POST','_COOKIE') as $_request)<br>
+{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; foreach($$_request as $_k =&gt; $_v) ${$_k} = _RunMagicQuotes($_v);<br>
+}</code></pre></div>大牛们 一看就懂了 我也不多说<br>
+<br>
+利用的方法可以参考<br>
+[url=DEDECMS爆严重安全漏洞 免账号密码直接进入后台]https://www.t00ls.com/viewthread.php?tid=17354&amp;highlight=dede[/url]<br>
+ 其他方法 自己读代码去。<br>
+<br>
+2. include/dedesql.class.php<div id="code1"><pre><code class="php">if(isset($GLOBALS['arrs1']))<br>
+{<br>
+&nbsp; &nbsp; $v1 = $v2 = '';<br>
+&nbsp; &nbsp; for($i=0;isset($arrs1[$i]);$i++)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$v1 .= chr($arrs1[$i]);<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; for($i=0;isset($arrs2[$i]);$i++)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$v2 .= chr($arrs2[$i]);<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; <br>
+&nbsp; &nbsp; $GLOBALS[$v1] .= $v2;<br>
+}</code></pre></div>这个代码 是不是很眼熟呢 哈哈 利用方法 参考<br>
+[url=dedecms最新版本修改任意管理员漏洞]https://www.t00ls.com/viewthread.php?tid=23071&amp;highlight=dede[/url]<br>
+[url=我来说说最新这个dedecms getshell 不成功的原因吧]https://www.t00ls.com/viewthread.php?tid=23086&amp;highlight=dede[/url]<br>
+其他类似的文章 t00ls 还有很多 自己搜索去吧<br>
+<font size="7"><font color="Red"><br>
+最后祝大爷元旦快乐 大牛们 把你们的0day 甩出来吧</font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/57/70_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5770.html"><span>冰封</span></a><span class="posts">35篇文章</span><span class="posts">787篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

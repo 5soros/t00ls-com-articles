@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>绿盟杯Web部分Writeup</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>绿盟杯Web部分Writeup</h1>
+
+<div class="meta">
+
+作者：whitecap100
+
+<br>
+
+发布时间：2017-07-26 09:38:06
+
+<br>
+
+浏览：17073
+
+&nbsp;&nbsp;
+
+评论：16
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">绿盟杯Web部分Writeup</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-07-26 09:38:06</span>
+<span class="meta_comments"><a href="articles-41301.html#comments">16</a></span>
+                        <span class="meta_author"><a href="members-profile-10125.html" title="whitecap100" rel="author" class="article-meta-data"><i class="fa fa-user"></i>whitecap100</a></span>
+                        <span class="meta_eyes">17073</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><strong>Web50</strong><br>
+<br>
+<font color="Red">http://116.62.63.190/01b2962787ccc75f/web1/</font><br>
+<br>
+这题是个签到题，直接查看返回包即可获得flag<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/1707260920ce42a33e1719fa13.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/1707260920ce42a33e1719fa13.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>Web350</strong><br>
+<br>
+<br>
+<font color="Red">http://116.62.63.190:8000/56631c0afe39dfe8/web2/ping.php?ip=127.0.0.1%0acacatt ping.php</font><br>
+由题目的意思可以知道，这应该是个命令执行<br>
+<br>
+题目过滤了|之类的字符，我们直接使用%0a绕过<br>
+<br>
+<br>
+<font color="Red">ip=127.0.0.1%0als</font><br>
+得知目录情况<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/170726092057544bbdcb609cfe.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/170726092057544bbdcb609cfe.png" class="size-full visible animated" width="298px"></a></div><br>
+<br>
+然后又是各种尝试，发现more没被过滤，使用more获取flag（其实vi也没过滤，不知道为什么当时我测试的时候不行）。<br>
+Ps：我写这个WP的时候flag已经被搅屎棍删了所以没法截图<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/17072609205a460e5dda0e662a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/17072609205a460e5dda0e662a.png" class="size-full visible animated" width="384px"></a></div><br>
+我们通过<font color="Red">more ping.php</font>发现了它的过滤规则，发现cat只是被过滤为空<br>
+那么我们又可以使用另一种方法绕过cacatt<br>
+<br>
+<strong>Web150</strong><br>
+<br>
+<font color="Red">http://116.62.63.190/82d66810aa826365/web3/</font><br>
+查看源文件获取到源码<div id="code0"><pre><code>if(isset($_POST['login']))<br>
+ {<br>
+&nbsp; &nbsp; if(isset($_POST['user']))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(@strcmp($_POST['user'],$USER))//USER是被隐藏的复杂用户名<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;die('user错误！');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; if (isset($_POST['name']) &amp;&amp; isset($_POST['password']))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ($_POST['name'] == $_POST['password'] )<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;die('账号密码不能一致！');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (md5($_POST['name']) === md5($_POST['password']))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if(is_numeric($_POST['id'])&amp;&amp;$_POST['id']!=='72' &amp;&amp; !preg_match('/\s/', $_POST['id']))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if($_POST['id']==72)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;die("flag{xxxxxxxxxxxxx}");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;die("ID错误2！");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; die("ID错误1！");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;die('账号密码错误！');<br>
+&nbsp; &nbsp; }<br>
+ }</code></pre></div>通读代码我们知道，需要构造一个name不等于password的账号密码，但是它们的md5值需要是一样的，于是果断想到两个数组。<br>
+我们构造<font color="Red">name[]=1&amp;password[]=2 </font>来绕过这里 。然后接下来就是id的判断了。我们发现id要不等于str(72)但是要等于int(72) ，那就很明确了，这里需要用到PHP的弱类型。我们构造<font color="Red">id=72.00</font><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/1707260920d8724348ba4a4ee1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/1707260920d8724348ba4a4ee1.png" class="size-full visible animated" width="377px"></a></div><br>
+最终<font color="Red">payload name[]=1&amp;password[]=2&amp;id=72.00&amp;login=Check</font><br>
+<strong>Web300</strong><br>
+<br>
+<font color="Red">http://116.62.63.190/85e34e2e3319ab7d/web4/upload/1.phtml</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/1707260920c667be1b8ee14b48.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/1707260920c667be1b8ee14b48.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+fuzz后发现使用.phtml即可绕过后缀限制<br>
+使用&lt;script&gt;绕过对&lt;?php的过滤<br>
+<font color="Red">payload &lt;script language="php"&gt;phpinfo();&lt;/script&gt;</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/17072609206653d6f81970053f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/17072609206653d6f81970053f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>Web500</strong><br>
+这题各种坑，各种XSS、文件包含什么的（其实就是个简单的搜索框注入）<br>
+<br>
+通过文件包含得知flag在数据库里，那么肯定是注入了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/17072609207cb9f3394008bb8f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/17072609207cb9f3394008bb8f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+找到搜索框注入<br>
+<br>
+<font color="Red">http://116.62.63.190:8080/ee00f46afe33f2ff/web6//search.php?search=1</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/1707260920ebbefebe11f60ee6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/1707260920ebbefebe11f60ee6.png" class="size-full visible animated" width="480px"></a></div><br>
+sqlmap跑一下得到flag<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/17072609206fef68191b805d7c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/17072609206fef68191b805d7c.png" class="size-full visible animated" width="414px"></a></div><br>
+<br>
+<strong>Web150</strong><br>
+扫了一下目录发现是 .git泄露<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/17072609208047978e029b154a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/17072609208047978e029b154a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+得到一个txt，打开之是一个base64加密的<br>
+解密得到flag<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/1707260920d2c7d88758a22ab3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/1707260920d2c7d88758a22ab3.png" class="size-full visible animated" width="389px"></a></div><br>
+<br>
+<strong>Web550</strong><br>
+<br>
+根据提示imagemagick，找到之前火极一时的imagemagick命令执行漏洞exp。经测试是没有回显的，bash反弹也不行，所以将命令执行结果请求到自己的站点记录下来就好了。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/1707260920b29bf6a0516cc03d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/1707260920b29bf6a0516cc03d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+列目录找到提示<font color="Red">flag_in_the_tmp.php</font>，在/tmp下找到了flag.txt<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/1707260920b5c9d879fe8020ba.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/1707260920b5c9d879fe8020ba.png" class="size-full visible animated" width="418px"></a></div><br>
+<br>
+<strong>Web400</strong><br>
+试来试去并不能任意代码执行，但是能给wget添加额外参数，加-b试了下，无回显，说明wget在后台下载并没有回显。可以用参数-O指定文件名<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/1707260920e6fad4b8501a009f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/1707260920e6fad4b8501a009f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+但是在当前目录是没有权限写的，我以为是整个站点目录都不能写，所以写到了/tmp下，想着怎么配合admin.php包含。最后发现/var/www/html下可写。传小马拿shell，最后flag 在<font color="Red">/var/www/html/4b0cf03220fefbf6/web9/flag.php</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1707/17072609204c65464bc7d49f9b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1707/17072609204c65464bc7d49f9b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+最后稍稍吐槽一下此次比赛！比赛第一天我们的账号因为密码含有特殊字符，死活登不上然找主办，主办却说没权限，最后导致我们屯了一天的flag当了次火箭队。<br>
+然后第二天的时候题目还各种改。Web550一开始目录没权限一直以为是姿势不对，Web400也是一样imagemagick环境都没弄好。。。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="CTF-articles.html">CTF交流</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/01/25_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-10125.html"><span>whitecap100</span></a><span class="posts">23篇文章</span><span class="posts">122篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">whitecap100</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

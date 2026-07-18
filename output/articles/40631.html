@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：利用Zgrab绕CDN找真实IP</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：利用Zgrab绕CDN找真实IP</h1>
+
+<div class="meta">
+
+作者：Levy_Hsu
+
+<br>
+
+发布时间：2017-06-23 12:16:05
+
+<br>
+
+浏览：13854
+
+&nbsp;&nbsp;
+
+评论：24
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：利用Zgrab绕CDN找真实IP</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-06-23 12:16:05</span>
+<span class="meta_comments"><a href="articles-40631.html#comments">24</a></span>
+                        <span class="meta_author"><a href="members-profile-11475.html" title="Levy_Hsu" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Levy_Hsu</a></span>
+                        <span class="meta_eyes">13854</span>
+                        <span class="meta_thumbs_up">5</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">随着各家CDN遍地开花，什么网站都挂上CDN，高效的找源站也就成为了麻烦事，Zgrab算是解决这一问题的利器了。<br>
+本来Zgrab叫banner-grab,是Zmap的一个组件，后来独立出来：<br>
+Zgrab的Github: <a href="https://github.com/zmap/zgrab" target="_blank">https://github.com/zmap/zgrab</a><br>
+<br>
+安装 zmap：<div id="code0"><pre><code>yum install zmap git wget</code></pre></div>安装go：<div id="code1"><pre><code>wget https://storage.googleapis.com/golang/go1.8.1.linux-amd64.tar.gz<br>
+tar -C /usr/local -xzf go1.8.1.linux-amd64.tar.gz<br>
+export PATH=$PATH:/usr/local/go/bin<br>
+export GOPATH=/usr/local/go/bin/</code></pre></div>安装Zgrab：<div id="code2"><pre><code>go get github.com/zmap/zgrab<br>
+cd $GOPATH/src/github.com/zmap/zgrab<br>
+go build</code></pre></div>Zgrab配和Zmap在200M带宽的机器上扫遍国区所有80端口大概是4小时以内（I7+16G+240G SSD RAID 0），网速和硬盘性能比较影响最终速度。至于扫全球的请准备好1T以上的SSD。需要注意的是一般的VPS都不会允许你扫，还有某个德国的运营商每次一扫就会投诉。<br>
+<br>
+以抓取<a href="https://www.t00ls.com/" target="_blank">www.abc.com</a>为例子:<div id="code3"><pre><code>cd $GOPATH/src/github.com/zmap/zgrab</code></pre></div>修改http请求头：<div id="code4"><pre><code>vi http-req</code></pre></div>格式一般为：<br>
+<div class="quote"><blockquote>GET / HTTP/1.1<br>
+Host: <a href="https://www.t00ls.com/" target="_blank">www.abc.com</a><br>
+（空行）</blockquote></div><br>
+
+<br>
+可以参考RFC 2616： <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ftools.ietf.org%2Fhtml%2Frfc2616" target="_blank">https://tools.ietf.org/html/rfc2616</a><br>
+<br>
+如果要抓取具体页面，比如<a href="https://www.t00ls.com/" target="_blank">www.abc.com/abc/</a><br>
+<div class="quote"><blockquote>GET /abc/ HTTP/1.1<br>
+Host: <a href="https://www.t00ls.com/" target="_blank">www.abc.com</a><br>
+（空行）</blockquote></div><br>
+
+<br>
+下载目标地区的ip地址列表：（国区为例）<div id="code5"><pre><code>wget http://www.ipdeny.com/ipblocks/data/countries/cn.zone</code></pre></div>Zmap扫描开放的80口：<div id="code6"><pre><code>zmap -w cn.zone -p 80 -B 200M -o cn.80</code></pre></div>（-i 指定interface -B 速度）<br>
+<br>
+扫全球的话：<div id="code7"><pre><code>wget http://www.ipdeny.com/ipblocks/data/countries/all-zones.tar.gz<br>
+tar zxvf all-zones.tar.gz<br>
+cat *.zone | zmap -p 80 -B 200M -o world.80</code></pre></div>扫完的80端口保留在-o的输出文件中，然后我们用Zgrab批量抓：<div id="code8"><pre><code>cat cn.80 | ./zgrab --port 80 -http-user-agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/55.0.2883.95 Safari/537.36" -timeout=30 -senders=2000 -data="./http-req" --output-file=cnresult.txt</code></pre></div>一般200M的网速sender可以在2K-3K 供参考 实际速度取决于网络质量 硬盘I/O <br>
+<br>
+对于443的https：（当然zmap要抓443）<div id="code9"><pre><code>cat cn.443 | ./zgrab --port 443 --tls -http-user-agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/55.0.2883.95 Safari/537.36" -timeout=30 -senders=2000 -data="./http-req" --output-file=cnresult.txt</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1706/170623121410f2aa096c75191d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1706/170623121410f2aa096c75191d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+扫完以后筛选<br>
+随便找个特别的关键字：<div id="code10"><pre><code>cat cnresult.txt |grep -E "关键词"&nbsp;&nbsp;cnpr.txt</code></pre></div>去掉阿里云高防ip，CF代理ip：<div id="code11"><pre><code>sed -e '/aliyungf/d' cnpr.txt&nbsp;&nbsp;cn.target<br>
+sed -e '/cfduid/d' cnpr.txt&nbsp;&nbsp;cn.target</code></pre></div>原文收录在主页：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Flevyhsu.com%2F%3Fp%3D183" target="_blank">https://levyhsu.com/?p=183</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11475.html"><span>Levy_Hsu</span></a><span class="posts">1篇文章</span><span class="posts">9篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

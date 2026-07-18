@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次绕过安全狗的渗透</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次绕过安全狗的渗透</h1>
+
+<div class="meta">
+
+作者：pureqh
+
+<br>
+
+发布时间：2019-07-16 15:15:46
+
+<br>
+
+浏览：9203
+
+&nbsp;&nbsp;
+
+评论：58
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次绕过安全狗的渗透</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-07-16 15:15:46</span>
+<span class="meta_comments"><a href="articles-51964.html#comments">58</a></span>
+                        <span class="meta_author"><a href="members-profile-12630.html" title="pureqh" rel="author" class="article-meta-data"><i class="fa fa-user"></i>pureqh</a></span>
+                        <span class="meta_eyes">9203</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h2>0x01：前言</h2>
+<p>偶然得到一个站，记录一下渗透过程</p>
+<h2>0x02：信息收集</h2>
+<p>正常显示页面，这里我们可以得到的信息有：</p>
+<p>1、网站是php的，显而易见。</p>
+<p>2、web服务器为IIS7.5，平台为windows，如下。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161447caecc4ed949a5920.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161447caecc4ed949a5920.png" class="size-full visible animated" width="480px"></a></div>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161450f9b73cf0cb55f7b2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161450f9b73cf0cb55f7b2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>随便输入fuzz一下，加个单引号</p>
+<p>报错了，而且还将单引号转义了，可能存在注入</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161450659b1c1bfa069051.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161450659b1c1bfa069051.png" class="size-full visible animated" width="480px"></a></div>
+继续测试注入类型：<p></p>
+<p>payload：' and 'a' = 'a</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161451b17d976e46835d56.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161451b17d976e46835d56.png" class="size-full visible animated" width="480px"></a></div>
+熟悉的界面<p></p>
+<p>那么现在我们可以确认的是：</p>
+<p>1、单引号被转义了，经过测试后双引号和反斜杠也被转义了，但是空格未被转义，猜测后端代码使用了
+mysql_real_escape_string() 函数对id参数进行过滤</p>
+<p>2、网站使用了安全狗，版本尚未明确</p>
+<h2>0x03：绕过安全狗</h2>
+<p>安全狗对于关键字过滤的十分严格，大小写、双写、符号都无法绕过</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161455031f4339043698ba.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161455031f4339043698ba.png" class="size-full visible animated" width="480px"></a></div>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161455517b6304f5ebc43f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161455517b6304f5ebc43f.png" class="size-full visible animated" width="480px"></a></div>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161455b05f6c85083fdae6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161455b05f6c85083fdae6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>那继续尝试内联包裹关键字绕过</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071614564c64dde9aef30b06.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071614564c64dde9aef30b06.png" class="size-full visible animated" width="480px"></a></div>
+很不幸也被ban了<p></p>
+<p>想到以前大佬有50001这种操作，那继续payload：order/*!50001*/by/*!50001*/ 16
+</p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071614577364af863972afc2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071614577364af863972afc2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>很不幸又被ban了，看来安全狗版本挺新的。</p>
+<p>参考内联50001的原理，我们可以使用其他字符对其进行扰乱。</p>
+<p>比如/*!80000aaa*/</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071614585d77bcc0adfdbcd9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071614585d77bcc0adfdbcd9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>成功绕过了安全狗</p>
+<h2>0x04：注入</h2>
+<p>接下来查询列数：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/190716145948e7636f4abe4355.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/190716145948e7636f4abe4355.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>遍历可回显位置</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615000f2b773e726f0a45.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615000f2b773e726f0a45.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>可见 3和7是可回显的位置</p>
+<p>查看当前用户，当前数据库:</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/190716150137e8db3aed3f47b4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/190716150137e8db3aed3f47b4.png" class="size-full visible animated" width="480px"></a></div>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161501bf88cd869ff40d41.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161501bf88cd869ff40d41.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>继续注入所有数据库名</p>
+<p>很高兴的是安全狗只waf掉了select 所以我也不用打那么多的 /*!80000aaa*/</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161502eed110a6fc9f23fc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161502eed110a6fc9f23fc.png" class="size-full visible animated" width="480px"></a></div>
+既然只有两个数据库那就好说了<p></p>
+<p>接下来梭哈即可</p>
+<p>查表</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615048a75148e523d4610.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615048a75148e523d4610.png" class="size-full visible animated" width="480px"></a></div>
+查字段<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161504a6bcf60ca6ee8e20.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161504a6bcf60ca6ee8e20.png" class="size-full visible animated" width="480px"></a></div>
+查数据<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615045ad6baab2fc848fa.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615045ad6baab2fc848fa.png" class="size-full visible animated" width="480px"></a></div>
+md5跑一跑看看能不能出来<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/190716150557db33678e72bbdc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/190716150557db33678e72bbdc.png" class="size-full visible animated" width="480px"></a></div>
+不得不说&nbsp;&lt;<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.somd5.com%2F" target="_blank">https://www.somd5.com/</a>&gt;&nbsp;很给力！<p></p>
+<h2>0x05：获得webshell</h2>
+<p>得到了后台账号密码后，尝试寻找后台路径，上御剑
+</p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615067d0fd2ab3c34f8f7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615067d0fd2ab3c34f8f7.png" class="size-full visible animated" width="183px"></a></div><p></p>
+<p>算了吧，看看网站也没有什么可以信息泄露的</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615060fcadbfd673e8503.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615060fcadbfd673e8503.png" class="size-full visible animated" width="269px"></a></div>
+结果找到了这个，既然知道了cms，不妨Google一波<p></p>
+<p>但是很遗憾Google没找着相关信息，但是在百度找到了利用点</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161506370917585b0fc92f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161506370917585b0fc92f.png" class="size-full visible animated" width="480px"></a></div>...<p></p>
+<p>于是进去看看（这个不是漏洞站的地址，是百度同类cms出来的结果）</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615076333785b70f82aba.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615076333785b70f82aba.png" class="size-full visible animated" width="480px"></a></div>
+试一试这个路径<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161507b7338ea87ef85de4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161507b7338ea87ef85de4.png" class="size-full visible animated" width="480px"></a></div>
+好吧，真的进来了<p></p>
+<p>看看有什么上传点，找到一处上传点</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161508b14b4b9c8a63912a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161508b14b4b9c8a63912a.png" class="size-full visible animated" width="480px"></a></div>
+尝试直接上传php，失败；上传txt，也失败；00截断，也失败，尝试了各种姿势后，无果...<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615082d1d1428bbcff802.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615082d1d1428bbcff802.png" class="size-full visible animated" width="480px"></a></div>
+后来怎么绕过的呢，由于安全狗对于http头字段： Content-Disposition:
+处理的不是很好， 当长度增加到48930的时候，安全狗的上传防御就失效了。结果如下图：<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907161509b65500b6b752b724.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907161509b65500b6b752b724.png" class="size-full visible animated" width="480px"></a></div>
+所以这里对该字段进行溢出，成功上传php文件。<p></p>
+<p>但是，安全狗依然会对上传的内容进行过滤，杀了我n多小马，</p>
+<p>终于用压箱底绕过了安全狗的疯咬。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615100844fda52daec5e3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615100844fda52daec5e3.png" class="size-full visible animated" width="480px"></a></div>
+上菜刀<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615111851f910d5e6610b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615111851f910d5e6610b.png" class="size-full visible animated" width="480px"></a></div>
+秒挂，忽然想起来安全狗会对菜刀的流量进行waf。<p></p>
+<p>既然被waf，那我就继续绕</p>
+<p>众所周知，菜刀的流量是固定格式的，即：
+x=@eval(base64_decode($_POST[123]));&amp;123=ZWNobyhgY2F0IC9mbGFnLnR4dGApOw==</p>
+<p>那么狗有可能通过正则过滤了菜刀的关键语句，可能是eval函数，那改成assert试一试，但是不回显数据了，看来还是得用eval，后来下载了个安全狗试了试才知道安全狗过滤掉的是@eval(base64_decode($_POST[123]));</p>
+<p>那变异一下关键字就行了，将@eval(base64_decode($_POST[123]));base64编码，然后再解一次base64，即：x=@eval(base64_decode(QGV2YWwoYmFzZTY0X2RlY29kZSgkX1BPU1RbMTIzXSkpOw));&amp;123=ZWNobyhgd2hvYW1pYCk7</p>
+<p>但是，成功是成功了，本地确实复现了，但是这服务器依然不回显数据。尝试试用本地php中转菜刀流量，依然以失败告终。。。</p>
+<p>看来小马行不通了。那既然小马不行，上传大马试一试</p>
+<p>正好前几天从tools混了一个大佬的大马，直接修改post数据上传，成功！</p>
+<p>访问<a href="https://www.t00ls.com/link.html?url=http%3A%2F%2Fwww.xxxxxx.cn%2Fproduct%2Fimages%2F1563181161.php" target="_blank">http://www.xxxxxx.cn/product/images/1563181161.php</a></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615131309316752cc7213.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615131309316752cc7213.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>扫描一下端口：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/190716151376088cef11f900a8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/190716151376088cef11f900a8.png" class="size-full visible animated" width="335px"></a></div>
+3389被关了，mysql没爆出密码，尝试反弹shell<p></p>
+<p>nc可以弹回来，但是无法执行命令,各位大佬有什么思路也可以赐教一下小弟，技术有限，也只能做到这里了。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19071615143dce23354374c805.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19071615143dce23354374c805.png" class="size-full visible animated" width="431px"></a></div><p></p>
+<p>自评 TCV：1</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/26/30_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12630.html"><span>pureqh</span></a><span class="posts">17篇文章</span><span class="posts">105篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

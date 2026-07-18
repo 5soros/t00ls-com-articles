@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>通过解密f5的cookie信息获得服务器真实内网IP（转）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>通过解密f5的cookie信息获得服务器真实内网IP（转）</h1>
+
+<div class="meta">
+
+作者：backlion
+
+<br>
+
+发布时间：2017-07-27 09:18:08
+
+<br>
+
+浏览：15020
+
+&nbsp;&nbsp;
+
+评论：15
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">通过解密f5的cookie信息获得服务器真实内网IP（转）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-07-27 09:18:08</span>
+<span class="meta_comments"><a href="articles-41322.html#comments">15</a></span>
+                        <span class="meta_author"><a href="members-profile-9484.html" title="backlion" rel="author" class="article-meta-data"><i class="fa fa-user"></i>backlion</a></span>
+                        <span class="meta_eyes">15020</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font face="微软雅黑 "><font size="3">渗透测试过程中，经常会遇到目标服务器使用F5 LTM做负载均衡。 如果能获取到目标服务器的真实IP地址，会给后续渗透带来一定便利。</font></font><br>
+<font face="微软雅黑 "><font size="3">本文既是最近渗透遇到的一点点经验分享：</font></font><br>
+<font face="微软雅黑 "><font size="3"><strong>F5修改cookie机制</strong></font></font><br>
+<font face="微软雅黑 "><font size="3">F5 LTM做负载均衡时，有多种机制实现会话保持。 其中用到很多的一种是通过修改cookie来实现的。具体说来，F5在获取到客户端第一次请求时，会使用set cookie头，给客户端埋入一个特定的cookie。</font></font><br>
+<font face="微软雅黑 "><font size="3">比如： Set-Cookie: BIGipServerpool_8.29_8030=487098378.24095.0000</font></font><br>
+<font face="微软雅黑 "><font size="3">后续再接到客户端请求时，F5会查看cookie里面的字段，判断应该交给后续哪台服务器。</font></font><br>
+<font face="微软雅黑 "><font size="3">作为传统大厂，F5当然不会傻到直接把服务器IP address写入到cookie里面。 F5很巧妙的把server的真实IP address做了两次编码，然后再插入cookie。</font></font><br>
+<font face="微软雅黑 "><font size="3">所以，只要依据解码流畅，解开487098378.24095.0000的内容，就拿到了server的真实IP address。</font></font><br>
+<font face="微软雅黑 "><font size="3">解码思路</font></font><br>
+<font face="微软雅黑 "><font size="3">首先，把第一小节的十进制数取出来，也即，487098378 第二，将其转为十六进制数1d08880a 第三，从后至前，以此取四位数出来，也即，0a；88；08；1d； 第四，依次把他们转为十进制数：10；136；8；29 最后，得到真实内网IP：10.136.8.29</font></font><br>
+<font face="微软雅黑 "><font size="3">总结</font></font><br>
+<font face="微软雅黑 "><font size="3">严格意义上说，只有内网的私有IP，对正面突破目标防线的帮助并不明显。 但是，当需要做内网渗透和漫游的时候，这一点信息还是有价值的。 再不济，写report的时候，如果实在没的可写的时候，还可以拿这点作为一个issue作为丰富report的素材。</font></font><br>
+<font face="微软雅黑 "><font size="3"><strong>附上解密的脚本：</strong></font></font><br>
+<font face="微软雅黑 "><font size="3">python脚本：</font></font><br>
+<font face="微软雅黑 "><font size="3">BigIPF5-Decoder.py：</font></font><br>
+<div id="code0"><pre><code>#!/usr/bin/env python<br>
+# example string: 110536896.20480.0000<br>
+import struct<br>
+import sys<br>
+if len(sys.argv) != 2:<br>
+print "Usage: %s encoded_string" % sys.argv[0]<br>
+exit(1)<br>
+encoded_string = sys.argv[1]<br>
+print "\n[*] String to decode: %s\n" % encoded_string<br>
+(host, port, end) = encoded_string.split('.')<br>
+(a, b, c, d) = [ord(i) for i in struct.pack("&lt;I", int(host))]<br>
+(e) = [ord(e) for e in struct.pack("&lt;H", int(port))]<br>
+port = "0x%02X%02X" % (e[0],e[1])</code></pre></div><br>
+
+<br>
+<font face="微软雅黑 "><font size="3">dusty@HackBox:~$ python BigIPF5-Decoder.py 185903296.21520.0000</font></font><br>
+<font face="微软雅黑 "><font size="3"></font></font><font face="微软雅黑 "><font size="3"> String to decode: 185903296.21520.0000</font></font><br>
+<font face="微软雅黑 "><font size="3"></font></font><font face="微软雅黑 "><font size="3"> Decoded Host and Port: 192.168.20.11:4180</font></font><br>
+<font size="4"><font face="微软雅黑 ">perl解密脚本，</font>f5_decode.pl:</font><br>
+<div id="code1"><pre><code>#!/usr/bin/perl<br>
+use strict;<br>
+use warnings;<br>
+my ($ip,$port) = split(‘.’,$ARGV[0]);<br>
+#Convert to IP to hex<br>
+my $ip_hex = sprintf(“%x”,$ip);<br>
+#Prepend extra 0 if hex value is only 7 char<br>
+$ip_hex = “0”.”$ip_hex” if (length $ip_hex ==7);<br>
+#Decode hex to IP<br>
+my $d_ip = join (‘.’,map {hex $_} reverse ($ip_hex =~ m/../g));<br>
+#Decode hex to port<br>
+my $d_port = hex join(“”,reverse( sprintf(“%x”,$port) =~ m/../g) );<br>
+print “The persistence cookie decoded: $d_ip:$d_portn”;</code></pre></div><br>
+
+<br>
+
+<br>
+<font face="微软雅黑 "><font size="3">Usage:&nbsp;&nbsp;./f5_decode.pl 335653056.20480.0000</font></font><br>
+<font face="微软雅黑 "><font size="3"><strong>其他tips:</strong></font></font><br>
+<font face="微软雅黑 "><font size="3">1.另外有时遇到传shell上去之后有负载，其实可以通过设置cookie来只访问内网某台负载服务器，这就不用传多个文件了，特别适合弄于regeorg遇到负载的时候。</font></font><br>
+<font face="微软雅黑 "><font size="3">2.SSRF配合攻击内网的同段IP</font></font><br>
+<font face="微软雅黑 "><font size="3">3.通过设置COOKIES来指定负载会话</font></font><br>
+<font face="微软雅黑 "><font size="3">4.基于session的会话保持，这种也是现在比较常用的，weblogic的session复制机制，想apache这种可以通过插件来实现，不过在现在的分布式环境中都是用数据库或者内存数据库（redis、mongo、Memcached等），早期有一部分是用文件系统来实现，性能原因被抛弃了 </font></font><br>
+<font face="微软雅黑 "><font size="3">5.还有一种就是基于四层的负载，基于IP+端口，这个现在貌似没人用，优点是性能好</font></font><br>
+<font face="微软雅黑 "><font size="3">参考连接:</font></font><br>
+<font face="微软雅黑 "><font size="3">https://penturalabs.wordpress.com/2011/03/29/how-to-decode-big-ip-f5-persistence-cookie-values/</font></font><br>
+<font face="微软雅黑 "><font size="3">http://packetpushers.net/encrypted-cookie-persistence/</font></font><br>
+<font face="微软雅黑 "><font size="3">https://threathunter.org/topic/5940c85d9c58e020408a79fe</font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/94/84_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-9484.html"><span>backlion</span></a><span class="posts">31篇文章</span><span class="posts">668篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">低调求技术提升！</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

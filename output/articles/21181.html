@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【小技巧】linux相关知识:putty的妙用--使用windows批处理 文件上传/远程执行命令</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【小技巧】linux相关知识:putty的妙用--使用windows批处理 文件上传/远程执行命令</h1>
+
+<div class="meta">
+
+作者：该隐
+
+<br>
+
+发布时间：2012-12-12 22:35:00
+
+<br>
+
+浏览：5119
+
+&nbsp;&nbsp;
+
+评论：17
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【小技巧】linux相关知识:putty的妙用--使用windows批处理 文件上传/远程执行命令</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-12 22:35:00</span>
+<span class="meta_comments"><a href="articles-21181.html#comments">17</a></span>
+                        <span class="meta_author"><a href="members-profile-4774.html" title="该隐" rel="author" class="article-meta-data"><i class="fa fa-user"></i>该隐</a></span>
+                        <span class="meta_eyes">5119</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+linux操作实在让人生厌,特别是是对于刚刚接触linux的朋友,好多命令,无从下手。当然我们今天要讨论的内容不会那么广，鉴于时下比较流行的ssh工具对文件上传支持不好，<br>
+或者上传文件稍微有点复杂，我给大家简单的介绍一个常用的文件上传命令。<br>
+<br>
+工作中经常用到SSH Secure Shell Client，也经常看到同事使用Secure CRT，Secure CRT是没有办法直接上传文件的。而SSH Secure Shell Client可以上传，但是要打开文件上传到界面，点击这里 。<br>
+putty是一个简洁的ssh客户端，其中包含了命令行链接plink和文件传输pscp等一些比较重要的工具<br>
+linux默认情况下是不不允许使用用户名配合密码连接到的，所以说putty的plink对不熟悉的linux或者想偷懒<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12121222348ccc9684805167e9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12121222348ccc9684805167e9.png" class="size-full visible animated" width="111px"></a></div>的朋友来说 无疑是一个福音<br>
+以下假设脚本所在目录下有一个putty文件夹，里面包含了所有putty工具<br>
+1 远程执行命令<br>
+脚本<br>
+@echo off<br>
+mode con cols=140 lines=35<br>
+set PATH=.\putty;%PATH%;<br>
+plink -pw 123456&nbsp;&nbsp;<a href="/cdn-cgi/l/email-protection#c4b6ababb084f5f5f5eaf5f5f5eaf5f5f5eaf5f5f5"><span class="__cf_email__" data-cfemail="bac8d5d5cefa8b8b8b948b8b8b948b8b8b948b8b8b">[email&nbsp;protected]</span></a> tail -100f /root/xxx.log<br>
+pause<br>
+<br>
+其中123456是linux用户的密码 root是远程用户，111.111.111.111是linux的ip<br>
+tail -100f /root/xxx.log则是连接到linux后需要执行的命令，这个可以定制的<br>
+综上所述，关键语句的格式 plink -pw 远程linux密码 linux用户@IP linux命令<br>
+<br>
+<br>
+2 上传文件到linux<br>
+<br>
+<br>
+@echo off<br>
+set PATH=.\putty;%PATH%;<br>
+if "%1"=="" (<br>
+pscp -pw 123456 .\xxx.xml&nbsp;&nbsp;<a href="/cdn-cgi/l/email-protection#c9bba6a6bd89f8f8f8e7f8f8f8e7f8f8f8e7f8f8f8"><span class="__cf_email__" data-cfemail="f3819c9c87b3c2c2c2ddc2c2c2ddc2c2c2ddc2c2c2">[email&nbsp;protected]</span></a>:/root/tomcat/webapps/app<br>
+) else (<br>
+pscp -pw 123456 %1&nbsp;&nbsp;<a href="/cdn-cgi/l/email-protection#7b0914140f3b4a4a4a554a4a4a554a4a4a554a4a4a"><span class="__cf_email__" data-cfemail="ec9e838398acddddddc2ddddddc2ddddddc2dddddd">[email&nbsp;protected]</span></a>:/root/tomcat/webapps/app<br>
+)<br>
+echo 上传成功，程序将自动退出...<br>
+ping -n 4 127.0.0.1&gt;nul 2&gt;nul<br>
+<br>
+<br>
+以上脚本用法：<br>
+如果你直接双击脚本，他会把xxx 上传到linux的/root/tomcat/webapps/app目录,<br>
+如果你往脚本上拖拽文件,他会把你拖拽的那个文件上传到/root/tomcat/webapps/app目录<br>
+格式：pscp -pw linux密码 本地文件 linux用户@ip:linux目录<br>
+<br>
+本文旨在讨论如何依赖最小的环境一次性上传文件，而不是如何使用ftp软件</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/47/74_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4774.html"><span>该隐</span></a><span class="posts">55篇文章</span><span class="posts">1058篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">街头要饭的</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

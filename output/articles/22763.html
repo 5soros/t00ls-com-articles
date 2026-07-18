@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【科普贴】HTTP协议/IIS 原理及ASP.NET运行机制浅析【图解】</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【科普贴】HTTP协议/IIS 原理及ASP.NET运行机制浅析【图解】</h1>
+
+<div class="meta">
+
+作者：godblack
+
+<br>
+
+发布时间：2013-05-09 09:06:00
+
+<br>
+
+浏览：3821
+
+&nbsp;&nbsp;
+
+评论：9
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【科普贴】HTTP协议/IIS 原理及ASP.NET运行机制浅析【图解】</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-09 09:06:00</span>
+<span class="meta_comments"><a href="articles-22763.html#comments">9</a></span>
+                        <span class="meta_author"><a href="members-profile-4976.html" title="godblack" rel="author" class="article-meta-data"><i class="fa fa-user"></i>godblack</a></span>
+                        <span class="meta_eyes">3821</span>
+                        <span class="meta_thumbs_up">3</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<div class="quote"><blockquote><font color="Red">在cnblogs看到一篇科普贴，觉得不错，转过来与大家共同学习基础：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2Fwenthink%2Farchive%2F2013%2F05%2F06%2F3058989.html" target="_blank">http://www.cnblogs.com/wenthink/archive/2013/05/06/3058989.html</a></font></blockquote></div><font size="5"><strong><br>
+<br>
+前言</strong></font><br>
+ <br>
+前一段在整理邮件的时候发现几年前和CDD老师交流时的一份邮件.下面是简单摘要:<br>
+ <br>
+“从技术角度来说，无论哪一个阵营，跟新技术都是不可避免的，也是很累的，当然作为一个程序员来说，也是必须的。要想让技术的更新对自己的影响减小，基础就必须打牢。所以,底层的东西和抽象层的东西需要下一番功夫。因为说到底，无论什么技术，无非就是架构和最终的实现，技术框架只是应用开发的一个平台一种技术，如果了解了具体的东西，技术更新对你来说就没什么影响了，或者换句话说，你要学一种新的技术，速度和效率会非常之高。”<br>
+ <br>
+上面一段话对自己的影响很大,可能大家在踏入“程序人生”的时候都会存在一些迷茫和彷徨。尽管我是属于那种相当热爱Proramming的一份子,但是面对万花筒般的技术分支也曾徘徊犹豫过.徘徊之余要做的事情便是夯实基础,寻找自己的兴趣与方向.对技术的迭代,以不变应万变才是王道.<br>
+ <br>
+正因为如此,所以也不会存在银弹之说.如果真的有银弹的话那么我信奉的是:<strong><font size="4">程序=数据结构+算法</font></strong><br>
+ <br>
+我选择的方向是Web,也相信Web终究会是互联网的未来.这篇文章简单谈一下自己对.NET平台下Web基础的一些浅解,由于自己水平有限,不足之处烦请见谅.<br>
+ <br>
+<font size="5"><strong>HTTP协议</strong></font><br>
+ <br>
+HTTP协议是浏览器和服务器双方共同遵循的规范.是一种基于TCP/IP(传输层协议,相对应的有UDP)的"应用层协议"<br>
+ <br>
+PS:TCP/UDP是广泛使用的网络通信协议,UDP协议具有不可靠性和不安全性,<br>
+ <br>
+相对来说TCP协议是基于连接和三次握手的(相对可靠与安全),然而B/S架构的网站,由于同时在线的人数会很多,如果都与服务器保持连接状态.服务器的承载是相当大的,<br>
+ <br>
+因而衍生出HTTP协议.简单的说:请求发起之后服务器端立刻关闭连接并释放资源.也正因为如此,HTTP协议通常被理解为”无状态”的.<br>
+ <br>
+当然维系"状态"的手段有很多;如 Session/Cookie等 这里暂且不多做讨论.<br>
+ <br>
+先来看一下典型的OSI七层模型 图解<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13050909251e99158b930e3896.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13050909251e99158b930e3896.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+HTTP最通俗的理解 请求/响应.<br>
+ <br>
+图示:<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13050909252086abdce04e33a0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13050909252086abdce04e33a0.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+HTTP报文信息<br>
+ <br>
+HTTP Request Header<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305090925ae9feced031a2106.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305090925ae9feced031a2106.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+HTTP Response Header<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13050909256d636769341d05ef.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13050909256d636769341d05ef.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+当然,也可以通过设置改变浏览器的选项.这里不做详细说明.不清楚的可以Google.<br>
+ <br>
+给出ASP.NET下添加P3P头信息的例子<br>
+ <br>
+HttpContext.Current.Response.AddHeader("p3p", "CP=\"IDC DSP COR ADM DEVi TAIi PSA PSD IVAi IVDi CONi HIS OUR IND CNT\""); <br>
+ <br>
+有兴趣详细了解的可以参考 MSDN 中关于<font color="Red"><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fmsdn.microsoft.com%2Fen-us%2Flibrary%2Fms537341%28v%3Dvs.85%29.aspx" target="_blank">部署 P3P</a></font>的文章。<br>
+ <br>
+ <br>
+ <br>
+下面是老生常谈的内容了(熟悉的朋友,自行跳过,权当温习下了 : )&nbsp; &nbsp;)<br>
+ <br>
+请求头（消息头）包含（客户机请求的服务器主机名，客户机的环境信息等）： <br>
+Accept：用于告诉服务器，客户机支持的数据类型&nbsp;&nbsp;（例如：Accept:text/html,image/*） <br>
+Accept-Charset：用于告诉服务器，客户机采用的编码格式 <br>
+Accept-Encoding：用于告诉服务器，客户机支持的数据压缩格式 <br>
+Accept-Language：客户机语言环境 <br>
+Host:客户机通过这个服务器，想访问的主机名 <br>
+If-Modified-Since：客户机通过这个头告诉服务器，资源的缓存时间 <br>
+Referer：客户机通过这个头告诉服务器，它（客户端）是从哪个资源来访问服务器的（防盗链） <br>
+User-Agent：客户机通过这个头告诉服务器，客户机的软件环境（操作系统，浏览器版本等） <br>
+Cookie：客户机通过这个头，将Coockie信息带给服务器 <br>
+Connection：告诉服务器，请求完成后，是否保持连接 <br>
+Date：告诉服务器，当前请求的时间<br>
+ <br>
+一个http响应代表服务器端向客户端回送的数据，它包括： <br>
+一个状态行，若干个响应消息头，以及实体内容 <br>
+状态行：&nbsp;&nbsp;例如：&nbsp;&nbsp;HTTP/1.1&nbsp;&nbsp;200 OK&nbsp; &nbsp;（协议的版本号是1.1&nbsp;&nbsp;响应状态码为200&nbsp;&nbsp;响应结果为 OK）<br>
+ <br>
+响应头(消息头)包含:<br>
+Location：这个头配合302状态吗，用于告诉客户端找谁 <br>
+Server：服务器通过这个头，告诉浏览器服务器的类型 <br>
+Content-Encoding：告诉浏览器，服务器的数据压缩格式 <br>
+Content-Length：告诉浏览器，回送数据的长度 <br>
+Content-Type：告诉浏览器，回送数据的类型 <br>
+Last-Modified：告诉浏览器当前资源缓存时间 <br>
+Refresh：告诉浏览器，隔多长时间刷新 <br>
+Content-Disposition：告诉浏览器以下载的方式打开数据。例如： context.Response.AddHeader("Content-Disposition","attachment:filename=icon.jpg");&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; context.Response.WriteFile("icon.jpg"); <br>
+Transfer-Encoding：告诉浏览器，传送数据的编码格式 <br>
+ETag：缓存相关的头（可以做到实时更新） <br>
+Expries：告诉浏览器回送的资源缓存多长时间。如果是-1或者0，表示不缓存 <br>
+Cache-Control：控制浏览器不要缓存数据&nbsp; &nbsp;no-cache <br>
+Pragma：控制浏览器不要缓存数据&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; no-cache <br>
+Connection：响应完成后，是否断开连接。&nbsp;&nbsp;close/Keep-Alive <br>
+Date：告诉浏览器，服务器响应时间<br>
+ <br>
+<font size="5"><strong>IIS运行过程</strong></font><br>
+ <br>
+有了上面的HTTP协议的知识回顾,下面来让我们看下IIS是怎样工作的?<br>
+ <br>
+IIS 5.X 已经距离我们很远了.好吧 XP默认的好像是的… 为万恶的IE6 默哀下0.0&nbsp;&nbsp;. <br>
+<br>
+这里我们来看一下IIS 6 的图示<br>
+ <br>
+ <br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13050909257705e4dd29249208.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13050909257705e4dd29249208.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+ <br>
+根据上图简单分析下IIS6的运行过程<br>
+ <br>
+在 User Mode 下，http.sys 接收到 http request，然后它会根据 IIS 中的 Metabase 查看基于该 Request 的 Application 属于哪个 Application Pool， 如果该 Application Pool 不存在，则创建之。否则直接将 request 发到对应 Application Pool 的 Queue中。<br>
+ <br>
+每个 Application Pool 对应着一个 Worker Process — w3wp.exe，(运行在 User Mode 下)。在 IIS Metabase 中维护着 Application Pool 和 Worker Process 的Mapping。WAS（Web Administrative Service）根据这样一个 mapping，将存在于某个 Application Pool Queue 的 request 传递到对应的 Worker Process (如果没有，就创建这样一个进程)。在 Worker Process 初始化的时候，加载 ASP.NET ISAPI，ASP.NET ISAPI 进而加载 CLR。最后通过 AppManagerAppDomainFactory 的 Create 方法为 Application 创建一个 Application Domain；通过 ISAPIRuntime 的&nbsp;&nbsp;ProcessRequest 处理 Request，进而将流程进入到 ASP.NET Http Runtime Pipeline。<br>
+ <br>
+PS几个知识点:<br>
+ 1.HTTP.SYS：（Kernel）的一个组件，它负责侦听（Listen）来自于外部的HTTP请求,根据请求的URL将其转发给相应的应用程序池 (Application Pool)。当此HTTP请求处理完成时，它又负责将处理结果发送出去.为了提供更好的性能，HTTP.SYS内部建立了一个缓冲区，将最近的HTTP请求处理结果保存起来。 <br>
+2.Application Pool:&nbsp;&nbsp;IIS总会保持一个单独的工作进程：应用程序池。所有的处理都发生在这个进程里，包括ISAPI dll的执行。对于IIS6而言，应用程序池是一个重大的改进，因为它们允许以更小的粒度控制一个指定进程的执行。你可以为每一个虚拟目录或者整个Web站点配置应用程序池，这可以使你很容易的把每一个应用程序隔离到各自的进程里，这样就可以把它与运行在同一台机器上其他程序完全隔离。从Web处理的角度看，如果一个进程死掉，至少它不会影响到其它的进程。 <br>
+当应用程序池接收到HTTP请求后，交由在此应用程序池中运行的工作者进程Worker Process: w3wp.exe来处理此HTTP请求。 <br>
+3.Worker Process: 当工作者进程接收到请求后，首先根据后缀找到并加载对应的ISAPI扩展 (如:aspx 对应的映射是aspnet_isapi.dll)，工作者进程加载完aspnet_isapi.dll后，由aspnet_isapi.dll负责加载ASP.NET应用程序的运行环境即CLR (.NET Runtime)。 <br>
+Worker Process运行在非托管环境，而.NET中的对象则运行在托管环境之上(CLR)，它们之间的桥梁就是ISAPI扩展。 <br>
+4.WAS（Web Admin Service）：这是一个监控程序，它一方面可以存取放在InetInfo元数据库（Metabase）中的各种信息，另一方面也负责监控应用程序池（Application Pool）中的工作者进程的工作状态况，必要时它会关闭一个老的工作者进程并创建一个新的取而代之。 <br>
+<br>
+再来看下网上对IIS7经典模式下的图解<br>
+ <br>
+IIS 7 应用程序池的托管管道模式“经典”模式也是这样的工作原理。这种模式是兼容 IIS 6 的方式， 以减少升级的成本。<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305090925f857803459b74370.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305090925f857803459b74370.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+小插曲<br>
+ <br>
+场景假定:<br>
+ <br>
+截获客户端的请求，并对请求进行重写。在IIS6中，请求的截获动作只能被限制在IIS加载aspnet_isapi.dll后，也就是说：如果该请求不是明确针对asp.net资源的请求(比如这个请求只是一个静态文件的请求，如<a href="https://www.t00ls.com/" target="_blank">www.cnblogs.com/index.html</a>，这时我们就便不能在代码中编写截获请求的逻辑，因为IIS6是根据URL的后缀来映射并加载对应的isapi的，如果一个请求的url是:<a href="https://www.t00ls.com/" target="_blank">www.cnblogs.com/index.aspx</a>，根据".aspx"这个后缀,IIS6可以得知这个请求是针对asp.net资源的，应该加载aspnet_isapi.dll创建.net运行时并运行asp.net页面的代码，但很明显，诸如"www.cnblogs.com/index.html"这种请求,IIS6通常认为不是对asp.net资源的请求，因此不会加载aspnet_isapi.dll来运行asp.net，我们即使在asp.net页面中编写了拦截请求的代码，也不会被执行。当然，这里我说通常是有原因的，因为我们可以在IIS6中添加通配符程序映射的方式，或者在web.config中对某种请求手动添加处理程序的方式，来迫使IIS6为非asp.net资源类型的请求加载aspnet_isapi.dll。IIS6中对请求的执行流程如上.<br>
+ <br>
+咦,有木有人和我一样想到了URL Routing 和URL Rewriting ? <br>
+<br>
+这里不做说明,大叔手记16传送门:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2FTomXu%2Farchive%2F2011%2F12%2F27%2F2303486.html" target="_blank">http://www.cnblogs.com/TomXu/archive/2011/12/27/2303486.html</a><br>
+ <br>
+这个问题先放一下~~了解II7的集成模式也许可以有一些思绪 <br>
+<br>
+让我们再来看下IIS官网上对IIS7的图解 <br>
+<br>
+传送门 :<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.iis.net%2Flearn%2Fget-started%2Fintroduction-to-iis%2Fintroduction-to-iis-architecture" target="_blank">http://www.iis.net/learn/get-started/introduction-to-iis/introduction-to-iis-architecture</a><br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305090925b10302ee6f45acee.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305090925b10302ee6f45acee.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+1、当客户端浏览器开始 HTTP 请求一个WEB 服务器的资源时，HTTP.sys 拦截到这个请求。<br>
+ <br>
+2、HTTP.sys 联系 WAS 获取配置信息。<br>
+ <br>
+3、WAS 向配置存储中心(applicationHost.config)请求配置信息。<br>
+ <br>
+4、WWW 服务接收到配置信息，配置信息指类似应用程序池配置信息，站点配置信息等等。<br>
+ <br>
+5、WWW 服务使用配置信息去配置 HTTP.sys 处理策略。<br>
+ <br>
+6、WAS为请求创建一个进程(如果不存在的话)<br>
+ <br>
+7、工作者进程处理请求并对HTTP.sys做出响应.<br>
+ <br>
+8、客户端接受到处理结果信息。<br>
+ <br>
+IIS&nbsp;&nbsp;7 应用程序池的托管管道模式(集成模式)华丽的变身<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13050909251347939645cc7634.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13050909251347939645cc7634.jpg" class="size-full visible animated" width="413px"></a></div><br>
+<br>
+IIS7中对asp.net的请求不再是分两条处理管道，而是将asp.net和IIS集成起来，这样做的好处是统一了请求验证工作，加强了asp.net对于请求的控制能力等等。在IIS7中，asp.net不再像IIS6一样只限定于aspnet_isapi.dll中，而是被解放出来，从IIS接收到HTTP请求开始，即进入asp.net的控制范围，asp.net可以存在于一个请求在IIS中各个处理阶段。甚至可以为部署在IIS7中的PHP应用提供基于asp.net的验证身份验证功能(传送门:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fmsdn.microsoft.com%2Fzh-cn%2Fmagazine%2Fcc135973.aspx" target="_blank">http://msdn.microsoft.com/zh-cn/magazine/cc135973.aspx</a>)。<br>
+ <br>
+好吧,戛然而止一下,篇幅有限:IIS部分告一段落 留一些遐想空间.<br>
+ <br>
+再来分析ASP.NET的运行机制<br>
+ <br>
+<font size="5"><strong>ASP.NET运行机制</strong></font><br>
+ <br>
+在IIS6图示中我们分析到“ AppManagerAppDomainFactory 的 Create 方法为 Application 创建一个 Application Domain；通过 ISAPIRuntime 的&nbsp;&nbsp;ProcessRequest 处理 Request，进而将流程进入到 ASP.NET Http Runtime Pipeline。”<br>
+ <br>
+下面我们来看一下AppDomain运行过程图示<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305090925b6f2479ca63dbbe6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305090925b6f2479ca63dbbe6.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+AppDomain的作用,相信大家都很了解了吧.这里简明扼要的写几点:<br>
+ <br>
+一个AppDomain中的代码创建的对象不能由另一个AppDomain中的代码直接访问(只能使用按引用封送或者按值封送,起到了很好的隔离作用).<br>
+ <br>
+AppDomain可以卸载 CLR不支持从AppDomain中卸载一个程序集的能力,但可以告诉CLR卸载一个AppDomain,从而达到卸载当前包含在该AppDomain内的所有程序集.<br>
+ <br>
+AppDomain 可以单独保护 当宿主加载一些代码之后,可以保证这些代码不会被破坏(或读取)宿主本身使用的一些重要的数据结构.<br>
+ <br>
+AppDomain可以单独配置 设置主要影响CLR在AppDomain中加载程序集的方式,涉及搜索路径、版本绑定重定向、卷影复制及加载器的优化。<br>
+ <br>
+由以上几点可以看出AppDomain确保了Windows系统及其中运行的应用程序的健壮性。AppDomain提供了保护、配置和终止其中每一个应用程序所需的隔离性。<br>
+ <br>
+再来看下ProcessRequest的过程<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305090925423e333deaed56d6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305090925423e333deaed56d6.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+简单分析一下上图<br>
+ <br>
+ProcessRequest(HttpWorkerRequest wr)中判断wr是否为null,然后判断管线是否完整,再调用ProcessRequestNoDemand(wr)方法,<br>
+ <br>
+并判断当前RequestQueue 是否为null,接着计算等待时间并更新管线数 CalculateWaitTimeAndUpdatePerfCounter(wr);<br>
+ <br>
+重置wr开始时间wr.ResetStartTime();调用ProcessRequestNow(wr)方法,并调用ProcessRequestInternal(wr)方法<br>
+ <br>
+继续图例<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305090925607f88f4d38ceed8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305090925607f88f4d38ceed8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+ProcessRequestInternal方法如下:<div id="code0"><pre><code class="csharp">private void ProcessRequestInternal(HttpWorkerRequest wr) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;HttpContext context; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;try <br>
+&nbsp; &nbsp;&nbsp; &nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; context = new HttpContext(wr, false);//由HttpWorkerRequest生成HttpContext <br>
+&nbsp; &nbsp;&nbsp; &nbsp;} <br>
+&nbsp; &nbsp;&nbsp; &nbsp;catch <br>
+&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//常见的400错误,就是在这里捕捉到滴&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; wr.SendStatus(400, "Bad Request"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; wr.SendKnownResponseHeader(12, "text/html; charset=utf-8"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; byte[] bytes = Encoding.ASCII.GetBytes("&lt;html&gt;&lt;body&gt;Bad Request&lt;/body&gt;&lt;/html&gt;"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; wr.SendResponseFromMemory(bytes, bytes.Length); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; wr.FlushResponse(true); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; wr.EndOfRequest(); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;} <br>
+&nbsp; &nbsp;&nbsp; &nbsp;wr.SetEndOfSendNotification(this._asyncEndOfSendCallback, context); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;Interlocked.Increment(ref this._activeRequestCount); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;HostingEnvironment.IncrementBusyCount(); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;try <br>
+&nbsp; &nbsp;&nbsp; &nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; try <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;this.EnsureFirstRequestInit(context); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; catch <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (!context.Request.IsDebuggingRequest) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;throw; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; context.Response.InitResponseWriter(); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; IHttpHandler applicationInstance = HttpApplicationFactory.GetApplicationInstance(context); <br>
+&nbsp;&nbsp;//得到HttpApplication&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;if (applicationInstance == null) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;throw new HttpException(System.Web.SR.GetString("Unable_create_app_object")); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if (EtwTrace.IsTraceEnabled(5, 1)) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;EtwTrace.Trace(EtwTraceType.ETW_TYPE_START_HANDLER, context.WorkerRequest, applicationInstance.GetType().FullName, "Start"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if (applicationInstance is IHttpAsyncHandler) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;IHttpAsyncHandler handler2 = (IHttpAsyncHandler) applicationInstance; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;context.AsyncAppHandler = handler2; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;handler2.BeginProcessRequest(context, this._handlerCompletionCallback, context);//届时 HttpApplication处理请求 <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; else <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;applicationInstance.ProcessRequest(context); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;this.FinishRequest(context.WorkerRequest, context, null); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;&nbsp; &nbsp;} <br>
+&nbsp; &nbsp;&nbsp; &nbsp;catch (Exception exception) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; context.Response.InitResponseWriter(); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; this.FinishRequest(wr, context, exception); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;} <br>
+&nbsp;&nbsp;}</code></pre></div>再看下GetApplicationInstance(context) 实例化Application的方法<div id="code1"><pre><code class="csharp"> internal static IHttpHandler GetApplicationInstance(HttpContext context)<br>
+ {<br>
+&nbsp; &nbsp;&nbsp;&nbsp;if (_customApplication != null)<br>
+&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return _customApplication;<br>
+&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp;&nbsp;if (context.Request.IsDebuggingRequest)<br>
+&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return new HttpDebugHandler();<br>
+&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp;&nbsp;_theApplicationFactory.EnsureInited();<br>
+&nbsp; &nbsp;&nbsp;&nbsp;_theApplicationFactory.EnsureAppStartCalled(context);<br>
+&nbsp; &nbsp;&nbsp;&nbsp;return _theApplicationFactory.GetNormalApplicationInstance(context);<br>
+ }</code></pre></div>最后调用的GetNormalApplicationInstance方法中对当前空闲的application数目进行判断,调用<br>
+ <br>
+application.InitInternal(context, this._state, this._eventHandlerMethods)方法,<br>
+ <br>
+this.InitModules()初始化所有的Modules，包含用户自定义的HttpModules<br>
+ <br>
+this._stepManager.BuildSteps(this._resumeStepsWaitCallback);//管道事件序列<br>
+ <br>
+贴一下源码:<div id="code2"><pre><code class="csharp">internal override void BuildSteps(WaitCallback stepCallback) <br>
+ { <br>
+&nbsp; &nbsp;&nbsp;&nbsp;ArrayList steps = new ArrayList(); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;HttpApplication app = base._application; <br>
+&nbsp; &nbsp;&nbsp;&nbsp;bool flag = false; <br>
+&nbsp; &nbsp;&nbsp;&nbsp;UrlMappingsSection urlMappings = RuntimeConfig.GetConfig().UrlMappings; <br>
+&nbsp; &nbsp;&nbsp;&nbsp;flag = urlMappings.IsEnabled &amp;&amp; (urlMappings.UrlMappings.Count &gt; 0); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;steps.Add(new HttpApplication.ValidatePathExecutionStep(app)); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;if (flag) <br>
+&nbsp; &nbsp;&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;steps.Add(new HttpApplication.UrlMappingsExecutionStep(app)); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventBeginRequest, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventAuthenticateRequest, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventDefaultAuthentication, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventPostAuthenticateRequest, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventAuthorizeRequest, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventPostAuthorizeRequest, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventResolveRequestCache, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventPostResolveRequestCache, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;steps.Add(new HttpApplication.MapHandlerExecutionStep(app)); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventPostMapRequestHandler, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventAcquireRequestState, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventPostAcquireRequestState, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventPreRequestHandlerExecute, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;steps.Add(new HttpApplication.CallHandlerExecutionStep(app)); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventPostRequestHandlerExecute, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventReleaseRequestState, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventPostReleaseRequestState, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;steps.Add(new HttpApplication.CallFilterExecutionStep(app)); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventUpdateRequestCache, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventPostUpdateRequestCache, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;this._endRequestStepIndex = steps.Count; <br>
+&nbsp; &nbsp;&nbsp;&nbsp;app.CreateEventExecutionSteps(HttpApplication.EventEndRequest, steps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;steps.Add(new HttpApplication.NoopExecutionStep()); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;this._execSteps = new HttpApplication.IExecutionStep[steps.Count]; <br>
+&nbsp; &nbsp;&nbsp;&nbsp;steps.CopyTo(this._execSteps); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;this._resumeStepsWaitCallback = stepCallback; <br>
+ }</code></pre></div>到这里想必能够使大家对ASP.NET管道机制能够有一个简单的回顾.当然还有很多地方没有详细分析.<br>
+ <br>
+ <br>
+ <br>
+再来总结一下IIS运行过程及ASP.NET管道机制:<br>
+ <br>
+Request→ (Internet )&nbsp;&nbsp;HTTP.sys 监听 → <font color="Red">WAS (IIS6 web Admin Service /IIS7 (Windows Activation Service) </font>接收请求<br>
+ <br>
+→(传入)Application Pool's → w3wp.exe(检查URL后缀)<br>
+ <br>
+→(加载)ISAPI扩展[aspnet_isapi.dll] → 注册映射<br>
+ <br>
+构造HttpRuntime类 →ProcessRequest方法<br>
+ <br>
+HttpContext实例产生(Request,Response,Session&nbsp;&nbsp;and so on…)<br>
+ <br>
+HttpRuntime 调用 HttpApplicationFactory加载HttpApplication对象<br>
+ <br>
+穿越HttpModule到达HttpHandler<br>
+ <br>
+简单用140个字符(即一条微博的字数)概括:<br>
+ <br>
+Request→ (Internet ) HTTP.sys →(WAS)→Application Pool's → w3wp.exe→ISAPI→ Map→ (Pipeline)HttpWorkerRequest→AppDomain→HttpRuntime→ProcessRequest()→ HttpContext(Request,Response)→ HttpRuntime→HttpApplicationFactory→HttpApplication→ HttpModule→HttpHandler→EndRequest<br>
+ <br>
+以上为个人学习摘要，如有错误，欢迎指正！！<br>
+ <br>
+补充<br>
+ <br>
+1:刚刚看到dudu发的一个闪存,里面提到了<font color="Red"><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fstackoverflow.com%2Fquestions%2F8486335%2Fdifference-between-an-application-domain-and-an-application-pool%2F8487104%238487104" target="_blank">Application pool 与 AppDomain 的区别</a></font> 来自stackoverflow,希望对大家有所帮助.<br>
+ <br>
+2:WAS缩写在IIS6中的指的是(Web Admin Service),在IIS7中指的是(Windows Activation Service)&nbsp;&nbsp;缩写一样.这个在写文章的时候注意到过,但是没有深入考虑. 理解不是很到位.&nbsp;&nbsp;暂不妄下断言.&nbsp;&nbsp;欢迎斧正!! :-)<br>
+ <br>
+参考资料:<br>
+ <br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2Ftenghoo%2Farchive%2F2009%2F11%2F04%2FIIS_And_ASPNET_Http_Runtime_Pipeline.html" target="_blank">http://www.cnblogs.com/tenghoo/archive/2009/11/04/IIS_And_ASPNET_Http_Runtime_Pipeline.html</a><br>
+ <br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fmsdn.microsoft.com%2Fen-us%2Flibrary%2Fsystem.web.httpapplication" target="_blank">http://msdn.microsoft.com/en-us/library/system.web.httpapplication(v=vs.80).aspx</a><br>
+ <br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2Fpanchunting%2Farchive%2F2013%2F04%2F11%2FASPNET_Architecture.html" target="_blank">http://www.cnblogs.com/panchunting/archive/2013/04/11/ASPNET_Architecture.html</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/49/76_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4976.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">godblack</span></a><span class="posts">494篇文章</span><span class="posts">1209篇回复</span><span class="verify"><img src="/images/certification.png" alt="T00ls认证专家。" title="T00ls认证专家。"></span>
+        <p><span class="vcard author"><span class="fn">一个高尚的人，一个纯粹的人，一个有道德的人，一个脱离了低级趣味的人，一个有益于人民的人。</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

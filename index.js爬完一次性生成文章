@@ -1,0 +1,132 @@
+import pLimit from "p-limit";
+
+import config from "./config.js";
+
+import logger from "./src/logger.js";
+
+import crawler from "./src/crawler.js";
+import downloader from "./src/downloader.js";
+import storage from "./src/storage.js";
+import html from "./src/html.js";
+
+async function main() {
+
+    logger.info("========================================");
+    logger.info("T00ls Downloader");
+    logger.info("========================================");
+
+    await storage.init();
+
+    // 说明：
+    // 实际的请求节流（requestInterval）和重试退避（retryDelay）
+    // 已经下沉到 request.js 的单例里统一处理，
+    // 所以这里的 concurrency 只控制"同时在跑的任务数"，
+    // 真正打到网络上的请求节奏由 request.js 的 throttle() 兜底，
+    // 不会因为 concurrency 提高就打爆目标站点。
+    const limit = pLimit(config.concurrency);
+
+    const running = new Set();
+
+    let total = 0;
+    let failed = 0;
+
+    for await (const article of crawler.crawl()) {
+
+        const task = limit(async () => {
+
+            try {
+
+                const full = await downloader.download(article);
+
+                await storage.append(full);
+
+                total++;
+
+                const title =
+                    full.parsed?.title ??
+                    full.subject;
+
+                logger.success(
+                    `[${total}] ${full.tid} ${title}`
+                );
+
+            }
+            catch (err) {
+
+                failed++;
+
+                logger.error(
+                    `Article ${article.tid} failed: ${err?.message ?? err}`
+                );
+
+            }
+
+        });
+
+        running.add(task);
+
+        task.finally(() => {
+
+            running.delete(task);
+
+        });
+
+        if (running.size >= config.concurrency) {
+
+            await Promise.race(running);
+
+        }
+
+    }
+
+    await Promise.all(running);
+
+    await storage.close();
+
+    logger.info("Exporting...");
+
+    await storage.exportAll();
+
+    const articles = await storage.load();
+
+    await html.generate(articles);
+
+    logger.success("========================================");
+    logger.success(`Finished. Success: ${total}, Failed: ${failed}`);
+    logger.success("========================================");
+
+}
+
+process.on("SIGINT", async () => {
+
+    logger.warn("Interrupted.");
+
+    try {
+
+        await storage.close();
+
+    }
+    catch {
+
+    }
+
+    process.exit();
+
+});
+
+main().catch(async err => {
+
+    logger.error(err);
+
+    try {
+
+        await storage.close();
+
+    }
+    catch {
+
+    }
+
+    process.exit(1);
+
+});

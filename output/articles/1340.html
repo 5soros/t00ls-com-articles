@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>360安全卫士本地提权漏洞的webshell利用程序</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>360安全卫士本地提权漏洞的webshell利用程序</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2010-02-02 21:54:19
+
+<br>
+
+浏览：6150
+
+&nbsp;&nbsp;
+
+评论：2
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">360安全卫士本地提权漏洞的webshell利用程序</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2010-02-02 21:54:19</span>
+<span class="meta_comments"><a href="articles-1340.html#comments">2</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">6150</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">不知道该说什么好了，以前拿了很多shell，一直懒得提权，一是没那个必要，二是提权太累了，三是服务器类型的肉鸡多了也没啥用。不过要是能让我一下子就成功提权，何乐而不为呢？<br>
+<br>
+于是360本地提权来了，最近已经沸沸扬扬的了，不多发表过多评论，只是觉得做公司更要厚道；本人菜另外还有很多兄弟在360，不说什么了，发了本地提权的利用程序吧。friddy那里已经有一份了，是用来替换5下shift为cmd.exe的：360本地提权webshell下测试程序(<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.friddy.cn%2Farticle.asp%3Fid%3D118" target="_blank">http://www.friddy.cn/article.asp?id=118</a>)。<br>
+<br>
+瑞星说是“bregdrv.sys和bregdll.dll”出的问题，然后<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.sebug.net%2Fexploit%2F19048%2F" target="_blank">http://www.sebug.net/exploit/19048/</a>这个poc也是直接load这个dll的，于是这个利用程序也是基于这个的。webshell下使用，guest权限即可，需要Wscript.shell支持，功能主要是：<br>
+<br>
+1.开启终端服务，端口为3389；用法：360.exe port<br>
+<br>
+2.替换5下shift为cmd；用法：360.exe sethc<br>
+<br>
+另外大家可以参考下包子的文章：360 0day漏洞及相关内幕(<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fbaoz.net%2F360-0day-upcoming%2F" target="_blank">http://baoz.net/360-0day-upcoming/</a>)，360很多dll存在类似的调用问题。据360的公告介绍已经打补丁了，具体是真是假，大家自己试试这个工具还能不能用吧。<br>
+<br>
+这个工具不针对任何公司和个人，仅限爱好渗透的同学们进行交流。话说昨天从下午到晚上，我2、3年来拿到的仍然健在的shell的满足3389打开与安装了360安全卫士的服务器我都提了一下权，发现360在服务器的普及率也高的惊人，至少有80%，怪不得大家都提权提的爽死了，于是乎，很多肉鸡终于找到家了。<br>
+<br>
+现在终于知道服务器类型的肉鸡的好处了，一是用来上线；二是用来摆放垃圾未备案域名；三是用来跑密码...看来之前轻视了。<br>
+<br>
+<div class="quote"><blockquote>题外话：<br>
+<br>
+上周六晚，sec@nanjing的孩子们又聚了一次，这次还有嘉宾：flashsky前辈，于是，吃饭的同时，使劲的瞻仰与膜拜诸位大牛，但愿有朝一日能跟他们一样牛：）<br>
+<br>
+如果blog被和谐，则去国外买主机；关闭oldblog，以后忽略asp走php路线了。</blockquote></div><br>
+
+<br>
+演示：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/1705121028597f0ac9633f2583.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/1705121028597f0ac9633f2583.gif" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+(注：本图片只限学习，拒绝按此方法进行破坏或者瑞星公司拿此图片作为炒作)<br>
+<br>
+下载：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.oldjun.com%2Fdownload%2F360.exe" target="_blank">http://www.oldjun.com/download/360.exe</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

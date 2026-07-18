@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Bypass ngx_lua_waf SQL注入防御（多姿势）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Bypass ngx_lua_waf SQL注入防御（多姿势）</h1>
+
+<div class="meta">
+
+作者：Bypass
+
+<br>
+
+发布时间：2018-05-07 12:38:53
+
+<br>
+
+浏览：32100
+
+&nbsp;&nbsp;
+
+评论：35
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Bypass ngx_lua_waf SQL注入防御（多姿势）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-05-07 12:38:53</span>
+<span class="meta_comments"><a href="articles-45736.html#comments">35</a></span>
+                        <span class="meta_author"><a href="members-profile-12068.html" title="Bypass" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Bypass</a></span>
+                        <span class="meta_eyes">32100</span>
+                        <span class="meta_thumbs_up">13</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<strong>0x00 前言</strong><br>
+&nbsp; &nbsp; &nbsp; &nbsp; ngx_lua_waf是一款基于ngx_lua的web应用防火墙，使用简单，高性能、轻量级。默认防御规则在wafconf目录中，摘录几条核心的SQL注入防御规则：<div id="code0"><pre><code>select.+(from|limit)<br>
+(?:(union(.*?)select))<br>
+(?:from\W+information_schema\W)</code></pre></div>这边主要分享三种另类思路，Bypass ngx_lua_waf SQL注入防御。<br>
+<br>
+<strong>0x01 环境搭建</strong><br>
+github源码：<a href="https://github.com/loveshell/ngx_lua_waf/" target="_blank">https://github.com/loveshell/ngx_lua_waf/</a><br>
+ngx_lua_waf安装部署，设置反向代理访问构造的SQL注入点<br>
+<br>
+<strong>0x02 WAF测试</strong><br>
+ngx_lua_waf是基于ngx_lua的，我们先通过一个测试用例来了解它是如何获取参数的。<br>
+首先看一下官方 API 文档，获取一个 uri 有两个方法：ngx.req.get_uri_args、ngx.req.get_post_args，二者主要的区别是参数来源有区别，ngx.req.get_uri_args获取 uri 请求参数，ngx.req.get_post_args获取来自 post 请求内容。<br>
+测试用例：<div id="code1"><pre><code>server {<br>
+&nbsp; &nbsp;listen&nbsp; &nbsp; 80;<br>
+&nbsp; &nbsp;server_name&nbsp;&nbsp;localhost;<br>
+&nbsp; &nbsp;location /test {<br>
+&nbsp; &nbsp;&nbsp; &nbsp; content_by_lua_block {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;local arg = ngx.req.get_uri_args()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for k,v in pairs(arg) do<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;ngx.say("[GET ] key:", k, " v:", v)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;end<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ngx.req.read_body()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;local arg = ngx.req.get_post_args()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for k,v in pairs(arg) do<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;ngx.say("[POST] key:", k, " v:", v)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;end<br>
+&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;}<br>
+}</code></pre></div>输出测试：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1805/1805071235af5a7fbc1de063cb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1805/1805071235af5a7fbc1de063cb.png" class="size-full visible animated" width="480px"></a></div><br>
+通过这个测试，我们可以发现：<br>
+1、当提交同一参数id，根据接收参数的顺序进行排序<br>
+2、当参数id，进行大小写变换，如变形为Id、iD、ID，则会被当做不同的参数，大小写敏感。<br>
+<br>
+我们知道，window下IIS+ASP/ASPX 大小写是不敏感的，<br>
+提交参数为： ?id=1&amp;Id=2&amp;iD=3&amp;ID=4，<br>
+输出结果为：1, 2, 3, 4<br>
+那么，当nginx反向代理到IIS服务器的时候，这就存在一个参数获取的差异，结合HPP进行利用，可被用来进行Bypass&nbsp;&nbsp;ngx_lua 构建的SQL注入防御。<br>
+<br>
+<strong>绕过姿势一：参数大小写+HPP</strong><div id="code2"><pre><code>http://192.168.8.147/test/sql.aspx<br>
+?id=1 UNION/&amp;ID=/SELECT null,name,null/&amp;Id=/FROM master.dbo.sysdatabases</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1805/1805071236d681e238a599ec45.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1805/1805071236d681e238a599ec45.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>绕过姿势二：GPC</strong><br>
+在ASPX中，有一个比较特殊的HPP特性，当GET/POST/COOKIE同时提交的参数id，服务端接收参数id的顺序GET,POST,COOKIE，中间通过逗号链接，于是就有了这个idea。<br>
+UNION、SELECT、FROM 三个关键字分别放在GET/POST/COOKIE的位置，通过ASPX的这个特性连起来，堪称完美的一个姿势，压根不好防。<br>
+但姿势利用太过于局限： 使用Request.Params["id"]来获取参数,GPC获取到参数拼接起来，仅仅作为Bypass分享一种思路而已。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1805/1805071236e98151997559b3a2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1805/1805071236e98151997559b3a2.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>绕过姿势三：uri参数溢出</strong><br>
+前面两种都是MSSQL的Bypass，而且利用姿势还有一定的极限，有没有那么一种可以Bypass Mysql，又可以Bypass MSSQL，完全无视SQL注入防御，为所欲为的姿势呢？这就是接下来的终极大招了。<br>
+默认情况下，通过ngx.req.get_uri_args、ngx.req.get_post_args获取uri参数，只能获取前100个参数，当提交第101个参数时，uri参数溢出，无法正确获取第100以后的参数值，基于ngx_lua开发的安全防护，无法对攻击者提交的第100个以后的参数进行有效安全检测，从而绕过安全防御。<br>
+Mysql Bypass实例：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1805/18050712376daa32cad83092a0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1805/18050712376daa32cad83092a0.png" class="size-full visible animated" width="480px"></a></div><br>
+Mssql Bypass实例：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1805/180507123708ea2603232b7429.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1805/180507123708ea2603232b7429.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong>0x03 END</strong><br>
+这三种姿势主要利用HPP，结合参数获取的特性和差异，从而绕过ngx_lua_waf的SQL注入防御。<br>
+不同语言、中间件、数据库，所对应的特性是有差异的，而这些差异在某些特定的场景下，是可以利用的。<br>
+欢迎各位大佬前来探讨、交流。<br>
+<br>
+自评TCV:1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/20/68_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12068.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">Bypass</span></a><span class="posts">26篇文章</span><span class="posts">415篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">一个网络安全爱好者，对技术有着偏执狂一样的追求。<br>
+<br>
+欢迎关注个人微信公众号：Bypass--</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

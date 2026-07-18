@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>某里巴巴存在任意URL跳转漏洞（提交被驳回故公开）技术交流</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>某里巴巴存在任意URL跳转漏洞（提交被驳回故公开）技术交流</h1>
+
+<div class="meta">
+
+作者：bjdev
+
+<br>
+
+发布时间：2018-11-12 21:39:25
+
+<br>
+
+浏览：25952
+
+&nbsp;&nbsp;
+
+评论：145
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">某里巴巴存在任意URL跳转漏洞（提交被驳回故公开）技术交流</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-11-12 21:39:25</span>
+<span class="meta_comments"><a href="articles-48480.html#comments">145</a></span>
+                        <span class="meta_author"><a href="members-profile-11623.html" title="bjdev" rel="author" class="article-meta-data"><i class="fa fa-user"></i>bjdev</a></span>
+                        <span class="meta_eyes">25952</span>
+                        <span class="meta_thumbs_up">15</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+某天看到一篇文章，pdf支持JavaScript脚本灵光一闪，如果把xss代码加到pdf文件中会怎么样<br>
+经过测试，构造了一些可行的poc文档，眼看双十一快到了，顺便测试下某里巴巴<br>
+<br>
+经测试：某里巴巴SRC上传图片处可以pdf文件<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/181112212711b567f81fa1a9c8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/181112212711b567f81fa1a9c8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+获取到pdf文件链接<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fsecurity.alibaba.com%2Fapi%2Fcommons%2Fdownload%2FTB1HuUWXyzxK1RjSspjXXcS.pXa.tfsprivate" target="_blank">https://security.alibaba.com/api/commons/download/TB1HuUWXyzxK1RjSspjXXcS.pXa.tfsprivate</a><br>
+里面有我的poc代码，在谷歌浏览器或者谷歌内核的浏览器下打开，就会跳转到第三方网站（下个迅捷pdf编辑器，poc自己找）<br>
+<br>
+<img src="images/smilies/default/bq65.gif" smilieid="436" border="0" alt=""> ASRC任意URL跳转有了<br>
+<br>
+尝试XSS，在某宝论坛，发帖，源码模式下插入poc<br>
+<br>
+POC:<div id="code0"><pre><code class="javascript">&lt;embed src="https://security.alibaba.com/api/commons/download/TB1HuUWXyzxK1RjSspjXXcS.pXa.tfsprivate"&gt;</code></pre></div>发帖，预览，成功触发任意URL跳转<br>
+地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fmaijia.bbs.taobao.com%2Fdetail.html%3FpostId%3D8969034" target="_blank">https://maijia.bbs.taobao.com/detail.html?postId=8969034</a><br>
+纯文本模式给钉钉邮箱，阿里企业邮箱发送包含POC的内容，用户在谷歌内核浏览器下打开就会触发URL跳转<br>
+<br>
+如果跳转的网站是个钓鱼网站，那岂不是危害很大，或者说，淘宝论坛流量那么大，劫持一篇热帖岂不是可以做广告？<br>
+<br>
+赶紧提交给ASRC，经过漫长的等待，得到消息，厂商已驳回<img src="images/smilies/default/bq67.gif" smilieid="438" border="0" alt=""> <br>
+<br>
+截图下沟通记录<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1811/1811122135f7c71b0dffddcf31.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1811/1811122135f7c71b0dffddcf31.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+原本还打算30天后在公开的，发现后面提交的相关漏洞都被忽略了，很明显ASRC平台不认为这是漏洞，不打算修复，既然如此，公开姿势给大家吧<br>
+<br>
+修复方案：<br>
+而作为网站管理员或开发者，可以选择强迫浏览器下载 PDF 文件，而不是提供在线浏览等，或修改 Web 服务器配置的 header 和相关属性。<br>
+<br>
+统一回复下，该问题已经提交到谷歌安全中心。另外，我为什么要追着阿里修复，不是为了那几块钱的赏金，而是为了广大的阿里用户，我不希望某天我身边的朋友或者不认识的朋友被钓鱼，被骗的倾家荡产！人生失去希望，（以前身边有过一位这朋友，支付宝被盗...然后...吃了一个月馒头？）谷歌什么时候修复是谷歌的事情，迭代下去搞到明年修复，大后年修复都是有可能的，况且版本这么多，不更新版本的人更多。<br>
+<br>
+阿里修改下配置文件就能避免被钓鱼，说这么多有点肉麻了，还是那句话，希望各大厂商能为自己用户的安全负责。想想自己为什么要提交漏洞，不忘初心，方得始终。<br>
+<br>
+<font color="Red">发布下最新情况，ASRC以及确认了漏洞，状态修复中，有朋友反映淘宝论坛的漏洞已经修复，如果大家又发现利用该漏洞钓鱼的，请及时提交情报到ASRC应急响应中心！阿里将会有相应的奖励！</font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11623.html"><span>bjdev</span></a><span class="posts">42篇文章</span><span class="posts">519篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

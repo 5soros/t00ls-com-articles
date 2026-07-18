@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>实体入侵--门禁系统部分</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>实体入侵--门禁系统部分</h1>
+
+<div class="meta">
+
+作者：ccxx00
+
+<br>
+
+发布时间：2013-06-25 13:15:01
+
+<br>
+
+浏览：8173
+
+&nbsp;&nbsp;
+
+评论：35
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">实体入侵--门禁系统部分</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-25 13:15:01</span>
+<span class="meta_comments"><a href="articles-23290.html#comments">35</a></span>
+                        <span class="meta_author"><a href="members-profile-6309.html" title="ccxx00" rel="author" class="article-meta-data"><i class="fa fa-user"></i>ccxx00</a></span>
+                        <span class="meta_eyes">8173</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">说到物理入侵，写个很奇葩的入侵。仅仅写个思路，当然谁有胆量也可以去做。理论上是完全可行的，而且我也做过部分测试。<br>
+首先交代下背景，有很多核心服务器是外网无法接触到的，而入侵VPN又不是那么的容易。更有甚者服务器只接入很小规模的局域网，这种服务器一般都是很高机密级别的的服务器。而入侵它们真的是难之又难。<br>
+大家一定都看过间谍片比如碟中谍，相信对实体入侵也有一定了解，这里我来拿一个具体例子讲一下实体入侵的可能性。我们可以肉身去接近这些服务器然后搞定它们。<br>
+首先我们要注意到的是门禁系统，在这里举两个门禁系统的例子。<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306251311cae9449c1652d3db.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306251311cae9449c1652d3db.png" class="size-full visible animated" width="480px"></a></div><br>
+首先是金龙卡门禁考勤管理系统。这货呢有一个网络管理页面。然后呢，我发现它有一个目录遍历漏洞（本文着重介绍实体入侵思路，具体漏洞以后再详细给大家介绍）。于是我找到了它的log。发现一个超级管理员账户和真实姓名。由于其密码是六位的所以不管是暴力猜解还是社工相信大家可以搞定的。<br>
+进去以后<br>
+&nbsp; &nbsp; <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306251312d8f042577a6c109b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306251312d8f042577a6c109b.png" class="size-full visible animated" width="480px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062513128ff37b6007f95528.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062513128ff37b6007f95528.png" class="size-full visible animated" width="480px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/130625131229eb7705fbceaf50.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/130625131229eb7705fbceaf50.png" class="size-full visible animated" width="480px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062513121a643f7474392602.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062513121a643f7474392602.png" class="size-full visible animated" width="480px"></a></div><br>
+恩对，你就可以控制门禁开关和闸道机了。当然也可以伪造一张卡并加入白名单。（关于卡片伪造和破解稍后也可以发帖一起交流）。<br>
+这里就出现了三种思路：<br>
+1.我们可以截取闸道机和控制系统的通讯并且伪造数据直接控制闸道机的开关。<br>
+2.也可以伪造卡片去现场刷卡进入。<br>
+3.还可以在控制系统里设置闸道机的常开和常闭状态，来控制闸道机的开关。<br>
+<br>
+当然金龙卡这货只适用于一些安全性比较低的地方。像机房一类的地方还是有自己的门禁系统的。所以接下来说一下第二个门禁系统。这货是定制的。不通用。但是思路是通用的。<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306251312baf6da9822ee9095.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306251312baf6da9822ee9095.png" class="size-full visible animated" width="480px"></a></div><br>
+恩。就是这货。<br>
+至于有多高端。看下他们公司的客户名单<br>
+<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306251313dc388ffa7f08e539.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306251313dc388ffa7f08e539.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+瞬间有点吓尿的感觉。先不要捉急。搞一下看看再说。<br>
+恩是系统总会有洞的你们懂得。（依旧是着重思路，具体以后再说）<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062513131893da9e522c418d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062513131893da9e522c418d.png" class="size-full visible animated" width="172px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062513133fa7946c20649dbd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062513133fa7946c20649dbd.png" class="size-full visible animated" width="162px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306251313f0574fcc4e8a7fd8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306251313f0574fcc4e8a7fd8.png" class="size-full visible animated" width="178px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062513138c52e6bea1ccffdd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062513138c52e6bea1ccffdd.png" class="size-full visible animated" width="293px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062513131bd0fcae4cbb9940.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062513131bd0fcae4cbb9940.png" class="size-full visible animated" width="227px"></a></div><br>
+<br>
+这货呢是一堆串口来控制的终端机。当然依旧可以截获他们的通讯然后来控制终端机的动作，这里就用了一个比较偷懒的办法。见下图<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062513132b21165738bf9971.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062513132b21165738bf9971.png" class="size-full visible animated" width="413px"></a></div><br>
+<br>
+当然我们是有三种思路的人：<br>
+1、&nbsp; &nbsp; &nbsp; &nbsp; 伪造卡并添加到有权限进入的名单里。<br>
+2、&nbsp; &nbsp; &nbsp; &nbsp; 通过管理界面控制终端机的动作<br>
+3、通过截获终端机的串口指令代码来直接对终端机发指令，也可以封装做一个手机软件来遥控门禁终端<br>
+<br>
+&nbsp; &nbsp;<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/130625131303f998ae515ce8a3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/130625131303f998ae515ce8a3.png" class="size-full visible animated" width="480px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13062513130e2c2f4f43e54379.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13062513130e2c2f4f43e54379.png" class="size-full visible animated" width="480px"></a></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/130625131320b37c90c950b97b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/130625131320b37c90c950b97b.png" class="size-full visible animated" width="480px"></a></div><br>
+那么，我们有了门禁系统的权限。我们就可以随意出入各种地方了，去女生宿舍瞧瞧啊还是去银行金库溜达溜达就看各位自己了，哈哈开个玩笑。当然有了门禁系统的权限我们还需要其他系统的配合，像如何控制和躲避监控系统啊。清除日志擦屁股啊啥的。当然关于如何搞定保安和门卫大爷那就是题外话了。<br>
+这篇就先写到这儿，关于实体入侵其实我还有几篇要写的。可是都写在这有点太长了，以后会逐渐发出来的。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/63/09_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6309.html"><span>ccxx00</span></a><span class="posts">3篇文章</span><span class="posts">32篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

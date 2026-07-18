@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>The ajax to get the info what you need</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>The ajax to get the info what you need</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2008-12-17 15:05:57
+
+<br>
+
+浏览：2868
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">The ajax to get the info what you need</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2008-12-17 15:05:57</span>
+<span class="meta_comments"><a href="articles-1295.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">2868</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">本文提供一个思路，通过客户端与服务端获取信息，具体什么意思大家自己琢磨，本文只提供Client端代码，Server端代码自己去写，什么语言均可以！<br>
+<br>
+Client端代码如下：<div id="code0"><pre><code class="javascript">&lt;html&gt;<br>
+&lt;head&gt;<br>
+&lt;script language="javascript"&gt;&lt;!--<br>
+function getit(){ <br>
+if(document.getElementById("url").value==""){<br>
+alert("Enter url!");<br>
+return false;<br>
+}<br>
+if(document.getElementById("count").value==""){<br>
+alert("Enter count!");<br>
+return false;<br>
+}<br>
+if(document.getElementById("num").value==""){<br>
+alert("Enter num!");<br>
+return false;<br>
+}<br>
+if(document.getElementById("end").value==""){<br>
+alert("Enter end!");<br>
+return false;<br>
+}<br>
+var url=document.getElementById("url").value;<br>
+var count=document.getElementById("count").value;<br>
+var num=document.getElementById("num").value;<br>
+var end=document.getElementById("end").value;<br>
+sendCall(url,count,num,end);<br>
+}<br>
+function sendCall(url,count,num,end) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if (parseInt(num)&gt;=parseInt(end)){return false;}<br>
+&nbsp; &nbsp; &nbsp; &nbsp; var nurl=url+"?count="+count+"&amp;num="+num;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //alert(nurl);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //window.open(nurl);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; var xmlHttp;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if (window.ActiveXObject) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; xmlHttp = new ActiveXObject("Microsoft.XMLHTTP");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; } else if (window.XMLHttpRequest) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; xmlHttp = new XMLHttpRequest();<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //解决FF中跨域问题<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; try{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; netscape.security.PrivilegeManager.enablePrivilege( "UniversalBrowserRead "); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; }&nbsp; &nbsp;catch&nbsp; &nbsp;(e)&nbsp; &nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp; &nbsp; &nbsp; &nbsp; alert( "Permission&nbsp; &nbsp;UniversalBrowserRead&nbsp; &nbsp;denied. "); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; } <br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; xmlHttp.onreadystatechange = function() {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(xmlHttp.readyState == 4 &amp;&amp; xmlHttp.status ==200){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; var str = xmlHttp.responseText;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; var msg=document.getElementById("getmsg");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(str.match(/thereisnothing/)) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; msg.innerHTML = "数据已经完成传输！"<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }else{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //msg.innerHTML =str;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; write(str,count,num);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; var next=parseInt(num)+parseInt(count);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; sendCall(url,count,next,end);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; xmlHttp.open('POST', nurl, true);<br>
+//xmlHttp.setRequestHeader("Content-Type", "text/xml");<br>
+//xmlHttp.setRequestHeader("charset", "utf-8");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; xmlHttp.send(null);<br>
+}<br>
+function write(str,count,num){<br>
+var fso = new ActiveXObject("Scripting.FileSystemObject");<br>
+var end = parseInt(num)+parseInt(count);<br>
+var name = "e:\\"+num+"-"+end+".txt";<br>
+var a = fso.CreateTextFile(name, true);<br>
+a.WriteLine(str);<br>
+a.Close();<br>
+//alert("我已经在你的E盘根目录下生成了一个"+name+"的文件！");<br>
+document.getElementById("num").value=end;<br>
+var msg=document.getElementById("getmsg");<br>
+msg.innerHTML="我已经在你的E盘根目录下生成了一个"+name+"的文件！";<br>
+}<br>
+// --&gt;<br>
+&lt;/script&gt;<br>
+&lt;/head&gt;<br>
+ &lt;body&gt;<br>
+ <br>
+&lt;div&gt;<br>
+Enter the setup then get the info:<br>
+&lt;/div&gt;<br>
+<br>
+&lt;input id="url" value="http://www.oldjun.com/test.asp" size="50"&gt; <br>
+&lt;input type=button value="开始" onclick="javascript:getit();"&gt;&lt;br&gt;&lt;br&gt;<br>
+&lt;div id="getmsg"&gt;<br>
+&lt;/div&gt;<br>
+<br>
+&lt;br&gt;&lt;br&gt;<br>
+→ how many once：&lt;input name="count" id="count" type="text" value="1000" size="30" /&gt;&lt;br&gt;&lt;br&gt;<br>
+→ begin num ：&lt;input name="num"&nbsp;&nbsp;id="num" type="text" value="0" size="30" /&gt;&lt;br&gt;&lt;br&gt;<br>
+→ end num ：&lt;input name="end" id="end" type="text" value="100" size="30" /&gt;&lt;br&gt;&lt;br&gt;<br>
+&lt;/body&gt;&lt;/html&gt;</code></pre></div>功能可以改进，改进以后防止网络拥堵导致的获取信息失败而造成的不连续，可以改进成实现很多功能的工具，比如刷票...自己发挥，我只提供思路~</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

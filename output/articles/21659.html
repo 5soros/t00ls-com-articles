@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>(更新字典) 一点密码破解的心得</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>(更新字典) 一点密码破解的心得</h1>
+
+<div class="meta">
+
+作者：Twi1ight
+
+<br>
+
+发布时间：2013-01-14 22:18:41
+
+<br>
+
+浏览：15652
+
+&nbsp;&nbsp;
+
+评论：157
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">(更新字典) 一点密码破解的心得</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-01-14 22:18:41</span>
+<span class="meta_comments"><a href="articles-21659.html#comments">157</a></span>
+                        <span class="meta_author"><a href="members-profile-5997.html" title="Twi1ight" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Twi1ight</a></span>
+                        <span class="meta_eyes">15652</span>
+                        <span class="meta_thumbs_up">12</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<strong>文章毫无技术含量，就不要转载了吧，版权归t00ls所有，转载请联系t00ls管理员　</strong><br>
+<br>
+其实主要是来科普下hashcat系列的，如果用过的就撸过吧。<br>
+　　Hashcat-plus是目前我见过的支持算法最多的GPU破解工具，支持Windows和Linux。另外带了Jumbo补丁的John貌似也不错，没怎么用过，不发表评论。<br>
+　　Hashcat系列有3个版本，这也是很多人一开始容易搞混的地方。三个版本分别是hashcat、 oclhashcat-lite和oclhashcat-plus，其中hashcat是利用CPU来暴力破解密码的，支持的算法是最多的，但是CPU本身破解速度很慢，所以我一般不用这个，除非是只有hashcat支持这种加密算法。<br>
+剩下oclhashcat-lite和oclhashcat-plus都是利用GPU来破解密码的，破解速度比利用CPU的hashcat快很多倍。Oclhashcat-lite和oclhashcat-plus的区别从名字就可以看出来，一个是精简版，支持的算法少很多，所以我一般用oclhashcat-plus。<br>
+　　Hashcat-plus支持的算法在0.9版以后增加了许多，最新的版本是0.12。支持的算法列表如下：<br>
+* Generic hash types:<br>
+<br>
+&nbsp; &nbsp; 0 = MD5<br>
+&nbsp; &nbsp;10 = md5($pass.$salt)<br>
+&nbsp; &nbsp;<font color="Red">20 = md5($salt.$pass)</font>&nbsp; &nbsp;=》 Serv-U FTP<br>
+&nbsp; &nbsp;30 = md5(unicode($pass).$salt)<br>
+&nbsp; &nbsp;40 = md5($salt.unicode($pass))<br>
+&nbsp;&nbsp;100 = SHA1<br>
+&nbsp;&nbsp;110 = sha1($pass.$salt)<br>
+&nbsp;&nbsp;120 = sha1($salt.$pass)<br>
+&nbsp;&nbsp;130 = sha1(unicode($pass).$salt)<br>
+&nbsp;&nbsp;140 = sha1($salt.unicode($pass))<br>
+&nbsp;&nbsp;<font color="Red">300 = MySQL</font><br>
+&nbsp;&nbsp;400 = phpass, <font color="Red">MD5(Wordpress)</font>, MD5(phpBB3)<br>
+&nbsp;&nbsp;500 = md5crypt, MD5(Unix), FreeBSD MD5, Cisco-IOS MD5<br>
+&nbsp;&nbsp;900 = MD4<br>
+ 1000 = NTLM<br>
+ 1100 = Domain Cached Credentials, mscash<br>
+ 1400 = SHA256<br>
+ 1410 = sha256($pass.$salt)<br>
+ 1420 = sha256($salt.$pass)<br>
+ <font color="Red">1500 = descrypt, DES(Unix), Traditional DES</font>&nbsp; &nbsp; =&gt; .htpasswd<br>
+ 1600 = md5apr1, MD5(APR), Apache MD5<br>
+ 1700 = SHA512<br>
+ 1710 = sha512($pass.$salt)<br>
+ 1720 = sha512($salt.$pass)<br>
+ 1800 = sha512crypt, SHA512(Unix)<br>
+ <font color="Red">2100 = Domain Cached Credentials2, mscash2</font><br>
+ 2400 = Cisco-PIX MD5<br>
+ 2500 = WPA/WPA2<br>
+ 2600 = Double MD5<br>
+<font color="Red"> 3000 = LM<br>
+ 3100 = Oracle 7-10g, DES(Oracle)</font><br>
+ 3200 = bcrypt, Blowfish(OpenBSD)<br>
+ 5000 = SHA-3(Keccak)<br>
+<br>
+* Specific hash types:<br>
+<br>
+&nbsp; &nbsp;11 = Joomla<br>
+&nbsp; &nbsp;21 = osCommerce, xt:Commerce<br>
+&nbsp;&nbsp;101 = nsldap, SHA-1(Base64), Netscape LDAP SHA<br>
+&nbsp;&nbsp;111 = nsldaps, SSHA-1(Base64), Netscape LDAP SSHA<br>
+&nbsp;&nbsp;112 = Oracle 11g<br>
+&nbsp;&nbsp;121 = SMF &gt; v1.1<br>
+&nbsp;&nbsp;122 = OSX v10.4, v10.5, v10.6<br>
+<font color="Red">&nbsp;&nbsp;131 = MSSQL(2000)<br>
+&nbsp;&nbsp;132 = MSSQL(2005)</font><br>
+&nbsp;&nbsp;141 = EPiServer 6.x<br>
+ 1722 = OSX v10.7<br>
+ <font color="Red">2611 = vBulletin &lt; v3.8.5</font>&nbsp; &nbsp;=&gt; Discuz&nbsp; &nbsp;Xiuno&nbsp;&nbsp;ECshop 等等<br>
+ 2711 = vBulletin &gt; v3.8.5<br>
+ 2811 = IPB2+, MyBB1.2+<br>
+可以看到相当的多，一般见的多的也就是MD5系列，SHA系列，MSSQL，ORACLE，MySQL，LM，NTLM，Domain Cached Credentials, mscash，Wordpress，Joomla等等，基本上我们常见的算法类型都支持。<br>
+这里有点特别注意的是DZ论坛的加密方式是md5(md5($pass).$salt)，列表中并没有，其实DZ的这种加密方式和vBulletin&lt;v3.8.5是一样的，只是salt的长度不一样，貌似用这种加密方式的CMS还有很多，只要有hash和salt，就可以破解，只不过破解速度稍慢于纯MD5。<br>
+<br>
+这里说个小插曲，我曾经用小号混迹在某个QQ群里，群里居然有Helen大牛，当时Helen在吹NB说把COG的库拖了，但是密码破解不了，我说了句密码是可以破的，而且很简单，顺便提醒他COG的库早在几个月前就被人拖走了。<br>
+我记得当时Helen牛说“DZ论坛的密码是破不了的，要我说几遍”，那嚣张的语气至今让我颤抖，唉，在此再膜拜一下Helen……<br>
+<br>
+下面说下hashcat-plus具体的使用方法，以oclhashcat-plus v0.08为例，<br>
+这里有个问题需要注意下，我下载了最新的oclhashcat-plus v0.12，但是在破解DZ论坛这种格式的hash时老是出错，不得已只能用老版本，但是老版本提示：<br>
+ERROR: This copy of cudaHashcat-plus is outdated. Get a more recent version.<br>
+后来Google得知只要把日期调整回2012年就能使用了。<br>
+　　<br>
+继续说使用方法：<br>
+　　解压oclhashcat-plus后里面会有4个exe文件，分别是cudaHashcat-plus32.exe ，cudaHashcat-plus64.exe 和oclHashcat-plus32.exe， oclHashcat-plus64.exe，后面的32和64是根据操作系统不同选择的，<br>
+然后这里根据显卡不同需要选择不同的程序运行，N卡（即Nvidia）需要选择cudaHashcat-plus，如果是A卡（即ATI，不过被AMD收购了），则选择oclHashcat-plus。<br>
+比如我公司的机器是A卡5700系列，Win7 X64，就选的oclHashcat-plus64.exe，家里自己的电脑是N卡GTX 550Ti，用的就是cudaHashcat-plus64.exe。<br>
+　　<br>
+　　Hashcat-plus有个图形化界面版，但是我用的不习惯，最后还是用命令行版了，所以这里也只介绍命令行版本。<br>
+　　介绍几个主要的参数，<br>
+　　-m 这个是指定破解的hash的类型，具体的类型可以在--help参数中看到。默认是0也就是MD5<br>
+　　-a 指定破解的模式，默认是字典模式<br>
+　　-o 输出文件，破解成功的密码存放的文件<br>
+　　--remove 移除破解成功的hash，当hash是从文本中读取时有用，避免自己手工移除已经破解的hash<br>
+　　--username 忽略用户名，如果你的hash文件中是username:hash这种格式只需要指定这个参数，就不需要再手工编辑了<br>
+　　-r 指定规则文件，字典根据规则文件做变形，用于破解相似密码<br>
+　　<br>
+　　最基本的破解MD5（hashcat-plus用H.exe代替）：<br>
+H.exe -m 0 0192023a7bbd73250516f069df18b500 e:\dict\cnpassword.dic<br>
+由于-m 0可以省略，所以直接这样就行了<br>
+H.exe 0192023a7bbd73250516f069df18b500 e:\dict\cnpassword.dic<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1301/1301142209fdf74fcdcad06a27.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1301/1301142209fdf74fcdcad06a27.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+2秒就破解了，字典是自己收集的400M的一个字典。<br>
+<font color="Red">坑爹的是admin123在CMD5是需要收费的！！！</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1301/13011422094c349fccc8be588a.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1301/13011422094c349fccc8be588a.jpg" class="size-full visible animated" width="480px"></a></div><br>
+看吧，又给我们屌丝省了1毛钱。<br>
+<br>
+<strong><font size="5">带salt的hash破解方法</font></strong><br>
+以COG论坛的hash为例，整理后cog.txt内格式如下：<br>
+admin:b2e91c06a91f2135e269140dd88b65b3:523570<br>
+z5r0:cf3e732ea198670ec25b6e6ad6400202:T2Pbsx<br>
+coldface:a91d20a81b578a329bf440d4f59a4bfa:720f15<br>
+用户名：hash：salt<br>
+因为有用户名，所以得加上--username选项，因为是DZ论坛的，格式是md5(md5($pass).$salt)，所以类型-m是2611<br>
+具体命令如下：<br>
+H.exe&nbsp;&nbsp;--username --remove -o cog-cracked.txt -m 2611 cog.txt e:\dict\cnpassword.txt<br>
+看下运行的状态图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1301/1301142209afc11b0cca535d56.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1301/1301142209afc11b0cca535d56.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+总共494条hash，只运行了4秒就破解了68条，总共需要8分钟左右。<br>
+破解的部分结果：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1301/13011422097d34172af2d9fa0a.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1301/13011422097d34172af2d9fa0a.jpg" class="size-full visible animated" width="479px"></a></div><br>
+<br>
+如果是破解单条hash，指定hash的时候加个：把salt跟在后面就行。命令如下：<br>
+H.exe -m 2611 67b668144b070fab68291c79dbf364c4:fd5171 e:\dict\<br>
+<br>
+下面来看高级点的玩法：<br>
+<strong><font size="5">规则文件</font></strong><br>
+Rule可以让字典根据规则文件中的规则进行变形，比如在字典所有明文后面加上123再去破解，或者把字母o变成数字0，或者首字母大写等等。<br>
+详细的规则编写可以参考这里：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fhashcat.net%2Fwiki%2Fdoku.php%3Fid%3Drule_based_attack" target="_blank">http://hashcat.net/wiki/doku.php?id=rule_based_attack</a><br>
+这里给出简单的例子，比如在明文后面加上1314的规则是这样的：<br>
+$1 $3 $1 $4<br>
+假如规则文件名是123.rule，那么使用的时候加-r 123.rule即可：<br>
+H.exe --remove -r 123.rule -o cog-cracked.txt cog.txt d:\dict\dict.txt<br>
+规则文件可以指定多个，会达到组合的效果。<br>
+<br>
+<strong><font size="5">暴力破解</font></strong><br>
+当-a指定为3时，就是暴力破解模式，这个模式下需要自己指定mask和长度。<br>
+Hashcat-plus中以?l表示小写字母，?d表示数字，?u表示大写字母，?s表示所有可打印符号，所以当你准备尝试用纯9位数字来破解MD5时就不必先生成字典了，可以运行如下命令：<br>
+H.exe -a 3 --force d98d28ca88f9966cb3aaefebbfc8196f ?d?d?d?d?d?d?d?d?d<br>
+貌似用暴力破解破解一条hash时要加上--force选项。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1301/1301142209158f68c0f2b34fd4.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1301/1301142209158f68c0f2b34fd4.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font color="Red">2秒就破解了，而CMD5还是坑爹的要收费呀</font><br>
+<br>
+在v0.09以后加入了一个新的mask字符 ?a ，?a代表所有可打印字符，它等于?l?u?d?s加在一起。<br>
+<br>
+<strong><font size="5">自定义字符</font></strong><br>
+现在纯数字或者纯字母的密码是比较少见的，常见多的是字母和数字的组合，而我们并不知道哪一位会是字母或者数字，暴力破解时就会比较麻烦，这时候就需要用到自定义字符了。<br>
+Hashcat-plus支持4个自定义字符集，分别是 -1 -2 -3 -4。<br>
+定义时只需要这样 -2&nbsp;&nbsp;?l?d ，然后就可以在后面指定?2，?2表示小写字母和数字。这时候要破解一个7位混合的小写字母加数字时就可以这样指定了：<br>
+H.exe&nbsp;&nbsp;-a 3 --force -2 ?l?d eb5a0ada23e57c1a2abd79a469b2542d&nbsp;&nbsp;?2?2?2?2?2?2?2<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1301/1301142209f7f80a866c3cbd88.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1301/1301142209f7f80a866c3cbd88.jpg" class="size-full visible animated" width="452px"></a></div><br>
+7位全部跑完只要2分钟，字母数字混合，而CMD5依然收费啊<br>
+<br>
+其实真正密码是3f7g9jg5这样的密码是很少很少的，很难记得住，一般是一串字母加一串数字或者是一串数字跟着一串字母比较多，所以我推荐是逐个暴力破解，这样速度快很多，是在不行了再来全部进行排列组合。<br>
+比如8为字母数字，我一般按照这样的顺序来破解：<br>
+1位字母+7为数字<br>
+2位字母+6为数字<br>
+……<br>
+7位字母+1为数字<br>
+最后如果实在没有破解再来尝试自定义的字符集，来进行8位全排列。<br>
+比如这个帖子中我就是这样破解掉的，就花了十几分钟就搞定了<br>
+<a href="https://www.t00ls.com/redirect-21631.html#lastpost" target="_blank">https://www.t00ls.com/redirect-21631.html#lastpost</a><br>
+<br>
+<strong><font size="5">字典+暴力破解</font></strong><br>
+Hashcat-plus还支持一种字典加暴力的破解方法，就是在字典前后再加上暴力的字符序列。<br>
+比如在字典后面加上3为数字，这种密码是很常见的<br>
+看下-a的具体选项<br>
+* Attack modes:<br>
+<br>
+&nbsp; &nbsp; 0 = Straight<br>
+&nbsp; &nbsp; 1 = Combination<br>
+&nbsp; &nbsp; 3 = Brute-force<br>
+&nbsp; &nbsp; 6 = Hybrid dict + mask<br>
+&nbsp; &nbsp; 7 = Hybrid mask + dict<br>
+当攻击模式为6时，是在字典后面加，如果是7则是加在前面<br>
+H.exe -a 6 8d28941671fb0cb69dbfdc6937be9f76&nbsp;&nbsp;e:\dict\test.txt&nbsp;&nbsp;?d?d?d<br>
+Hash的明文是t00ls123，这时候只要我的字典中有t00ls就可以把这个密码破解掉。<br>
+<br>
+Tips: Serv-u FTP的密码破解<br>
+其实这个东西很简单，加密算法：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fhi.baidu.com%2Ftryer99%2Fitem%2F0ff65b40d832a7a860d7b9a1" target="_blank">http://hi.baidu.com/tryer99/item/0ff65b40d832a7a860d7b9a1</a><br>
+就是把那两个字母看成salt，那么加密算法就是md5($salt.$pass)，而salt已经知道了，那么直接选算法破解就是了……<br>
+<br>
+还有很多高级的玩法就需要各位基友自己去探索了<br>
+<br>
+最后是几个在线破解的网站：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.md5decrypter.co.uk%2F" target="_blank">http://www.md5decrypter.co.uk/</a>&nbsp;&nbsp;很多CMD5收费的这里都可以查到<br>
+<a href="https://www.t00ls.com/" target="_blank">http://ops.conus.info:669/</a>&nbsp; &nbsp;Oracle在线破解<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.objectif-securite.ch%2Fophcrack.php" target="_blank">http://www.objectif-securite.ch/ophcrack.php</a>&nbsp;&nbsp;LM在线查询<br>
+<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.md5decrypter.co.uk%2Fhash-a-password.aspx" target="_blank">http://www.md5decrypter.co.uk/hash-a-password.aspx</a> 密码hash计算<br>
+<br>
+<font color="Red">0116更新：</font><br>
+顺广大基友要求加一些字典<br>
+<br>
+<font size="5"><strong>自己整理的国内字典</strong></font><br>
+CSDN 天涯 17173等等明文字典集合：&nbsp; &nbsp; &nbsp; &nbsp; <a href="https://pan.baidu.com/share/link?shareid=193969&amp;uk=1965926143" target="_blank">http://pan.baidu.com/share/link?shareid=193969&amp;uk=1965926143</a><br>
+QQ盗号箱子密码集合：&nbsp; &nbsp; &nbsp; &nbsp; <a href="https://pan.baidu.com/share/link?shareid=193972&amp;uk=1965926143" target="_blank">http://pan.baidu.com/share/link?shareid=193972&amp;uk=1965926143</a><br>
+<br>
+<font size="5"><strong>国外字典</strong></font><br>
+老外破解的hash明文字典：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fthireus.frenchdev.com%2FSharedFiles%2Fm3g9tr0n%2Fm3g9tr0n_Passwords_WordList_CLEANED.zip" target="_blank">http://thireus.frenchdev.com/SharedFiles/m3g9tr0n/m3g9tr0n_Passwords_WordList_CLEANED.zip</a> <br>
+附带一篇老外破解密码的文章，值得一看：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fblog.thireus.com%2Fcracking-story-how-i-cracked-over-122-million-sha1-and-md5-hashed-passwords" target="_blank">http://blog.thireus.com/cracking-story-how-i-cracked-over-122-million-sha1-and-md5-hashed-passwords</a><br>
+<br>
+MD5Decrypter 明文字典： <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fhome.btconnect.com%2Fmd5decrypter%2Fpasswords.zip" target="_blank">http://home.btconnect.com/md5decrypter/passwords.zip</a><br>
+Linked-in泄露hash破解的明文字典： <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fhome.btconnect.com%2Fmd5decrypter%2Flinkedin_found.zip" target="_blank">http://home.btconnect.com/md5decrypter/linkedin_found.zip</a><br>
+<br>
+国外字典集合(我的国外的字典基本来自这里)：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.skullsecurity.org%2Fwiki%2Findex.php%2FPasswords" target="_blank">http://www.skullsecurity.org/wiki/index.php/Passwords</a><br>
+<br>
+18-in-1 (4.5GB/37GB) 需要翻墙,文章中同样提到了很多其他的字典下载地址: <br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fg0tmi1k.blogspot.com%2F2011%2F06%2Fdictionaries-wordlists.html" target="_blank">http://g0tmi1k.blogspot.com/2011/06/dictionaries-wordlists.html</a><br>
+<br>
+另外分享下自己整理字典的小技巧： <br>
+&nbsp; &nbsp; &nbsp; &nbsp; 我是用linux的命令sort和uniq来进行排序和去重的，这两个命令有windows版。<br>
+&nbsp; &nbsp; &nbsp; &nbsp; windows自带有个sort，但是耗内存很多，当文件有好几百M时就不能用了。<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 进行sort之前，最好先执行set LC_ALL=C，不然碰到特殊字符会出错，linux执行export LC_ALL='C'</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/59/97_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5997.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Twi1ight</span></a><span class="posts">41篇文章</span><span class="posts">1644篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><a href="http://twi1ight.com" target="_blank">昊天金阙无上至尊自然妙有弥罗至真玉皇大天尊玄穹高上帝</a></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

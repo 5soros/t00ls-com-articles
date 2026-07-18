@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>T00ls元旦献礼之一：PhpMyWind SQL Injection 0day</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>T00ls元旦献礼之一：PhpMyWind SQL Injection 0day</h1>
+
+<div class="meta">
+
+作者：M3loee
+
+<br>
+
+发布时间：2013-12-31 20:58:58
+
+<br>
+
+浏览：8044
+
+&nbsp;&nbsp;
+
+评论：52
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">T00ls元旦献礼之一：PhpMyWind SQL Injection 0day</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-12-31 20:58:58</span>
+<span class="meta_comments"><a href="articles-25321.html#comments">52</a></span>
+                        <span class="meta_author"><a href="members-profile-5418.html" title="M3loee" rel="author" class="article-meta-data"><i class="fa fa-user"></i>M3loee</a></span>
+                        <span class="meta_eyes">8044</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font size="4"><strong><font color="DarkOliveGreen">据不完全统计，每到跨年之时就是t00ls各大潜水巨牛发0day之日，在此我先抛个砖。<br>
+</font></strong></font><br>
+SQL注射1：<div id="code0"><pre><code class="php">member.php line:686<br>
+//确认收货<br>
+else if($a == 'getgoods')<br>
+{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $r = $dosql-&gt;GetOne("SELECT `checkinfo` FROM `#@__goodsorder` WHERE `username`='$c_uname' AND `id`=$id");//注意此处id未初始化，跟踪GetOne方法<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $checkinfo = explode(',',$r['checkinfo']);<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(!in_array('getgoods', $checkinfo))<br>
+&nbsp; &nbsp; &nbsp; &nbsp; {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $checkinfo = $r['checkinfo'].',getgoods';<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $dosql-&gt;ExecNoneQuery("UPDATE `#@__goodsorder` SET checkinfo='$checkinfo' WHERE `username`='$c_uname' AND `id`=$id");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; header('location:?c=ordershow&amp;id='.$id);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; exit();<br>
+}<br>
+<br>
+mysql_class.php line:252<br>
+<br>
+function GetOne($sql='',$acctype=MYSQL_ASSOC)<br>
+{<br>
+&nbsp; &nbsp; ...<br>
+&nbsp; &nbsp; if(!empty($sql))<br>
+&nbsp; &nbsp; {//下面这步是在我们的exp中搜索limit，若存在则替换表前缀<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(!preg_match("/LIMIT/i", $sql)) $this-&gt;SetQuery(preg_replace("/[,;]$/i", '', trim($sql))." LIMIT 0,1;");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else $this-&gt;SetQuery($sql);//到这一步就ok了<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; else<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return false;<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; $this-&gt;Execute($sql,'one');//执行了..造成注射，不过还得绕过内置的80sec防注入ids<br>
+&nbsp; &nbsp; ...<br>
+}&nbsp; &nbsp; </code></pre></div>很明显的注入，会员中心还有好几处注入，就不一一列举了，留点给刷乌云的孩子们。<br>
+也许有黑阔说，人家注册会员都关闭了，那还搞个j8？那继续看下面的无需登录的注射<br>
+<br>
+SQL注射2<div id="code1"><pre><code class="php">shoppingcart.php <br>
+<br>
+//初始化参数<br>
+$a = isset($a) ? $a : '';<br>
+<br>
+//添加购物车<br>
+if($a == 'addshopingcart')<br>
+{<br>
+<br>
+//构成选中属性<br>
+if(isset($typeid))//同样未做过滤<br>
+{<br>
+<br>
+&nbsp; &nbsp; //获取商品属性<br>
+&nbsp; &nbsp; $dosql-&gt;Execute("SELECT * FROM `#@__goodsattr` WHERE `goodsid`=$typeid");//上面的Execute方法没跟，这里跟一下吧<br>
+&nbsp; &nbsp; if($dosql-&gt;GetTotalRow() &gt; 0)<br>
+&nbsp; &nbsp; ...<br>
+}&nbsp;&nbsp;<br>
+<br>
+function Execute($sql, $id='me')<br>
+{<br>
+&nbsp; &nbsp; global $dosql;<br>
+<br>
+&nbsp; &nbsp; if($dosql-&gt;isclose)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;Open(false);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$dosql-&gt;isclose = false;<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; if(!empty($sql))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;SetQuery($sql);<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; else<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return false;<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; //SQL语句安全检查<br>
+&nbsp; &nbsp; if($this-&gt;safecheck)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;CheckSql($this-&gt;querystring);&nbsp;&nbsp;//这里CheckSql是80sec的防注入检测函数，就不继续跟了<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; $this-&gt;result[$id] = mysql_query($this-&gt;querystring, $this-&gt;linkid);//这里才进入数据库查询</code></pre></div>通过以上的代码跟踪，注入是很明显的，但是得绕过80sec的内置防注入ids才行。<br>
+绕过的方法类似dede注射，大牛们肯定都懂的。<br>
+<br>
+给一个关键词吧：inurl:member.php?c=reg&nbsp;&nbsp;<br>
+基本都是企业站，找了个百家乐注射看看：<br>
+<br>
+Username：la608<br>
+Password：40987d69794befb65c30d30aee6d8489<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1312/1312312052ca995785e22beb9c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1312/1312312052ca995785e22beb9c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong><font size="4"><font color="Red">放一个exp<br>
+谷歌批量的exp就不发了，最后祝大家新年快乐，好好活着！<br>
+</font></font></strong><br>
+</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/54/18_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5418.html"><span>M3loee</span></a><span class="posts">8篇文章</span><span class="posts">768篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">呵'呵</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

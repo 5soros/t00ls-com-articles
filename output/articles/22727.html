@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>cmd开3389 win08 win03 win7 win2012 winxp</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>cmd开3389 win08 win03 win7 win2012 winxp</h1>
+
+<div class="meta">
+
+作者：dllk
+
+<br>
+
+发布时间：2013-05-06 22:38:35
+
+<br>
+
+浏览：13898
+
+&nbsp;&nbsp;
+
+评论：146
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">cmd开3389 win08 win03 win7 win2012 winxp</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-06 22:38:35</span>
+<span class="meta_comments"><a href="articles-22727.html#comments">146</a></span>
+                        <span class="meta_author"><a href="members-profile-5407.html" title="dllk" rel="author" class="article-meta-data"><i class="fa fa-user"></i>dllk</a></span>
+                        <span class="meta_eyes">13898</span>
+                        <span class="meta_thumbs_up">7</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">起因是当想去配个VPN用用的时候，结果蛋疼的碰到一堆没开3389的Windows server 2008 R2 ...<br>
+<br>
+cmd下，其实很简单。<br>
+<br>
+win08，三条命令即可：<div id="code0"><pre><code>wmic /namespace:\\root\cimv2\terminalservices path win32_terminalservicesetting where (__CLASS != "") call setallowtsconnections 1<br>
+wmic /namespace:\\root\cimv2\terminalservices path win32_tsgeneralsetting where (TerminalName ='RDP-Tcp') call setuserauthenticationrequired 1<br>
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fSingleSessionPerUser /t REG_DWORD /d 0 /f</code></pre></div>win2012通用；win7前两条即可。权限需要run as administrator。<br>
+<br>
+<br>
+win03 winxp 一条命令即可：<div id="code1"><pre><code>wmic path win32_terminalservicesetting where (__CLASS != "") call setallowtsconnections 1</code></pre></div>以上前提条件是确保Windows Management Instrumentation（Winmgmt）服务已正常启动，权限的话貌似（没有详细测试）需要administrator及以上。<br>
+<br>
+当然winxp win7对于多用户登录以上命令是无法解决的。<br>
+<br>
+结果是wmi很强大。wmi还可以远程执行的...（这个要确保135端口连通）。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/54/07_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5407.html"><span>dllk</span></a><span class="posts">43篇文章</span><span class="posts">1020篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

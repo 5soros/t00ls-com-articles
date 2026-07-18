@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Katana：下一代爬行和蜘蛛框架</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Katana：下一代爬行和蜘蛛框架</h1>
+
+<div class="meta">
+
+作者：whoami
+
+<br>
+
+发布时间：2024-08-21 14:31:27
+
+<br>
+
+浏览：1550
+
+&nbsp;&nbsp;
+
+评论：9
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Katana：下一代爬行和蜘蛛框架</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2024-08-21 14:31:27</span>
+<span class="meta_comments"><a href="articles-72319.html#comments">9</a></span>
+                        <span class="meta_author"><a href="members-profile-7855.html" title="whoami" rel="author" class="article-meta-data"><i class="fa fa-user"></i>whoami</a></span>
+                        <span class="meta_eyes">1550</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><hr>
+<p>Katana：下一代爬行和蜘蛛框架</p>
+<p>Github：<a href="https://github.com/projectdiscovery/katana" target="_blank">https://github.com/projectdiscovery/katana</a></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2408/240821143029989f554be9f14e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2408/240821143029989f554be9f14e.jpg" class="size-full visible animated" width="480px"></a></div><p></p>
+<h1>特征</h1>
+<ul>
+<li>快速且完全可配置的网络抓取</li>
+<li><strong>标准</strong>和<strong>无头</strong>模式</li>
+<li>主动<strong>和被动</strong>模式</li>
+<li>JavaScript**解析/抓取</li>
+<li>可定制的<strong>自动表单填写</strong></li>
+<li>范围控制** - 预配置字段 / Regex </li>
+<li>可定制的输出** - 预先配置的字段</li>
+<li>输入 - <strong>STDIN</strong>、<strong>URL</strong>和<strong>LIST</strong></li>
+<li>输出 - <strong>STDOUT</strong>、<strong>FILE</strong> 和 <strong>JSON</strong></li>
+</ul>
+<h2>安装</h2>
+<p>katana 需要Go 1.18才能成功安装。要安装，只需运行以下命令或从发布页面下载预编译的二进制文件。</p>
+<pre><code class="language-console">go install github.com/projectdiscovery/katana/cmd/katana@latest</code></pre>
+<p><strong>安装/运行 katana 的更多选项</strong></p>
+<p>Docker</p>
+<blockquote>
+<p>要安装/更新docker到最新标签 -</p>
+</blockquote>
+<pre><code class="language-sh">docker pull projectdiscovery/katana:latest</code></pre>
+<blockquote>
+<p>使用 docker 以标准模式运行 katana -</p>
+</blockquote>
+<pre><code class="language-sh">docker run projectdiscovery/katana:latest -u https://tesla.com</code></pre>
+<blockquote>
+<p>使用 docker 以无头模式运行 katana -</p>
+</blockquote>
+<pre><code class="language-sh">docker run projectdiscovery/katana:latest -u https://tesla.com -system-chrome -headless</code></pre>
+<p>Ubuntu</p>
+<blockquote>
+<p>建议安装以下先决条件 -</p>
+</blockquote>
+<pre><code class="language-sh">sudo apt update
+sudo snap refresh
+sudo apt install zip curl wget git
+sudo snap install golang --classic
+wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | sudo apt-key add - 
+sudo sh -c 'echo "deb http://dl.google.com/linux/chrome/deb/ stable main" &gt;&gt; /etc/apt/sources.list.d/google.list'
+sudo apt update 
+sudo apt install google-chrome-stable</code></pre>
+<blockquote>
+<p>安装 Katana -</p>
+</blockquote>
+<pre><code class="language-sh">go install github.com/projectdiscovery/katana/cmd/katana@latest</code></pre>
+<h2>用法</h2>
+<pre><code class="language-console">katana -h</code></pre>
+<p>这将显示该工具的帮助。以下是它支持的所有开关。</p>
+<pre><code class="language-console">Katana is a fast crawler focused on execution in automation
+pipelines offering both headless and non-headless crawling.
+
+Usage:
+  ./katana [flags]
+
+Flags:
+INPUT:
+   -u, -list string[]  target url / list to crawl
+   -resume string      resume scan using resume.cfg
+   -e, -exclude string[]  exclude host matching specified filter ('cdn', 'private-ips', cidr, ip, regex)
+
+CONFIGURATION:
+   -r, -resolvers string[]       list of custom resolver (file or comma separated)
+   -d, -depth int                maximum depth to crawl (default 3)
+   -jc, -js-crawl                enable endpoint parsing / crawling in javascript file
+   -jsl, -jsluice                enable jsluice parsing in javascript file (memory intensive)
+   -ct, -crawl-duration value    maximum duration to crawl the target for (s, m, h, d) (default s)
+   -kf, -known-files string      enable crawling of known files (all,robotstxt,sitemapxml), a minimum depth of 3 is required to ensure all known files are properly crawled.
+   -mrs, -max-response-size int  maximum response size to read (default 9223372036854775807)
+   -timeout int                  time to wait for request in seconds (default 10)
+   -aff, -automatic-form-fill    enable automatic form filling (experimental)
+   -fx, -form-extraction         extract form, input, textarea &amp; select elements in jsonl output
+   -retry int                    number of times to retry the request (default 1)
+   -proxy string                 http/socks5 proxy to use
+   -H, -headers string[]         custom header/cookie to include in all http request in header:value format (file)
+   -config string                path to the katana configuration file
+   -fc, -form-config string      path to custom form configuration file
+   -flc, -field-config string    path to custom field configuration file
+   -s, -strategy string          Visit strategy (depth-first, breadth-first) (default "depth-first")
+   -iqp, -ignore-query-params    Ignore crawling same path with different query-param values
+   -tlsi, -tls-impersonate       enable experimental client hello (ja3) tls randomization
+   -dr, -disable-redirects       disable following redirects (default false)
+
+DEBUG:
+   -health-check, -hc        run diagnostic check up
+   -elog, -error-log string  file to write sent requests error log
+
+HEADLESS:
+   -hl, -headless                    enable headless hybrid crawling (experimental)
+   -sc, -system-chrome               use local installed chrome browser instead of katana installed
+   -sb, -show-browser                show the browser on the screen with headless mode
+   -ho, -headless-options string[]   start headless chrome with additional options
+   -nos, -no-sandbox                 start headless chrome in --no-sandbox mode
+   -cdd, -chrome-data-dir string     path to store chrome browser data
+   -scp, -system-chrome-path string  use specified chrome browser for headless crawling
+   -noi, -no-incognito               start headless chrome without incognito mode
+   -cwu, -chrome-ws-url string       use chrome browser instance launched elsewhere with the debugger listening at this URL
+   -xhr, -xhr-extraction             extract xhr request url,method in jsonl output
+
+PASSIVE:
+   -ps, -passive                   enable passive sources to discover target endpoints
+   -pss, -passive-source string[]  passive source to use for url discovery (waybackarchive,commoncrawl,alienvault)
+
+SCOPE:
+   -cs, -crawl-scope string[]       in scope url regex to be followed by crawler
+   -cos, -crawl-out-scope string[]  out of scope url regex to be excluded by crawler
+   -fs, -field-scope string         pre-defined scope field (dn,rdn,fqdn) or custom regex (e.g., '(company-staging.io|company.com)') (default "rdn")
+   -ns, -no-scope                   disables host based default scope
+   -do, -display-out-scope          display external endpoint from scoped crawling
+
+FILTER:
+   -mr, -match-regex string[]       regex or list of regex to match on output url (cli, file)
+   -fr, -filter-regex string[]      regex or list of regex to filter on output url (cli, file)
+   -f, -field string                field to display in output (url,path,fqdn,rdn,rurl,qurl,qpath,file,ufile,key,value,kv,dir,udir)
+   -sf, -store-field string         field to store in per-host output (url,path,fqdn,rdn,rurl,qurl,qpath,file,ufile,key,value,kv,dir,udir)
+   -em, -extension-match string[]   match output for given extension (eg, -em php,html,js)
+   -ef, -extension-filter string[]  filter output for given extension (eg, -ef png,css)
+   -mdc, -match-condition string    match response with dsl based condition
+   -fdc, -filter-condition string   filter response with dsl based condition
+
+RATE-LIMIT:
+   -c, -concurrency int          number of concurrent fetchers to use (default 10)
+   -p, -parallelism int          number of concurrent inputs to process (default 10)
+   -rd, -delay int               request delay between each request in seconds
+   -rl, -rate-limit int          maximum requests to send per second (default 150)
+   -rlm, -rate-limit-minute int  maximum number of requests to send per minute
+
+UPDATE:
+   -up, -update                 update katana to latest version
+   -duc, -disable-update-check  disable automatic katana update check
+
+OUTPUT:
+   -o, -output string                file to write output to
+   -sr, -store-response              store http requests/responses
+   -srd, -store-response-dir string  store http requests/responses to custom directory
+   -or, -omit-raw                    omit raw requests/responses from jsonl output
+   -ob, -omit-body                   omit response body from jsonl output
+   -j, -jsonl                        write output in jsonl format
+   -nc, -no-color                    disable output content coloring (ANSI escape codes)
+   -silent                           display output only
+   -v, -verbose                      display verbose output
+   -debug                            display debug output
+   -version                          display project version</code></pre>
+<h2>运行 Katana</h2>
+<h3>katana的输入参数</h3>
+<p><strong>katana</strong>需要<strong>url</strong>或<strong>endpoint</strong>来抓取，并接受单个或多个输入。</p>
+<p>使用 <code>-u</code> 选项可以提供输入 URL，使用逗号分隔输入可以提供多个值，同样，使用 <code>-list</code> 选项可以支持<strong>文件</strong>输入，此外还支持管道输入（stdin）。</p>
+<h4>URL 输入</h4>
+<pre><code class="language-sh">katana -u https://tesla.com</code></pre>
+<h4>输入多个 URL（以逗号分隔）</h4>
+<pre><code class="language-sh">katana -u https://tesla.com,https://google.com</code></pre>
+<h4>列表输入</h4>
+<pre><code class="language-bash">$ cat url_list.txt
+
+https://tesla.com
+https://google.com</code></pre>
+<pre><code>katana -list url_list.txt</code></pre>
+<h4>STDIN（管道）输入</h4>
+<pre><code class="language-sh">echo https://tesla.com | katana</code></pre>
+<pre><code class="language-sh">cat domains | httpx | katana</code></pre>
+<p>运行 Katana 的示例 -</p>
+<pre><code class="language-console">katana -u https://youtube.com
+
+   __        __                
+  / /_____ _/ /____ ____  ___ _
+ /  '_/ _  / __/ _  / _ \/ _  /
+/_/\_\\_,_/\__/\_,_/_//_/\_,_/ v0.0.1                     
+
+      projectdiscovery.io
+
+[WRN] Use with caution. You are responsible for your actions.
+[WRN] Developers assume no liability and are not responsible for any misuse or damage.
+https://www.youtube.com/
+https://www.youtube.com/about/
+https://www.youtube.com/about/press/
+https://www.youtube.com/about/copyright/
+https://www.youtube.com/t/contact_us/
+https://www.youtube.com/creators/
+https://www.youtube.com/ads/
+https://www.youtube.com/t/terms
+https://www.youtube.com/t/privacy
+https://www.youtube.com/about/policies/
+https://www.youtube.com/howyoutubeworks?utm_campaign=ytgen&amp;utm_source=ythp&amp;utm_medium=LeftNav&amp;utm_content=txt&amp;u=https%3A%2F%2Fwww.youtube.com%2Fhowyoutubeworks%3Futm_source%3Dythp%26utm_medium%3DLeftNav%26utm_campaign%3Dytgen
+https://www.youtube.com/new
+https://m.youtube.com/
+https://www.youtube.com/s/desktop/4965577f/jsbin/desktop_polymer.vflset/desktop_polymer.js
+https://www.youtube.com/s/desktop/4965577f/cssbin/www-main-desktop-home-page-skeleton.css
+https://www.youtube.com/s/desktop/4965577f/cssbin/www-onepick.css
+https://www.youtube.com/s/_/ytmainappweb/_/ss/k=ytmainappweb.kevlar_base.0Zo5FUcPkCg.L.B1.O/am=gAE/d=0/rs=AGKMywG5nh5Qp-BGPbOaI1evhF5BVGRZGA
+https://www.youtube.com/opensearch?locale=en_GB
+https://www.youtube.com/manifest.webmanifest
+https://www.youtube.com/s/desktop/4965577f/cssbin/www-main-desktop-watch-page-skeleton.css
+https://www.youtube.com/s/desktop/4965577f/jsbin/web-animations-next-lite.min.vflset/web-animations-next-lite.min.js
+https://www.youtube.com/s/desktop/4965577f/jsbin/custom-elements-es5-adapter.vflset/custom-elements-es5-adapter.js
+https://www.youtube.com/s/desktop/4965577f/jsbin/webcomponents-sd.vflset/webcomponents-sd.js
+https://www.youtube.com/s/desktop/4965577f/jsbin/intersection-observer.min.vflset/intersection-observer.min.js
+https://www.youtube.com/s/desktop/4965577f/jsbin/scheduler.vflset/scheduler.js
+https://www.youtube.com/s/desktop/4965577f/jsbin/www-i18n-constants-en_GB.vflset/www-i18n-constants.js
+https://www.youtube.com/s/desktop/4965577f/jsbin/www-tampering.vflset/www-tampering.js
+https://www.youtube.com/s/desktop/4965577f/jsbin/spf.vflset/spf.js
+https://www.youtube.com/s/desktop/4965577f/jsbin/network.vflset/network.js
+https://www.youtube.com/howyoutubeworks/
+https://www.youtube.com/trends/
+https://www.youtube.com/jobs/
+https://www.youtube.com/kids/</code></pre>
+<h2>爬行模式</h2>
+<h3>标准模式</h3>
+<p>标准抓取模式在引擎盖下使用标准 go http 库处理 HTTP 请求/响应。这种模式速度更快，因为它没有浏览器开销。不过，它分析的是 HTTP 响应正文，没有任何 javascript 或 DOM 渲染，可能会遗漏 DOM 渲染后的端点或异步端点调用，而这些可能会发生在复杂的网络应用中，例如取决于特定浏览器事件的异步端点调用。</p>
+<h3>无头模式</h3>
+<p>无头模式挂接内部无头调用，直接在浏览器上下文中处理 HTTP 请求/响应。这样做有两个好处：</p>
+<ul>
+<li>HTTP 指纹（TLS 和用户代理）可将客户端完全识别为合法浏览器</li>
+<li>覆盖范围更广，因为端点是通过分析标准原始响应（如前一种模式）和启用了 javascript 的浏览器渲染响应发现的。</li>
+</ul>
+<p>无头抓取是可选的，可使用 <code>-headless</code> 选项启用。</p>
+<p>以下是其他无头 CLI 选项 -</p>
+<pre><code class="language-console">katana -h headless
+
+Flags:
+HEADLESS:
+   -hl, -headless                    enable headless hybrid crawling (experimental)
+   -sc, -system-chrome               use local installed chrome browser instead of katana installed
+   -sb, -show-browser                show the browser on the screen with headless mode
+   -ho, -headless-options string[]   start headless chrome with additional options
+   -nos, -no-sandbox                 start headless chrome in --no-sandbox mode
+   -cdd, -chrome-data-dir string     path to store chrome browser data
+   -scp, -system-chrome-path string  use specified chrome browser for headless crawling
+   -noi, -no-incognito               start headless chrome without incognito mode
+   -cwu, -chrome-ws-url string       use chrome browser instance launched elsewhere with the debugger listening at this URL
+   -xhr, -xhr-extraction             extract xhr requests</code></pre>
+<h2></h2>
+<p>运行带有<strong>无沙盒</strong>选项的无头 Chrome 浏览器，在以root用户身份运行时非常有用。</p>
+<pre><code class="language-console">katana -u https://tesla.com -headless -no-sandbox</code></pre>
+<h2></h2>
+<p>运行无头 Chrome 浏览器，无需隐身模式，在使用本地浏览器时很有用。</p>
+<pre><code class="language-console">katana -u https://tesla.com -headless -no-incognito</code></pre>
+<h2></h2>
+<p>在无头模式下抓取时，可使用 <code>-headless-options</code>指定额外的chrome选项，例如 -</p>
+<pre><code class="language-console">katana -u https://tesla.com -headless -system-chrome -headless-options --disable-gpu,proxy-server=http://127.0.0.1:8080</code></pre>
+<h2>范围控制</h2>
+<p>如果没有范围，爬行可能是无止境的，因此 Katana 提供了多种支持来定义爬行范围。</p>
+<h2></h2>
+<p>最方便的选项是使用预定义的字段名定义范围，<code>rdn</code> 是字段范围的默认选项。</p>
+<ul>
+<li>rdn<code>- 抓取范围为根域名和所有子域（如</code>*example.com`）（默认值）</li>
+<li><code>fqdn</code> - 抓取范围为给定的子（域）（如 <code>www.example.com</code> 或 <code>api.example.com</code>)</li>
+<li><code>dn</code> - 针对域名关键字进行抓取（如<code>example</code>）。</li>
+</ul>
+<pre><code class="language-console">katana -u https://tesla.com -fs dn</code></pre>
+<h2></h2>
+<p>要进行高级范围控制，可使用带有 <strong>regex</strong> 支持的 <code>-cs</code> 选项。</p>
+<pre><code class="language-console">katana -u https://tesla.com -cs login</code></pre>
+<p>对于范围内的多个规则，可以传递具有多行字符串/正则表达式的文件输入。</p>
+<pre><code class="language-bash">$ cat in_scope.txt
+
+login/
+admin/
+app/
+wordpress/</code></pre>
+<pre><code class="language-console">katana -u https://tesla.com -cs in_scope.txt</code></pre>
+<h2></h2>
+<p>要定义不抓取的内容，可以使用 <code>-cos</code> 选项，也支持 <strong>regex</strong> 输入。</p>
+<pre><code class="language-console">katana -u https://tesla.com -cos logout</code></pre>
+<p>对于多个超出范围的规则，可以传递具有多行字符串/正则表达式的文件输入。</p>
+<pre><code class="language-bash">$ cat out_of_scope.txt
+
+/logout
+/log_out</code></pre>
+<pre><code class="language-console">katana -u https://tesla.com -cos out_of_scope.txt</code></pre>
+<h2></h2>
+<p>Katana 的默认范围为 <code>*.domain</code>，要禁用该范围，可使用 <code>-ns</code> 选项，也可使用该选项抓取互联网。</p>
+<pre><code class="language-console">katana -u https://tesla.com -ns</code></pre>
+<h2></h2>
+<p>默认情况下，当使用 scope 选项时，它也适用于显示为输出的链接，因此 <strong> 外部 URL 默认为排除</strong>，要覆盖此行为，可使用 <code>-do</code> 选项来显示目标范围 URL / Endpoint 中存在的所有外部 URL。</p>
+<pre><code>katana -u https://tesla.com -do</code></pre>
+<p>以下是范围控制的所有 CLI 选项 -</p>
+<pre><code class="language-console">katana -h scope
+
+Flags:
+SCOPE:
+   -cs, -crawl-scope string[]       in scope url regex to be followed by crawler
+   -cos, -crawl-out-scope string[]  out of scope url regex to be excluded by crawler
+   -fs, -field-scope string         pre-defined scope field (dn,rdn,fqdn) (default "rdn")
+   -ns, -no-scope                   disables host based default scope
+   -do, -display-out-scope          display external endpoint from scoped crawling</code></pre>
+<h2>爬虫配置</h2>
+<p>Katana 带有多个选项，可以根据我们的需要配置和控制抓取。</p>
+<h2></h2>
+<p>定义要<code>depth</code>跟踪抓取的 URL 的选项，深度越深，抓取的端点数量和抓取时间就越多。</p>
+<pre><code>katana -u https://tesla.com -d 5</code></pre>
+<h2></h2>
+<p>启用 JavaScript 文件解析 + 抓取 JavaScript 文件中发现的端点的选项，默认情况下处于禁用状态。</p>
+<pre><code>katana -u https://tesla.com -jc</code></pre>
+<h2></h2>
+<p>预定义抓取持续时间的选项，默认情况下禁用。</p>
+<pre><code>katana -u https://tesla.com -ct 2</code></pre>
+<h2></h2>
+<p>启用抓取<code>robots.txt</code>和<code>sitemap.xml</code>文件的选项，默认情况下禁用。</p>
+<pre><code>katana -u https://tesla.com -kf robotstxt,sitemapxml</code></pre>
+<h2></h2>
+<p>选择启用已知/未知字段的自动表单填充功能，可以根据需要通过更新表单配置文件来定制已知字段的值<code>$HOME/.config/katana/form-config.yaml</code>。</p>
+<p>自动表格填写是一项实验性功能。</p>
+<pre><code>katana -u https://tesla.com -aff</code></pre>
+<h2>经过身份验证的抓取</h2>
+<p>经过身份验证的抓取涉及在 HTTP 请求中包含自定义标头或 Cookie，以访问受保护的资源。这些标头提供身份验证或授权信息，允许您抓取经过身份验证的内容/端点。您可以直接在命令行中指定标头，也可以将它们作为文件提供给 katana 以执行经过身份验证的抓取。</p>
+<blockquote>
+<p><strong>注意</strong>：用户需要手动执行身份验证并将会话 cookie/标头导出到文件以供 katana 使用。</p>
+</blockquote>
+<h2></h2>
+<p>向请求添加自定义标头或 cookie 的选项。</p>
+<p>以下是向请求添加 cookie 的示例：</p>
+<pre><code>katana -u https://tesla.com -H 'Cookie: usrsess=AmljNrESo'</code></pre>
+<p>也可以将 headers 或 cookies 作为文件提供。例如：</p>
+<pre><code>$ cat cookie.txt
+
+Cookie: PHPSESSIONID=XXXXXXXXX
+X-API-KEY: XXXXX
+TOKEN=XX</code></pre>
+<pre><code>katana -u https://tesla.com -H cookie.txt</code></pre>
+<p>需要时可以配置更多选项，以下是所有与配置相关的 CLI 选项 - </p>
+<pre><code class="language-console">katana -h config
+
+Flags:
+CONFIGURATION:
+   -r, -resolvers string[]       list of custom resolver (file or comma separated)
+   -d, -depth int                maximum depth to crawl (default 3)
+   -jc, -js-crawl                enable endpoint parsing / crawling in javascript file
+   -ct, -crawl-duration int      maximum duration to crawl the target for
+   -kf, -known-files string      enable crawling of known files (all,robotstxt,sitemapxml)
+   -mrs, -max-response-size int  maximum response size to read (default 9223372036854775807)
+   -timeout int                  time to wait for request in seconds (default 10)
+   -aff, -automatic-form-fill    enable automatic form filling (experimental)
+   -fx, -form-extraction         enable extraction of form, input, textarea &amp; select elements
+   -retry int                    number of times to retry the request (default 1)
+   -proxy string                 http/socks5 proxy to use
+   -H, -headers string[]         custom header/cookie to include in request
+   -config string                path to the katana configuration file
+   -fc, -form-config string      path to custom form configuration file
+   -flc, -field-config string    path to custom field configuration file
+   -s, -strategy string          Visit strategy (depth-first, breadth-first) (default "depth-first")</code></pre>
+<h3>连接到活动浏览器会话</h3>
+<p>Katana 还可以连接到用户已登录并经过身份验证的活动浏览器会话，并使用它来进行抓取。唯一的要求是启动启用了远程调试的浏览器。</p>
+<p>以下是启动启用远程调试的 Chrome 浏览器并将其与 Katana 一起使用的示例 -</p>
+<p><strong>步骤 1）首先找到 chrome 可执行文件的路径</strong></p>
+<table>
+<thead>
+<tr>
+<th>操作系统</th>
+<th>Chromium 可执行文件位置</th>
+<th>Google Chrome 可执行文件位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows (64-bit)</td>
+<td><code>C:\Program Files (x86)\Google\Chromium\Application\chrome.exe</code></td>
+<td><code>C:\Program Files (x86)\Google\Chrome\Application\chrome.exe</code></td>
+</tr>
+<tr>
+<td>Windows (32-bit)</td>
+<td><code>C:\Program Files\Google\Chromium\Application\chrome.exe</code></td>
+<td><code>C:\Program Files\Google\Chrome\Application\chrome.exe</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>/Applications/Chromium.app/Contents/MacOS/Chromium</code></td>
+<td><code>/Applications/Google Chrome.app/Contents/MacOS/Google Chrome</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>/usr/bin/chromium</code></td>
+<td><code>/usr/bin/google-chrome</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>步骤 2) 启动启用远程调试的 chrome，它将返回 websocker url。例如，在 MacOS 上，您可以使用以下命令启动启用远程调试的 chrome</strong> -</p>
+<pre><code class="language-console">$ /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222
+
+
+DevTools listening on ws://127.0.0.1:9222/devtools/browser/c5316c9c-19d6-42dc-847a-41d1aeebf7d6</code></pre>
+<blockquote>
+<p>现在登录您想要抓取的网站并保持浏览器打开。</p>
+</blockquote>
+<p><strong>步骤 3）现在使用带有 Katana 的 websocket url 连接到活动浏览器会话并抓取网站</strong></p>
+<pre><code class="language-console">katana -headless -u https://tesla.com -cwu ws://127.0.0.1:9222/devtools/browser/c5316c9c-19d6-42dc-847a-41d1aeebf7d6 -no-incognito</code></pre>
+<blockquote>
+<p><strong>注意</strong>：可以使用 <code>-cdd</code> 选项指定自定义 Chrome 浏览器数据目录来存储浏览器数据和 cookie，但如果 cookie 仅设置为 <code>Session</code> 或在一定时间后过期，则不会保存会话数据。</p>
+</blockquote>
+<h2>筛选器</h2>
+<h2></h2>
+<p>Katana 带有内置字段，可用于过滤所需信息的输出，-f选项可用于指定任何可用字段。</p>
+<pre><code>   -f, -field string  field to display in output (url,path,fqdn,rdn,rurl,qurl,qpath,file,key,value,kv,dir,udir)</code></pre>
+<p>下面是一个表格，其中列出了每个字段的示例以及使用时的预期输出 - </p>
+<table>
+<thead>
+<tr>
+<th>FIELD</th>
+<th>描述</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td>URL Endpoint</td>
+<td><code>https://admin.projectdiscovery.io/admin/login?user=admin&amp;password=admin</code></td>
+</tr>
+<tr>
+<td><code>qurl</code></td>
+<td>URL including query param</td>
+<td><code>https://admin.projectdiscovery.io/admin/login.php?user=admin&amp;password=admin</code></td>
+</tr>
+<tr>
+<td><code>qpath</code></td>
+<td>Path including query param</td>
+<td><code>/login?user=admin&amp;password=admin</code></td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td>URL Path</td>
+<td><code>https://admin.projectdiscovery.io/admin/login</code></td>
+</tr>
+<tr>
+<td><code>fqdn</code></td>
+<td>Fully Qualified Domain name</td>
+<td><code>admin.projectdiscovery.io</code></td>
+</tr>
+<tr>
+<td><code>rdn</code></td>
+<td>Root Domain name</td>
+<td><code>projectdiscovery.io</code></td>
+</tr>
+<tr>
+<td><code>rurl</code></td>
+<td>Root URL</td>
+<td><code>https://admin.projectdiscovery.io</code></td>
+</tr>
+<tr>
+<td><code>ufile</code></td>
+<td>URL with File</td>
+<td><code>https://admin.projectdiscovery.io/login.js</code></td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>Filename in URL</td>
+<td><code>login.php</code></td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>Parameter keys in URL</td>
+<td><code>user,password</code></td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>Parameter values in URL</td>
+<td><code>admin,admin</code></td>
+</tr>
+<tr>
+<td><code>kv</code></td>
+<td>Keys=Values in URL</td>
+<td><code>user=admin&amp;password=admin</code></td>
+</tr>
+<tr>
+<td><code>dir</code></td>
+<td>URL Directory name</td>
+<td><code>/admin/</code></td>
+</tr>
+<tr>
+<td><code>udir</code></td>
+<td>URL with Directory</td>
+<td><code>https://admin.projectdiscovery.io/admin/</code></td>
+</tr>
+</tbody>
+</table>
+<p>以下是使用字段选项仅显示其中包含查询参数的所有 URL 的示例 -</p>
+<pre><code>katana -u https://tesla.com -f qurl -silent
+
+https://shop.tesla.com/en_au?redirect=no
+https://shop.tesla.com/en_nz?redirect=no
+https://shop.tesla.com/product/men_s-raven-lightweight-zip-up-bomber-jacket?sku=1740250-00-A
+https://shop.tesla.com/product/tesla-shop-gift-card?sku=1767247-00-A
+https://shop.tesla.com/product/men_s-chill-crew-neck-sweatshirt?sku=1740176-00-A
+https://www.tesla.com/about?redirect=no
+https://www.tesla.com/about/legal?redirect=no
+https://www.tesla.com/findus/list?redirect=no</code></pre>
+<h3>自定义字段</h3>
+<p>您可以使用正则表达式规则创建自定义字段，以从页面响应中提取和存储特定信息。这些自定义字段使用 YAML 配置文件定义，并从默认位置加载<code>$HOME/.config/katana/field-config.yaml</code>。或者，您可以使用<code>-flc</code>选项从其他位置加载自定义字段配置文件。以下是自定义字段示例。</p>
+<pre><code class="language-yaml">- name: email
+  type: regex
+  regex:
+  - '([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)'
+  - '([a-zA-Z0-9+._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)'
+
+- name: phone
+  type: regex
+  regex:
+  - '\d{3}-\d{8}|\d{4}-\d{7}'</code></pre>
+<p>定义自定义字段时，支持以下属性：</p>
+<ul>
+<li><strong>name</strong> (required)</li>
+</ul>
+<blockquote>
+<p><strong>name</strong> 属性的值用作 -<code>field</code> cli 选项值。</p>
+</blockquote>
+<ul>
+<li><strong>type</strong> (required)</li>
+</ul>
+<blockquote>
+<p>自定义属性的类型，当前支持的选项为 -<code>regex</code></p>
+</blockquote>
+<ul>
+<li><strong>part</strong> (optional)</li>
+</ul>
+<blockquote>
+<p>响应中要提取信息的部分。默认值为<code>response</code>，其中包括标头和正文。其他可能值为<code>header</code>和<code>body</code>。</p>
+</blockquote>
+<ul>
+<li>group (optional)</li>
+</ul>
+<blockquote>
+<p>您可以使用此属性在正则表达式中选择特定的匹配组，例如： <code>group: 1</code></p>
+</blockquote>
+<h4>使用自定义字段运行 katana:</h4>
+<pre><code class="language-console">katana -u https://tesla.com -f email,phone</code></pre>
+<h2></h2>
+<p>为了补充<code>field</code>在运行时过滤输出的有用选项，有<code>-sf, -store-fields</code>一个选项的工作方式与字段选项完全相同，只是它不是进行过滤，而是将所有信息存储在<code>katana_field</code>按目标 url 排序的目录下的磁盘上。</p>
+<pre><code>katana -u https://tesla.com -sf key,fqdn,qurl -silent</code></pre>
+<pre><code class="language-bash">$ ls katana_field/
+
+https_www.tesla.com_fqdn.txt
+https_www.tesla.com_key.txt
+https_www.tesla.com_qurl.txt</code></pre>
+<p>该<code>-store-field</code>选项可用于收集信息以构建用于各种目的的目标单词表，包括但不限于：</p>
+<ul>
+<li>识别最常用的参数</li>
+<li>发现常用路径</li>
+<li>查找常用文件</li>
+<li>识别相关或未知的子域名</li>
+</ul>
+<h3>Katana 滤镜</h3>
+<h2></h2>
+<p>可以使用选项轻松匹配特定扩展名的抓取输出，<code>-em</code>以确保仅显示包含给定扩展名的输出。</p>
+<pre><code>katana -u https://tesla.com -silent -em js,jsp,json</code></pre>
+<h2></h2>
+<p>可以使用选项轻松过滤抓取输出中的特定扩展名<code>-ef</code>，以确保删除所有包含给定扩展名的 URL。</p>
+<pre><code>katana -u https://tesla.com -silent -ef css,txt,md</code></pre>
+<h2></h2>
+<p><code>-match-regex</code>或标志<code>-mr</code>允许您使用正则表达式过滤输出 URL。使用此标志时，只有与指定正则表达式匹配的 URL 才会打印在输出中。</p>
+<pre><code>katana -u https://tesla.com -mr 'https://shop\.tesla\.com/*' -silent</code></pre>
+<h2></h2>
+<p><code>-filter-regex</code>或标志<code>-fr</code>允许您使用正则表达式过滤输出 URL。使用此标志时，它将跳过与指定正则表达式匹配的 URL。</p>
+<pre><code>katana -u https://tesla.com -fr 'https://www\.tesla\.com/*' -silent</code></pre>
+<h3>高级过滤</h3>
+<p>Katana 支持基于 DSL 的表达式，实现高级匹配和过滤功能：</p>
+<ul>
+<li>要匹配具有 200 状态代码的端点：<pre><code class="language-shell">katana -u https://www.hackerone.com -mdc 'status_code == 200'</code></pre>
+</li>
+<li>要匹配包含<code>default</code>且状态代码不是 403 的端点：<pre><code class="language-shell">katana -u https://www.hackerone.com -mdc 'contains(endpoint, "default") &amp;&amp; status_code != 403'</code></pre>
+</li>
+<li>要将端点与 PHP 技术匹配：<pre><code class="language-shell">katana -u https://www.hackerone.com -mdc 'contains(to_lower(technologies), "php")'</code></pre>
+</li>
+<li>要过滤掉在 Cloudflare 上运行的端点：<pre><code class="language-shell">katana -u https://www.hackerone.com -fdc 'contains(to_lower(technologies), "cloudflare")'</code></pre>
+<p>DSL 函数可应用于 jsonl 输出中的任何键。</p>
+</li>
+</ul>
+<p>以下是其他过滤选项 -</p>
+<pre><code class="language-console">katana -h filter
+
+Flags:
+FILTER:
+   -mr, -match-regex string[]       regex or list of regex to match on output url (cli, file)
+   -fr, -filter-regex string[]      regex or list of regex to filter on output url (cli, file)
+   -f, -field string                field to display in output (url,path,fqdn,rdn,rurl,qurl,qpath,file,ufile,key,value,kv,dir,udir)
+   -sf, -store-field string         field to store in per-host output (url,path,fqdn,rdn,rurl,qurl,qpath,file,ufile,key,value,kv,dir,udir)
+   -em, -extension-match string[]   match output for given extension (eg, -em php,html,js)
+   -ef, -extension-filter string[]  filter output for given extension (eg, -ef png,css)
+   -mdc, -match-condition string    match response with dsl based condition
+   -fdc, -filter-condition string   filter response with dsl based condition</code></pre>
+<h2>速率限制</h2>
+<p>如果不遵守目标网站的限制，抓取时很容易被阻止/禁止，Katana 提供了多个选项来调整抓取速度，以实现我们想要的速度快/慢。</p>
+<h2></h2>
+<p>在抓取过程中，Katana 发出的每个新请求之间都会出现以秒为单位的延迟，默认情况下处于禁用状态。</p>
+<pre><code>katana -u https://tesla.com -delay 20</code></pre>
+<h2></h2>
+<p>用于控制每个目标同时获取的 URL 数量的选项。</p>
+<pre><code>katana -u https://tesla.com -c 20</code></pre>
+<h2></h2>
+<p>从列表输入中定义同时要处理的目标数量的选项。</p>
+<pre><code>katana -u https://tesla.com -p 20</code></pre>
+<h2></h2>
+<p>用于定义每秒可发出的最大请求数的选项。</p>
+<pre><code>katana -u https://tesla.com -rl 100</code></pre>
+<h2></h2>
+<p>用于定义每分钟发出的最大请求数的选项。</p>
+<pre><code>katana -u https://tesla.com -rlm 500</code></pre>
+<p>以下是速率限制控制的所有长/短 CLI 选项 -</p>
+<pre><code class="language-console">katana -h rate-limit
+
+Flags:
+RATE-LIMIT:
+   -c, -concurrency int          number of concurrent fetchers to use (default 10)
+   -p, -parallelism int          number of concurrent inputs to process (default 10)
+   -rd, -delay int               request delay between each request in seconds
+   -rl, -rate-limit int          maximum requests to send per second (default 150)
+   -rlm, -rate-limit-minute int  maximum number of requests to send per minute</code></pre>
+<h2>输出</h2>
+<p>Katana 既支持纯文本格式的文件输出，也支持 JSON 格式的文件输出，其中包括附加信息，如 <code>source</code>, <code>tag</code>, 和 <code>attribute</code> 名称，以便与所发现的端点相关联。</p>
+<p></p>
+<p>默认情况下，Katana 以纯文本格式输出抓取的端点。可以使用 -output 选项将结果写入文件。</p>
+<pre><code class="language-console">katana -u https://example.com -no-scope -output example_endpoints.txt</code></pre>
+<h2></h2>
+<pre><code class="language-console">katana -u https://example.com -jsonl | jq .</code></pre>
+<pre><code class="language-json">{
+  "timestamp": "2023-03-20T16:23:58.027559+05:30",
+  "request": {
+    "method": "GET",
+    "endpoint": "https://example.com",
+    "raw": "GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/87.0.4280.88 Safari/537.36\r\nAccept-Encoding: gzip\r\n\r\n"
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "accept_ranges": "bytes",
+      "expires": "Mon, 27 Mar 2023 10:53:58 GMT",
+      "last_modified": "Thu, 17 Oct 2019 07:18:26 GMT",
+      "content_type": "text/html; charset=UTF-8",
+      "server": "ECS (dcb/7EA3)",
+      "vary": "Accept-Encoding",
+      "etag": "\"3147526947\"",
+      "cache_control": "max-age=604800",
+      "x_cache": "HIT",
+      "date": "Mon, 20 Mar 2023 10:53:58 GMT",
+      "age": "331239"
+    },
+    "body": "&lt;!doctype html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;Example Domain&lt;/title&gt;\n\n    &lt;meta charset=\"utf-8\" /&gt;\n    &lt;meta http-equiv=\"Content-type\" content=\"text/html; charset=utf-8\" /&gt;\n    &lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /&gt;\n    &lt;style type=\"text/css\"&gt;\n    body {\n        background-color: #f0f0f2;\n        margin: 0;\n        padding: 0;\n        font-family: -apple-system, system-ui, BlinkMacSystemFont, \"Segoe UI\", \"Open Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif;\n        \n    }\n    div {\n        width: 600px;\n        margin: 5em auto;\n        padding: 2em;\n        background-color: #fdfdff;\n        border-radius: 0.5em;\n        box-shadow: 2px 3px 7px 2px rgba(0,0,0,0.02);\n    }\n    a:link, a:visited {\n        color: #38488f;\n        text-decoration: none;\n    }\n    [@media](https://www.t00ls.com/space-uid-666.html) (max-width: 700px) {\n        div {\n            margin: 0 auto;\n            width: auto;\n        }\n    }\n    &lt;/style&gt;    \n&lt;/head&gt;\n\n&lt;body&gt;\n&lt;div&gt;\n    &lt;h1&gt;Example Domain&lt;/h1&gt;\n    &lt;p&gt;This domain is for use in illustrative examples in documents. You may use this\n    domain in literature without prior coordination or asking for permission.&lt;/p&gt;\n    &lt;p&gt;&lt;a href=\"https://www.iana.org/domains/example\"&gt;More information...&lt;/a&gt;&lt;/p&gt;\n&lt;/div&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n",
+    "technologies": [
+      "Azure",
+      "Amazon ECS",
+      "Amazon Web Services",
+      "Docker",
+      "Azure CDN"
+    ],
+    "raw": "HTTP/1.1 200 OK\r\nContent-Length: 1256\r\nAccept-Ranges: bytes\r\nAge: 331239\r\nCache-Control: max-age=604800\r\nContent-Type: text/html; charset=UTF-8\r\nDate: Mon, 20 Mar 2023 10:53:58 GMT\r\nEtag: \"3147526947\"\r\nExpires: Mon, 27 Mar 2023 10:53:58 GMT\r\nLast-Modified: Thu, 17 Oct 2019 07:18:26 GMT\r\nServer: ECS (dcb/7EA3)\r\nVary: Accept-Encoding\r\nX-Cache: HIT\r\n\r\n&lt;!doctype html&gt;\n&lt;html&gt;\n&lt;head&gt;\n    &lt;title&gt;Example Domain&lt;/title&gt;\n\n    &lt;meta charset=\"utf-8\" /&gt;\n    &lt;meta http-equiv=\"Content-type\" content=\"text/html; charset=utf-8\" /&gt;\n    &lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /&gt;\n    &lt;style type=\"text/css\"&gt;\n    body {\n        background-color: #f0f0f2;\n        margin: 0;\n        padding: 0;\n        font-family: -apple-system, system-ui, BlinkMacSystemFont, \"Segoe UI\", \"Open Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif;\n        \n    }\n    div {\n        width: 600px;\n        margin: 5em auto;\n        padding: 2em;\n        background-color: #fdfdff;\n        border-radius: 0.5em;\n        box-shadow: 2px 3px 7px 2px rgba(0,0,0,0.02);\n    }\n    a:link, a:visited {\n        color: #38488f;\n        text-decoration: none;\n    }\n    [@media](https://www.t00ls.com/space-uid-666.html) (max-width: 700px) {\n        div {\n            margin: 0 auto;\n            width: auto;\n        }\n    }\n    &lt;/style&gt;    \n&lt;/head&gt;\n\n&lt;body&gt;\n&lt;div&gt;\n    &lt;h1&gt;Example Domain&lt;/h1&gt;\n    &lt;p&gt;This domain is for use in illustrative examples in documents. You may use this\n    domain in literature without prior coordination or asking for permission.&lt;/p&gt;\n    &lt;p&gt;&lt;a href=\"https://www.iana.org/domains/example\"&gt;More information...&lt;/a&gt;&lt;/p&gt;\n&lt;/div&gt;\n&lt;/body&gt;\n&lt;/html&gt;\n"
+  }
+}</code></pre>
+<h2></h2>
+<p>该<code>-store-response</code>选项允许将所有抓取的端点请求和响应写入文本文件。使用此选项时，包括请求和响应的文本文件将写入<strong> katana_response </strong>目录。如果您想指定自定义目录，可以使用该<code>-store-response-dir</code>选项。</p>
+<pre><code class="language-console">katana -u https://example.com -no-scope -store-response</code></pre>
+<pre><code class="language-bash">$ cat katana_response/index.txt
+
+katana_response/example.com/327c3fda87ce286848a574982ddd0b7c7487f816.txt https://example.com (200 OK)
+katana_response/www.iana.org/bfc096e6dd93b993ca8918bf4c08fdc707a70723.txt http://www.iana.org/domains/reserved (200 OK)</code></pre>
+<p><strong>注意:</strong></p>
+<p><code>-store-response</code>该模式不支持选项<code>-headless</code>。</p>
+<p>以下是与输出相关的其他 CLI 选项 -</p>
+<pre><code class="language-console">katana -h output
+
+OUTPUT:
+   -o, -output string                file to write output to
+   -sr, -store-response              store http requests/responses
+   -srd, -store-response-dir string  store http requests/responses to custom directory
+   -j, -json                         write output in JSONL(ines) format
+   -nc, -no-color                    disable output content coloring (ANSI escape codes)
+   -silent                           display output only
+   -v, -verbose                      display verbose output
+   -version                          display project version</code></pre>
+<h2>Katana 作为库</h2>
+<p>通过创建一个 <code>Option</code> 结构实例，并在其中填充通过 CLI 指定的相同选项，就可以将 <code>katana</code> 用作一个库。使用这些选项，你可以创建 <code>crawlerOptions</code>，从而创建标准的或混合的 <code>crawler</code>。
+应调用 <code>crawler.Crawl</code> 方法来抓取输入内容。</p>
+<pre><code class="language-go">package main
+
+import (
+    "math"
+
+    "github.com/projectdiscovery/gologger"
+    "github.com/projectdiscovery/katana/pkg/engine/standard"
+    "github.com/projectdiscovery/katana/pkg/output"
+    "github.com/projectdiscovery/katana/pkg/types"
+)
+
+func main() {
+    options := &amp;types.Options{
+       MaxDepth:     3,             // Maximum depth to crawl
+       FieldScope:   "rdn",         // Crawling Scope Field
+       BodyReadSize: math.MaxInt,   // Maximum response size to read
+       Timeout:      10,            // Timeout is the time to wait for request in seconds
+       Concurrency:  10,            // Concurrency is the number of concurrent crawling goroutines
+       Parallelism:  10,            // Parallelism is the number of urls processing goroutines
+       Delay:        0,             // Delay is the delay between each crawl requests in seconds
+       RateLimit:    150,           // Maximum requests to send per second
+       Strategy:     "depth-first", // Visit strategy (depth-first, breadth-first)
+       OnResult: func(result output.Result) { // Callback function to execute for result
+         gologger.Info().Msg(result.Request.URL)
+       },
+    }
+    crawlerOptions, err := types.NewCrawlerOptions(options)
+    if err != nil {
+       gologger.Fatal().Msg(err.Error())
+    }
+    defer crawlerOptions.Close()
+    crawler, err := standard.New(crawlerOptions)
+    if err != nil {
+       gologger.Fatal().Msg(err.Error())
+    }
+    defer crawler.Close()
+    var input = "https://www.hackerone.com"
+    err = crawler.Crawl(input)
+    if err != nil {
+       gologger.Warning().Msgf("Could not crawl %s: %s", input, err.Error())
+    }
+}</code></pre>
+<hr></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="OSINT-articles.html">开源工具</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/78/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7855.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">whoami</span></a><span class="posts">119篇文章</span><span class="posts">187篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">勤快的搬运工。</span></span></p>
+        <ul class="social_icons">
+            <a href="whoaminicaibudao" target="_blank"></a><li><a href="whoaminicaibudao" target="_blank"><img src="/images/share/ico_sina.gif" alt="whoaminicaibudao" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

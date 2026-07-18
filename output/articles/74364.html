@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>对抗前端反调试：编译免疫无限debugger的Chromium浏览器</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>对抗前端反调试：编译免疫无限debugger的Chromium浏览器</h1>
+
+<div class="meta">
+
+作者：Dghpi9
+
+<br>
+
+发布时间：2025-10-24 19:55:16
+
+<br>
+
+浏览：5196
+
+&nbsp;&nbsp;
+
+评论：26
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">对抗前端反调试：编译免疫无限debugger的Chromium浏览器</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2025-10-24 19:55:16</span>
+<span class="meta_comments"><a href="articles-74364.html#comments">26</a></span>
+                        <span class="meta_author"><a href="members-profile-14928.html" title="Dghpi9" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Dghpi9</a></span>
+                        <span class="meta_eyes">5196</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h2>前言</h2>
+<p>最近在测试某系统的时候，发现瑞数好像最近又升级了，以往绕过无限 debugger 的一些方法都失效了。经大佬指点，发现通过魔改 <code>Chromium</code> 内核，可以从浏览器层面彻底解决 debugger 拦截问题。不过，大佬们放出的魔改版本改动太多了、价格也不便宜。而我的需求很简单，只需解决掉无限弹出的debugger即可。</p>
+<p>根据大佬分享的文章，我决定走一遍流程。核心原理并不复杂：通过替换源码中的 debugger 关键字，并调整相关执行逻辑，使浏览器在运行时完全忽略 debugger ，从而实现绕过无限debugger 的目的。</p>
+<h2>安装depot_tools</h2>
+<p>depot_tools 是用于处理 Chromium 开发的工具集合。</p>
+<p>1、使用git来拉取(科学上网)</p>
+<pre><code class="language-bash">git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2510/25102419469db5d714215b9c72.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2510/25102419469db5d714215b9c72.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>2、设置环境变量</p>
+<p>在系统环境变量<code>PATH</code>中加入<code>depot_tools</code>路径，我这里是如下路径</p>
+<pre><code>D:\security\depot_tools\depot_tools</code></pre>
+<p>在系统环境变量<code>PATH</code>中加入<code>vs2022_install</code>变量，指向<code>Visual Studio 2022</code>安装地址，如下：</p>
+<pre><code>C:\Program Files\Microsoft Visual Studio\2022\Professional</code></pre>
+<p>3、首次运行</p>
+<p>命令行执行<code>gclient</code>，如下所示为安装成功(首次执行会更新)</p>
+<pre><code class="language-bash">gclient</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2510/2510241947337c104454fa64ab.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2510/2510241947337c104454fa64ab.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>安装Windows SDK</h2>
+<p>从下面地址下载安装即可</p>
+<pre><code class="language-http">https://download.microsoft.com/download/3a857edb-459d-4fbb-88dc-5153f6183142/KIT_BUNDLE_WINDOWSSDK_MEDIACREATION/winsdksetup.exe</code></pre>
+<p>设置系统环境变量</p>
+<pre><code class="language-powershell">WINDOWSSDKDIR=D:\Windows Kits\10</code></pre>
+<h2>拉取chromium代码</h2>
+<p>1、配置Git</p>
+<pre><code class="language-powershell">git config --global user.name "xk4ng"
+git config --global user.email "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7800134c161f3816111456111b0d">[email&nbsp;protected]</a>"
+git config --global core.autocrlf false
+git config --global core.filemode false
+git config --global core.preloadindex true
+git config --global core.fscache true
+git config --global branch.autosetuprebase always
+git config --global core.longpaths true</code></pre>
+<p>2、拉取代码</p>
+<p>新建一个目录存放<code>chromium</code>代码(路径上不能有空格)，我这里为了方便就和<code>depot_tools</code>放一起了</p>
+<pre><code class="language-powershell">mkdir chromium; cd chromium</code></pre>
+<p>使用 <code>depot_tools</code>的 <code>fetch</code>工具下载 Chromium 源码，并且跳过Git历史记录(科学上网)</p>
+<pre><code class="language-powershell">fetch  --no-history chromium</code></pre>
+<p>使用 <code>depot_tools</code>的 <code>gclient</code>工具同步所有依赖仓库(科学上网)</p>
+<pre><code class="language-powershell">gclient sync</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2510/251024194897d808e87f23147f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2510/251024194897d808e87f23147f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>修改chromium代码</h2>
+<p>打开chromium源码文件：<code>\v8\src\parsing\keywords-gen.h</code>找到<code>{"debugger", Token::kDebugger}</code>并替换</p>
+<pre><code class="language-c">//{"debugger", Token::kDebugger},
+{"debugger1", Token::kDebugger},</code></pre>
+<p>找到<code>{"", Token::kIdentifier}};</code>并替换</p>
+<pre><code class="language-C">//{"", Token::kIdentifier}};
+{"debugger", Token::kFalseLiteral}};</code></pre>
+<p>找到</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2510/25102419511ceb79b3a6a7bfb9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2510/25102419511ceb79b3a6a7bfb9.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code class="language-c">static const unsigned char kPerfectKeywordLengthTable[128] = {
+    0,  0, 0, 3, 3, 5, 6, 3, 7, 4, 6, 6, 8, 3, 0, 5, 3, 4, 7, 5, 9, 4,
+    5,  3, 4, 6, 2, 7, 4, 6, 7, 8, 4, 5, 5, 2, 3, 8, 6, 7, 6, 5, 9, 10,
+    10, 5, 4, 4, 0, 2, 0, 5, 0, 6, 2, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,  0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};</code></pre>
+<p>替换为</p>
+<pre><code class="language-c">static const unsigned char kPerfectKeywordLengthTable[128] = {
+    0,  0, 0, 3, 3, 5, 6, 3, 7, 4, 6, 6, 8, 3, 0, 5, 3, 4, 7, 5, 9, 4,
+    5,  3, 4, 6, 2, 7, 4, 6, 7, 8, 4, 5, 5, 2, 3, 8, 6, 7, 6, 5, 9, 10,
+    10, 5, 4, 4, 0, 2, 0, 5, 0, 6, 2, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,  0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8};</code></pre>
+<p>找到如下：</p>
+<pre><code class="language-c">inline Token::Value PerfectKeywordHash::GetToken(const char* str, int len) {
+  if (base::IsInRange(len, MIN_WORD_LENGTH, MAX_WORD_LENGTH)) {
+    unsigned int key = Hash(str, len) &amp; 0x7f</code></pre>
+<p>修改为：</p>
+<pre><code class="language-c">inline Token::Value PerfectKeywordHash::GetToken(const char* str, int len) {
+  if (base::IsInRange(len, MIN_WORD_LENGTH, MAX_WORD_LENGTH)) {
+    unsigned int key = Hash(str, len) &amp; 0x7f;
+
+    //追加
+    if (len &gt;= 8 &amp;&amp; strncmp(str, "debuggel", 8) == 0) {
+      key = 127; // 127代指刚刚改掉的最后一行
+    }</code></pre>
+<blockquote>
+<p>编译成功后，就可以使用debuggel代替原有的debugger功能了。</p>
+</blockquote>
+<h2>构建和编译</h2>
+<p>1、执行如下命令为 <code>chromium</code>项目生成一个构建配置</p>
+<pre><code class="language-powershell">gn gen out\Default --args="is_component_build = false is_debug = false enable_nacl = false  blink_symbol_level = 0 v8_symbol_level = 0 symbol_level = 0"</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2510/2510241950fd1bf9f21154a319.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2510/2510241950fd1bf9f21154a319.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>由于参数中包含了 <code>enable_nacl = false</code>，当前 Chromium 版本已经移除了Native Client支持，所以这个参数不再被任何 <code>.gn</code> 文件识别 ，该告警提示可以直接忽略。</p>
+<p>2、编译</p>
+<p>执行下面命令将在<code>out/Default</code>目录下生成<code>chrome.exe</code>，依赖的所有模块都会打包进这个exe</p>
+<pre><code class="language-powershell">ninja  -C  out/Default chrome</code></pre>
+<p>3、生成安装包</p>
+<p>执行下面命令将在<code>out/Default</code>目录下会生成一个安装包<code>mini_installer.exe</code>，<code>mini_installer.exe</code>采用静默安装，安装路径默认为：<code>C:\Users%USERNAME%\AppData\Local\Chromium</code></p>
+<p>同时，<code>out/Default</code>目录下<code>chrome.package.7z</code>是绿色免安装包，可以解压即用</p>
+<pre><code class="language-powershell">ninja  -C  out/Default  mini_installer</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2510/2510241951f0e020d690950dce.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2510/2510241951f0e020d690950dce.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>效果演示</h2>
+<p>至此，再也没有烦人的无限debugger了</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2510/2510241952301a71dfab9c93bd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2510/2510241952301a71dfab9c93bd.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>下断点调试也不在话下。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2510/25102419529bd481b2f51c825f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2510/25102419529bd481b2f51c825f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>项目和代码放在我的Git上了，好用记得给个Star!</p>
+<p><a href="https://github.com/xk4ng/AntiDebugger-Chrome" target="_blank">https://github.com/xk4ng/AntiDebugger-Chrome</a></p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-14928.html"><span>Dghpi9</span></a><span class="posts">7篇文章</span><span class="posts">135篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

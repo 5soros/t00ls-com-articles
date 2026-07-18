@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>[宅男福利] 电影天堂最新合集、搜索脚本 [原创]</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>[宅男福利] 电影天堂最新合集、搜索脚本 [原创]</h1>
+
+<div class="meta">
+
+作者：muous
+
+<br>
+
+发布时间：2018-03-06 17:12:32
+
+<br>
+
+浏览：154173
+
+&nbsp;&nbsp;
+
+评论：122
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">[宅男福利] 电影天堂最新合集、搜索脚本 [原创]</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-03-06 17:12:32</span>
+<span class="meta_comments"><a href="articles-44516.html#comments">122</a></span>
+                        <span class="meta_author"><a href="members-profile-7788.html" title="muous" rel="author" class="article-meta-data"><i class="fa fa-user"></i>muous</a></span>
+                        <span class="meta_eyes">154173</span>
+                        <span class="meta_thumbs_up">13</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+宅男福利第四波 带你逃离无止境的广告<br>
+<strong><font color="Red">多线程电影天堂最新资源爬取脚本、电影搜索脚本</font></strong><br>
+PS：方便大家使用写到了HTML中生成表格。<br>
+<strike>线程可以在脚本里直接改，测试线程为30时IP可能会被限制访问。</strike><u>[阳光电影是电影天堂的马甲]</u><br>
+<br>
+<font color="Red">环境: Python3</font><br>
+<br>
+最新电影爬取代码<div id="code0"><pre><code class="py"># -*- coding: utf-8 -*-<br>
+# @Time&nbsp; &nbsp; : 2018/3/5 下午2:43<br>
+# @Author&nbsp;&nbsp;: MyPuppet<br>
+# @File&nbsp; &nbsp; : ygdy8.py<br>
+# @Software: PyCharm<br>
+import random<br>
+import threading<br>
+import requests as req<br>
+from lxml import etree<br>
+from queue import Queue<br>
+<br>
+BASE_URL_COM = 'http://www.ygdy8.com'<br>
+BASE_URL_NET = 'http://www.ygdy8.net'<br>
+THREADS = 20<br>
+PAGE_TOTAL = 100<br>
+<br>
+HEAD = '&lt;!DOCTYPE html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;title&gt;阳光电影 - 电影天堂&lt;/title&gt;&lt;link href="https://cdn.bootcss.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet"&gt;&lt;/head&gt;&lt;body&gt;&lt;table class="table"&gt;&lt;thead class="thead-dark"&gt;&lt;tr&gt;&lt;th scope="col"&gt;#&lt;/th&gt;&lt;th scope="col"&gt;电影名&lt;/th&gt;&lt;th scope="col"&gt;下载地址&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody class="table-hover"&gt;'<br>
+FOOT = '&lt;/tbody&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;'<br>
+<br>
+count = 1<br>
+<br>
+<br>
+def get_headers():<br>
+&nbsp; &nbsp; user_agent_list = [<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.1 (KHTML, like Gecko) Chrome/22.0.1207.1 Safari/537.1',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (X11; CrOS i686 2268.111.0) AppleWebKit/536.11 (KHTML, like Gecko) Chrome/20.0.1132.57 Safari/536.11',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/536.6 (KHTML, like Gecko) Chrome/20.0.1092.0 Safari/536.6',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2) AppleWebKit/536.6 (KHTML, like Gecko) Chrome/20.0.1090.0 Safari/536.6',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.1 (KHTML, like Gecko) Chrome/19.77.34.5 Safari/537.1',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/536.5 (KHTML, like Gecko) Chrome/19.0.1084.9 Safari/536.5',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.0) AppleWebKit/536.5 (KHTML, like Gecko) Chrome/19.0.1084.36 Safari/536.5',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1063.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 5.1) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1063.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_8_0) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1063.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1062.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1062.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1061.1 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1061.1 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1061.1 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1061.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/535.24 (KHTML, like Gecko) Chrome/19.0.1055.1 Safari/535.24',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/535.24 (KHTML, like Gecko) Chrome/19.0.1055.1 Safari/535.24'<br>
+&nbsp; &nbsp; ]<br>
+&nbsp; &nbsp; UA = random.choice(user_agent_list)<br>
+&nbsp; &nbsp; headers = {'User-Agent': UA}<br>
+&nbsp; &nbsp; return headers<br>
+<br>
+<br>
+def get_url(list_queue, url_queue):<br>
+&nbsp; &nbsp; while True:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;url = list_queue.get()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;res = req.get(url, headers=get_headers())<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;res.encoding = res.apparent_encoding<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;html = etree.HTML(res.text)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;tags = html.xpath('//div[@class="co_content8"]/ul//a')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;for tag in tags:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; href = tag.get('href')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; url_queue.put(href, 1)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; print('[Subscribe] [%s]' % href)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;print('[Subscribe Error] %s' % url)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;list_queue.task_done()<br>
+<br>
+<br>
+def get_list(list_queue):<br>
+&nbsp; &nbsp; lists = [i for i in range(1, PAGE_TOTAL + 1)]<br>
+&nbsp; &nbsp; list_url = 'http://www.ygdy8.com/html/gndy/dyzz/list_23_%d.html'<br>
+&nbsp; &nbsp; for i in lists:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;url = list_url % i<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;list_queue.put(url, 1)<br>
+<br>
+<br>
+def parse_download(url):<br>
+&nbsp; &nbsp; res = req.get(url, headers=get_headers())<br>
+&nbsp; &nbsp; res.encoding = res.apparent_encoding<br>
+&nbsp; &nbsp; html = etree.HTML(res.text)<br>
+&nbsp; &nbsp; title = html.xpath('//div[@class="bd3r"]//div[@class="title_all"]/h1/font')[0].text<br>
+&nbsp; &nbsp; downloads = html.xpath('//div[@id="Zoom"]//table//a/@href')<br>
+&nbsp; &nbsp; return title, downloads<br>
+<br>
+<br>
+def parse_html(url_queue, result_file):<br>
+&nbsp; &nbsp; while True:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;global count<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;url_path = url_queue.get()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; url = BASE_URL_COM + url_path<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; (title, downloads) = parse_download(url)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;except:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; url = BASE_URL_NET + url_path<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; (title, downloads) = parse_download(url)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;download = '&lt;hr&gt;'.join(downloads)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;tr = '&lt;tr&gt;&lt;th scope="row"&gt;%d&lt;/th&gt;&lt;td&gt;%s&lt;/td&gt;&lt;td&gt;%s&lt;/td&gt;&lt;/tr&gt;' % (count, title, download)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;result_file.write(tr)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;print('[OK][%d] %s' % (count, title))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;count = count + 1<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;print('[Parse error] %s' % url_path)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;url_queue.task_done()<br>
+<br>
+<br>
+def thread(thread_name, target, args):<br>
+&nbsp; &nbsp; for i in range(THREADS):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;t = threading.Thread(target=target, args=args)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;t.setDaemon(True)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;t.start()<br>
+&nbsp; &nbsp; thread_name.join()<br>
+<br>
+<br>
+def main():<br>
+&nbsp; &nbsp; list_queue = Queue()<br>
+&nbsp; &nbsp; url_queue = Queue()<br>
+&nbsp; &nbsp; get_list(list_queue)<br>
+&nbsp; &nbsp; thread(list_queue, get_url, (list_queue, url_queue))<br>
+&nbsp; &nbsp; result_file = open('result.html', 'w')<br>
+&nbsp; &nbsp; result_file.write(HEAD)<br>
+&nbsp; &nbsp; thread(url_queue, parse_html, (url_queue, result_file))<br>
+&nbsp; &nbsp; result_file.write(FOOT)<br>
+&nbsp; &nbsp; result_file.close()<br>
+&nbsp; &nbsp; print('End... 老铁记得顶我(TieZi)\nEnd... 老铁记得顶我(TieZi)\nEnd... 老铁记得顶我(TieZi)')<br>
+<br>
+<br>
+if __name__ == '__main__':<br>
+&nbsp; &nbsp; main()</code></pre></div>搜索电影代码<div id="code1"><pre><code class="py"># -*- coding: utf-8 -*-<br>
+# @Time&nbsp; &nbsp; : 2018/3/6 下午12:00<br>
+# @Author&nbsp;&nbsp;: MyPuppet<br>
+# @File&nbsp; &nbsp; : search.py<br>
+# @Software: PyCharm<br>
+import sys<br>
+import random<br>
+import requests as req<br>
+from urllib import parse<br>
+from lxml import etree<br>
+from multiprocessing import Pool<br>
+<br>
+BASE_URL = 'http://www.ygdy8.com'<br>
+SEARCH_URL = 'http://s.ygdy8.com/plus/so.php?kwtype=0&amp;searchtype=title&amp;pagesize=1000&amp;keyword='<br>
+<br>
+<br>
+# 关键字需要URL字符编码<br>
+def get_headers():<br>
+&nbsp; &nbsp; user_agent_list = [<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.1 (KHTML, like Gecko) Chrome/22.0.1207.1 Safari/537.1',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (X11; CrOS i686 2268.111.0) AppleWebKit/536.11 (KHTML, like Gecko) Chrome/20.0.1132.57 Safari/536.11',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/536.6 (KHTML, like Gecko) Chrome/20.0.1092.0 Safari/536.6',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2) AppleWebKit/536.6 (KHTML, like Gecko) Chrome/20.0.1090.0 Safari/536.6',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/537.1 (KHTML, like Gecko) Chrome/19.77.34.5 Safari/537.1',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/536.5 (KHTML, like Gecko) Chrome/19.0.1084.9 Safari/536.5',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.0) AppleWebKit/536.5 (KHTML, like Gecko) Chrome/19.0.1084.36 Safari/536.5',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1063.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 5.1) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1063.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_8_0) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1063.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1062.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1062.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1061.1 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1061.1 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1061.1 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2) AppleWebKit/536.3 (KHTML, like Gecko) Chrome/19.0.1061.0 Safari/536.3',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/535.24 (KHTML, like Gecko) Chrome/19.0.1055.1 Safari/535.24',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'Mozilla/5.0 (Windows NT 6.2; WOW64) AppleWebKit/535.24 (KHTML, like Gecko) Chrome/19.0.1055.1 Safari/535.24'<br>
+&nbsp; &nbsp; ]<br>
+&nbsp; &nbsp; ua = random.choice(user_agent_list)<br>
+&nbsp; &nbsp; headers = {'User-Agent': ua}<br>
+&nbsp; &nbsp; return headers<br>
+<br>
+<br>
+def search(keyword):<br>
+&nbsp; &nbsp; keyword = parse.quote(keyword.encode("gbk"))<br>
+&nbsp; &nbsp; url = SEARCH_URL + keyword<br>
+&nbsp; &nbsp; res = req.get(url, headers=get_headers())<br>
+&nbsp; &nbsp; res.encoding = res.apparent_encoding<br>
+&nbsp; &nbsp; html = etree.HTML(res.text)<br>
+&nbsp; &nbsp; tags = html.xpath('//div[@class="co_content8"]/ul//a')<br>
+&nbsp; &nbsp; result_urls = []<br>
+&nbsp; &nbsp; for tag in tags:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;url = BASE_URL + tag.get('href')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;result_urls.append(url)<br>
+&nbsp; &nbsp; return result_urls<br>
+<br>
+<br>
+def parse_html(url):<br>
+&nbsp; &nbsp; res = req.get(url, headers=get_headers())<br>
+&nbsp; &nbsp; res.encoding = res.apparent_encoding<br>
+&nbsp; &nbsp; html = etree.HTML(res.text)<br>
+&nbsp; &nbsp; title = html.xpath('//div[@class="bd3r"]//div[@class="title_all"]/h1/font')[0].text<br>
+&nbsp; &nbsp; downloads = html.xpath('//div[@id="Zoom"]//table//a/@href')<br>
+&nbsp; &nbsp; print('[%s]' % title)<br>
+&nbsp; &nbsp; for download in downloads:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print('[下载链接] [%s]' % download)<br>
+&nbsp; &nbsp; print('\n|----------------------------------------------------------|\n')<br>
+<br>
+<br>
+<br>
+if __name__ == '__main__':<br>
+&nbsp; &nbsp; if len(sys.argv) &lt; 2:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print("Usage: python %s movie_name" % sys.argv[0])<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;exit(-1)<br>
+&nbsp; &nbsp; urls = search(sys.argv[1])<br>
+&nbsp; &nbsp; pool = Pool()<br>
+&nbsp; &nbsp; pool.map(parse_html, urls)</code></pre></div>最新电影爬取效果<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1803/180306165804233ff62ce62fca.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1803/180306165804233ff62ce62fca.gif" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+生成后的HTML表格<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1803/180306170239bf55f51f66299c.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1803/180306170239bf55f51f66299c.gif" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+电影搜索效果<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1803/180306165639e2ac2894613f64.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1803/180306165639e2ac2894613f64.gif" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+[补图]爬取的下载链接含FTP和磁力链接，片源有磁力链接就会被爬取<br>
+爬取结果<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1803/180306214705bd82b036e9196d.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1803/180306214705bd82b036e9196d.jpeg" class="size-full visible animated" width="480px"></a></div><br>
+搜索结果<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1803/1803062147e5bdf33516563e1d.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1803/1803062147e5bdf33516563e1d.jpeg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+上波福利大佬们要视频，喏~你们的视频<img src="images/smilies/default/bq73.gif" smilieid="445" border="0" alt=""> <br>
+<br>
+自评 TCV 1，有没有都行不过这次确实读懂了多线程！<img src="images/smilies/default/bq82.gif" smilieid="455" border="0" alt=""> <br>
+<strong>有钱的捧个钱场没钱的捧个人场。</strong><img src="images/smilies/default/bq63.gif" smilieid="434" border="0" alt=""></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Code-articles.html">代码学习</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/77/88_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7788.html"><span>muous</span></a><span class="posts">46篇文章</span><span class="posts">694篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

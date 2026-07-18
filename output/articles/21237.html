@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>利用解析漏洞与写文件漏洞getwebshell小记一篇</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>利用解析漏洞与写文件漏洞getwebshell小记一篇</h1>
+
+<div class="meta">
+
+作者：zafe
+
+<br>
+
+发布时间：2012-12-21 15:07:02
+
+<br>
+
+浏览：5075
+
+&nbsp;&nbsp;
+
+评论：25
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">利用解析漏洞与写文件漏洞getwebshell小记一篇</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-21 15:07:02</span>
+<span class="meta_comments"><a href="articles-21237.html#comments">25</a></span>
+                        <span class="meta_author"><a href="members-profile-3384.html" title="zafe" rel="author" class="article-meta-data"><i class="fa fa-user"></i>zafe</a></span>
+                        <span class="meta_eyes">5075</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><strong>0x01 目标基本信息搜集，发现敏感文件</strong><br>
+<br>
+目标&nbsp;&nbsp;xxx.com<br>
+手工测试了下没发现注入，上传之类的，网站也很简单<br>
+gpc也开着，所有就算有包含漏洞也没什么用了<br>
+google一下也没发现什么有用的东西，后台地址也没有<br>
+<br>
+拿出pker&nbsp;&nbsp;扫了下，发现有.bash_history文件和&nbsp;&nbsp;/tmp目录 没发现别的有用的<br>
+/tmp打开发现居然是服务器的连接状态，发现22端口开着，不过连不上，也不知道是不是ssh端口<div id="code6"><pre><code>tcp&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0&nbsp; &nbsp;&nbsp; &nbsp;0 :::22&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; :::*&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;LISTEN&nbsp; &nbsp;&nbsp; &nbsp;<br>
+tcp&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0&nbsp; &nbsp;&nbsp; &nbsp;0 :::9022&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;:::*&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;LISTEN&nbsp; &nbsp;</code></pre></div><strong>0x02 从敏感文件发现网站备份，发现解析漏洞</strong><br>
+<br>
+仔细翻了翻.bash_history<br>
+就发现一处可能有用的<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212211423f409a66576586257.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212211423f409a66576586257.jpg" class="size-full visible animated" width="313px"></a></div><br>
+访问<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxx.com%2Fapi%2Fmyfile.zip" target="_blank">http://xxx.com/api/myfile.zip</a>&nbsp;&nbsp;文件还在<br>
+<br>
+不过这个时候才注意到服务器是nginx的，而且还有解析漏洞，只要找到能传图片的地方基本就能搞定了<br>
+<br>
+<strong>0x03 从网站备份包里寻找漏洞，毫无收获</strong><br>
+myfile.zip文件<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212211428fa3b642793c5a56d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212211428fa3b642793c5a56d.jpg" class="size-full visible animated" width="295px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12122114270f236d2b9b1e258e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12122114270f236d2b9b1e258e.jpg" class="size-full visible animated" width="216px"></a></div><br>
+里面总共也没几个php文件，看来有悬<br>
+在源码里搜索了下fwrite一个都没<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12122114319516959c01bdef7e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12122114319516959c01bdef7e.jpg" class="size-full visible animated" width="386px"></a></div><br>
+<br>
+又搜索fopen,总共发现三处，有两处是写文件的<div id="code0"><pre><code class="php">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $handle = fopen("/data/web/api/con/con2012-".$date.".csv","w+");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; fputcsv($handle,array("当日参与id","用户姓名","电话","参与类型","0:未处理,1:中奖或发券","操作时间"));<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; foreach($DataArrays as $key=&gt;$data){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $data["name"]=iconv('utf-8', 'gbk', $data["name"]); <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //var_dump($data);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;fputcsv($handle,$data);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; fclose($handle);</code></pre></div>悲剧的是没找到调用的地方，我看到config.php还包含了别的目录下的文件，估计是别的目录下调用的<br>
+<br>
+又在config\.svn\text-base下发现了key.pem.svn-base 和pub.pem.svn-base<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/121221143708bdf94fb3dc74ab.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/121221143708bdf94fb3dc74ab.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12122114374a43f0921ac4ce53.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12122114374a43f0921ac4ce53.jpg" class="size-full visible animated" width="480px"></a></div><br>
+不过连不上22端口，所以也没用<br>
+<br>
+看到.svn<br>
+我又跑到web的其它一些目录下试了下/.svn/entries文件存不存在，忙活了半天也没啥收获<br>
+<br>
+还是继续看看myfile能不能发现什么<br>
+<br>
+在app/controller/admincontroller.php<br>
+找到了后台登陆地址，猜了下弱口令无果<br>
+<br>
+继续往下看代码倒是发现一处上传的<div id="code1"><pre><code class="php">&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;public function add_vido(){//在线视频<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $p = $this-&gt;getAllParams();<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($_FILES['img']['name']!=''){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($_FILES['img']['error'] &gt; 0){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $this-&gt;echoAlert('上传文件失败，请联系客服');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }else{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $type = explode('/',$_FILES['img']['type']);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $_FILES['img']['name'] = time().".".$type['1'];<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!move_uploaded_file($_FILES['img']['tmp_name'],$this-&gt;vido_img.$_FILES['img']['name'])){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $this-&gt;echoAlert('文件上传失败，请联系客服');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div>悲剧了是验证了登陆状态<div id="code2"><pre><code class="php">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!isset($_SESSION['admin_role'])){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //exit('非法操作');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $this-&gt;_redirect('/api/?c=admin');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12122114489bce08c9e408ecca.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12122114489bce08c9e408ecca.jpg" class="size-full visible animated" width="237px"></a></div><br>
+而且还没注入。。<br>
+<br>
+最后在/logs/目录下看到些记录文件<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/12122114511d522bee7f0bd336.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/12122114511d522bee7f0bd336.jpg" class="size-full visible animated" width="322px"></a></div><br>
+<br>
+<strong>0x04 柳暗花明，发现一处可写点</strong><br>
+<br>
+于是搜索了下&nbsp;&nbsp;logs<br>
+找到了操作的地方<div id="code3"><pre><code class="php">&lt;?php<br>
+header("Content-type: text/html; charset=utf-8");<br>
+$postString=print_r($_POST,true);<br>
+foreach($_POST as &amp;$p){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $p=str_replace(',','',$p);<br>
+}<br>
+unset($p);<br>
+<br>
+$html=date('Y-m-d H:i:s').'|'.$_SERVER['REMOTE_ADDR'].'|'.$postString."\r\n";<br>
+file_put_contents(dirname(__FILE__).'/logs/'.date('Y-m-d').'.txt',$html,FILE_APPEND);<br>
+$thtml=date('Y-m-d H:i:s').','.$_SERVER['REMOTE_ADDR'].','."姓名:".$_POST['name'].',职业:'.$_POST['profession'].',手机号:'.$_POST['mobile'].',年龄:'.$_POST['age']."\r\n";<br>
+file_put_contents(dirname(__FILE__).'/logs/'.date('Y-m-d').'.csv',$thtml,FILE_APPEND);<br>
+echo '您的信息已经被成功提交~!谢谢参与~!';<br>
+?&gt;</code></pre></div><div id="code4"><pre><code class="php">file_put_contents(dirname(__FILE__).'/logs/'.date('Y-m-d').'.txt',$html,FILE_APPEND);</code></pre></div>文件名是年月日.txt<br>
+<br>
+内容：<div id="code5"><pre><code class="php">$postString=print_r($_POST,true);<br>
+$html=date('Y-m-d H:i:s').'|'.$_SERVER['REMOTE_ADDR'].'|'.$postString."\r\n";</code></pre></div>可控呵呵<br>
+<br>
+自己随便post试下<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212211458d646234146ee2d2f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212211458d646234146ee2d2f.jpg" class="size-full visible animated" width="456px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212211458335650675788912c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212211458335650675788912c.jpg" class="size-full visible animated" width="372px"></a></div><br>
+没问题<br>
+<br>
+<strong>0x05 成功getwebshell</strong><br>
+phpinfo()看看<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/1212211458e55bab48bc5366d6.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/1212211458e55bab48bc5366d6.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/121221145808dd709130e78b57.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/121221145808dd709130e78b57.jpg" class="size-full visible animated" width="371px"></a></div><br>
+直接nginx解析漏洞<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1212/121221145824cc2e93ca9dd912.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1212/121221145824cc2e93ca9dd912.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+*********************************************************************************<br>
+<br>
+中间省略了一些枯燥无味的过程，各位顶顶更健康</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-3384.html"><span>zafe</span></a><span class="posts">78篇文章</span><span class="posts">1361篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

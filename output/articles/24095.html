@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【我爱T00LS】豆壳系统的xss及后台利用解析漏洞getshell</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【我爱T00LS】豆壳系统的xss及后台利用解析漏洞getshell</h1>
+
+<div class="meta">
+
+作者：a245653603
+
+<br>
+
+发布时间：2013-09-03 16:23:53
+
+<br>
+
+浏览：4897
+
+&nbsp;&nbsp;
+
+评论：15
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【我爱T00LS】豆壳系统的xss及后台利用解析漏洞getshell</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-09-03 16:23:53</span>
+<span class="meta_comments"><a href="articles-24095.html#comments">15</a></span>
+                        <span class="meta_author"><a href="members-profile-6396.html" title="a245653603" rel="author" class="article-meta-data"><i class="fa fa-user"></i>a245653603</a></span>
+                        <span class="meta_eyes">4897</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+在豆壳系统中存在解析漏洞和XSS；改系统感觉很不错，代码简单，简洁。<br>
+<br>
+当我们进入后台可以直接备份出一句话木马：<br>
+<br>
+1.我们先在系统设置中填写一句话木马:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13090316001161f399a4ea3ff9.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13090316001161f399a4ea3ff9.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+2.然后在数据库备份中备份<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13090316039b01d838a40d6adc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13090316039b01d838a40d6adc.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+查看源码（这里只看到input 但是编辑不了，输入框不给予编辑，所以我们利用chrome自带的代码编辑器,按下F12调出，查看源码看到input的VALUE值）<br>
+<br>
+3.<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309031603135d90b864cf5623.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309031603135d90b864cf5623.png" class="size-full visible animated" width="480px"></a></div><br>
+直接双击那个value值修改数据库备份名字,加上后缀.php 因为apache存在解析的漏洞，可以直接把文件解析成.php<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309031603ba76c7f61bf08de5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309031603ba76c7f61bf08de5.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+直接备份<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13090316037397aeacca31ae4f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13090316037397aeacca31ae4f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+4.然后浏览器直接访问数据库文件:data/backup/数据库名称.php.sql<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309031603e07b316d8674fe8d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309031603e07b316d8674fe8d.png" class="size-full visible animated" width="480px"></a></div><br>
+解析成功<br>
+<br>
+所以我们修改系统设置中加入一句话木马&nbsp; &nbsp;&lt;?php eval($_POST[value]);?&gt;<br>
+菜刀链接备份文件http://url/data/backup/数据库名称.php.sql<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/1309031614361bc64f036c0a5d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/1309031614361bc64f036c0a5d.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+XSS：<br>
+一样的我们直接在后台中系统设置中插入xss语句就会出现XSS漏洞<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1309/13090316176a8cdb349f69c1ba.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1309/13090316176a8cdb349f69c1ba.jpg" class="size-full visible animated" width="480px"></a></div><br>
+有了XSS 大家都懂的。<br>
+<br>
+解决方法：<br>
+ 后台将输入进行转义，和程序随机生成备份。（一切输入都有害。），<br>
+<br>
+小弟无才.木有技术含量..脚下留情..</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6396.html"><span>a245653603</span></a><span class="posts">25篇文章</span><span class="posts">184篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

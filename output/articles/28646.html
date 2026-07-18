@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>[原创]socks代理篇:工具Proxifier+regeorg的联合运用</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>[原创]socks代理篇:工具Proxifier+regeorg的联合运用</h1>
+
+<div class="meta">
+
+作者：该隐
+
+<br>
+
+发布时间：2014-11-30 14:12:10
+
+<br>
+
+浏览：21818
+
+&nbsp;&nbsp;
+
+评论：31
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">[原创]socks代理篇:工具Proxifier+regeorg的联合运用</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-11-30 14:12:10</span>
+<span class="meta_comments"><a href="articles-28646.html#comments">31</a></span>
+                        <span class="meta_author"><a href="members-profile-4774.html" title="该隐" rel="author" class="article-meta-data"><i class="fa fa-user"></i>该隐</a></span>
+                        <span class="meta_eyes">21818</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+关于socks代理，据笔者理解，他应该是从osi通信层进行全局代理。关于这个，论坛里的大神求科普。（socks代理与socket通信有什么区别？）<br>
+关于socks代理，笔者百试不爽，在以往的帖子中有所提汲，<a href="https://www.t00ls.com/thread-27854-1-1.html" target="_blank">《ssh socks动态端口转发在项目中的应用》</a>，<a href="https://www.t00ls.com/thread-28373-1-1.html" target="_blank">《php动态socket代理脚本怎么写》</a>，<a href="https://www.t00ls.com/thread-28407-1-1.html" target="_blank">《关于webshell下socket代理反弹的事情》</a>。<br>
+在后面两个帖子中笔者得知<a href="https://github.com/sensepost/reGeorg" target="_blank">reGeorg</a>的确是一个好东西。<br>
+能拿到socks代理，那就爽了，大多数软件（语言）支持socks代理，进行数据代理就可以无视内网了。<br>
+笔者遇到的问题如下：<br>
+一个内网的svn:外网可以访问部分代码仓库<br>
+假设这个svn仓库根地址为 <a href="https://www.t00ls.com/" target="_blank">https://111.111.111.111:2222/m20</a>。<br>
+有一个代码分支库名字分别为<br>
+<a href="https://www.t00ls.com/" target="_blank">https://111.111.111.111:2222/m20/repo1</a><br>
+他还引用内网的<br>
+<a href="https://www.t00ls.com/" target="_blank">https://192.126.111.125:2222/m20/repo1</a><br>
+<br>
+<a href="https://www.t00ls.com/" target="_blank">https://111.111.111.111:2222/m20/repo1</a>是通过某种端口转发手段把内网192.126.111.125:2222映射到公网。而192.126.111.125就是真正svn仓库的内网Ip地址<br>
+那么问题来了：每次更新代码，引用的部分没办法更新，每次都要进内网，烦不烦？<br>
+最近得知regeorg可以获得socks代理，今天偶尔想起Proxifier可以在windows设置全局socks代理，笔者想：用regeorg+Proxifier应该能代理进内网了？<br>
+于是写了一个<div id="code0"><pre><code class="py">python reGeorgSocksProxy.py -p 8080 -u [url]http://111.111.111.111/1.php[/url]</code></pre></div>然后在Proxifier设置了socks代理，问题就解决，可以顺便访问内网。贴图为证。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/141130140498d81de63381c088.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/141130140498d81de63381c088.jpg" class="size-full visible animated" width="443px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411301404a729263348bfa526.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411301404a729263348bfa526.jpg" class="size-full visible animated" width="366px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411301404721955b7b4ad17f1.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411301404721955b7b4ad17f1.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411301404be79e2345d5c0c5e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411301404be79e2345d5c0c5e.jpg" class="size-full visible animated" width="480px"></a></div><br>
+笔者使用regeorg遇到一问题:<div id="code1"><pre><code class="py">Exception in thread Thread-115:<br>
+Traceback (most recent call last):<br>
+&nbsp;&nbsp;File "D:\develop\Python27\lib\threading.py", line 810, in __bootstrap_inner<br>
+&nbsp; &nbsp; self.run()<br>
+&nbsp;&nbsp;File "D:\develop\Python27\lib\threading.py", line 763, in run<br>
+&nbsp; &nbsp; self.__target(*self.__args, **self.__kwargs)<br>
+&nbsp;&nbsp;File "reGeorgSocksProxy.py", line 324, in writer<br>
+&nbsp; &nbsp; raise ex<br>
+error: [Errno 10053]</code></pre></div><font color="Red">根据Errno 10053搜索，网上说可以在accept之前暂停几秒。<br>
+也就是可以在在<div id="code2"><pre><code class="py"> while True:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;sock,addr_info=servSock.accept()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;sock.settimeout(SOCKTIMEOUT)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;log.debug("Incomming connection")<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;session(sock,args.url).start()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except KeyboardInterrupt,ex:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;break<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;except Exception,e:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;log.error(e)</code></pre></div>设置线程延迟。是否有机油愿意改进一下regeorgproxy.py，添加一个可选参数 [-w]，允许一个线程延迟特定的毫秒<br>
+然后执行 python reGeorgSocksProxy.py -h<br>
+得到 usage: reGeorgSocksProxy.py [-h] [-l] [-p] [-r] -u&nbsp;&nbsp;[-v] [-w]<br>
+如果填写 -w 10 将允许线程延迟10毫秒</font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/47/74_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4774.html"><span>该隐</span></a><span class="posts">55篇文章</span><span class="posts">1058篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">街头要饭的</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

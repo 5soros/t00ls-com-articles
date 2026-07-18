@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：C2服务隐藏</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：C2服务隐藏</h1>
+
+<div class="meta">
+
+作者：tormail
+
+<br>
+
+发布时间：2019-11-15 18:08:41
+
+<br>
+
+浏览：3395
+
+&nbsp;&nbsp;
+
+评论：5
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：C2服务隐藏</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-11-15 18:08:41</span>
+<span class="meta_comments"><a href="articles-53845.html#comments">5</a></span>
+                        <span class="meta_author"><a href="members-profile-13282.html" title="tormail" rel="author" class="article-meta-data"><i class="fa fa-user"></i>tormail</a></span>
+                        <span class="meta_eyes">3395</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h2>0x00 前言</h2>
+<p>使用两个VPS服务器均为Ubuntu，一个作为前置安装apache来重定向流量，前 置使用域名。使用域名的好处在于，你可以绑定多个IP地址</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131143abb5dffa49c4fdb6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131143abb5dffa49c4fdb6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>0x01 配置</h2>
+<p>ssh 登录服务器后 先进行 apt update<br>
+安装apache2   apt install apache2 -y
+下面需要修改apach2配置文件 vi /etc/apache2/apache2.conf</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/191113114552e80cee42439bea.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/191113114552e80cee42439bea.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>下面需要重写apache模块 PS: 不然后面 在/var/www/html/ 目录下 创建 .htaccess apache会报错，页面不会重定向到指定“站点” PS：SSL 需要配置root权限执行： a2enmod ssl rewrite proxy proxy_http
+证书
+以上设置完成以后在 /var/www/html/ 目录下创建 .htaccess 注意是以点开头。
+参考apache 官方文档：[url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fhttpd.apache.org%2Fdocs%2F2.4%2Fen%2Frewrite%2F" target="_blank">https://httpd.apache.org/docs/2.4/en/rewrite/</a>[/url] intro.html
+如果你想了解 apache mod_rewrite : [url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fcode.tutsplus.com%2F" target="_blank">https://code.tutsplus.com/</a>[/url] tutorials/an-in-depth-guide-to-mod_rewrite-for-apache--net-6708
+正则表达式 写起来确实让人头疼。
+不过没关系，在github上的python脚本自动化生成 .htaccess 所需规则
+自动化脚本： [url]<a href="https://github.com/threatexpress/cs2modrewrite" target="_blank">https://github.com/threatexpress/cs2modrewrite</a>[/url] git clone [url]<a href="https://github.com/threatexpress/cs2modrewrite.git" target="_blank">https://github.com/threatexpress/cs2modrewrite.git</a>[/url]
+这里会使用 CS 中的脚本文件 此脚本语法简单明了，要想深入研究请参阅： [url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cobaltstrike.com%2Fhelp-malleable-c2" target="_blank">https://www.cobaltstrike.com/help-malleable-c2</a>[/url] [url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxz.aliyun.com%2Ft%2F2796" target="_blank">https://xz.aliyun.com/t/2796</a>[/url]</p>
+<h2>0x02</h2>
+<p>使用 git 的自动化脚本 来进行创建 .htaccess 内容
+你可以选择你需要的C2-Profiles</p>
+<p>git clone [url]<a href="https://github.com/rsmudge/Malleable-C2-Profiles.git" target="_blank">https://github.com/rsmudge/Malleable-C2-Profiles.git</a>[/url]</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/191113114931978c86282baa04.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/191113114931978c86282baa04.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>根据你想要的进行选择，你可以自己写 CS 配置文件   验证文件是否有错误：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131150323a5dd7a1f72fee.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131150323a5dd7a1f72fee.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/191113115112f67822e6e218ab.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/191113115112f67822e6e218ab.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>执行如下   python cs2modrewrite.py -i bingsearch_getonly.proﬁle -c http://C2IP地址 或者域名 -r [url]<a href="https://www.t00ls.com/" target="_blank">http://bing.com</a>[/url] </p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131152a0e38241f4825ecf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131152a0e38241f4825ecf.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>复制内容到 vi /var/www/html/.htaccess<br>
+重启apche2 :  service apache2 restart<br>
+来看一下是否成功：  当访问站点的时候被重定向到了 bing</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131153c81ca6bea2b90b34.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131153c81ca6bea2b90b34.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>0x03</h2>
+<p>现在到另一台 也就是 后端 服务器启动 CS 看是否成功</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131154bec59f8a67d9738a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131154bec59f8a67d9738a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>连接服务端，创建监听，跟之前写的一样，本地监听，使用填写域名。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/191113115456bc1ae0f706911a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/191113115456bc1ae0f706911a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>在创建一个外部监听，填写域名   生成一个木马测试一下，生成木马或者，payload 选择外部监听，不要选错。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/19111312038f53acc8762d115d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/19111312038f53acc8762d115d.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>请求到后端主机 成功上线， 路由信息显示 你前置VPS IP 地址，连接请求中也只有 你前置主机IP地址  并且你在启动配置文件的时候加有流量伪装，和修改还了请求host头信息。可根据 脚本自行修改内容！！！！</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1911/1911131203a113a75c476db306.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1911/1911131203a113a75c476db306.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>0x04 总结：</h2>
+<p>后端主机可以自行搭建 MSF 然后使用VPN连接 形成一个局域网来连接 CS 这样以 来就不需要在VPS开端口暴露出这是C2 而且在怎么全网扫描也不用害怕。    你如果不限定限制前置VPS IP 会有大量扫描 你的C2 服务器。    此篇利用了apache mod_rewrite 进行C2 服务器隐藏 同样可以使用Nginx来做 到这一点。而且这样做的目的是只有木马程序才能真正的连接到C2 其它流量全都给 它转走。而且CS这个框架可扩展性特别强。</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/32/82_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13282.html"><span>tormail</span></a><span class="posts">11篇文章</span><span class="posts">248篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

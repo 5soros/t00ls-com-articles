@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>科普第二篇：%00文件上传漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>科普第二篇：%00文件上传漏洞</h1>
+
+<div class="meta">
+
+作者：末日
+
+<br>
+
+发布时间：2013-06-24 10:47:44
+
+<br>
+
+浏览：6942
+
+&nbsp;&nbsp;
+
+评论：21
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">科普第二篇：%00文件上传漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-24 10:47:44</span>
+<span class="meta_comments"><a href="articles-23268.html#comments">21</a></span>
+                        <span class="meta_author"><a href="members-profile-3878.html" title="末日" rel="author" class="article-meta-data"><i class="fa fa-user"></i>末日</a></span>
+                        <span class="meta_eyes">6942</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">在讲%00上传之前有必要提一下BS双方数据交换的四种方式<br>
+<strong>一:get方式,比如在地址栏访问:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2Fx.asp%3F%26amp%3Baaa%3Dbbb" target="_blank">http://127.0.0.1/x.asp?&amp;aaa=bbb</a></strong><div id="code0"><pre><code>GET /1.asp?aaa=bbb HTTP/1.1<br>
+<br>
+Accept: image/gif<br>
+<br>
+Accept-Language: zh-cn<br>
+<br>
+UA-CPU: x86<br>
+<br>
+Accept-Encoding: gzip, deflate<br>
+<br>
+User-Agent: Mozilla/4.0 (compatible; MSIE 7.0;)<br>
+<br>
+Host: 127.0.0.1<br>
+<br>
+Connection: Keep-Alive<br>
+<br>
+Cookie: ASPSESSIONIDQSTDDATQ=NEINJIKCBCMOIHEDBJJHGKMH</code></pre></div>后台asp用request.querystring("aaa")取得值bbb<br>
+<br>
+<br>
+<strong>二:post方式一般为表单提交数据,ie中method必须指定post才能提交</strong><div id="code1"><pre><code>&lt;form action=http://hi_heige.com/1.asp method=post&gt;<br>
+&lt;input type=text name=ccc value=ddd&gt;<br>
+&lt;input type=submit value="send"&gt;<br>
+&lt;/form&gt;<br>
+<br>
+POST /1.asp HTTP/1.1<br>
+<br>
+Accept: image/gif<br>
+<br>
+Accept-Language: zh-cn<br>
+<br>
+Content-Type: application/x-www-form-urlencoded<br>
+<br>
+UA-CPU: x86<br>
+<br>
+Accept-Encoding: gzip, deflate<br>
+<br>
+User-Agent: Mozilla/4.0 (compatible; MSIE 7.0;)<br>
+<br>
+Host: hi_heige.com<br>
+<br>
+Content-Length: 7<br>
+<br>
+Connection: Keep-Alive<br>
+<br>
+Cache-Control: no-cache<br>
+<br>
+Cookie: ASPSESSIONIDQSTDDATQ=NEINJIKCBCMOIHEDBJJHGKMH<br>
+<br>
+<br>
+<br>
+ccc=ddd</code></pre></div>数据没有在http头中,同时包含Content-Type: application/x-www-form-urlencoded<br>
+后台asp用request.form("aaa")取得值bbb<br>
+<br>
+<strong>三:后台对http头中其它方式</strong><div id="code2"><pre><code>request.servervariables("http_user_agent")<br>
+request.cookies</code></pre></div><strong>四:传文件</strong><div id="code3"><pre><code>&lt;form action=http://hi_heige.com/1.asp method=post ENCTYPE=multipart/form-data&gt;<br>
+&lt;input type=file name=myfile&gt;<br>
+&lt;input type=submit value="send"&gt;<br>
+&lt;/form&gt;<br>
+<br>
+POST /1.asp HTTP/1.1<br>
+<br>
+Accept: image/gif<br>
+<br>
+Accept-Language: zh-cn<br>
+<br>
+Content-Type: multipart/form-data; boundary=-----7dd12019701c4<br>
+<br>
+UA-CPU: x86<br>
+<br>
+Accept-Encoding: gzip, deflate<br>
+<br>
+User-Agent: Mozilla/4.0 (compatible; MSIE 7.0)<br>
+<br>
+Host: hi_heige.com<br>
+<br>
+Content-Length: 426<br>
+<br>
+Connection: Keep-Alive<br>
+<br>
+Cache-Control: no-cache<br>
+<br>
+Cookie: ASPSESSIONIDQSTDDATQ=NEINJIKCBCMOIHEDBJJHGKMH<br>
+<br>
+<br>
+<br>
+-----7dd12019701c4<br>
+<br>
+Content-Disposition: form-data; name="myfile"; filename="c:\boot.ini"<br>
+<br>
+Content-Type: application/octet-stream<br>
+<br>
+<br>
+<br>
+[boot loader]<br>
+<br>
+timeout=3<br>
+<br>
+default=multi(0)disk(0)rdisk(0)partition(1)\WINDOWS<br>
+<br>
+[operating systems]<br>
+<br>
+multi(0)disk(0)rdisk(0)partition(1)\WINDOWS="Microsoft Windows XP Professional" /fastdetect /NoExecute=OptIn /noguiboot<br>
+<br>
+<br>
+<br>
+-----7dd12019701c4--</code></pre></div>后台代码<br>
+Bin=Request.BinaryRead(Request.TotalBytes)<br>
+<br>
+<br>
+<strong>总结</strong>:因为客户端提交数据的不同方式,造成了后台取数据方式的不同.不过都要用到request对象<br>
+对于<div id="code4"><pre><code>request.querystring("aaa") 只能取url中提交的数据<br>
+request.form("aaa") 只能取表单数据<br>
+request.cookies 只能取cookie<br>
+request.servervariables("http_user_agent") 只能取http头<br>
+request("aaa") 按上面的顺序取<br>
+Request.BinaryRead(Request.TotalBytes) 可以取post的数据,包括文件和表单</code></pre></div>Request.BinaryRead与其它四种方式的不同造成了文件上传漏洞的一个原因.<br>
+<br>
+假设客户端是用专门程序写的,在post中的数据为<div id="code5"><pre><code>00000000h: 61 61 61 3D 61 2E 61 73 70 00 2E 6A 70 67&nbsp; &nbsp;&nbsp; &nbsp; ; aaa=a.asp..jpg</code></pre></div>用其它所有的办法在取值的时候0x00后面的.jpg都自动丢掉.等于是取字符串遇到0x00就当是结尾了.对于get方式和form表单中的%00,在querystring的时候会自动做一次解码解成0x00然后还是后面的数据被丢弃.对于servervariables取user_agent/query_string则不会转换,还是字串%00.同时直接发包在http头中不能包含0x00.而用BinaryRead方法,因为本来就是为了能读取二进制数据而设计所以0x00不可能被丢弃,然后因为用这个方式取到的数据的类型为bin,所以通常的代码是利用adodb.stream控件来读取数据,而文件上传时因为文件名也在post数据中,所以通常的代码是通过分析文件上传的格式来取得文件名的,而这时数据为bin方式是可以包含0x00的.然后会用stream对象的格式把bin转成text,而这种转换0x00也不会被转换!<div id="code6"><pre><code>Content-Disposition: form-data; name="myfile"; filename="c:\boot.ini"</code></pre></div>上述格式很多代码是先找filename="然后再找后面的"来取的文件名,这样取出来的文件名中就是有0x00的.<br>
+那么最后再把数据filename=objfile.readtext,这样给一个字符串变量时这个变量中还是有0x00,那么再调用fso建文件的时候<br>
+objFSO.OpenTextFile("c:\inetpub\wwwroot\"+filename+".txt",8,1)<br>
+后面加上的.txt就将失效!!<br>
+<br>
+所以重要的地方是在取文件名的时候要判断是否有0x00等特殊字符.或者fso或adodb.stream在生成文件的函数中做检查.<div id="code7"><pre><code>Set objFSO = CreateObject("Scripting.FileSystemObject")<br>
+a=chr(65)+chr(00)+chr(65)<br>
+msgbox len(a) '这时a的长度还是3<br>
+Set objCountFile = objFSO.OpenTextFile(a+".txt",8,1)<br>
+objcountfile.writeline "aa"</code></pre></div>象上面的代码a变量中有0x00,所以生成文件的时候.txt也加不上,直接生成个无后缀的a文件.<br>
+<br>
+通过上传漏洞定义的特殊字符除了0x00还可以是;号利用iis5/6的文件解析漏洞来生成asp比如a.asp;.jpg</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/38/78_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-3878.html"><span>末日</span></a><span class="posts">55篇文章</span><span class="posts">1272篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

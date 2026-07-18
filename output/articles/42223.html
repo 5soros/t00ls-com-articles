@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>由PHP小tip引发的思考（PHP优先级）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>由PHP小tip引发的思考（PHP优先级）</h1>
+
+<div class="meta">
+
+作者：陌小皓
+
+<br>
+
+发布时间：2017-10-18 15:54:49
+
+<br>
+
+浏览：14877
+
+&nbsp;&nbsp;
+
+评论：28
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">由PHP小tip引发的思考（PHP优先级）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-10-18 15:54:49</span>
+<span class="meta_comments"><a href="articles-42223.html#comments">28</a></span>
+                        <span class="meta_author"><a href="members-profile-11493.html" title="陌小皓" rel="author" class="article-meta-data"><i class="fa fa-user"></i>陌小皓</a></span>
+                        <span class="meta_eyes">14877</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+前段时间看到有关于CTF中PHP黑魔法的总结，其中有一段只有介绍利用方法但是没有详细介绍为什么，我想了一下，思考如下，如果不对，请各位大佬多多指正~<br>
+原话如下：<br>
+当有两个is_numeric判断并用and连接时，and后面的is_numeric可以绕过。 <br>
+PHP中is_numeric 检测变量是否为数字或数字字符串，如果 var 是数字和数字字符串则返回 TRUE，否则返回 FALSE。 <br>
+找了一下也没有找到为什么算是绕过， 用VulnCTF【<a href="https://github.com/jianmou/VulnCTF/tree/master/Web" target="_blank">https://github.com/jianmou/VulnCTF/tree/master/Web</a>】里面的一道题目做例子测试一下： 初始变量被赋值为string，所以打开就是输出"is_numeric(a) and is_numeric(b) error ！"，根据题目同时出现is_numeric()和and判断（图一）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/171018155326846345f3158a2d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/171018155326846345f3158a2d.png" class="size-full visible animated" width="480px"></a></div><br>
+引用暗羽表姐的博客截图来绕过第二个is_numeric() 判断（图二）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/1710181553f8140615e75e53cd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/1710181553f8140615e75e53cd.png" class="size-full visible animated" width="480px"></a></div><br>
+绕过（图三） <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/1710181553f12afe4cb34f01fb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/1710181553f12afe4cb34f01fb.png" class="size-full visible animated" width="480px"></a></div><br>
+但是只是知道这是绕过的一种方式，但是为什么会出现这种情况呢，本来以为只要第一个判断为真就不会判断后面的条件正确还是不正确 ，以为问题出现在is_numeric，但是问题好像出现在and上面，根据PHP的优先级来看 赋值运算= 优先级大于 and ，<br>
+举一个例子（图四）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/17101815534e45d19926f4059b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/17101815534e45d19926f4059b.png" class="size-full visible animated" width="480px"></a></div><br>
+算是PHP的一种特性吧（图五）... <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/17101815535cacb7b2406acd50.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/17101815535cacb7b2406acd50.png" class="size-full visible animated" width="480px"></a></div><br>
+推荐参考链接： <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fphp.net%2Fmanual%2Fzh%2Flanguage.operators.precedence.php" target="_blank">http://php.net/manual/zh/language.operators.precedence.php</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="CTF-articles.html">CTF交流</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/14/93_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11493.html"><span>陌小皓</span></a><span class="posts">33篇文章</span><span class="posts">84篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">走投无路的进城搬砖人员，一个懂运营的文艺白帽子</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

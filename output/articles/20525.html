@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>IIS短文件/文件夹漏洞(汇总整理)【转】</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>IIS短文件/文件夹漏洞(汇总整理)【转】</h1>
+
+<div class="meta">
+
+作者：godblack
+
+<br>
+
+发布时间：2012-07-14 21:44:25
+
+<br>
+
+浏览：6767
+
+&nbsp;&nbsp;
+
+评论：23
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">IIS短文件/文件夹漏洞(汇总整理)【转】</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-07-14 21:44:25</span>
+<span class="meta_comments"><a href="articles-20525.html#comments">23</a></span>
+                        <span class="meta_author"><a href="members-profile-4976.html" title="godblack" rel="author" class="article-meta-data"><i class="fa fa-user"></i>godblack</a></span>
+                        <span class="meta_eyes">6767</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">上周出现的IIS短文件/文件夹泄露漏洞，最原始的研究是 Soroush Dalili的文章，这篇文章里暴露了两个问题。<br>
+1)利用“~”字符猜解暴露短文件/文件夹名。<br>
+2).Net Framework的拒绝服务攻击。<br>
+现在看大部分的分析讨论都是第一个的。第二个比较少。<br>
+这里简单复述一下其他研究人员的分析。<br>
+<strong>1)利用“~”字符猜解暴露短文件/文件夹名<br>
+</strong>Windows 还以 8.3 格式生成与 MS-DOS 兼容的（短）文件名，以允许基于 MS-DOS 或 16 位 Windows的程序访问这些文件。在cmd下输入“dir /x”即可看到短文件名的效果。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1207/120714214148cd2a4e3724bcea.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1207/120714214148cd2a4e3724bcea.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+Soroush Dalili的说法是，通配符”*” 和 “?”发送一个请求到iis,当IIS接收到一个文件路径中包含”~”的请求时，它的反应是不同的.基于这个特点，可以根据http的响应区分一个可用或者不可用的文件。如下图所示不同IIS版本返回信息的不同。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1207/1207142141d61abfbb0ca9ae1e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1207/1207142141d61abfbb0ca9ae1e.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+下图为Soroush Dalili通过短文件名猜解长文件名的过程。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1207/1207142141b9432c2ded1fcf4f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1207/1207142141b9432c2ded1fcf4f.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+其实， 也就只能确定前6个字符，如果后面的字符太长、包含特殊字符，那么就很难猜解。另外如果文件本身太短也是无法猜解的。Soroush Dalilide研究是通过对目标网站或同类型网站爬虫，爬出建立一个字典库，再与得到的短文件名来猜剩下的字符。第二是可以利用fuzzdb(一个应用程序模糊测试(fuzzing)数据库)来猜解。第三个是结合OWASP的dirbuster（一款路径及网页暴力破解的工具）。<br>
+最后Soroush Dalilide给出了运用他研究的方法猜解的测试PoC代码：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fcode.google.com%2Fp%2Fiis-shortname-scanner-poc%2F" target="_blank">http://code.google.com/p/iis-shortname-scanner-poc/</a><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1207/1207142141e1d5b515f1dd9f73.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1207/1207142141e1d5b515f1dd9f73.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+##以下部分为其他报道较少提及的。<br>
+<br>
+还是这个短文件/文件夹名暴露漏洞，acunetix研究指出当Apache运行在windows下，如果创建了一个长文件，那么无需猜解长文件，直接用短文件就可以下载了。例如一个backup-082119f75623eb7abd7bf357698ff66c.sql的长文件，其短文件是BACKUP~1.SQL，攻击者只需要提交BACKUP~1.SQL就可以直接访问该文件。原文<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.acunetix.com%2Fblog%2Fweb-security-zone%2Farticles%2Fwindows-short-8-3-filenames-web-security-problem%2F" target="_blank">http://www.acunetix.com/blog/web-security-zone/articles/windows-short-8-3-filenames-web-security-problem/</a><br>
+<br>
+<br>
+另外，Soroush Dalilide研究中还提到可以绕过Basic and Windows认证，猜解认证目录下的文件。以下是II5.0绕过认证的方法：详细可见原文研究<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fsoroush.secproject.com%2Fblog%2F2010%2F07%2Fiis5-1-directory-authentication-bypass-by-using-i30index_allocation%2F" target="_blank">http://soroush.secproject.com/blog/2010/07/iis5-1-directory-authentication-bypass-by-using-i30index_allocation/</a><br>
+“/AuthNeeded:$i30:$INDEX_ALLOCATION/secretfile.asp”<br>
+Instead of:<br>
+“/AuthNeeded/secretfile.asp”<br>
+但是并不是所有版本的IIS都能够绕过认证。应该是在可绕过的前提下猜解，形式如下：<br>
+/AuthNeeded::$Index_Allocation/*~1*/.aspx<br>
+或者<br>
+/AuthNeeded:$I30:$Index_Allocation/*~1*/.aspx<br>
+<br>
+<strong>2).Net Framework的拒绝服务攻击<br>
+</strong>Soroush Dalilide研究发现，当请求文件夹名称包含~1的请求，会导致不存在该文件的.Net framework去递归所有根目录。特别是第一次请求时，会造成的文件读取特别多。<br>
+[截图]<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1207/1207142141498be19d6b7fbadf.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1207/1207142141498be19d6b7fbadf.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+漏洞利用代码：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.exploit-id.com%2Fdospoc%2Fnet-framework-tilde-character-dos" target="_blank">http://www.exploit-id.com/dospoc/net-framework-tilde-character-dos</a><br>
+<br>
+在wooyun网站上也有相关的讨论。<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fzone.wooyun.org%2Fcontent%2F487" target="_blank">http://zone.wooyun.org/content/487</a><br>
+<br>
+[<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.exploit-db.com%2Fwp-content%2Fthemes%2Fexploit%2Fdocs%2F19527.pdf" target="_blank">http://www.exploit-db.com/wp-content/themes/exploit/docs/19527.pdf</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.acunetix.com%2Fblog%2Fweb-security-zone%2Farticles%2Fwindows-short-8-3-filenames-web-security-problem%2F" target="_blank">http://www.acunetix.com/blog/web-security-zone/articles/windows-short-8-3-filenames-web-security-problem/</a><br>
+<br>
+文档已经说得很清楚了，简单的说下：<br>
+<br>
+通过* ? ~组合可以猜目录名和文件名，使用short filenames文件名，可以直接访问文件。<br>
+<br>
+用这个方法智能的Brute force，攻击一些备份了敏感数据如（.sql）的WEB程序.<br>
+<br>
+修复方法：<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ftechnet.microsoft.com%2Fen-us%2Flibrary%2Fcc959352.aspx" target="_blank">http://technet.microsoft.com/en-us/library/cc959352.aspx</a><br>
+NtfsDisable8dot3NameCreation 设为1<br>
+]<br>
+<br>
+其中完美世界那个漏洞就是用的这种手法。<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.wooyun.org%2Fbugs%2Fwooyun-2010-09202" target="_blank">http://www.wooyun.org/bugs/wooyun-2010-09202</a><br>
+<br>
+修复建议：<br>
+禁止url中使用“~”或它的Unicode编码。<br>
+关闭windows的8.3格式功能。<br>
+<br>
+背景知识：<br>
+Windows 支持的长文件名最多为 255 个字符。Windows 还以 8.3 格式生成与 MS-DOS 兼容的（短）文件名，以允许基于 MS-DOS 或 16 位 Windows 的程序访问这些文件。<br>
+Windows 按以下方式从长文件名生成短文件名：<br>
+Windows 删除文件名中的任何无效字符和空格。无效字符包括：<br>
+. ” / \ [ ] : ; = ,<br>
+由于短文件名只能包含一个英文句点 (.)，因此，Windows 将删除文件名中的其他英文句点，即使文件名中最后一个英文句点后面是有效的非空格字符，也是如此。例如，Windows 从长文件名<br>
+This is a really long filename.123.456.789.txt<br>
+生成短文件名<br>
+Thisis~1.txt<br>
+否则，Windows 将忽略最后一个英文句点，而使用倒数第二个英文句点。例如，Windows 从长文件名<br>
+This is a really long filename.123.456.789.<br>
+生成短文件名<br>
+Thisis~1.789<br>
+生成短文件名如果需要的话，Windows 将文件名截断为 6 个字符，并在后边附加一个波形符 (~) 和一个数字。例如，创建的每个以”~1″结尾的唯一文件名。复制文件名以”~2″、”~3″等结尾。<br>
+生成短文件名Windows 将文件扩展名截断为 3 个字符或更短。<br>
+生成短文件名Windows 将文件名及扩展名中的所有字符转为大写。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/49/76_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4976.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">godblack</span></a><span class="posts">494篇文章</span><span class="posts">1209篇回复</span><span class="verify"><img src="/images/certification.png" alt="T00ls认证专家。" title="T00ls认证专家。"></span>
+        <p><span class="vcard author"><span class="fn">一个高尚的人，一个纯粹的人，一个有道德的人，一个脱离了低级趣味的人，一个有益于人民的人。</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

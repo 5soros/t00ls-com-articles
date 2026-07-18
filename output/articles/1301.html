@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Web开发中请勿过分依赖Javascript</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Web开发中请勿过分依赖Javascript</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2009-03-23 22:54:58
+
+<br>
+
+浏览：2971
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Web开发中请勿过分依赖Javascript</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2009-03-23 22:54:58</span>
+<span class="meta_comments"><a href="articles-1301.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">2971</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">Javascript是客户端语言，javascript为web应用带来了很多优势，因此很多web程序开发者非常依赖javascript，从简单的判断到ajax，javascript无所不在，然而过分依赖javascript，您的web程序可能出现极大的安全隐患。下面从实际情况讲讲过分依赖javascript所带来的问题：<br>
+<br>
+1、upload时的javascript判断，这个是为大家所熟知的漏洞，早年的asp程序基本都有这个问题，即在上传文件的时候，只是客户端判断文件，而真正处理上传的服务器脚本没有判断，于是大家可以自己写个form上传可执行文件；与此类似的是注册的时候判断注册的信息是否符合要求，单靠javascript是不行的；<br>
+<br>
+2、ajax里的注入，ajax非常强大，在web2.0里用的很广泛，但太多的ajax程序的服务端文件存在注入，虽然不是一眼就能看到的注入点，但仔细看看源码，可以很容易的找到提交点（注入点）；<br>
+<br>
+3、下面谈的是本文产生的重点，不仔细看看，程序员都会觉得这程序没问题！<br>
+<br>
+先看一段asp代码：<div id="code0"><pre><code class="vb">&lt;!--#include file="../Inc/Conn.asp"--&gt;<br>
+&lt;%<br>
+Dim StarTime,Style_Copy<br>
+Dim AdminName<br>
+startime=timer()<br>
+AdminName=replace(session("AdminName"),"'","")<br>
+if AdminName="" then<br>
+%&gt;<br>
+&lt;script language='javascript'&gt;top.location='Login.asp';&lt;/script&gt;<br>
+&lt;%<br>
+end if<br>
+%&gt;</code></pre></div>这是某某网站管理系统的后台验证页面，包含在后台的每个页面中，也就是访问每一个后台页面都先通过它判断session。<br>
+<br>
+当初测试这个系统的时候，我感觉很安全，因为不存在注入点，找不到可以利用的地方，后台密码也猜不出，测试了好久，仍找不到拿下的办法。但无意中我关闭了浏览器的脚本执行，发现访问admin/default.asp的时候可以直接进入了，与登陆了没有两样，于是轻松拿下shell。然后我翻翻源码看了看，不禁无语，其实这里逻辑上没有问题的，唯一的问题是过分依赖了javascript。<br>
+<br>
+Javascript是客户端语言，我可以执行它也可以不执行。如上代码执行了才返回登陆页面，而如果不执行，则程序继续往下走，这段代码可以无视了...于是程序员知道了，少加了个response.end，或者把js换成response.redirect...<br>
+<br>
+ASPX与PHP也一样，经常能发现这个有点无语的问题；不过问题最严重的是JSP的站，JSP系统大多存在这个问题，开发JSP的程序员大多喜欢用javascript（也许因为js与jsp本是一家），前段时间检测了两个国内的不开源的JSP系统（一个是门户站，一个是IDC站，欢迎两站点的开发人员联系我：<a href="https://www.t00ls.com/" target="_blank">www.oldjun.com</a>），两个站均存在滥用javascript导致可以随便进系统后台，而后台代码的安全性一般比较薄弱，基本上都可以注入。下面给出某个系统的部分代码(check.jsp，后台所有文件都包含它，用来检测session)，与上面的asp语句如出一辙：<div id="code1"><pre><code class="vb">&lt;%<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(session.getValue("Site_Id")==null)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; {<br>
+%&gt;<br>
+&lt;script language="javascript"&gt;top.window.location.href="/index.html";<br>
+&lt;/script&gt;<br>
+&lt;%<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+%&gt;</code></pre></div>总结一下：网站渗透的时候，禁用浏览器的脚本也许会有意外的发现。韩国站大多喜欢用javascript+框架结构，只允许大家访问main.html(htm)，如果禁用了js，则可以无视这框架的存在，随意检测系统问题了。开发网站的时候，别只图网站的功能而忽视网站的安全，审核代码的时候，也思考一下，假如这段js不存在，网站是怎么运行的，千万别过分依赖javascript。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>重生之我是赏金猎人(六)-强行多次FUZZ发现某厂商SSRF到redis密码喷洒批量反弹Shell</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>重生之我是赏金猎人(六)-强行多次FUZZ发现某厂商SSRF到redis密码喷洒批量反弹Shell</h1>
+
+<div class="meta">
+
+作者：J0o1ey
+
+<br>
+
+发布时间：2022-06-12 06:38:39
+
+<br>
+
+浏览：18296
+
+&nbsp;&nbsp;
+
+评论：56
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">重生之我是赏金猎人(六)-强行多次FUZZ发现某厂商SSRF到redis密码喷洒批量反弹Shell</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2022-06-12 06:38:39</span>
+<span class="meta_comments"><a href="articles-66080.html#comments">56</a></span>
+                        <span class="meta_author"><a href="members-profile-15175.html" title="J0o1ey" rel="author" class="article-meta-data"><i class="fa fa-user"></i>J0o1ey</a></span>
+                        <span class="meta_eyes">18296</span>
+                        <span class="meta_thumbs_up">5</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h2>0x00 前言</h2>
+<p>最近BugBounty挖了不少，但大多数都是有手就行的漏洞，需要动脑子的实属罕见</p>
+<p>而之前就遇到了一个非常好的案例，故作此文</p>
+<h2>0x01 对目录批量FUZZ，发现一处隐蔽接口</h2>
+<p>挖某大厂已经挖了快两个周了，期间因为公司业务比较繁忙，最近一直没挖。</p>
+<p>但是一直在用ffuf挂着字典对厂商资产进行批量目录扫描，今天上服务器看了下扫描结果，就出货了</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/220612062913a168bd52118317.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/220612062913a168bd52118317.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>接口地址为：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxxx.xxxx.com%2Fxxxx%2Fstart" target="_blank">https://xxx.xxxx.com/xxxx/start</a></p>
+<p>我们直接对其进行访问</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/2206120630ec79e2c2d88f718e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/2206120630ec79e2c2d88f718e.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>发现该接口给我们提供了一些可以使用的接口链接</p>
+<p>我们逐个测试拼接接口后，发现一个名为face_xxxx的接口有戏</p>
+<h2>0x02 FUZZ传参格式+参数</h2>
+<p>访问接口，提示Method Not Allow，405错误，那么很显然，我们得换POST传参</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/22061206308e420820ef35cea0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/22061206308e420820ef35cea0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>POST随便传个参过去，发现接口提示"Request error, content-type was unsupported"</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/22061206310acf862aebd202f7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/22061206310acf862aebd202f7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>很好，继续FUZZ content-type header(记得把payload_processing自动编码给关掉)</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/2206120631e6f144e8c0b20998.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/2206120631e6f144e8c0b20998.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>FUZZ出来application/json的content-type头可用，那么很简单了，构造JSON数据，继续FUZZ JSON数据参数</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/2206120631a8e2195a06a97d03.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/2206120631a8e2195a06a97d03.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>0x03 SSRF无脑到手</h2>
+<p>参数为image_url，稍有经验的朋友就可以借此判断出，很可能这个参数是加载远程图片的</p>
+<p>直接进行SSRF测试</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/22061206319c80e0233cb39af4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/22061206319c80e0233cb39af4.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>服务器收到了请求，经测试gopher，dict，http等常规协议都可以使用~</p>
+<p>之前通过各种域名二级目录或根目录的spring泄露，下载heapdump，OQL调试出redis明文密码</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/2206120631fcdf8688c9409e55.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/2206120631fcdf8688c9409e55.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>收集了不少该厂商内网redis的ip和密码，也了解到该厂商的内网网段</p>
+<p>尝试利用本处SSRF完全可以批量对内网Redis进行密码喷洒+反弹shell对边界进行突破</p>
+<h2>0x04 利用gopher协议对内网脆弱网段批量Redis密码喷洒反弹Shell</h2>
+<p>普及一个知识：与未授权直接访问的redis不同，加入密码认证的redis在命令行链接时会多一个-a参数指定密码</p>
+<p>如图所示如果不传参密码，则无法执行任何redis指令</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/220612063472eb30b171fec844.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/220612063472eb30b171fec844.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>而加入密码认证后redis，在整个RESQ协议流量中表现如下</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/22061206344e8e39166e9b0314.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/22061206344e8e39166e9b0314.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>认证过程中会多一个Auth，因此不能使用dict协议完成一连串的密码认证+写计划任务攻击</p>
+<p>写脚本来构造gopher数据，注意把这块Auth加上,后续常规操作写计划任务反弹SHELL</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/2206120635eb1d44fe9cbcf141.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/2206120635eb1d44fe9cbcf141.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>利用上面挖掘到的SSRF点，配合之前自己收集到的内网redis密码和脆弱网段</p>
+<p>直接通过intruder批量跑内网的脆弱网段redis，进行密码喷洒，喷洒一但成功，则会写入计划任务</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/22061206354c1bc95fa0436f75.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/22061206354c1bc95fa0436f75.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>最终功夫不负有心人，在一个网段，弹回来了十几个Shell。。。</p>
+<p>厂商的内网Redis主机还能出网，属实是内网安全做的稀烂了。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2206/220612063566e97caee7c24a4e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2206/220612063566e97caee7c24a4e.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>0x05 后言</h2>
+<p>这个洞是在去年平安夜挖到的~算是圣诞贺礼啦</p>
+<p>师傅们如果有BugBounty交流，技术交流需求，欢迎加个联系方式 QQ/VX：5470066660 ~</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/51/75_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-15175.html"><span>J0o1ey</span></a><span class="posts">20篇文章</span><span class="posts">176篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><strong>如有技术交流/合规安全业务需求，可联系V:J0o1ey997</strong></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

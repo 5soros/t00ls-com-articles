@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>bash代码注入详解</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>bash代码注入详解</h1>
+
+<div class="meta">
+
+作者：Mir4cl3
+
+<br>
+
+发布时间：2014-09-28 18:55:24
+
+<br>
+
+浏览：4372
+
+&nbsp;&nbsp;
+
+评论：7
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">bash代码注入详解</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-09-28 18:55:24</span>
+<span class="meta_comments"><a href="articles-27978.html#comments">7</a></span>
+                        <span class="meta_author"><a href="members-profile-6517.html" title="Mir4cl3" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Mir4cl3</a></span>
+                        <span class="meta_eyes">4372</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">Shellshock (CVE-2014-6271)其实就是向环境变量中注入了一段代码 echo Bash is vulnerable。关于其中的原理我会在后面给出。很快，CVE-2014-6271的官方补丁出来的了——Bash-4.3 Official Patch 25。<br>
+AfterShock – CVE-2014-7169 （又叫Incomplete fix to Shellshock）但随后，马上有人在Twitter上发贴——说这是一个不完整的fix，并给出了相关的攻击方法。<br>
+也就是下面这段测试代码（注意，其中的sh在linux下等价于bash）：<div id="code0"><pre><code>env X='() { (a)=&gt;\' sh -c "echo date"; cat echo</code></pre></div>上面这段代码运行起来会报错，但是它要的就是报错，报错后会在你在当前目录下生成一个echo的文件，这个文件的内容是一个时间文本。下面是上面 这段命令执行出来的样子。<div id="code1"><pre><code>$ env X='() { (a)=&gt;\' sh -c "echo date"; cat echo<br>
+sh: X: line 1: syntax error near unexpected token `='<br>
+sh: X: line 1: `'<br>
+sh: error importing function definition for `X'<br>
+Sat Sep 27 22:06:29 CST 2014</code></pre></div>这段测试脚本代码相当的诡异，就像“天书”一样，我会在后面详细说明这段代码的原理。<br>
+要说清楚这个原理和细节，我们需要从 bash的环境变量开始说起。<br>
+bash的环境变量<br>
+环境变量大家知道吧，这个不用我普及了吧。环境变量是操作系统运行shell中的变量，很多程序会通过环境变量改变自己的执行行为。在bash中要定义一个环境变量的语法很简单（注：=号的前后不能有空格）：<div id="code2"><pre><code>$ var="hello world"</code></pre></div>然后你就可以使用这个变量了，比如：echo $var什么的。但是，我们要知道，这个变量只是一个当前shell的“局部变量”，只在当前的shell进程中可以访问，这个shell进程fork出来的进程是访问不到的。<br>
+你可以做这样的测试：<div id="code3"><pre><code>$ var="hello coolshell"<br>
+$ echo $var<br>
+hello coolshell<br>
+$ bash<br>
+$ echo $var</code></pre></div>上面的测试中，第三个命令执行了一个bash，也就是开了一个bash的子进程，你就会发现var不能访问了。<br>
+为了要让shell的子进程可以访问，我们需要export一下：<div id="code4"><pre><code>$ export var="hello coolshell"</code></pre></div>这样，这个环境变量就会在其子进程中可见了。<br>
+如果你要查看一下有哪些环境变量可以在子进程中可见（也就是是否被export了），你可使用env命令。不过，env命令也可以用来定义export的环境变量。如下所示：<div id="code5"><pre><code>$ env $var="hello haoel"</code></pre></div>有了这些基础知识还不够，我们还要知道一个基础知识——shell的函数。<br>
+bash的函数<br>
+在bash下定义一个函数很简单，如下所示：<div id="code6"><pre><code>$ foo(){ echo "hello coolshell"; }<br>
+$ foo<br>
+hello coolshell</code></pre></div>有了上面的环境变量的基础知识后，你一定会想试试这个函数是否可以在子进程中调用，答案当然是不行的。<div id="code7"><pre><code>$ foo(){ echo "hello coolshell"; }<br>
+$ foo<br>
+hello coolshell<br>
+$ bash<br>
+$ foo<br>
+bash: foo: command not found</code></pre></div>你看，和环境变量是一样的，如果要在子进程中可以访问的话，那么，还是一样的，需要export，export有个参数 -f，意思是export一个函数。如：<div id="code8"><pre><code>$ foo(){ echo "hello coolshell"; }<br>
+$ foo<br>
+hello coolshell<br>
+$ export -f foo<br>
+$ bash<br>
+$ foo<br>
+hello coolshell</code></pre></div>好了，现在要进入正题。<br>
+bash的bug<br>
+从上面我们可以看到，bash的变量和函数用了一模一样的机制，如果你用env命令看一下export出来的东西，你会看到上面我们定义的变量和函数都在，如下所示（我省略了其它的环境变量）：<div id="code9"><pre><code>$ env<br>
+var=hello coolshell<br>
+foo=() { echo "hello coolshell"<br>
+}</code></pre></div>然后，当我们在当前的bash shell进程下产生一个bash的子进程时，新的子进程会读取父进程的所有export的环境变量，并复制到自己的进程空间中，很明显，上面的X变量的函数的后面还注入了一条命令：echo “outside X”，这会在父进程向子进程复制的过程中被执行吗？（关于fork相关的东西你可以看一下我以前写的《fork的一个面试题》）<br>
+答案是肯定的<div id="code10"><pre><code>$ export X='() { echo "inside X"; }; echo "outside X";'<br>
+$ bash<br>
+outside X</code></pre></div>你看，一个代码注入就这样完成了。这就是bash的bug—— 函数体外面的代码被默认地执行了。<br>
+我们并不一定非要像上面那样创建另一个bash的子进程，我们可以使用bash -c的参数来执行一个bash子进程命令。就像这个安全漏洞的测试脚本一样：<div id="code11"><pre><code>env VAR='() { :;}; echo Bash is vulnerable!' bash -c "echo Bash Test"</code></pre></div>其中，() { :;} 中的冒号就相当于/bin/true，返回true并退出。而bash -c其实就是在spawn一个bash的echo的子进程，用于触发函数体外的echo命令。所以，更为友好一点的测试脚本应该是：<div id="code12"><pre><code>env VAR='() { :;}; echo Bash is vulnerable!' bash -c "echo 如果你看到了vulnerable字样说明你的bash有安全问题"</code></pre></div>OK，你应该明白这个漏洞是怎么一回事了吧。<br>
+<br>
+bash漏洞的影响有多大<br>
+<br>
+在网上看到好多人说这个漏洞不大，还说这个事只有那些陈旧的执行CGI脚本的网站才会有，现在已经没有网站用CGI了。我靠，这真是无知者无畏啊。<br>
+我举个例子，如果你的网站中有调用操作系统的命令，比如你用PHP执行个exec之类的东西。这样的需求是有的，特别是对于一些需要和操作系统交互的重要的后台用于管理的程序。于是就会开一个bash的进程来执行。<br>
+我们还知道，现在的HTTP服务器基本上都是以子进程式的，所以，其中必然会存在export 一些环境变量的事，而有的环境变量的值是从用户端来的，比如：HTTP_USER_AGENT这样的环境变量，只由浏览器发出的。其实这个变量你想写成什么就写成什么。<br>
+于是，我可以把这个HTTP_USER_AGENT的环境变量设置成上述的测试脚本，只不过，我会把echo Bash is vulnerable!这个东西换成别的更为凶残的命令。呵呵。<br>
+关于这个漏洞会影响哪些已有的系统，你可以自己Google，几乎所有的报告这个漏洞的文章都说了（比如：这篇，这篇），我这里就不复述了。<br>
+注：如果你要看看你的网站有没有这样的问题，你可以用这个在线工具测试一下：‘ShellShock’ Bash Vulnerability CVE-2014-6271 Test Tool。<br>
+现在，你知道这事可能会很大了吧。还不赶快去打补丁。<br>
+关于 AfterShock – CVE-2014-7169 测试脚本的解释<div id="code13"><pre><code>env X='() { (a)=&gt;\' sh -c "echo date"; cat echo</code></pre></div>X='() { (a)=&gt;\’ 这个不用说了，定义一个X的环境变量。但是，这个函数不完整啊，是的，这是故意的。另外你一定要注意，\’不是为了单引号的转义，X这个变量的值就是 () { (a)=&gt;\<br>
+其中的 (a)=这个东西目的就是为了让bash的解释器出错（语法错误）。<br>
+语法出错后，在缓冲区中就会只剩下了 “&gt;\”这两个字符。<br>
+于是，这个神奇的bash会把后面的命令echo date换个行放到这个缓冲区中，然后执行。<br>
+<br>
+相当于在shell 下执行了下面这个命令：<div id="code14"><pre><code>$ &gt;\<br>
+echo date</code></pre></div>如果你了解bash，你会知道 \ 是用于命令行上换行的，于是相当于执行了：<div id="code15"><pre><code>$ &gt;echo date</code></pre></div>这不就是一个重定向么？上述的命令相当于：<div id="code16"><pre><code>$ date &gt; echo</code></pre></div>于是，你的当前目录下会出现一个echo的文件，这个文件的内容就是date命令的输出。<br>
+能发现这个种玩法的人真是个变态，完全是为bash的源代码量身定制的一个攻击。<br>
+<br>
+from：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Flinuxlearn.net%2Fnews%2Fnew%2F56%2F19034%2F" target="_blank">http://linuxlearn.net/news/new/56/19034/</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/65/17_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6517.html"><span>Mir4cl3</span></a><span class="posts">37篇文章</span><span class="posts">485篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">找工作找工作</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

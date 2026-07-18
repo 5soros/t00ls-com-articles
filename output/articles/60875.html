@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>AWVS、Nessus 一键启动-停止BAT脚本</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>AWVS、Nessus 一键启动-停止BAT脚本</h1>
+
+<div class="meta">
+
+作者：Anonymous
+
+<br>
+
+发布时间：2021-05-20 14:35:39
+
+<br>
+
+浏览：8403
+
+&nbsp;&nbsp;
+
+评论：12
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">AWVS、Nessus 一键启动-停止BAT脚本</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2021-05-20 14:35:39</span>
+<span class="meta_comments"><a href="articles-60875.html#comments">12</a></span>
+                        <span class="meta_author"><a href="members-profile-888.html" title="Anonymous" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Anonymous</a></span>
+                        <span class="meta_eyes">8403</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">目前Nessus 和 AWVS都是以windows服务形式进行启动、关闭的，默认开机自动启动，但是并不是每天工作都要使用这两者，所以设置开机不启动；<br>
+需要开启时候需要到Windows服务中进行手动启动或者使用DOS命令启动，比较麻烦，参考网上资料弄个脚本来控制Nessus 和 AWVS服务的启动关闭。<br>
+<br>
+AWVS、Nessus 一键启动-停止脚本.bat<div id="code0"><pre><code>@echo off<br>
+mode con lines=30 cols=60<br>
+color 2f<br>
+:main<br>
+cls<br>
+<br>
+echo.-----------------------------------------------------------<br>
+echo.请选择使用：<br>
+echo.<br>
+echo. 1.启动Awvs （即在下面输入1）<br>
+echo.<br>
+echo. 2.停止Awvs （即在下面输入2）<br>
+echo.<br>
+echo. 3.启动Nessus （即在下面输入3）<br>
+echo.<br>
+echo. 4.停止Nessus （即在下面输入4）<br>
+echo.-----------------------------------------------------------<br>
+<br>
+if exist "%SystemRoot%\System32\choice.exe" goto Win7Choice<br>
+<br>
+set /p choice=请输入数字并按回车键确认:<br>
+<br>
+echo.<br>
+if %choice%==1 goto A<br>
+if %choice%==2 goto B<br>
+if %choice%==3 goto C<br>
+if %choice%==4 goto D<br>
+<br>
+cls<br>
+"set choice="<br>
+echo 您输入有误，请重新选择。<br>
+goto main<br>
+<br>
+:Win7Choice<br>
+choice /c 1234 /n /m "请输入相应数字："<br>
+if %errorlevel% == 4 goto D<br>
+if %errorlevel% == 3 goto C<br>
+if %errorlevel% == 2 goto B<br>
+if %errorlevel% == 1 goto A<br>
+cls<br>
+goto main<br>
+<br>
+:A<br>
+cls<br>
+color 2f<br>
+net start Acunetix<br>
+net start "Acunetix Database"<br>
+echo.-----------------------------------------------------------<br>
+echo.<br>
+echo 成功启动 "Acunetix"，"Acunetix Database" 服务！<br>
+echo.<br>
+goto end<br>
+<br>
+<br>
+:B<br>
+cls<br>
+color 2f<br>
+net stop Acunetix<br>
+net stop "Acunetix Database"<br>
+echo.-----------------------------------------------------------<br>
+echo.<br>
+echo 成功关闭 "Acunetix"，"Acunetix Database" 服务！<br>
+echo.<br>
+goto end<br>
+<br>
+<br>
+:C<br>
+cls<br>
+color 2f<br>
+net start "Tenable Nessus"<br>
+echo.-----------------------------------------------------------<br>
+echo.<br>
+echo 成功启动 "Tenable Nessus" 服务！<br>
+echo.<br>
+goto end<br>
+<br>
+<br>
+:D<br>
+cls<br>
+color 2f<br>
+net stop "Tenable Nessus"<br>
+echo.-----------------------------------------------------------<br>
+echo.<br>
+echo 成功关闭 "Tenable Nessus" 服务！<br>
+echo.<br>
+goto end<br>
+<br>
+<br>
+:end<br>
+echo 请按任意键退出。<br>
+@Pause&gt;nul</code></pre></div>附件：<br>
+<br>
+<br>
+参考：<br>
+awvs 11一键启动-停止脚本 - 先知社区<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fxz.aliyun.com%2Ft%2F501%2F" target="_blank">https://xz.aliyun.com/t/501/</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/08/88_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-888.html"><span>Anonymous</span></a><span class="posts">0篇文章</span><span class="posts">0篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">We are Anonymous!</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

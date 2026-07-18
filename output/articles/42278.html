@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>2017强网杯线下AWD攻防总结（适合新手）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>2017强网杯线下AWD攻防总结（适合新手）</h1>
+
+<div class="meta">
+
+作者：然后呢
+
+<br>
+
+发布时间：2017-10-21 12:16:39
+
+<br>
+
+浏览：77218
+
+&nbsp;&nbsp;
+
+评论：71
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">2017强网杯线下AWD攻防总结（适合新手）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-10-21 12:16:39</span>
+<span class="meta_comments"><a href="articles-42278.html#comments">71</a></span>
+                        <span class="meta_author"><a href="members-profile-9883.html" title="然后呢" rel="author" class="article-meta-data"><i class="fa fa-user"></i>然后呢</a></span>
+                        <span class="meta_eyes">77218</span>
+                        <span class="meta_thumbs_up">3</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+这篇文章首发于个人博客<u>https://iewoaix8736.github.io/</u><br>
+<strong>鉴于刚建立博客，比较少人看，所以在t00ls分享给大家，欢迎来交流</strong><br>
+<hr class="solidline"><br>
+<strong><font size="6">前言：</font></strong><br>
+<font size="5">本菜为高校组，这篇文章适合新手学习参考（dalao飘过，不喜勿喷）</font><br>
+<br>
+<font color="Red"><strong><font size="6">AWD攻击</font></strong></font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/17102111448769dede8db1232c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/17102111448769dede8db1232c.png" class="size-full visible animated" width="480px"></a></div><br>
+<font size="5">这次线下攻防用的是一个Finecms，版本是5.0.9的<br>
+<br>
+之前对这个cms并不了解<br>
+<br>
+现在复现一下，<br>
+<br>
+从哪里跌倒，就从哪里爬起来。<br>
+<hr class="solidline"><br>
+朋友给我看了他审计的一片文章</font><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2Fpost%2Freadauth%3Furl%3D%2Ftest404%2Fp%2F7351144.html" target="_blank">http://www.cnblogs.com/post/readauth?url=/test404/p/7351144.html</a>（密码：panghuf）<br>
+<font size="5">其实百度也很多，<br>
+<br>
+5.0.9这个版本存在头像上传getshell漏洞<br>
+<hr class="solidline"><br>
+比赛的源码是修改了的，先来看看</font><div id="code0"><pre><code class="php">&nbsp; &nbsp; /**<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*&nbsp;&nbsp;上传头像处理<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*&nbsp;&nbsp;传入头像压缩包，解压到指定文件夹后删除非图片文件<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*/<br>
+&nbsp; &nbsp; public function upload() {<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;// 创建图片存储文件夹<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$dir = SYS_UPLOAD_PATH.'/member/'.$this-&gt;uid.'/';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;@dr_dir_delete($dir);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;!is_dir($dir) &amp;&amp; dr_mkdirs($dir);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if ($_POST['tx']) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$file = str_replace(' ', '+', $_POST['tx']);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (preg_match('/^(data:\s*image\/(\w+);base64,)/', $file, $result)){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $bad_ext=array('php','php3','php4','php5');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(in_array($result[2],$bad_ext)){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; exit('hack');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $new_file = $dir.'0x0.'.$result[2];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if (!@file_put_contents($new_file, base64_decode(str_replace($result[1], '', $file)))) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;exit(dr_json(0, '目录权限不足或磁盘已满'));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; } else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$this-&gt;load-&gt;library('image_lib');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$config['create_thumb'] = TRUE;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$config['thumb_marker'] = '';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$config['maintain_ratio'] = FALSE;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$config['source_image'] = $new_file;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;foreach (array(30, 45, 90, 180) as $a) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$config['width'] = $config['height'] = $a;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$config['new_image'] = $dir.$a.'x'.$a.'.'.$result[2];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$this-&gt;image_lib-&gt;initialize($config);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (!$this-&gt;image_lib-&gt;resize()) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; exit(dr_json(0, '上传错误：'.$this-&gt;image_lib-&gt;display_errors()));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; break;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;list($width, $height, $type, $attr) = getimagesize($dir.'45x45.'.$result[2]);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;!$type &amp;&amp; exit(dr_json(0, '图片字符串不规范'));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;} else {<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; exit(dr_json(0, '图片字符串不规范'));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;exit(dr_json(0, '图片不存在'));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+<br>
+// 上传图片到服务器<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (defined('UCSSO_API')) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$rt = ucsso_avatar($this-&gt;uid, file_get_contents($dir.'90x90.jpg'));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;!$rt['code'] &amp;&amp; $this-&gt;_json(0, fc_lang('通信失败：%s', $rt['msg']));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;exit('1');<br>
+&nbsp; &nbsp; }<br>
+<br>
+}</code></pre></div><hr class="solidline"><br>
+<font size="5">可以看到这一段代码</font><div id="code1"><pre><code class="php">$bad_ext=array('php','php3','php4','php5');</code></pre></div><hr class="solidline"><br>
+<font size="5">这里把基本把php后缀的文件都给屏蔽了</font><br>
+<br>
+<font size="5">但是忘了我们还有phtml</font><br>
+<br>
+<font size="5"><strong>PHTML(有时叫做PHP)网页是一种包含PHP(一种和JavaScript或Microsoft VBScript类似的语言)脚本的网页和ASP一样，PHP脚本镶嵌在网页的HTML代码之中。</strong></font><br>
+<br>
+<font size="5">其实比赛中应该要想到了，之前CTF就有遇到过，我想我可能被打懵了吧。。。<br>
+<hr class="solidline"><br>
+这里先上传一个jpg的一句话<br>
+<br>
+PS:因为直接上传的话phtml可能不行，他会判断是不是图片.</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/1710211144f38d9b8616b5fa28.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/1710211144f38d9b8616b5fa28.png" class="size-full visible animated" width="480px"></a></div><br>
+<hr class="solidline"><br>
+<font size="5">然后再点击保存抓包</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/17102111447b1cbbea1a0d46e9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/17102111447b1cbbea1a0d46e9.png" class="size-full visible animated" width="480px"></a></div><br>
+<hr class="solidline"><br>
+<font size="5">然后将这里jpeg改成phtml</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/1710211144c3112edd7d3a703b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/1710211144c3112edd7d3a703b.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/17102111441b8f36f39e1e899b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/17102111441b8f36f39e1e899b.png" class="size-full visible animated" width="480px"></a></div><br>
+<hr class="solidline"><br>
+<font size="5">然后Forward，他会报错</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/1710211144d7c5abc8bb4a6f00.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/1710211144d7c5abc8bb4a6f00.png" class="size-full visible animated" width="480px"></a></div><br>
+<hr class="solidline"><br>
+<font size="5">但是我们看源码，并没有这一句英文的错误，不管他，进目录看看</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/17102111444cabbcf79b163ba6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/17102111444cabbcf79b163ba6.png" class="size-full visible animated" width="480px"></a></div><br>
+<hr class="solidline"><br>
+<font size="5">到目录上看看，果然上传上去了</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/1710211144fd7994f8249f1f45.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/1710211144fd7994f8249f1f45.png" class="size-full visible animated" width="480px"></a></div><br>
+<hr class="solidline"><br>
+<font size="5">然后菜刀连接直接可以在根目录上看到flag了<br>
+这里就不演示了</font><br>
+<hr class="solidline"><br>
+<strong><font size="6"><font color="Red">防御：</font></font></strong><br>
+<font size="5">这里说下防御方法<br>
+一般都会给你ssh的账号密码，<br>
+登录上去down下源码，然后自己修改代码</font><br>
+<hr class="solidline"><br>
+<strong><font size="6">1.修改代码</font></strong><div id="code2"><pre><code>$bad_ext=array('php','php3','php4','php5');</code></pre></div><font size="6">可以看到这段代码，没过滤phtml，这里可以添加上去，<br>
+<br>
+也可以添加其他后缀的文件，免得dalao们各种奇淫技巧突破，<br>
+<br>
+比赛后还听到有dalao说上传asp的增加权限，<br>
+<br>
+这里我就不清楚了,不过也可以添加上去过滤掉。</font><br>
+<hr class="solidline"><br>
+<strong><font size="6">2.修改登录密码</font></strong><br>
+<font size="5">比赛中很多后台登录都是弱口令的</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/17102111459f98c79131687b59.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/17102111459f98c79131687b59.png" class="size-full visible animated" width="400px"></a></div><br>
+<br>
+<font size="5">admin密码其实可以在数据库中找到<br>
+<br>
+比赛中我是直接弱口令admin上去的<br>
+<br>
+然后手速要快，修改之后一般人就无法用你账号进入后台了</font><br>
+<hr class="solidline"><br>
+<font size="6"><strong>3.修改注册代码</strong></font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/1710211145a8c107d46e3bea53.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/1710211145a8c107d46e3bea53.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="5">这里是注册的代码<br>
+<br>
+你可以修改成不管怎么输入最后都注册不了，<br>
+<br>
+改完admin密码，改完注册代码后基本上可以防御绝大多数进攻了<br>
+<br>
+这样可以不用删除这个注册页面，删除的话会判断down机，扣分</font><br>
+<hr class="solidline"><br>
+<font size="6"><strong>4.挂waf</strong></font><br>
+<font size="5">比赛后跟dalao交谈，说除了头像上传外还有一处命令执行漏洞，<br>
+<br>
+这个时候就要用到waf了，<br>
+<br>
+因为比赛中一般是user普通用户，没有权限重启服务<br>
+<br>
+所以只能采用包含waf脚本了<br>
+<br>
+可以直接包含在index里面，注意waf所在目录</font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1710/1710211145b5c0d8316db63085.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1710/1710211145b5c0d8316db63085.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="5">你可以添加过滤各种函数，符号，base64编码等等<br>
+<br>
+这样可以有效抵御一般的命令执行了(dalao路过)<br>
+<br>
+当然，如果会修改那个漏洞更好。</font><br>
+<hr class="solidline"><br>
+<br>
+<strong><font size="6">后续:</font></strong><br>
+<font size="5">好了，到这里就全部结束了，本辣鸡只能吹到这里，<br>
+欢迎各位dalao来指点一二，<br>
+有喜欢打比赛的也可以交流交流，<br>
+有dalao不嫌弃的话可以收了我，哈哈哈哈</font><br>
+<hr class="solidline"><br>
+<strong><font size="6">再......后续:</font></strong><br>
+比赛不是唯一，能学到东西就好。<br>
+<br>
+能交到很多朋友，我很高兴。<br>
+<br>
+每经历一次比赛就成长一次，<br>
+<br>
+多总结，提升自己。<br>
+<br>
+最后，最后，<br>
+<br>
+<font size="6"><strong>感谢支持我的朋友.</strong></font><br>
+<br>
+TCV期望值：0.01</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="CTF-articles.html">CTF交流</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/98/83_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-9883.html"><span>然后呢</span></a><span class="posts">5篇文章</span><span class="posts">279篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

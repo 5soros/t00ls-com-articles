@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>FCIS 2023白帽论坛议题：红队反溯源与安全线路建设（SkyMine）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>FCIS 2023白帽论坛议题：红队反溯源与安全线路建设（SkyMine）</h1>
+
+<div class="meta">
+
+作者：whoami
+
+<br>
+
+发布时间：2024-09-05 09:01:15
+
+<br>
+
+浏览：3175
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">FCIS 2023白帽论坛议题：红队反溯源与安全线路建设（SkyMine）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2024-09-05 09:01:15</span>
+<span class="meta_comments"><a href="articles-72405.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-7855.html" title="whoami" rel="author" class="article-meta-data"><i class="fa fa-user"></i>whoami</a></span>
+                        <span class="meta_eyes">3175</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">红队反溯源与安全线路建设<br>
+<br>
+• 伍智波（SkyMine）<br>
+• 自由安全研究员，<br>
+“全栈红队”公众号主理人，某公益计划资助人<br>
+• KCon/HITB/FIT/CIS 演讲者，GeekPwn 获奖者，Security+/CISP-PTS/CISP/CISAW/CIIT/CDPSE 证书持有者<br>
+• 6年安全实验室管理和红蓝对抗实战经验，连续3年国护攻击队队长，数十场高级别攻防演练攻击队队长<br>
+• 擅长内外网渗透、钓鱼、安全开发、取证、实验室/红队/蓝军建设管理<br>
+• PADI名仕潜水员（全球TOP 2%）<br>
+<br>
+<strong>目录</strong><br>
+<br>
+01 红队被溯源案例<br>
+02 红队常见的反溯源策略<br>
+03 IP反溯源及安全通讯线路建设<br>
+<br>
+<strong>01 红队被溯源案例</strong><br>
+<br>
+【案例1】红队被JSONP蜜罐反制<br>
+浏览器已登陆X度网盘<br>
+缓存了X度账号cookie<br>
+误点JSONP蜜罐，蜜罐盗用<br>
+X度cookie获取X度账号ID<br>
+用X度账号ID在社工库<br>
+匹配真实身份信息<br>
+<br>
+【案例2】红队钓鱼邮服被反制<br>
+红队使用Ewomail软件部署了一个自建邮服<br>
+用于发送钓鱼邮件<br>
+蓝队捕获钓鱼邮件<br>
+查看邮件头X-Originating-IP字段<br>
+找到红队自建邮服IP地址<br>
+Ewomail软件存在默认口令<br>
+红队邮服被蓝队反控<br>
+<br>
+【案例3】红队被定位公司身份<br>
+红队在公司进行远程攻击<br>
+使用公司宽带网络出口<br>
+蓝队在安全设备抓到IP<br>
+通过IP数据查到公司位置<br>
+在这个位置只有1家安全公司<br>
+蓝队让甲方联系该公司销售<br>
+谎称了解技术能力<br>
+套出正在进行某演练的红队<br>
+<br>
+【案例4】红队使用CS4.7攻击机被蓝队反制<br>
+红队在VPS上部署CS 4.7<br>
+生成木马投放钓鱼<br>
+蓝队抓到木马样本<br>
+利用CVE-2022-39197<br>
+构造上线<br>
+红队CS4.7收到上线会话<br>
+使用task list功能时触发EXP<br>
+蓝队RCE反控红队攻击机<br>
+<br>
+【案例5】红队使用代理隐藏身份后仍被溯源<br>
+网络代理商配合防守方<br>
+提供IP实名信息和路由日志<br>
+<br>
+• 中国：《网络安全法》第三章第一节第二十一条、第二十八条<br>
+• 美国：《美国爱国者法案》206、207、215、702条<br>
+• 英国：《刑事调查和监测法》53-54、56-57、58-59条<br>
+• 俄罗斯：《俄罗斯联邦刑法典》第138.1条<br>
+• 法国：《信息与自由法》第L851-1条、第L852-1条、第L854-1条<br>
+<br>
+<strong>02 红队常见的反溯源策略</strong><br>
+<br>
+浏览器反溯源：对抗JSONP蜜罐<br>
+浏览器隐私模式不会使用已保存的cookie<br>
+Jsonp没有cookie不能正常利用<br>
+使用独立的浏览器进行攻击操作，如日常上网用Firefox，攻击用Chrome<br>
+*反蜜罐浏览器插件兼顾了便利性，但由于覆盖面有限，安全性不如上述措施<br>
+<br>
+浏览器反溯源：对抗BurpSuite反制<br>
+低版本BurpSuite内置低版本的Chromium<br>
+Repeater-Render位置 1Click 触发RCE<br>
+JavaScript analysis功能 0Click 触发RCE<br>
+积极将BurpSuite随时更新至最新版本<br>
+新版本BurpSuite会更新Chromium版本<br>
+<br>
+浏览器反溯源：浏览器数据转储<br>
+红队人员电脑意外被控<br>
+浏览器历史数据被转储<br>
+严格遵守红队工作纪律红线<br>
+使用独立虚拟机进行攻击<br>
+<br>
+社交媒体反溯源：MySQL蜜罐读取红队微信号<br>
+红队找到一个外网/内网数据库<br>
+果断Navicat连上准备拿数据分<br>
+MySQL蜜罐读取C:\Windows\PFRO.log寻获用户名，<br>
+读取C:\Users\username\Documents\WeChat Files\All Users\config\config.data寻获微信号<br>
+*应当严格遵守红队工作纪律红线，使用独立虚拟机进行攻击<br>
+<br>
+社交媒体反溯源：内网渗透泄露攻击机邮箱信息<br>
+红队撕开口子代理进内网<br>
+但误用全局代理<br>
+攻击机全局流量进入目标内网<br>
+流量中的IMAP/POP3报文泄露邮箱<br>
+<br>
+社交媒体反溯源：内网渗透泄露攻击机QQ号<br>
+红队撕开口子代理进内网<br>
+但误用全局代理<br>
+攻击机全局流量进入目标内网<br>
+流量中的OICQ报文泄露QQ号<br>
+使用局部代理<br>
+使用独立虚拟机攻击<br>
+<br>
+社交媒体反溯源：微信聊天记录被导出<br>
+红队人员电脑意外被控<br>
+微信聊天记录被导出<br>
+严格遵守红队工作纪律红线<br>
+使用独立虚拟机进行攻击<br>
+<br>
+基础设施反溯源：防止远控服务器被反制<br>
+使用域前置、云函数<br>
+隐藏C2真实IP<br>
+teamserver杜绝弱口令<br>
+使用自定义端口<br>
+专机专用<br>
+不与其他基础设施混用<br>
+<br>
+基础设施反溯源：钓鱼邮服被反制<br>
+钓鱼邮件原文泄露邮服IP<br>
+访问钓鱼邮服IP发现ewomail软件<br>
+Ewomail存在默认密码，反制红队邮服<br>
+<br>
+基础设施反溯源：防止钓鱼邮服被反制<br>
+使用可靠的邮服软件<br>
+使用第三方托管邮服<br>
+专机专用<br>
+不与其他基础设施混用<br>
+<br>
+<strong>03 IP反溯源及安全通讯线路建设</strong><br>
+<br>
+IP地址溯源风险<br>
+IP关联地理定位<br>
+电信商配合防守方提供IP实名信息<br>
+软件配合防守方提供IP关联信息<br>
+网络代理商配合防守方提供IP实名信息<br>
+<br>
+国内攻防演练场景下的安全线路建设<br>
+红队攻击机<br>
+A云服务商 VPS<br>
+H云服务商 VPS<br>
+T云服务商 VPS<br>
+目标系统<br>
+*使用多个云服务商作为节点来搭建线路<br>
+<br>
+跨国犯罪侦查场景下的安全线路建设<br>
+侦查员工作机<br>
+跨境网络专线<br>
+A国 甲云服务商 VPS<br>
+B国 乙云服务商 VPS<br>
+C国 丙云服务商 VPS<br>
+目标系统<br>
+*使用多个国家、多个云服务商作为节点来搭建线路<br>
+<br>
+传统多跳代理网络方案——多层VPN 3跳<br>
+11.11.11.11（第一跳）<br>
+22.22.22.22（第二跳）VPN<br>
+33.33.33.33（第三跳）VPN<br>
+<br>
+SecNet<br>
+多跳点反追踪安全线路搭建工具<br>
+[ 免费、一键、简单、红队专用的 ]<br>
+<br>
+SecNet —— 多跳点反追踪安全线路搭建工具<br>
+11.11.11.11 22.22.22.22 33.33.33.33<br>
+自备若干台干净的VPS，有多少台就是多少跳，示例演示3跳<br>
+操作系统要求：CentOS 7+ / Ubuntu 18+<br>
+*基于相关法律法规，本程序不能在中国大陆以外的VPS上运行<br>
+<br>
+首先在作为入口点的VPS上执行一键安装命令（见最后一页）<br>
+按照提示，输入第二跳IP地址22.22.22.22<br>
+<br>
+然后在作为中间节点的VPS上执行一键安装命令（见最后一页）<br>
+按照提示，输入第三跳IP地址33.33.33.33<br>
+<br>
+最后在作为出口点的VPS上执行一键安装命令（见最后一页）<br>
+安装完成，获得一个openVPN账号密码<br>
+<br>
+此时3个节点（3跳）已经被串起来了<br>
+使用openVPN账号密码连接入口点IP 11.11.11.11即可接入安全线路<br>
+此时用ip138查IP显示的是出口点IP 33.33.33.33<br>
+<br>
+SecNet —— 多跳点反追踪安全线路搭建工具 3跳<br>
+<br>
+SecNet —— 多跳点反追踪安全线路搭建工具 6跳<br>
+11.11.11.11 第一跳（入口点）<br>
+66.66.66.66 第六跳（出口点）<br>
+第2、3、4、5跳（中间节点）<br>
+<br>
+自搭建安全线路的局限<br>
+支付身份风险<br>
+中间通信安全性<br>
+中间节点隐蔽性<br>
+线路通讯体验<br>
+<br>
+深度优化安全线路<br>
+使用AES256全链路加密<br>
+中间节点部署仿真业务<br>
+自研私有通讯协议解决TCP固有缺陷<br>
+多链路负载均衡节点优选<br>
+<br>
+深度优化安全线路 3跳<br>
+11.11.11.11 第一跳（入口点）<br>
+33.33.33.33 第三跳（出口点）<br>
+22.22.22.22 第二跳（中间节点）<br>
+<br>
+深度优化安全线路 6跳<br>
+11.11.11.11 第一跳（入口点）<br>
+第2、3、4、5跳（中间节点）<br>
+66.66.66.66 第六跳（出口点）<br>
+国内场景——优化效果对比（4M带宽接入）<br>
+跨国场景——优化效果对比（100M带宽接入）<br>
+<br>
+<strong>议题总结</strong><br>
+<br>
+• 浏览器反溯源：<br>
+&nbsp;&nbsp;• 开启浏览器的隐私模式<br>
+&nbsp;&nbsp;• 使用独立浏览器进行攻击<br>
+• 社交媒体反溯源：<br>
+&nbsp;&nbsp;• 打内网时禁止全局代理<br>
+&nbsp;&nbsp;• 使用专用虚拟机进行攻击<br>
+• 基础设施反溯源：<br>
+&nbsp;&nbsp;• 使用域前置、云函数隐藏C2 IP<br>
+&nbsp;&nbsp;• 专机专用，申请充足的项目预算<br>
+• IP反溯源：<br>
+&nbsp;&nbsp;• 不使用单位网络出口进行攻击<br>
+&nbsp;&nbsp;• 使用SecNet多跳安全线路进行攻击<br>
+<br>
+<div id="frameid" style="overflow: auto;-webkit-overflow-scrolling:touch;width:100%;height:100%;"><iframe src="pdf.html?pdfid=72405" id="pdfIframe" pdftype="1" frameborder="0" scrolling="no" style="width:1px; min-width:100%; *width:100%;"></iframe></div><br></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="PDF-articles.html">甲方文档</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/78/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7855.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">whoami</span></a><span class="posts">119篇文章</span><span class="posts">187篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">勤快的搬运工。</span></span></p>
+        <ul class="social_icons">
+            <a href="whoaminicaibudao" target="_blank"></a><li><a href="whoaminicaibudao" target="_blank"><img src="/images/share/ico_sina.gif" alt="whoaminicaibudao" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

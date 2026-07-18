@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【原创】IOT渗透之抓包5法</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【原创】IOT渗透之抓包5法</h1>
+
+<div class="meta">
+
+作者：ptpy007
+
+<br>
+
+发布时间：2020-08-27 10:26:43
+
+<br>
+
+浏览：10317
+
+&nbsp;&nbsp;
+
+评论：19
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【原创】IOT渗透之抓包5法</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-08-27 10:26:43</span>
+<span class="meta_comments"><a href="articles-57631.html#comments">19</a></span>
+                        <span class="meta_author"><a href="members-profile-6790.html" title="ptpy007" rel="author" class="article-meta-data"><i class="fa fa-user"></i>ptpy007</a></span>
+                        <span class="meta_eyes">10317</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+文章作者：<a href="https://www.t00ls.com/" target="_blank"><span class="__cf_email__" data-cfemail="8ffffbbfbfb8cff9e6ffa1fce6e1eea1ece0e2">[email&nbsp;protected]</span></a> &amp; qui3t<br>
+&nbsp; &nbsp; 本文是TCP/UDP http&amp;https&amp;websocks等全端口抓包与证书替换后抓包,没有8年以上经验的人看不懂.<br>
+&nbsp; &nbsp; 近期我们对一些智能家电设备进行了渗透测试，其中一个目标设备是某公司的智能插座产品。拿到产品后我们一般会进行下面的两步操作：第一步设备配网，即插座绑定；第二步通过APP实现智能插座的远程通电和断电操作。<br>
+<br>
+&nbsp; &nbsp;前面的操作都很顺利，但当我们用Burpsuite设置代理到进行抓包分析时，发现基本抓不到什么https和http包。经过一番头脑风暴后，我们找到了抓不到包的原因，APP与设备之间很可能使用了其他通信协议进行通讯，遇到这种情况Burpsuite当然会蒙圈了。<br>
+<br>
+针对物联网设备的抓包问题，我们对多种抓包方式进行了研究和整理，最终总结出以下五种方法，大家可以根据自己的实际情况选择适合的方法。<br>
+<br>
+1、通过Android模拟器进行抓包与重放<br>
+第一种方法是，在Android模拟器上安装tcpdump，再使用科来网络分析系统进行抓包与重放。<br>
+<ul><li>Android模拟器</li><li>tcpdump</li><li>科来网络分析系统</li><li>Wireshark</li></ul><font face="微软雅黑, Microsoft YaHei, WenQuanYi Micro Hei, PingFangSC "><font color="#868686"><br>
+</font></font><br>
+<font face="新宋体 "><font style="font-size: 12.0pt">android</font></font><font face="新宋体 "><font style="font-size: 12.0pt">虚拟机:</font></font><br>
+<font face="新宋体 "><font style="font-size: 12pt">逍遥安卓 </font></font><font face="新宋体 "><font style="font-size: 12pt">android7.1</font></font><br>
+<font face="等线 "><font style="font-size: 10.5pt"><font face="新宋体 "><font style="font-size: 12.0pt"><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.xyaz.cn%2F" target="_blank">http://www.xyaz.cn/</a> </font></font></font></font><font face="新宋体 "><font style="font-size: 12.0pt">//</font></font><font face="新宋体 "><font style="font-size: 12.0pt">逍遥安卓官网下载</font></font><font face="新宋体 "><br>
+</font><font face="新宋体 "><font style="font-size: 12.0pt">抓包工具:</font></font><br>
+<font face="新宋体 "><font style="font-size: 12pt">tcpdump</font></font><font face="新宋体 "><font style="font-size: 12pt">、科来网络分析系统12技术交流版和wireshark&lt;br&gt;</font></font><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.strazzere.com%2Fandroid%2Ftcpdump" target="_blank"><font face="新宋体 "><font style="font-size: 12.0pt">http://www.strazzere.com/android/tcpdump</font></font></a><font face="新宋体 "><font style="font-size: 12pt"><br>
+</font></font><font face="等线 "><font style="font-size: 10.5pt"><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.colasoft.com.cn%2Fdownload%2Fcapsa.php" target="_blank"><font face="新宋体 "><font style="font-size: 12.0pt">http://www.colasoft.com.cn/download/capsa.php</font></font></a></font></font><br>
+<br>
+//android下安装和使用tcpdump工具 <br>
+adb push tcpdump /storage/sdcard0/tcpdump <br>
+//使用RE文件管理器，将/system/bin/目录设置为可读写<br>
+cp /storage/sdcard0/tcpdump /system/bin/tcpdump <br>
+chmod 755 /system/bin/tcpdump<br>
+先启动APP，再使用tcpdump进行抓包。<br>
+//运行tcpdump，将监听的数据包存放在/sdcard/capture.pcap<br>
+tcpdump -p -vv -s 0 -w /sdcard/capture.pcap<br>
+//下载监听的数据包capture.pcap到PC的当前目录：<br>
+adb pull /sdcard/capture.pcap d:/<br>
+打开科来网络分析工具对抓到的封包进行分析和数据包重放。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271004020acdabc9572d70.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271004020acdabc9572d70.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<font color="#333333"><font face="微软雅黑, &amp;quot; "><font style="font-size: 15px">我们在路由器上可以获得设备的ip，在分析工程页面，双击Android模拟器的ip进入数据包分析工程页面。重点关注Android模拟器-&gt;智能插座之间数据包，这些包就是对插座进行通断电的操作。</font></font></font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271007a45ef6c9635dc11c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271007a45ef6c9635dc11c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<font color="#333333"><font face="微软雅黑, &amp;quot; "><font style="font-size: 15px">将所有的数据包选取后点右键-发送数据包到数据包生成器。</font></font></font><br>
+<font color="#333333"><font face="微软雅黑, &amp;quot; "><font style="font-size: 15px"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20082710097d5d4d844d622241.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20082710097d5d4d844d622241.jpg" class="size-full visible animated" width="480px"></a></div><br>
+</font></font></font><br>
+<font color="#333333"><font face="微软雅黑, &amp;quot; "><font style="font-size: 15px">进入科来数据包生成器，将不相关的数据选取后删除，然后选择发送全部，智能插座马上有反应了，快速的开关一次，数据包重放成功！</font></font></font><br>
+<font color="#333333"><font face="微软雅黑, &amp;quot; "><font style="font-size: 15px"><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/200827101010956f69eeb007be.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/200827101010956f69eeb007be.jpg" class="size-full visible animated" width="480px"></a></div><br>
+</font></font></font><br>
+2、在路由器上进行抓包<br>
+<p style="line-height: 26px; text-indent: 2em; text-align: left;">第二种方法是在newifi3上刷Openwrt固件，再安装tcpdump进行抓包。</p><ul><li>newwifi3+openwrt19.07</li><li>tcpdump</li><li>科来网络分析系统</li><li>Wireshark</li></ul><p style="line-height: 26px; text-indent: 2em; text-align: left;">新路由3下刷入openwrt19.07固件，前提是已经刷入了Breed Web系统：</p><blockquote><p style="line-height: 26px; text-indent: 2em; text-align: left;">（1）准备好openwrt19.07固件</p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">【2020.5.2更新】openwrt19.07.zip</font></font></p><p style="line-height: 26px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">固件地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F72k.us%2Fdir%2F26725770-38748144-c6a638" target="_blank">https://72k.us/dir/26725770-38748144-c6a638</a>&nbsp;&nbsp;密码：973552</font></font></p><p style="line-height: 26px; text-indent: 2em; text-align: left;">（2）打开浏览器输入 192.168.1.1，进入 Breed Web 恢复控制台刷系统前只能通过有线连接的方式进行，因为进入 BreedWeb 恢复控制台后，无线功能是没有打开的。</p><p style="line-height: 26px; text-indent: 2em; text-align: left;">（3）进入 Breed Web 恢复控制台后，先不要急着进行升级，先在控制台点击恢复出厂设置。路由如果从一个系统刷入另一个系统，最好先恢复出厂设置，这样也能保持在刷入系统之前是最初始状态。</p><p style="line-height: 26px; text-indent: 2em; text-align: left;">（4）恢复出厂设置后，不需要进行任何操作，会自动跳到 BreedWeb 恢复控制台。然后在固件前面打勾，再点击”浏览”，跳出固件选择窗口。</p><p style="line-height: 26px; text-indent: 2em; text-align: left;">（5）固件上传完成后，到 Breed Web 恢复控制台更新确认界面，点击更新。</p></blockquote><p style="line-height: 26px; text-indent: 2em; text-align: left;">下面开始在openwrt下安装tcpdump。输入<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F192.168.2.1%2F" target="_blank">http://192.168.2.1</a>进入路由的管理界面，先打开ssh服务。</p><p style="line-height: 26px; text-indent: 2em; text-align: left;"></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/200827101321d11ff3e9646f36.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/200827101321d11ff3e9646f36.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<p></p><br>
+//安装tcpdump ssh 192.168.2.1 22<br>
+mkdir /test2020<br>
+cd /test2020<br>
+opkg update<br>
+opkg install tcpdump<br>
+ifconfig -a<br>
+//测试tcpdump是否安装成功<br>
+tcpdump -h <br>
+先启动APP，再使用tcpdump进行抓包。<br>
+//将监听的数据包存放在/test2020/tmp1.pcap<br>
+tcpdump -i br-lan -U -c 300 -vvv -w tmp1.pcap<br>
+//下载监听的数据包capture.pcap到PC的当前目录<br>
+adb pull /test2020/tmp1.pcap d:/movie<br>
+接下来打开科来网络分析工具对抓到的封包进行分析和数据包重放，与方法1中的步骤相同，不再赘述。<br>
+<br>
+3、在win10上建立WiFi热点<p style="line-height: 26px; text-indent: 2em; text-align: left;">第三种方法是win10下建立WIFI热点，使用科来和wireshark进行抓包。</p><ul><li>科来网络分析系统</li><li>Wireshark</li><li>WIFI热点工具&nbsp;&nbsp;<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.360.cn%2Fwifi%2Fqa.html" target="_blank"><font face="新宋体 "><font style="font-size: 12.0pt">http://www.360.cn/wifi/qa.html</font></font></a><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt"> </font></font></p></li></ul><p style="line-height: 26px; text-indent: 2em; text-align: left;">进入app,然后打开科来网络分析工具对wifi热点网卡进行抓包和重放。但经过测试，这种方法效果不是很好，会出现抓包不全的情况。</p><p style="line-height: 26px; text-indent: 2em; text-align: left;"></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20082710154317ad02214562a3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20082710154317ad02214562a3.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<p></p><br>
+4、在Ubuntu上建立WIFI热点+伪造证书<br>
+<br>
+<p style="line-height: 26px; text-indent: 2em; text-align: left;">第四种方式是在ubuntu19.04下建立WIFI热点，使用tcpdump进行抓包，再通过sslsplit伪造CA证书，实现SSL中间人攻击。经过实际测试和几种方法的对比，这种方法的抓包效果最好。</p><p style="line-height: 26px; text-indent: 2em; text-align: left;">SSLSplit的主要原理是以中间人的身份将证书插入到客户端和服务器中间，从而截断客户端和服务器之间的数据。之前我们大多数做的都是针对于80端口的欺骗，也就是说，只要是超越了80端口我们就会有点棘手：比如常用的443端口，比如465和587端口，这些都是通过SSL加密进行数据传输的，简单的80端口监听肯定是什么都拿不到的。这个时候，就体现出SSL证书劫持的作用了。</p><ul><li>免驱动网卡</li><li>tcpdump</li><li>sslsplit</li><li>tcpreplay</li></ul><font face="新宋体 "><font style="font-size: 12.0pt">WIFI</font></font><font face="新宋体 "><font style="font-size: 12.0pt">热点工具:</font></font><br>
+<font face="新宋体 "><font style="font-size: 12pt">Ubuntu19.04</font></font><font face="新宋体 "><font style="font-size: 12pt">系统自带WIFI热点管理软件</font></font><br>
+<font face="新宋体 "><font style="font-size: 12.0pt">USB</font></font><font face="新宋体 "><font style="font-size: 12.0pt">外置kali免驱动网卡一块: </font></font><font face="新宋体 "><font style="font-size: 16px">https://detail.tmall.com/item.htm?id=536325692454&amp;spm=a1z09.2.0.0.17d02e8dZgUaYd&amp;_u=r23mu6944af</font></font><br>
+<font face="新宋体 "><font style="font-size: 12.0pt">抓包工具:</font></font><br>
+<font face="新宋体 "><font style="font-size: 16px">tcpdump、sslsplit和tcpreplay</font></font><br>
+<font face="新宋体 "><font style="font-size: 16px">https://github.com/droe/sslsplit</font></font><br>
+<br>
+<br>
+<p style="line-height: 26px; text-indent: 2em; text-align: left;">在ubuntu19.04下开启WIFI热点。</p><p style="line-height: 26px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt"><br>
+</font></font></p><p style="line-height: 26px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">打开终端，输入命令进行WIFI设置：</font></font><strong><font face="新宋体 "><font style="font-size: 12.0pt">nm-connection-editor</font></font></strong><br>
+</p><p style="line-height: 26px; text-indent: 2em; text-align: left;"><strong><font face="新宋体 "><font style="font-size: 12.0pt"></font></font></strong></p><div class="wp-caption aligncenter"><strong><font face="新宋体 "><font style="font-size: 12.0pt"><a href="https://www.t00ls.com/attachments/month_2008/2008271019ebab736411109e3e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271019ebab736411109e3e.jpg" class="size-full visible animated" width="480px"></a></font></font></strong></div><strong><font face="新宋体 "><font style="font-size: 12.0pt"><br>
+</font></font></strong><p></p><p style="line-height: 26px; text-indent: 2em; text-align: left;"></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271019e88781cf365302cb.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271019e88781cf365302cb.jpg" class="size-full visible animated" width="480px"></a></div><p></p><br>
+<p style="line-height: 26px; text-indent: 2em; text-align: left;"><font color="#333333"><font face="微软雅黑, &amp;quot; "><font style="font-size: 15px">//ubuntu19.04下面安装sslsplit。</font></font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">工具简介:</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">工具的主要原理是以中间人的身份将证书插入到客户端和服务器中间，从而截断客户端和服务器之间的数据。之前我们大多数做的都是针对于80端口的欺骗，也就是说，只要是超越了80端口我们就会有点棘手：比如常用的443端口，比如465和587端口，这些都是通过SSL加密进行数据传输的，简单的80端口监听肯定是什么都拿不到的。这个时候，就体现出SSL证书劫持的作用了。</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">SSLSplit</font></font><font face="新宋体 "><font style="font-size: 12.0pt">的git地址：</font></font><a href="https://github.com/droe/sslsplit" target="_blank"><font face="新宋体 "><font style="font-size: 12.0pt">https://github.com/droe/sslsplit</font></font></a><font face="新宋体 "><font style="font-size: 12.0pt"> </font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">git clone <a href="https://github.com/droe/sslsplit.git" target="_blank">https://github.com/droe/sslsplit.git</a> /opt/sslsplit</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">cd /opt/sslsplit</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">apt-get install libssl-dev libevent-dev</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">make</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">make install</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">//</font></font><font face="新宋体 "><font style="font-size: 12.0pt">根据提示搜索安装相应版本：</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">apt install pkgconf</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">aptitude search libpcap* </font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">apt-get install libpcap-dev</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">aptitude search libnet*</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">apt install libnet-dev</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">sslsplit -h //</font></font><font face="新宋体 "><font style="font-size: 12.0pt">安装成功后进行测试</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">cd /test2020</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">openssl genrsa -out ca.key 2048 //</font></font><font face="新宋体 "><font style="font-size: 12.0pt">生成一个key文件</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">//</font></font><font face="新宋体 "><font style="font-size: 12.0pt">自签名用生成的key生成公钥证书:</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">openssl req -new -x509 -days 1096 -key ca.key -out ca.crt </font></font></p><br>
+<p style="line-height: 26px; text-indent: 2em; text-align: left;"><font face="微软雅黑, Microsoft YaHei, WenQuanYi Micro Hei, PingFangSC "><font color="#333333"><font style="font-size: 15px"></font></font></font></p><div class="wp-caption aligncenter"><font face="微软雅黑, Microsoft YaHei, WenQuanYi Micro Hei, PingFangSC "><font color="#333333"><font style="font-size: 15px"><a href="https://www.t00ls.com/attachments/month_2008/200827102188712d7587f6266c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/200827102188712d7587f6266c.jpg" class="size-full visible animated" width="480px"></a></font></font></font></div><font face="微软雅黑, Microsoft YaHei, WenQuanYi Micro Hei, PingFangSC "><font color="#333333"><font style="font-size: 15px"><br>
+</font></font></font><p></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">echo 1 &gt; /proc/sys/net/ipv4/ip_forward //</font></font><font face="新宋体 "><font style="font-size: 12.0pt">打开端口流量转发</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">//</font></font><font face="新宋体 "><font style="font-size: 12.0pt">用iptables进行流量转发，需要把我们需要的端口进行转发:</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.0pt">iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT--to-ports 8080</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.0pt">iptables -t nat -A PREROUTING -p tcp --dport 443 -j REDIRECT--to-ports 8443</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.0pt">iptables -t nat -A PREROUTING -p tcp --dport 587 -j REDIRECT--to-ports 8443</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.0pt">iptables -t nat -A PREROUTING -p tcp --dport 465 -j REDIRECT--to-ports 8443</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.0pt">iptables -t nat -A PREROUTING -p tcp --dport 993 -j REDIRECT--to-ports 8443</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.0pt">iptables -t nat -A PREROUTING -p tcp --dport 995 -j REDIRECT--to-ports 8443</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.0pt">//</font></font><font face="新宋体 "><font style="font-size: 10.0pt">查看iptables策略：</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.0pt">iptables -t nat -L</font></font></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271045d3d7b9181dd8a778.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271045d3d7b9181dd8a778.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.5pt"><br>
+</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 10.5pt">//</font></font><font face="新宋体 "><font style="font-size: 10.5pt">启动sslsplit进行SSL分离抓包，将数据包日志保存在/test2020/log目录下面：</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 13.3333px">sslsplit -D -l connect.log -j /test2020 -S log/ -k ca.key -c ca.crt ssl 0.0.0.0 8443 tcp 0.0.0.0 8080</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">//</font></font><font face="新宋体 "><font style="font-size: 12.0pt">先启动APP，再使用tcpdump进行抓包，将监听的数据包存放在/test2020/tmp1.pcap</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">cd /test2020</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">tcpdump -i wlxe84e0615571b -U -c 300 -vvv -w tmp1.pcap</font></font></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">//ubuntu19.0.4</font></font><font face="新宋体 "><font style="font-size: 12.0pt">下使用tcpreplay进行数据包重放:</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">apt install tcpreplay //</font></font><font face="新宋体 "><font style="font-size: 12.0pt">安装tcpreplay</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">tcpreplay -V //</font></font><font face="新宋体 "><font style="font-size: 12.0pt">查看安装版本</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt">cd /test2020</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="新宋体 "><font style="font-size: 12.0pt"><font style="font-size: 12pt">tcpreplay -i wlxe84e0615571b </font><font style="font-size: 12pt">tmp1.pcap</font> </font></font></p><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20082710233d25efdcb16742ac.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20082710233d25efdcb16742ac.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+5、数据流量重定向抓包<p style="line-height: 26px; text-indent: 2em; text-align: left;">最后一种方法是，通过AP上面的DHCP SERVER功能。插座和APP应用在配网的时候，会提示输入路由器WIFI接入点名称和连接密码，通过AP上面的DHCP SERVER功能，可以将插座与android app的网关地址设为攻击机(ubuntu19.04)的IP地址，再使用tcpdump进行抓包，同时通过sslsplit伪造CA证书，实现SSL中间人攻击。</p><ul><li>新3路由器 newifi3</li><li>tcpdump</li><li>科来网络分析系统</li><li>wireshark</li><li>sslsplit</li></ul><p style="line-height: 26px; text-indent: 2em; text-align: left;">将插座与android app的网关地址设为攻击机(ubuntu19.04)的IP地址。</p><p style="line-height: 26px; text-indent: 2em; text-align: left;">对SSLSplit的设置与方法四中的步骤相同，在此不再重复。</p><p style="line-height: 26px; text-indent: 2em; text-align: left;">启动APP，再使用tcpdump进行抓包，将监听的数据包存放在/test2020/tmp1.pcap。</p><br>
+cd /test2020 <br>
+tcpdump -i ens33 -U -c 300 -vvv -w tmp1.pcap<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/200827102566c20fc24b108aff.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/200827102566c20fc24b108aff.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font color="#333333"><font face="微软雅黑, &amp;quot; "><font style="font-size: 15px">最后，打开科来网络分析工具对抓到的封包进行分析和数据包重放。</font></font></font><br>
+<br>
+<br>
+总结<br>
+<br>
+<font style="font-size: 12px">上面一共介绍了五种针对物联网设备的抓包方法，详细介绍了具体的操作步骤。从抓包的位置看，可以归纳成为Android设备端、路由端、WIFI热点几个角度；技巧方面包括Openwrt刷机、sslsplit伪造证书和DHCP SERVER功能等。希望可以帮助大家在今后的工作和研究中扩展一些关于抓包的思路。</font><br>
+<font style="font-size: 12px">*本文作者：pt007 &amp; qui3t，转载请注明来自FreeBuf.COM</font><br>
+<font style="font-size: 12px">TCV=3</font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6790.html"><span>ptpy007</span></a><span class="posts">50篇文章</span><span class="posts">198篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

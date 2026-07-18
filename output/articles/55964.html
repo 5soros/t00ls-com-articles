@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>无聊的一次棋牌渗透</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>无聊的一次棋牌渗透</h1>
+
+<div class="meta">
+
+作者：男儿莫哭
+
+<br>
+
+发布时间：2020-04-14 23:41:05
+
+<br>
+
+浏览：12975
+
+&nbsp;&nbsp;
+
+评论：75
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">无聊的一次棋牌渗透</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-04-14 23:41:05</span>
+<span class="meta_comments"><a href="articles-55964.html#comments">75</a></span>
+                        <span class="meta_author"><a href="members-profile-7480.html" title="男儿莫哭" rel="author" class="article-meta-data"><i class="fa fa-user"></i>男儿莫哭</a></span>
+                        <span class="meta_eyes">12975</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<strong>最近天天看坛子里的表哥们搞BC，棋牌的，闲着没事也去随便找了个</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20041422381c417b8c82015679.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20041422381c417b8c82015679.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+简单看了一下&nbsp;&nbsp;IIS7.5+mssql+windows的 大多数棋牌都这配置<br>
+<br>
+一般棋牌的话主页都是一个HTML5完了就是让你下载他的app，这个web看起来做的还是有模有样的，所以先从web入手<br>
+<br>
+信息收集得到了管理员后台地址与代理后台：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004142243f1202b3015d55f27.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004142243f1202b3015d55f27.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20041422439f90467ec0d8f81d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20041422439f90467ec0d8f81d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+整的还挺高大上的，还有动态码。<br>
+<br>
+基本上这类目标 XSS，SQL注入是主要手段， 花了点时间手工测试到了一处注入<br>
+<br>
+其实咋说呢，没有绝对安全的系统，只有不努力的黑客，很多地方细节花点时间手动去测试总会有惊喜，一般经常玩的都知道大概哪些地方可能会出现问题。<br>
+<br>
+扯远了。。。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004142249830b41b212ffe694.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004142249830b41b212ffe694.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20041422507a2302be2e02958c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20041422507a2302be2e02958c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+获取绝对路径&nbsp;&nbsp;type C:\Windows\System32\inetsrv\config\applicationHost.config&nbsp;&nbsp;<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004142256c6e819c2da2ec80d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004142256c6e819c2da2ec80d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+拒绝访问，默默的点上烟。<br>
+<br>
+CS生成了一个powershell直接上线<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004142316f5f1ffe6621033c7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004142316f5f1ffe6621033c7.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+翻了一下路径<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20041423196ad5d0d7bdacce0b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20041423196ad5d0d7bdacce0b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+echo直接写了个马 顺手一起提了服务器。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004142327fe6e888dafde6575.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004142327fe6e888dafde6575.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/200414233262b1f184052f75a0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/200414233262b1f184052f75a0.png" class="size-full visible animated" width="236px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/2004142333ad23161a0afcf1b3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/2004142333ad23161a0afcf1b3.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2004/20041423381093acd3220f4de2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2004/20041423381093acd3220f4de2.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+打包证据，交给JC叔叔 ，哎啥时候才能上到注册会员<br>
+<br>
+自评TCV：1吧</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/74/80_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7480.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">男儿莫哭</span></a><span class="posts">19篇文章</span><span class="posts">636篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

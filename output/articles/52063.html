@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>CSDN博客里的一个有趣的存储型XSS分析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>CSDN博客里的一个有趣的存储型XSS分析</h1>
+
+<div class="meta">
+
+作者：a1767986993
+
+<br>
+
+发布时间：2019-07-23 22:05:30
+
+<br>
+
+浏览：4521
+
+&nbsp;&nbsp;
+
+评论：21
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">CSDN博客里的一个有趣的存储型XSS分析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-07-23 22:05:30</span>
+<span class="meta_comments"><a href="articles-52063.html#comments">21</a></span>
+                        <span class="meta_author"><a href="members-profile-11933.html" title="a1767986993" rel="author" class="article-meta-data"><i class="fa fa-user"></i>a1767986993</a></span>
+                        <span class="meta_eyes">4521</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h3>前言</h3>
+<blockquote>
+<p>本想百度某个知识点时，点击此CSDN链接竟然弹窗了！竟然弹窗了！竟然弹窗了！重要的事说三遍。</p>
+</blockquote>
+<blockquote>
+<p>链接地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fbbs.csdn.net%2Ftopics%2F390816889" target="_blank">https://bbs.csdn.net/topics/390816889</a></p>
+</blockquote>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/19072321506acdbf88ff29dda0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/19072321506acdbf88ff29dda0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>那还不赶紧研究下呢！</p>
+<h3>分析过程</h3>
+<p>通过分析和抓包，确定来源于这个post请求：这个请求功能是通过搜索关键字返回相关的关键字博客链接和说明</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907232151f072ee946114bb04.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907232151f072ee946114bb04.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>默认的返回包数据太多，不利于JS调试，修改返回包插入2条包含XSS代码的数据，可看到这里数据已经经过HTML实体编码了。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/190723215352ba9b9fb10606dc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/190723215352ba9b9fb10606dc.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>那么既然弹窗了，肯定是本地js解析了，就是不知道是在script里直接执行还是写出文档进行执行（写出文档那么要把html实体编码转换为正常的字符才行）</p>
+<p>下断点，可看到loadData这个函数负责解析返回数据的，这里t拼接时还是实体编码字符</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907232156c69a9d00332d08bf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907232156c69a9d00332d08bf.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>继续走，可看到html()函数把实体编码转换为正常字符：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907232157406cbb0e1e1955a5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907232157406cbb0e1e1955a5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code class="language-html">"  &lt;li class="right-item cebian_item"  data-report-click={"mod":"popu_728","dest":"https://blog.csdn.net/selah1/article/details/84366274"} data-report-view={"mod":"popu_728","dest":"https://blog.csdn.net/selah1/article/details/84366274"}&gt;&lt;a href=https://blog.csdn.net/selah1/article/details/84366274 target="_blank"&gt;&lt;div class="content clearfix"&gt;&lt;h5 class="" title=很郁闷 window.location.href 竟然没有权限&gt;很郁闷 window.location.href 竟然没有权限&lt;/h5&gt;&lt;span class="time"&gt;2012-12-10&lt;/span&gt;&lt;span class="read so_read"&gt; &lt;svg class="icon no-active hover-hide" aria-hidden="true"&gt;&lt;use xlink:href="#yuedushu"&gt;&lt;/use&gt;&lt;/svg&gt;59&lt;/span&gt;&lt;/div&gt;&lt;div class="right-item-desc"&gt;很郁闷alert('xss');&lt;/div&gt;&lt;/a&gt;&lt;/li&gt;  &lt;li class="right-item cebian_item"  data-report-click={"mod":"popu_728","dest":"https://download.csdn.net/download/duck_arrow/3900053"} data-report-view={"mod":"popu_728","dest":"https://download.csdn.net/download/duck_arrow/3900053"}&gt;&lt;a href=https://download.csdn.net/download/duck_arrow/3900053 target="_blank"&gt;&lt;div class="content clearfix"&gt;&lt;h5 class="" title=jsp 刷新父页面&gt;jsp 刷新父页面&lt;/h5&gt;&lt;span class="time"&gt;2011-12-09&lt;/span&gt;&lt;span class="read so_read"&gt; &lt;svg class="icon no-active hover-hide" aria-hidden="true"&gt;&lt;use xlink:href="#yuedushu"&gt;&lt;/use&gt;&lt;/svg&gt;15&lt;/span&gt;&lt;/div&gt;&lt;div class="right-item-desc"&gt;&lt;script&gt;alert(document.cookie);&lt;/script&gt;"&lt;/div&gt;&lt;/a&gt;&lt;/li&gt;"</code></pre>
+<p>写出文档就弹窗了：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907232159e9cb5aa2f7ca21d7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907232159e9cb5aa2f7ca21d7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>漏洞利用</h3>
+<p>这个post包我只发现只有打开论坛帖子链接时才会发送，打开普通博客链接则不会发送。</p>
+<p>所以，需要在论坛发一个帖子，帖子的标题改成和你已经发表了的一篇博客有关，那么打开此帖子就会通过关键字找到你的博客帖子。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1907/1907232202961d005b378c9cb7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1907/1907232202961d005b378c9cb7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>然后就是修改你的博客帖子，里面插入xss代码，反正这个jS函数会进行html实体转换。</p>
+<p>尴尬的一点来了：修改博客内容插入XSS代码，打开这个论坛帖子，发现博客内容没有变，应该这个POST读取的是以前缓存的博客，也不知道什么时候能把缓存更新了才行。</p>
+<p>TCV:1</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/19/33_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11933.html"><span>a1767986993</span></a><span class="posts">27篇文章</span><span class="posts">191篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">咸鱼一枚</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

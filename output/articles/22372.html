@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>PE感染型病毒专杀的编写</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>PE感染型病毒专杀的编写</h1>
+
+<div class="meta">
+
+作者：xfish
+
+<br>
+
+发布时间：2013-03-20 18:06:55
+
+<br>
+
+浏览：6079
+
+&nbsp;&nbsp;
+
+评论：17
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">PE感染型病毒专杀的编写</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-03-20 18:06:55</span>
+<span class="meta_comments"><a href="articles-22372.html#comments">17</a></span>
+                        <span class="meta_author"><a href="members-profile-6188.html" title="xfish" rel="author" class="article-meta-data"><i class="fa fa-user"></i>xfish</a></span>
+                        <span class="meta_eyes">6079</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+PE感染型病毒专杀的编写<br>
+<br>
+&nbsp; &nbsp; 平常我们虚拟机经常下一些乱七八糟的软件，免不了中招，关键是虚拟机中招不要紧，主机中招就比较郁闷了，这不朋友的电脑在和虚拟机进行交互软件的时候中招了，我帮她分析了下，这个病毒只是感染全盘的 .exe的程序，通过添加新节，写入病毒代码至新节，然后跳转至入口点，病毒的具体功能就懒得分析了，我们直奔今天的主题 “病毒专杀的编写”。<br>
+<br>
+　　首先我们拿0llydbg载入一个感染过的程序，如下图，我们可以看到入口点已经被改到新节表中了，以下就是病毒的入口点。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1303/1303201759b1a377a89254bb66.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1303/1303201759b1a377a89254bb66.gif" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+　　通过查看上面的代码，我们发现下面有一个异或的解密过程，那么我们直接断点在$0054701D。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1303/1303201759a36460eadcbb4e9a.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1303/1303201759a36460eadcbb4e9a.gif" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+　　断下来后，F9执行，OK病毒体已经解密完成，我们继续跟入CALL 005471A0偏移中，<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1303/1303201800a3479e095444c4bc.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1303/1303201800a3479e095444c4bc.gif" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+　　我们发现执行CALL 005471A0, 会将其00547023压入堆栈，然后我们进入到这个过程005471A0，我们发现mov eax, ebp&nbsp;&nbsp;add eax, 4 将eax指向栈顶，因为栈顶存储005471A0, 然后我们继续向下分析mov edi, [eax] ，此时取出005471A0至edi寄存器,我们继续向下看Sub edi, 5&nbsp;&nbsp;mov eax, dword [edi+c]&nbsp; &nbsp;add eax, [edi+8]&nbsp;&nbsp;执行以上3句指令时eax就是原来程序的入口点。<br>
+<br>
+<br>
+　　通过以上分析我们大概了解了入口点是存储在CALL 005471A0 指令其后的内存偏移处，并且是加密的。那么我们写专杀关键是找出原来程序的入口点，然后清除病毒体。但是由于这个病毒的入口点是加密存储的，所以我们必须进行解密操作。又由于这个病毒的入口点不是固定的，并且解密头也不是固定的，那么我们的专杀必须要做到以下几点。<br>
+　　<br>
+　　1、找出固定特征<br>
+<br>
+　　2、根据固定特征获取到病毒体偏移&nbsp;&nbsp;病毒体的解密HASH 、病毒体的大小。<br>
+<br>
+　　3、然后进行对病毒体解密，然后找出我们需要的入口点。<br>
+<br>
+<br>
+　　我分析了几个感染后程序的病毒入口点，这个病毒的入口点做了随机化处理，但是有几个特征是固定的，那就是它需要将病毒体偏移、解密HASH、病毒体大小传入寄存器，通常传入寄存器无非两种，一个是push xxxx ，pop 寄存器，然后一种是直接mov 寄存器、xxxx。这样它的指令长度都是5字节，但是由于它每个感染程序传入的寄存器都不太一样，所以我们必须将范围设置大点。<br>
+　　<br>
+　　我们可以通过以下思路，通过长度反汇编引擎搜索指令长度，如果指令长度是5，那么就判断是不是push 或者是（mov eax — mov edi) 然后获取其后的值，由于它的顺序是固定的就是先传入HASH、解密偏移、解密大小。所以我们做个循环然后通过长度反汇编引擎搜索指令，直到找到这3个数据，然后退出循环，进行解密。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1303/1303201800b9942db91de360f7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1303/1303201800b9942db91de360f7.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+　　我们解密完的内存病毒体如上图，我们看到e8 7D 01 00 00 就是我们的call 解密体的过程，通过刚刚上面的分析，me8 7D 01 00 00 后面的相对偏移$0c 和$08 处分别是源程序的基地址和相对偏移。<br>
+　　<br>
+　　到了这里，我们基本上对整个专杀的过程十分熟悉了吧，那么还等什么呢，直接上专杀代码吧。<div id="code0"><pre><code class="delphi">　　function ClearVirusFile(VirusFile, NewFile: string): Boolean;<br>
+　　var<br>
+　　&nbsp;&nbsp;Pe: TPeFile;<br>
+　　&nbsp;&nbsp;EntryAddr: DWORD;<br>
+　　&nbsp;&nbsp;SectionNum: DWORD;<br>
+　　&nbsp;&nbsp;VirusBytes: PChar;<br>
+　　&nbsp;&nbsp;I: DWORD;<br>
+　　&nbsp;&nbsp;HashKey: DWORD;<br>
+　　&nbsp;&nbsp;Data: DWORD; // 解密数据偏移<br>
+　　&nbsp;&nbsp;DataLen: DWORD;<br>
+　　&nbsp;&nbsp;NewEntryAddr: DWORD;<br>
+　　&nbsp;&nbsp;Len: ULONG;<br>
+　　begin<br>
+　　&nbsp;&nbsp;Result:= False;<br>
+　　&nbsp;&nbsp;Pe:= TPeFile.Create;<br>
+　　&nbsp;&nbsp;Pe.LoadFromFile(PChar(VirusFile));<br>
+　　<br>
+　　&nbsp;&nbsp;try<br>
+　　&nbsp; &nbsp; if Pe.ValidHeaders then<br>
+　　&nbsp; &nbsp; begin<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;HashKey:= 0;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;Data:= 0;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;EntryAddr:= Pe.ImageNtHeaders.OptionalHeader.AddressOfEntryPoint;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;SectionNum:= Pe.ImageNtHeaders.FileHeader.NumberOfSections;<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;//&nbsp;&nbsp;如果入口点设置为最后一个节<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;if (EntryAddr &gt;= Pe.ImageSections[SectionNum-1].VirtualAddress) then<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;VirusBytes:= PChar(DWORD(Pe.lpBuffer) +<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Pe.ImageSections[SectionNum-1].PointerToRawData);<br>
+　　<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;i:= 0;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;while i &lt; Pe.ImageSections[SectionNum-1].SizeOfRawData do<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; GetInstLenght(@VirusBytes[i],&nbsp;&nbsp;@Len);<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if Len = 5 then<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if HashKey = 0 then<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (Byte(VirusBytes[i]) = $68) or ((Byte(VirusBytes[i]) &gt;= $B8)<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;and (Byte(VirusBytes[i]) &lt;= $BF)) then<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; HashKey:= PDWORD(@VirusBytes[i+1])^;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;end else<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (Data = 0) then<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if (Byte(VirusBytes[i]) = $68) or ((Byte(VirusBytes[i]) &gt;= $B8)<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;and (Byte(VirusBytes[i]) &lt;= $BF)) then<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Data:= PDWORD(@VirusBytes[i+1])^;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; end;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;end else<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if (Byte(VirusBytes[i]) = $68) or ((Byte(VirusBytes[i]) &gt;= $B8)<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;and (Byte(VirusBytes[i]) &lt;= $BF)) then<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;DataLen:= PDWORD(@VirusBytes[i+1])^;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Break;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; end;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;end;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;end;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; end;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; i:= i + Len;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;end;<br>
+　　<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if HashKey &lt;&gt; 0 then<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;begin<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; //&nbsp;&nbsp;查找入口点<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if Data &lt;&gt; 0 then<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Data:= Pe.RVaToFileOffset(Data - Pe.ImageNtHeaders.OptionalHeader.ImageBase );<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Data:= Data + DWORD(Pe.lpBuffer);<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;i:= DataLen;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;while i &gt; 0 do<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;begin<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;PDWORD(Data+i)^ := PDWORD(Data+i)^ xor HashKey;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Dec(i, 4);<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;end;<br>
+　　<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;//&nbsp;&nbsp;设置入口点和基地址<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Pe.SetAddressOfEntryPoint(PDWORD(Data+$c+4)^);<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Pe.SetImageBase(PDWORD(Data+$8+4)^);<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;//&nbsp;&nbsp;删除病毒体<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Pe.DeleteBytes(Pe.GetHighestSectionSize,<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Pe.FileSize - Pe.GetHighestSectionSize);<br>
+　　<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;//Pe.DeleteSection(SectionNum-1);<br>
+　　<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Pe.SaveToFile(NewFile);<br>
+　　<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Result:= True;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; end;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;end;<br>
+　　&nbsp; &nbsp;&nbsp; &nbsp;end;<br>
+　　&nbsp; &nbsp; end;<br>
+　　&nbsp;&nbsp;finally<br>
+　　&nbsp; &nbsp; Pe.Free;<br>
+　　&nbsp;&nbsp;end;<br>
+　　end;<br>
+　</code></pre></div>反病毒、逆向板块 没权限，只能发这里了。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Reverse-articles.html">逆向破解</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6188.html"><span>xfish</span></a><span class="posts">6篇文章</span><span class="posts">60篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

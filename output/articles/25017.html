@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>组策略限制webshell执行溢出</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>组策略限制webshell执行溢出</h1>
+
+<div class="meta">
+
+作者：dmjhs
+
+<br>
+
+发布时间：2013-11-27 16:33:55
+
+<br>
+
+浏览：12183
+
+&nbsp;&nbsp;
+
+评论：82
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">组策略限制webshell执行溢出</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-11-27 16:33:55</span>
+<span class="meta_comments"><a href="articles-25017.html#comments">82</a></span>
+                        <span class="meta_author"><a href="members-profile-5050.html" title="dmjhs" rel="author" class="article-meta-data"><i class="fa fa-user"></i>dmjhs</a></span>
+                        <span class="meta_eyes">12183</span>
+                        <span class="meta_thumbs_up">4</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">在11年就经常遇到在aspxshell下执行命令，无论啥目录都是提示个“由于一个软件限制策略的阻止，Windows 无法打开此程序。要获取更多信息，请打开事件查看器或与系统管理员联系。<br>
+<br>
+”当时还在土司发了个贴求过程，传送门<a href="https://www.t00ls.com/thread-18755-1-1.html" target="_blank">https://www.t00ls.com/thread-18755-1-1.html</a><br>
+<br>
+最近因一基友安全需要，一国外站点目录很混杂，手动设置权限估计会设置到手抽筋，于是就想退一步，让人家拿shell，跨站，防止提权算了。于是乎想借用到以上那个方法，这究竟怎么造成的呢，看提示肯定是组策略了，假如是麦咖啡或者ntfs应该会提示拒绝访问，于是和基友讨论一番之后开始虚拟机测试中。<br>
+<br>
+开始误以为直接如下操作“gpedit.msc-计算机配置-windows设置-安全设置-软件限制策略这里启用，再添加几个受限制的目录就ok，结果测试还是如下图，在系统中执行会拒绝，但是webshell中不会拒绝，照样执行。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/13112716206a15daa2cd1d4a61.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/13112716206a15daa2cd1d4a61.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/13112716203ee0dc8cfc5c64dd.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/13112716203ee0dc8cfc5c64dd.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+又想绕回去找几个类似的站去嗅探，溢出啥的，结果还是不行，按照基友的话就是我人品太……，结果换了好几个人测试都这样，最后舅舅了一周，到今天，总算测试出了方法。<br>
+<br>
+本地虚拟机环境如下：<br>
+<br>
+windows2003+iis6+net2.0,各盘设置磁盘权限，网站独立匿名用户控制（模拟虚拟主机），为测试需要就先对C:\wmpub设置为everyone权限，用于溢出。现在测试未开启策略的情况如下：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/13112716201ba566c957cf27ce.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/13112716201ba566c957cf27ce.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/13112716206a15daa2cd1d4a61.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/13112716206a15daa2cd1d4a61.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+系统自带cmd无法执行，C:\wmpub下的cmd可以执行<br>
+<br>
+接着新建iis用户，属于IIS_WPG组，作为应用池登陆用户，重启iis，使应用池生效，开启软件限制策略，注销用户再登陆使组策略生效<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/131127162077d8c6e07416d4e3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/131127162077d8c6e07416d4e3.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/1311271620b2e8022dba5f77a4.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/1311271620b2e8022dba5f77a4.jpg" class="size-full visible animated" width="456px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/131127162012226d6b01b790bc.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/131127162012226d6b01b790bc.jpg" class="size-full visible animated" width="457px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/1311271620e6eab02e0b268184.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/1311271620e6eab02e0b268184.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+于是开始我们的测试，再次执行C:\wmpub下cmd，出现了拦截，成功了，在系统日志也发现了记录<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/1311271620fa147a1be1364f58.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/1311271620fa147a1be1364f58.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/1311271620645e530ae7cbfa67.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/1311271620645e530ae7cbfa67.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+初步测试可以直接如下设置策略：<br>
+<div class="quote"><blockquote>1、软件策略限制为除管理员外所有账号，<br>
+2、直接增加所有盘符，都设置为不允许<br>
+3、假如有降权了的数据库，seru等，需要对相应的设置为允许，否则无法启动</blockquote></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/50/50_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5050.html"><span>dmjhs</span></a><span class="posts">90篇文章</span><span class="posts">1495篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次实战access注入绕过安全狗</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次实战access注入绕过安全狗</h1>
+
+<div class="meta">
+
+作者：feidao
+
+<br>
+
+发布时间：2020-03-19 02:09:40
+
+<br>
+
+浏览：5542
+
+&nbsp;&nbsp;
+
+评论：19
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次实战access注入绕过安全狗</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-03-19 02:09:40</span>
+<span class="meta_comments"><a href="articles-55464.html#comments">19</a></span>
+                        <span class="meta_author"><a href="members-profile-13423.html" title="feidao" rel="author" class="article-meta-data"><i class="fa fa-user"></i>feidao</a></span>
+                        <span class="meta_eyes">5542</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+网站存在注入点地方<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/20031903115796ad457bd2d4bb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/20031903115796ad457bd2d4bb.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+当时测试了布尔盲注，发现有安全狗waf<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/20031903118c08a680a020178a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/20031903118c08a680a020178a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+对其fuzz一波，发现数据库时access数据库<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003190311079e1086ed4ce8cf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003190311079e1086ed4ce8cf.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+由于access数据不能使用注释，并且没有数据库，幸好是安全狗，绕过方法如下<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003190311b73af163f8d21c03.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003190311b73af163f8d21c03.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+因为安全狗是对整段url进行检查，发现aa参数和bb参数包裹的是注释所以放过<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/20031903129eeffd252587dbfb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/20031903129eeffd252587dbfb.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+其他页面也存在注入点<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/20031903364e27648c3d65e391.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/20031903364e27648c3d65e391.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003190312b45d2a60f60e8f4d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003190312b45d2a60f60e8f4d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+跑sqlmap，因为sqlmap对*敏感，所以对*url编码对应%2a<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003190312b08e32854b53c0b9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003190312b08e32854b53c0b9.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里跑出来admin表的密码，也找到了对应的后台，但是md5破解不，无法继续<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/2003190312b400a3edd43aaee1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/2003190312b400a3edd43aaee1.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2003/20031903126b1945d5c265427f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2003/20031903126b1945d5c265427f.png" class="size-full visible animated" width="480px"></a></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13423.html"><span>feidao</span></a><span class="posts">4篇文章</span><span class="posts">14篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

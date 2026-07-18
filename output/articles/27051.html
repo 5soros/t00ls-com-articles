@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>QQ蠕虫的行为检测方法</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>QQ蠕虫的行为检测方法</h1>
+
+<div class="meta">
+
+作者：nandi
+
+<br>
+
+发布时间：2014-06-19 11:07:46
+
+<br>
+
+浏览：4719
+
+&nbsp;&nbsp;
+
+评论：7
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">QQ蠕虫的行为检测方法</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-06-19 11:07:46</span>
+<span class="meta_comments"><a href="articles-27051.html#comments">7</a></span>
+                        <span class="meta_author"><a href="members-profile-6287.html" title="nandi" rel="author" class="article-meta-data"><i class="fa fa-user"></i>nandi</a></span>
+                        <span class="meta_eyes">4719</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+1、选题背景：<br>
+<br>
+QQ蠕虫是一种利用QQ等腾讯公司相关产品进行传播的一种特殊蠕虫，该蠕虫的基本原理是利用了QQ帐户的快速登录机制，只要当前系统中有一个QQ帐户成功登录，就可以通过后台接口实现该帐户相关应用的快速登录而不需要再次输入帐户密码。登录后蠕虫可以访问QQ应用的各种网络接口，例如：通过接口实现加QQ好友、加入QQ群、发消息、发日志、发微博、上传群共享文件等操作，且完全不需要用户同意。借用这种技术，QQ蠕虫可以实现非常快速的传播。这种蠕虫诞生于QQ体系之上，其影响和传播主要集中在国内地区，因此国外品牌的杀软对这类蠕虫识别和支持非常有限，国内的杀软品牌对该蠕虫检测也不是特别理想，从而导致了该QQ蠕虫的传播更加快速，影响范围更广。<br>
+<br>
+基于以上信息，利用WinPcap技术抓取网络数据包，对HTTP POST包进行分析，过滤出对域名qq.com访问的数据包，但是由于WinPcap考虑到很多数据结构需要自己封装且时间很少，所以决定使用sharpPcap+C# 代替常用的 WinPcap+VC来捕获数据包<br>
+<br>
+2、实现基本思路：<br>
+<br>
+（1）经典的HTTP请求方式：<div id="code0"><pre><code>GET /somedir/page.html HTTP/1.1<br>
+Host:&nbsp;&nbsp;www.someschool.edu<br>
+Connection: close<br>
+User-agent: Mozilla/4.0<br>
+Accept-language: fr</code></pre></div>（2）我们注意到HTTP请求报文中的第一行是以GET打头的，它实际上是HTTP请求的一种方法，类似的还有POST、HEAD等等。一般熟知的大概就是GET和POST。<br>
+<br>
+（3）利用这个我们就可以用 sharpPcap 技术抓取网络数据包，在数据包中判断TCP数据报文里是否保存了HTTP数据。如果有HTTP数据且是请求报文，就获得了HTTP的 GET、POST 请求数据后进行解析，数据的解析可以通过Content-Type分析数据格式，并按照相应的解析方式进行解码，解码过程中还有对于中文字符的处理等等。<br>
+<br>
+3、部分功能实现<br>
+<br>
+基于sharpPcap，C#写的抓包程序源代码<div id="code1"><pre><code>using System;<br>
+<br>
+using System.Collections.Generic;<br>
+<br>
+using System.Linq;<br>
+<br>
+using System.Text;<br>
+<br>
+using SharpPcap;<br>
+<br>
+namespace SharpPcapTest<br>
+<br>
+{<br>
+<br>
+class Program<br>
+<br>
+{<br>
+<br>
+static void Main(string[] args)<br>
+<br>
+{<br>
+<br>
+PacketArrivalForm packArrivalForm = new PacketArrivalForm();<br>
+<br>
+packArrivalForm.ShowDialog();<br>
+<br>
+FileOperate fileOperate = new FileOperate();<br>
+<br>
+string ver = SharpPcap.Version.VersionString;<br>
+<br>
+Console.WriteLine("SharpPcap {0}, Example1.IfList.cs", ver);<br>
+<br>
+String strTemp = "SharpPcap" + ver + "\n";<br>
+<br>
+fileOperate.wtiteToTxtFile(@".\123.txt", strTemp);<br>
+<br>
+ <br>
+<br>
+// Retrieve the device list<br>
+<br>
+var devices = LivePcapDeviceList.Instance;<br>
+<br>
+ <br>
+<br>
+ <br>
+<br>
+// If no devices were found print an error<br>
+<br>
+if (devices.Count &lt; 1)<br>
+<br>
+{<br>
+<br>
+Console.WriteLine("No devices were found on this machine");<br>
+<br>
+return;<br>
+<br>
+}<br>
+<br>
+Console.WriteLine("\nThe following devices are available on this machine:");<br>
+<br>
+Console.WriteLine("----------------------------------------------------\n");<br>
+<br>
+/* Scan the list printing every entry */<br>
+<br>
+/*获取驱动列表*/<br>
+<br>
+foreach (var dev in devices)<br>
+<br>
+{<br>
+<br>
+//Console.WriteLine("{0}\n", dev.ToString());<br>
+<br>
+fileOperate.wtiteToTxtFile(@".\123.txt", dev.ToString());<br>
+<br>
+strTemp += dev.ToString();<br>
+<br>
+}<br>
+<br>
+//在对话框中显示相关的设备信息<br>
+<br>
+ShowForm showForm = new ShowForm();<br>
+<br>
+showForm.setRichTextBoxStr(strTemp);<br>
+<br>
+showForm.ShowDialog();<br>
+<br>
+/*接收数据包时间等各种数据*/<br>
+<br>
+int&nbsp;&nbsp;i = int.Parse(Console.ReadLine());<br>
+<br>
+LivePcapDevice device = devices[i];<br>
+<br>
+// Register our handler function to the 'packet arrival' event<br>
+<br>
+device.OnPacketArrival += new PacketArrivalEventHandler(device_OnPacketArrival);<br>
+<br>
+<br>
+// Open the device for capturing<br>
+<br>
+int readTimeoutMilliseconds = 1000;<br>
+<br>
+device.Open(DeviceMode.Promiscuous, readTimeoutMilliseconds);<br>
+<br>
+Console.WriteLine();<br>
+<br>
+Console.WriteLine("-- Listening on {0}, hit 'Enter' to stop...",device.Description);<br>
+<br>
+strTemp = "Hour\tMinute\tSecond\tMillisecond\tlen\n";<br>
+<br>
+fileOperate.wtiteToTxtFile(@".\data.txt", strTemp);<br>
+<br>
+// Start the capturing process<br>
+<br>
+device.StartCapture();<br>
+<br>
+// Wait for 'Enter' from the user.<br>
+<br>
+Console.ReadLine();<br>
+<br>
+// Stop the capturing process<br>
+<br>
+device.StopCapture();<br>
+<br>
+Console.WriteLine("-- Capture stopped.");<br>
+<br>
+// Print out the device statistics<br>
+<br>
+Console.WriteLine(device.Statistics().ToString());<br>
+<br>
+fileOperate.wtiteToTxtFile(@".\data.txt", device.Statistics().ToString());<br>
+<br>
+Console.Write("Hit 'Enter' to exit...");<br>
+<br>
+Console.ReadLine();<br>
+}<br>
+<br>
+private static void device_OnPacketArrival(object sender, CaptureEventArgs e)<br>
+<br>
+{<br>
+FileOperate fileOperate = new FileOperate();<br>
+<br>
+var time = e.Packet.Timeval.Date;<br>
+<br>
+var len = e.Packet.Data.Length;<br>
+<br>
+Console.WriteLine("{0}:{1}:{2},{3} Len={4}",time.Hour, time.Minute, time.Second, time.Millisecond, len);<br>
+<br>
+string strTemp = time.Hour.ToString() + "\t" + time.Minute.ToString() + "\t" +&nbsp;&nbsp;time.Second.ToString() + "\t" + time.Millisecond.ToString() + "\t\t" +&nbsp;&nbsp;len.ToString() + "\n";<br>
+<br>
+Console.WriteLine(e.Packet.ToString());<br>
+<br>
+strTemp += "\n" + e.Packet.ToString() + "\n";<br>
+<br>
+fileOperate.wtiteToTxtFile(@".\data.txt", strTemp);<br>
+<br>
+}<br>
+<br>
+}<br>
+<br>
+}</code></pre></div>设备信息截图：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/1406191104e5359598873a133b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/1406191104e5359598873a133b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+获取数据包数据截图：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1406/140619110583ccc6111a92dc1b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1406/140619110583ccc6111a92dc1b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+完整源码就不附上了，附上exe下载地址：<a href="https://pan.baidu.com/s/1mgp3kWo" target="_blank">http://pan.baidu.com/s/1mgp3kWo</a><br>
+<br>
+普推下Team：Gulity-Thron</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/62/87_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6287.html"><span>nandi</span></a><span class="posts">63篇文章</span><span class="posts">499篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"><font color="Red"><font size="7"><strong>毛主席万岁</strong></font></font></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

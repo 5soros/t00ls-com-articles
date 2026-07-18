@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>通过HTTP参数污染绕过WAF拦截</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>通过HTTP参数污染绕过WAF拦截</h1>
+
+<div class="meta">
+
+作者：godblack
+
+<br>
+
+发布时间：2012-10-16 18:28:36
+
+<br>
+
+浏览：4541
+
+&nbsp;&nbsp;
+
+评论：15
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">通过HTTP参数污染绕过WAF拦截</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-10-16 18:28:36</span>
+<span class="meta_comments"><a href="articles-20931.html#comments">15</a></span>
+                        <span class="meta_author"><a href="members-profile-4976.html" title="godblack" rel="author" class="article-meta-data"><i class="fa fa-user"></i>godblack</a></span>
+                        <span class="meta_eyes">4541</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<strong><font size="4"><font color="Red">注：本文思路已经很古老了，且之前t00ls多有讨论，但是图片中对各系统环境的测试搜集很全，因此转来t00ls。</font></font></strong><br>
+<br>
+<div class="quote"><blockquote> 译:pnig0s_小P</blockquote></div><br>
+
+<br>
+上个星期我被邀请组队去参加一个由CSAW组织的CTF夺旗比赛.因为老婆孩子的缘故，我只能挑一个与Web漏洞利用相关的题目，名字叫做”HorceForce”.这道题价值300点。这道题大概的背景是，你拥有一个低权限的帐号并需要找到方法来获得管理员权限。<br>
+<br>
+当然，有很多种方法来介绍如何通过这关，但我想分享下我的通关经验。<br>
+<br>
+当把一些单引号作为参数值发送之后返回了MySQL的典型报错信息“MySQL SQL Error Message”，因此可以轻易发现这里存在一个SQL注入漏洞。<br>
+<br>
+然后，正如你了解的，我们通常会进行如下尝试：<br>
+<br>
+<div class="quote"><blockquote>http://128.238.66.217/horse.php?id=7 or 1 IN (select current_user)</blockquote></div><br>
+
+<br>
+然后我得到了一个错误信息，类似“请停止攻击该网站“这样的内容。<br>
+<br>
+在我尝试了很多绕过SQLi filter的方法之后，我意识到在网站背后配置了一个WAF来阻止任意包含“select”或“union”等在利用SQL注入时常用的SQL查询关键字。通过这样的黑盒测试可以猜测出WAF使用了类似下面这样的正则：<br>
+<br>
+<div class="quote"><blockquote>/^.*select.*$/ or /^.*union.*$/ </blockquote></div><br>
+
+<br>
+这意味着，提交任意带有SQL注入企图的字符串，如blablaSELECTblabla或像/*!union*/这样的绕过方式都会触发WAF拦截的错误信息。<br>
+<br>
+在进行了一些研究之后，我发现通过HTTP参数污染的方式能够使攻击者绕过WAF的拦截。<br>
+<br>
+那么，究竟要如何实现呢？<br>
+<br>
+我们假设有一个通过GET方式提交的参数“id”,你可以重复构造这个参数并以下面的形式发送出去：<br>
+<br>
+<div class="quote"><blockquote>?id=value1&amp;id=value2</blockquote></div><br>
+
+<br>
+然后，依你使用的框架不同(PHP,Java,ASP.NET,etc)，参数字符串会以不同的方式进行解析，在我们实验的场景下Apache/PHP，如果你可以多次注入同一个参数值，只有最后一个参数值会被框架解析，但是你猜怎么着？只有第一个参数会经过WAF的分析和过滤！<br>
+<br>
+<div class="quote"><blockquote>这意味着，通过注入: id=7&amp;id=[SQLi]<br>
+WAF的网络层会解析 id=7 &lt;-合法<br>
+PHP应用层会解析 id=[SQLi] &lt;-注入语句成功执行</blockquote></div><br>
+
+<br>
+因此，这是一个典型的例子，你注入的东西在网络层和应用层被区别对待了。<br>
+<br>
+下面是一张表格，列举了不同的框架当多次接受同一个参数时的不同表现。像ASP.NET，如果它接受到两个参数值，它会拼接两个相同参数的值，因此你可以将被过滤的关键词拆分到两个参数中进行攻击从而绕过WAF，当然这个主题已经超过这篇文章讨论的范围了。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/1210161830787bf32441b00251.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/1210161830787bf32441b00251.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+接下来，我们尝试注入一些SQL语句：<br>
+<div class="quote"><blockquote>128.238.66.217/horse.php?id=0&amp;id=7%20union%20select%201,2,3,current_user</blockquote></div><br>
+
+<br>
+你能注意到，所有的注入利用语句都写到了第二个参数值的位置，这将不会被WAF解析。<br>
+<br>
+我得到了第一次正确的返回结果：<br>
+<div class="quote"><blockquote>csaw_chal1@localhost </blockquote></div><br>
+
+<br>
+接下来就是常规的MySQL注入过程，这里不再赘述，这篇文章主要在于讲解一种新的绕过WAF的方式，Thx for reading!</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/49/76_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4976.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">godblack</span></a><span class="posts">494篇文章</span><span class="posts">1209篇回复</span><span class="verify"><img src="/images/certification.png" alt="T00ls认证专家。" title="T00ls认证专家。"></span>
+        <p><span class="vcard author"><span class="fn">一个高尚的人，一个纯粹的人，一个有道德的人，一个脱离了低级趣味的人，一个有益于人民的人。</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>一次曲折的提权过程+心得</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>一次曲折的提权过程+心得</h1>
+
+<div class="meta">
+
+作者：sword2
+
+<br>
+
+发布时间：2015-01-14 20:09:43
+
+<br>
+
+浏览：12641
+
+&nbsp;&nbsp;
+
+评论：96
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">一次曲折的提权过程+心得</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-01-14 20:09:43</span>
+<span class="meta_comments"><a href="articles-29056.html#comments">96</a></span>
+                        <span class="meta_author"><a href="members-profile-6481.html" title="sword2" rel="author" class="article-meta-data"><i class="fa fa-user"></i>sword2</a></span>
+                        <span class="meta_eyes">12641</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+小菜文章，大牛略过。文中如有不对之处，请众大神提出指正。小菜先谢过了！<br>
+<br>
+因为某原因搞某个站。主站搞不动，只能从二级域名下手，二级域名大多也不好搞，but，发现其中一个站上有其他不少旁站，于是从旁站下手。<br>
+拿shell无亮点，一笔带过吧，上传，bingo~<br>
+提权过程得到点心得和经验，重点分享下：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/15011420042cd8f2c7e2f1fad4.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/15011420042cd8f2c7e2f1fad4.jpg" class="size-full visible animated" width="480px"></a></div><br>
+Shell允许跨目录，看了下权限，network service：<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/15011420046e5ed4c91e1ffef5.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/15011420046e5ed4c91e1ffef5.jpg" class="size-full visible animated" width="480px"></a></div><br>
+因为数据库是sqlserver，故想尝试找到数据库连接串，用sa来提，but：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/1501142004966730b475d1a2be.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/1501142004966730b475d1a2be.jpg" class="size-full visible animated" width="480px"></a></div><br>
+用其他库的库用户登录可以成功，能够读库，可就是用sa账户登录失败，难道密码不对？或者密码过期了？<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/1501142004ced646512cbb516b.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/1501142004ced646512cbb516b.jpg" class="size-full visible animated" width="480px"></a></div><br>
+于是想上各种溢出继续XO，看了下补丁情况：<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/1501142004fd9a3d76450880b3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/1501142004fd9a3d76450880b3.jpg" class="size-full visible animated" width="480px"></a></div><br>
+有不好的预感，结果事实就是各种本地溢出都不用了。<br>
+用ms11080时，能够进行到前4步，到添加用户和添加用户组时就没动静了。其他的工具都不能执行。用前段时间的windows全版本提权大0day也不好使。<br>
+Net user一下发现有个很奇怪的账户,其中administrator重命名了：（箭头所指用户名比较敏感，在网上能直接搜到域名，故打码了。望见谅。）<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/1501142004bf5b8e869a6b067e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/1501142004bf5b8e869a6b067e.jpg" class="size-full visible animated" width="480px"></a></div><br>
+箭头所指用户名是其中一个旁站的网站目录名。<br>
+于是重点看一看：<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/1501142004c0a97dcad53357cf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/1501142004c0a97dcad53357cf.png" class="size-full visible animated" width="480px"></a></div><br>
+发现是远程桌面组内的用户。<br>
+但是苦于没有密码。不过还是想上服务器看看。于是先把端口转出来吧。<br>
+虽然上面有瑞星，但妨碍不到这些工具。找了可读可写木录上传了lcx。把3389转出来。从外面只能看到80。其他端口包括1433都看不到。<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/1501142004243b29efd6e2916c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/1501142004243b29efd6e2916c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+上去后手痒随便乱试了一下。发现用密码用户名+123!@#居然进去了！（此处全靠人品！）<br>
+But！！！！进来后发现该用户权限比菜刀还不如：<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/15011420051b98e92dd343de56.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/15011420051b98e92dd343de56.jpg" class="size-full visible animated" width="480px"></a></div><br>
+菜刀下还能跨目录任意访问，用这个用户进来了却连跨盘符访问都不行了。<br>
+<br>
+到这一步时，真心有点不知咋办了。各种溢出上了，数据库连不上。好不容易猜到一个用户（系统管理员没猜中），权限还特别低。感觉基本上有点没招使的了。<br>
+<br>
+后来经过身边某大牛提醒:<br>
+<br>
+现在这个用户是以其中一个旁站的域名命名的，所以至少该用户在自己所在的网站目录下的权限是比较高的。事实证明是这样的。<br>
+<br>
+用菜刀传了一个windows全版本提权的exp到该网站目录下。<br>
+<br>
+然后在该目录下cmd。终于能够用该exp执行命令！<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/15011420055ffefb4d055e37ff.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/15011420055ffefb4d055e37ff.png" class="size-full visible animated" width="480px"></a></div><br>
+后面的动作就是导注册表，破hash，用管理员账号登陆。（发现管理员的密码是1qaz!QAZ，当时猜密码时差一点就猜中了。）<br>
+在然后就是内网横向走了。（这台服务器的内网地址是192这个段的，而且有两块网卡，分别连了两个不同的网。猜测是DMZ区的某服务器，价值比较大，所以才死磕着要先拿这台。内网的过程就暂不分享了，还在继续中……..）<br>
+<br>
+收获的经验总结下就是。<br>
+<br>
+在旁站很多的情况下，如果有某个用户是其中某旁站的用户，就算在系统中权限较低，但是在自己网站所在的目录下，权限还是很高的。<br>
+<br>
+小菜文章，大牛略过。文中如有不对之处，望众大神提出指正。小菜先谢过了！<br>
+<br>
+By:sword2</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6481.html"><span>sword2</span></a><span class="posts">5篇文章</span><span class="posts">734篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>从最近若干次失败的入侵谈加固WIN服务器的安全</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>从最近若干次失败的入侵谈加固WIN服务器的安全</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2008-06-05 01:09:47
+
+<br>
+
+浏览：3985
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">从最近若干次失败的入侵谈加固WIN服务器的安全</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2008-06-05 01:09:47</span>
+<span class="meta_comments"><a href="articles-1253.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">3985</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">好久没写日记了，最近过的太失败了...一堆事情压的好累...每天跟着美国的作息时间走，不过也拿到了不少webshell，只是换不了钱...<br>
+<br>
+最近渗透了好多站，以asp为主，有轻轻松松成功，也有艰难的成功，也有无数次尝试耗时若干后的狼狈失败，这里我谈谈从一些失败中得出的加固WINDOWS服务器的经验。<br>
+<br>
+一般而言，一台Windows2003安装完系统与IIS以后，要做一些相应的安全措施（在入侵中，我看到有很多服务器都是原始状态的，哎，这些网管拿这钱不干事，还不如换我呢：））：<br>
+<br>
+1.打上补丁，sp1sp2sp3；装杀毒软件；备份系统；<br>
+<br>
+2.关闭不需要的端口，设置帐户，禁用不需要的帐户，设置IIS权限，目录权限(各个目录对应各个帐户，各自赋予guest权限)，修改密码策略，越难越好；<br>
+<br>
+3.另外还有安全策略，注册表修改终端或者禁用终端，删除共享等等等，不具体细说了。<br>
+<br>
+以上的设置引起的问题我基本都遇见过，现在谈三个让我很郁闷的入侵例子：<br>
+<br>
+1.有次遇到个机子，什么都可以写入，就是不能写入（包括上传）含asp与asa的文件，甚至连目录都不行，有ewebeditor，我可以遍历目录，后台有个backup.ASP，可以备份数据库（备份的时候可以生成目录），可是无论ewebeditor上传，还是备份写入，都不能把asp与asa后缀的写进入，而其他后缀都可以，像cdx与cer都行，只是不能运行...我想生成个asp后缀的目录，也不能，但生成含有其他名字的目录都可以，真够变态了，一夜搞到天亮，都没拿到webshell，只得放弃。<br>
+<br>
+评价：这个估计是有软件防火墙或者硬件防火墙在保护...<br>
+<br>
+2.遇到个机子，系统跟上面是同一个系统，没有上面的问题，却有更郁闷的问题，整个站点只有uploadfiles等几个图片目录可写，而可写的这几个目录都不能运行脚本，所以无论上传还是备份，除了那几个目录，其他目录写不进去，可是写进这几个目录，却一点用也没有，只能望洋兴叹...<br>
+<br>
+评价：够变态，估计也是防火墙设置的，但不排除人为设置...<br>
+<br>
+3.某主机可以上传asa或者asp的文件，也可以运行，可是一运行马就提示缺少对象，或者提示：ActiveX 部件不能创建对象: 'Scripting.FileSystemObject'，马根本运行不起来，小马写进去写不进大马，我的大马是一句话写进去的，可是运行CS版本的海洋，却一片空白，我超级无语了。<br>
+<br>
+评价：很典型的配置，删除WScript.Shell, Shell.application, WScript.Network：<br>
+<br>
+<div class="quote"><blockquote>regsvr32/u C:\WINDOWS\System32\wshom.ocx<br>
+<br>
+del C:\WINDOWS\System32\wshom.ocx<br>
+<br>
+regsvr32/u C:\WINDOWS\system32\shell32.dll<br>
+<br>
+del C:\WINNT\WINDOWS\shell32.dll</blockquote></div><br>
+
+<br>
+我感觉如果一个服务器的每个站点都做如上的设置，估计应该无人能敌了...<br>
+<br>
+继续学习中...</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

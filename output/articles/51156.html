@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次Android So错误定位</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次Android So错误定位</h1>
+
+<div class="meta">
+
+作者：vspiders
+
+<br>
+
+发布时间：2019-05-14 11:13:20
+
+<br>
+
+浏览：3091
+
+&nbsp;&nbsp;
+
+评论：1
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次Android So错误定位</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-05-14 11:13:20</span>
+<span class="meta_comments"><a href="articles-51156.html#comments">1</a></span>
+                        <span class="meta_author"><a href="members-profile-11923.html" title="vspiders" rel="author" class="article-meta-data"><i class="fa fa-user"></i>vspiders</a></span>
+                        <span class="meta_eyes">3091</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><div class="quote"><blockquote>在Android USB外接摄像头开发时，Android 9.0上使用到UVCcamera会遇到了一个拔掉闪退的bug，bug定位很久才找到原因，固有此文。</blockquote></div><br>
+
+<br>
+0x01 远程调试<br>
+<br>
+USB外接摄像头因为要占用type c接口，所以必须要远程调试。这里使用mate20远程调试，需要注意一点，要在设备中开启`"仅充电"模式下允许ADB调试`。<br>
+<br>
+插上数据线，之后在同一WIFI环境下。<div id="code0"><pre><code>adb tcpip 5556<br>
+adb connect 192.168.1.185:5556&nbsp;&nbsp;// ip:port</code></pre></div>远程调试模式成功创建，之后数据线拔掉，直接可用android studio调试应用了。<br>
+<br>
+0x02 常规错误定位<br>
+<br>
+插上外接摄像头，我使用的是usbcameraTest8应用，复现拔掉外接闪退的bug，在Logcat中筛选DEBUG，有以下报错信息。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/1905141112be04097a82abf83a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/1905141112be04097a82abf83a.png" class="size-full visible animated" width="480px"></a></div><br>
+错误定位在文件libusb100.so中，报错是一个空指针错误。<br>
+<br>
+使用android ndk下的arm-linux-androideabi-addr2line.exe工具，根据位置定位函数。<div id="code1"><pre><code>arm-linux-androideabi-addr2line.exe -e e:\libusb100.so 11d3c -f</code></pre></div><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/1905141112155843a8d3356ddf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/1905141112155843a8d3356ddf.png" class="size-full visible animated" width="480px"></a></div><br>
+全是??:?问号，function name是android_device_disconnected，但是调试中发现就算把这个函数注释掉也会报错，果断放弃。<br>
+<br>
+0x03 柳暗花明<br>
+<br>
+针对??:?的解决办法，网上有很多，但是试过了都不能使用，这里想到了神器IDA。libusb100.so直接导入IDA，找到11d3c这个位置点。F5反汇编，得到下伪代码。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1905/190514111269d38ff3678ade2d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1905/190514111269d38ff3678ade2d.png" class="size-full visible animated" width="480px"></a></div><br>
+定位到这个位置，也有字符串，很容易找到源码中的错误位置。<div id="code2"><pre><code>&nbsp; &nbsp; &nbsp; &nbsp; for (i = 0; i &lt; num_urbs; i++) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if (urb == tpriv-&gt;iso_urbs[i]) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; urb_idx = i + 1;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; break;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div>测试发现这里可能存在空指针iso_urbs<i>。<br>
+<br>
+增加这段代码问题解决。<div id="code3"><pre><code>&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(tpriv-&gt;iso_urbs == NULL){<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;break;<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp;</code></pre></div>TCV 0</i></div><i>
+</i></div><i>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11923.html"><span>vspiders</span></a><span class="posts">9篇文章</span><span class="posts">52篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+</i>
+
+</body>
+
+</html>

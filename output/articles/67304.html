@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>一次方维o2o商城PHP审计学习</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>一次方维o2o商城PHP审计学习</h1>
+
+<div class="meta">
+
+作者：bokaLA
+
+<br>
+
+发布时间：2022-09-30 14:18:31
+
+<br>
+
+浏览：18515
+
+&nbsp;&nbsp;
+
+评论：18
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">一次方维o2o商城PHP审计学习</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2022-09-30 14:18:31</span>
+<span class="meta_comments"><a href="articles-67304.html#comments">18</a></span>
+                        <span class="meta_author"><a href="members-profile-14966.html" title="bokaLA" rel="author" class="article-meta-data"><i class="fa fa-user"></i>bokaLA</a></span>
+                        <span class="meta_eyes">18515</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+PHP审计源码学习<br>
+<br>
+<br>
+**一、渗透测试**<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+起因是朋友问fanwei o2o源码搭建的站后台能不能拿shell，于是我进后台进行了一番尝试，各功能点没什么进展，好多地方过滤了，上传也是白名单，编辑器的1day修了，万幸的是有个拿不到shell但是可以执行sql语句的功能点，再通过fofa提取特征，在其他站点下拿到一份残缺的源码（Git_Extract工具拖出来的源码文件名是中文会乱码，换用GitHack解决）。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 这次学习过程中不同时间拿到了三份不同版本的源码（v1.x,v3.x,v6.5），真实环境的站一个是朋友发的那个v3.x的站一个是fofa找的v6.9的站。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301321925274e613a77da5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301321925274e613a77da5.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301321572e561d5d0c85ca.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301321572e561d5d0c85ca.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 尝试Shell写到慢日志绕过priv，需要绝对路径，我是这么找的：<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 1.写python脚本遍历源码下的所有路径和文件后burp suite访问所有文件甚至是构造畸形参数以尝试出现报错页面。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2.在上传iconv压缩包处上传畸形压缩包制造报错找到了绝对路径<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 可惜sql语句执行错误，没有写入权限，高版本的话对这里则是做了过滤，替换了反斜杠。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+** 二、审计源码**<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+通过前期翻sql表的信息收集可以知道任务计划表的data字段是序列化后存储在数据库的表里的，所以拿到源码先看了任务计划处功能点的“立即执行计划任务”的操作，使用<br>
+“立即执行计划任务”操作会将yanhuo_schedule_list表的data字段值反序列化后再调用类自定义的exec函数，所以我就想通过updata语句修改成我们需要的payload然后流入exec函数，而残缺的源码里正好缺了这部分找不到exec()函数里面咋写的。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/22093013229ed70a61c8a5ecd8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/22093013229ed70a61c8a5ecd8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/220930132130e455f894e61bd4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/220930132130e455f894e61bd4.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+源码残缺的太多了，就通过源码特征发现了个高版本（v6.5）而且齐全的源码(但本地搭不起来)，在这里审到了 二次注入配合下的文件写入漏洞，只要update语句修改fanwe_conf表里面的字段构造payload，调用update_sys_config()函数触发file_put_contents() 应该就能成功写shell。 <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301322c8b5859d5337f4b9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301322c8b5859d5337f4b9.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+ <br>
+**在修改佣金提现手续费处会调用update_sys_config()函数**<br>
+构造payload时要注意：1.对于value字段用addslashes ()函数做了一遍过滤payload插name字段即可.2闭合数组<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301323271802496b1043e1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301323271802496b1043e1.png" class="size-full visible animated" width="480px"></a></div>&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301323066dffb8d1831c1b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301323066dffb8d1831c1b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301323f7eec6b5bebdd21f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301323f7eec6b5bebdd21f.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+真实环境下6.9版本的站，修复了这个漏洞（6.9版本对name字段似乎也做了一定黑名单过滤php关键字会替换为空，即使payload尝试写入html文件，也触发不了file_put_contents （）函数<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/220930132343f3f7f8e3092bec.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/220930132343f3f7f8e3092bec.png" class="size-full visible animated" width="480px"></a></div><br>
+**文件上传漏洞(v3.x) ，这个漏洞利用过程比较常规：**<br>
+<br>
+do_upload_icon()函数内对上传的zip文件解压后递归删除文件、文件夹<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301323d662ddd89679831b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301323d662ddd89679831b.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301342bd3b19b6705ac421.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301342bd3b19b6705ac421.png" class="size-full visible animated" width="480px"></a></div><br>
+跟进unzip函数<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301324ad2b86c2ade4dc55.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301324ad2b86c2ade4dc55.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301324b8bbbd31f30ea57b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301324b8bbbd31f30ea57b.png" class="size-full visible animated" width="480px"></a></div><br>
+提取压缩包文件名:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/220930132483c6c51c61cea347.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/220930132483c6c51c61cea347.png" class="size-full visible animated" width="480px"></a></div><br>
+这里拼接了我压缩包内文件的文件名(../ll.php)导致文件创建到上一级目录避免被删除：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/2209301400b5818acfaafa8b8b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/2209301400b5818acfaafa8b8b.png" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2209/22093013240e39d48660f0d663.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2209/22093013240e39d48660f0d663.png" class="size-full visible animated" width="480px"></a></div><br>
+**三、最后**<br>
+<br>
+这次学习觉得很有意思，萌新的一次分享希望能够对大家有帮助！有什么没讲清楚的地方可以回复我</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/49/66_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-14966.html"><span>bokaLA</span></a><span class="posts">7篇文章</span><span class="posts">50篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

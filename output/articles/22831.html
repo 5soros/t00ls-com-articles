@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>四月份知道创宇报出的dedecms本地文件包含漏洞利用</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>四月份知道创宇报出的dedecms本地文件包含漏洞利用</h1>
+
+<div class="meta">
+
+作者：唐门三少
+
+<br>
+
+发布时间：2013-05-13 11:03:55
+
+<br>
+
+浏览：7900
+
+&nbsp;&nbsp;
+
+评论：43
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">四月份知道创宇报出的dedecms本地文件包含漏洞利用</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-13 11:03:55</span>
+<span class="meta_comments"><a href="articles-22831.html#comments">43</a></span>
+                        <span class="meta_author"><a href="members-profile-5945.html" title="唐门三少" rel="author" class="article-meta-data"><i class="fa fa-user"></i>唐门三少</a></span>
+                        <span class="meta_eyes">7900</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font size="4"><strong>author：唐三<br>
+from：奇门遁甲</strong></font><br>
+<br>
+<font size="4">正文开始之前，先做个广告。我自己搭建了一个博客社区，用于为Hackers提供技术交流的平台，详情请猛戳<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.tang3.org%2F%25E5%2594%2590%25E4%25B8%2589%2F%25E8%25BF%2599%25E6%2598%25AF%25E4%25BB%2580%25E4%25B9%2588%25E5%259C%25B0%25E6%2596%25B9%25EF%25BC%259F" target="_blank"><font color="Red">这里</font></a>。欢迎有研究精神的Hacers加入，大家以及交流共享:)。想要加入请发送一篇能表现出你拥有研究精神的文章到<a href="/cdn-cgi/l/email-protection#c0a9a1adb4a1aea7f380a7a1ada9aceea3afad"><span class="__cf_email__" data-cfemail="a6cfc7cbd2c7c8c195e6c1c7cbcfca88c5c9cb">[email&nbsp;protected]</span></a>，不需首发，并请将你所想要使用的ID和注册邮箱，在邮件中注明。我的站点，请点击<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.tang3.org%2F" target="_blank"><font color="Red">这里</font></a>。</font><br>
+<font size="4">一、漏洞原理</font><br>
+&nbsp; &nbsp;&nbsp; &nbsp;DedeCms是免费的PHP网站内容管理系统。近日，国内某安全人员发布了一个“dedecms本地文件包含漏洞"，同时公布了漏洞攻击验证代码。该漏洞影响了DedeCMS V5.7 SP1之前全部版本。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;漏洞出现在include/payment/alipay.php 133：<div id="code0"><pre><code class="php">require_once DEDEDATA.'/payment/'.$_GET['code'].'.php';</code></pre></div>和include/payment/yeepay.php 145行：<div id="code1"><pre><code class="php">require_once DEDEDATA.'/payment/'.$_REQUEST['code'].'.php';</code></pre></div>攻击者可以利用构造带有目录遍历字符（../）的GET请求，来包含本地任意文件。<br>
+<font size="4">二、漏洞利用</font><br>
+&nbsp; &nbsp;&nbsp; &nbsp; 漏洞原因非常简单，在了解到这个问题的时候，我第一个的反应是怎么利用它？所以我用PHP Bug在程序路径里查找调用alipay.php中的respond函数（问题代码存在于该函数中），发现plus/carbuyaction.php文件存在如下代码：<div id="code2"><pre><code class="php">else if ($dopost == 'return')<br>
+{<br>
+&nbsp; &nbsp; $write_list = array('alipay', 'bank', 'cod', 'yeepay');<br>
+&nbsp; &nbsp; if (in_array($code, $write_list))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;require_once DEDEINC.'/payment/'.$code.'.php';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$pay = new $code;<br>
+[color=Red]&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$msg=$pay-&gt;respond();[/color]<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ShowMsg($msg, "javascript:;", 0, 3000);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;exit();&nbsp;&nbsp;<br>
+&nbsp; &nbsp; } else {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;exit('Error:File Type Can\'t Recognized!');<br>
+}</code></pre></div>红色代码是调用的问题函数，触发需要满足两个条件，$dopost值为return，和$code值为alipay,bank,code,yeepay中的一个。根据个人对dedecms这套系统的了解，它会将使用GET，POST，COOKIE方法提交的键值，定义为一个变量。也就是说，$dopost和$code的值可以通过GET，POST，COOKIE方法提交。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;那么我下面的利用思路就变得清晰了，在url中添加dopost和code参数，值分别为return和aplipay。这样我就可以成功进入到带有红色代码的代码段中了，即可以跳入到存在文件包含的位置了。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;但是，突然发现原来这句问题代码，我的可控变量居然也是code！！还好这也难不倒我，上面提到通过提交参数定义变量，这个功能的实现代码，我的印象中是用循环写的，顺序是GET，POST，COOKIE。那么，也就是说如果通过GET和COOKIE方法同时传递code参数值，COOKIE的code参数会覆盖掉GET的code参数。为了严谨性，找了下这段代码，在include/common.inc.php文件中79-86行：<div id="code3"><pre><code class="php">foreach(Array('_GET','_POST','_COOKIE') as $_request)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;foreach($$_request as $_k =&gt; $_v) <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($_k == 'nvarname') ${$_k} = $_v;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; else ${$_k} = _RunMagicQuotes($_v);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; }</code></pre></div>好了，一条顺畅的利用思路出现了。首先，通过设置当前页面的cookie，添加code=alipay键值，然后提交url：http://target/plus/carbuyaction.php?dopost=return&amp;code=文件路径。当然在这之前，我们要能够成功上传一个带有php代码的文件到服务器上，dedecms的会员上传头像功能刚好帮我们达到这个目的。<br>
+<font size="4">三、PoC</font><br>
+&nbsp; &nbsp;&nbsp; &nbsp;使用copy命令将一个gif小图与php文件进行拼接，然后到上传头像处上传刚刚生成的带有php代码的图片（当然要有一个可以上传的账户，对于dedecms来说，这个要求不苛刻）。如下图所示<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/13051310019727ff62b8bd7512.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/13051310019727ff62b8bd7512.png" class="size-full visible animated" width="480px"></a></div><br>
+&nbsp; &nbsp;&nbsp; &nbsp;图中被圈的部分，为上传图片后的相对路径。下图为使用IE的开发者工具javascript终端设置cookie<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305131001d56094d338d2d8ff.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305131001d56094d338d2d8ff.png" class="size-full visible animated" width="480px"></a></div><br>
+&nbsp; &nbsp;&nbsp;&nbsp;下图为设置cookie后，访问带有dopost和code参数的url（../../为dedecms根目录）<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305131001a88a1e8b4b574d53.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305131001a88a1e8b4b574d53.png" class="size-full visible animated" width="480px"></a></div><br>
+&nbsp; &nbsp;&nbsp;&nbsp;OK！打完收工！</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/59/45_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5945.html"><span>唐门三少</span></a><span class="posts">17篇文章</span><span class="posts">105篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                        <a href="http://weibo.com/iamtang3" target="_blank"></a><li><a href="http://weibo.com/iamtang3" target="_blank"><img src="/images/share/ico_qqweibo.png" alt="http://weibo.com/iamtang3" style="vertical-align:text-top;"></a></li>        </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

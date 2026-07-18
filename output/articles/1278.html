@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>javascript判断checkbox多选框数目</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>javascript判断checkbox多选框数目</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2008-07-25 00:05:34
+
+<br>
+
+浏览：2850
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">javascript判断checkbox多选框数目</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2008-07-25 00:05:34</span>
+<span class="meta_comments"><a href="articles-1278.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">2850</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">今天要用到一个js程序，要实现以下两点功能（checkbox是asp生成的，并非静态的html）：<br>
+<br>
+<div class="quote"><blockquote>1.判断checkbox的数目，当超过设置的数目时显示只能选这么多，即时控制，而不是提交时判断；<br>
+<br>
+2.提交form的时候，判断是否选择了要求的数目，否则不予提交。</blockquote></div><br>
+
+<br>
+写了好久，终于试成功了，因为asp生成的input，name不能相同，不然以后不好控制，所以document.getElementsByName不好取值，于是换思路写。<br>
+<br>
+以下是用静态页面测试的代码（第二个函数也可以使用参数或者name的值）：<div id="code0"><pre><code class="javascript">&lt;script LANGUAGE="JavaScript"&gt;function doCheck(ctrl,checkboxname,MaxSelect,MaxCheckbox) {<br>
+　　 var NumChecked = 0;<br>
+　　 var thisCtrl;<br>
+　　 var i;<br>
+　　 i = 1;<br>
+　　 while ((i &lt;= MaxCheckbox) &amp;&amp; (NumChecked &lt;= MaxSelect)) {<br>
+　　 thisCtrl = eval("ctrl.form." + checkboxname + i);<br>
+　　 if ((thisCtrl != ctrl) &amp;&amp; (thisCtrl.checked)) {<br>
+　　 NumChecked++;<br>
+　　 }<br>
+　　 i++;<br>
+　　 }<br>
+　　 if (NumChecked == MaxSelect) {<br>
+　　 ctrl.checked = false;<br>
+　　 alert("最多只能选"+MaxSelect+"项！");<br>
+　　 }<br>
+　　 }<br>
+function&nbsp;&nbsp;checknum(select1,select2,max1,max2){<br>
+&nbsp; &nbsp; var count1 = 0; <br>
+&nbsp; &nbsp; var count2 = 0; <br>
+&nbsp; &nbsp; for(var i=1;i&lt;=max1;i++){ <br>
+&nbsp; &nbsp; if(document.getElementById("aaa"+i).checked){ <br>
+&nbsp; &nbsp; count1 = count1 + 1; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; } <br>
+&nbsp; &nbsp; &nbsp; &nbsp; } <br>
+&nbsp; &nbsp; for(var j=1;j&lt;=max2;j++){ <br>
+&nbsp; &nbsp; if(document.getElementById("bbb"+j).checked){ <br>
+&nbsp; &nbsp; count2 = count2 + 1; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; } <br>
+&nbsp; &nbsp; &nbsp; &nbsp; } &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(count1&lt;select1) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; alert('第一排请选'+select1+'项');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return false;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(count2&lt;select2) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; alert('第二排请选'+select2+'项');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return false;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; document.form1.submit();<br>
+　　}<br>
+　　 <br>
+　　 // --&gt;<br>
+&lt;/script&gt;<br>
+&lt;form name="form1" action="?aaa=1" method="post"&gt;<br>
+&lt;input type="checkbox" name="aaa1" id="aaa1" value="111" onclick="doCheck(this,'aaa',2,6)"&gt;111<br>
+&lt;input type="checkbox" name="aaa2" id="aaa2" value="211" onclick="doCheck(this,'aaa',2,6)"&gt;211<br>
+&lt;input type="checkbox" name="aaa3" id="aaa3" value="311" onclick="doCheck(this,'aaa',2,6)"&gt;311<br>
+&lt;input type="checkbox" name="aaa4" id="aaa4" value="411" onclick="doCheck(this,'aaa',2,6)"&gt;411<br>
+&lt;input type="checkbox" name="aaa5" id="aaa5" value="511" onclick="doCheck(this,'aaa',2,6)"&gt;511<br>
+&lt;input type="checkbox" name="aaa6" id="aaa6" value="611" onclick="doCheck(this,'aaa',2,6)"&gt;611(第一排必须选2项)<br>
+&lt;br&gt;&lt;br&gt;&lt;br&gt;<br>
+&lt;input type="checkbox" name="bbb1" id="bbb1" value="711" onclick="doCheck(this,'bbb',4,8)"&gt;711<br>
+&lt;input type="checkbox" name="bbb2" id="bbb2" value="811" onclick="doCheck(this,'bbb',4,8)"&gt;811<br>
+&lt;input type="checkbox" name="bbb3" id="bbb3" value="911" onclick="doCheck(this,'bbb',4,8)"&gt;911<br>
+&lt;input type="checkbox" name="bbb4" id="bbb4" value="121" onclick="doCheck(this,'bbb',4,8)"&gt;121<br>
+&lt;input type="checkbox" name="bbb5" id="bbb5" value="131" onclick="doCheck(this,'bbb',4,8)"&gt;131<br>
+&lt;input type="checkbox" name="bbb6" id="bbb6" value="141" onclick="doCheck(this,'bbb',4,8)"&gt;141<br>
+&lt;input type="checkbox" name="bbb7" id="bbb7" value="151" onclick="doCheck(this,'bbb',4,8)"&gt;151<br>
+&lt;input type="checkbox" name="bbb8" id="bbb8" value="161" onclick="doCheck(this,'bbb',4,8)"&gt;161（第二排必须选4项）<br>
+&lt;br&gt;&lt;br&gt;&lt;br&gt;<br>
+&lt;input type="button" name="submit1" value="okokokok" onclick="return checknum(2,4,6,8);document.form1.submit();"&gt;<br>
+&lt;/form&gt;</code></pre></div>复制代码保存为.HTM可以测试效果！</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

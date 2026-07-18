@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>frp综合利用以及根据论坛群友讨论的一些改进</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>frp综合利用以及根据论坛群友讨论的一些改进</h1>
+
+<div class="meta">
+
+作者：flushx
+
+<br>
+
+发布时间：2020-06-16 01:16:24
+
+<br>
+
+浏览：6440
+
+&nbsp;&nbsp;
+
+评论：22
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">frp综合利用以及根据论坛群友讨论的一些改进</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-06-16 01:16:24</span>
+<span class="meta_comments"><a href="articles-56779.html#comments">22</a></span>
+                        <span class="meta_author"><a href="members-profile-13531.html" title="flushx" rel="author" class="article-meta-data"><i class="fa fa-user"></i>flushx</a></span>
+                        <span class="meta_eyes">6440</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+frp是一个强大的穿透代理工具,基于go编写,所以在并发和网络处理上具有天然优势。<br>
+基本使用在此不再赘述,大家可以查看frp官方文档,主要挑一些实战重点进行描述。<br>
+<br>
+<strong>本文开始首先要感谢 四爷 龙哥 当当 少爷&nbsp;&nbsp;277&nbsp;&nbsp;不然我可能永远意识不到frp的强大功能 0.0</strong><br>
+<br>
+<strong>1.使用frp做为http代理和socks5代理服务器并经行穿透转发</strong>。<br>
+frp通过插件模块支持http代理和socks5代理；官方文档描述如下:<br>
+客户端插件模式是为了在客户端提供更加丰富的功能，目前内置的插件有 unix_domain_socket、http_proxy、socks5、static_file。通过 plugin 指定需要使用的插件，插件的配置参数都以 plugin_ 开头。使用插件后 local_ip 和 local_port 不再需要配置。<br>
+使用 http_proxy 插件的示例:<div id="code0"><pre><code class="xhtml"># frpc.ini<br>
+[http_proxy]<br>
+type = tcp<br>
+remote_port = 6000<br>
+plugin = http_proxy<br>
+plugin_http_user = abc<br>
+plugin_http_passwd = abc</code></pre></div><strong>2.使用frp作为一个简单文件服务器；</strong><br>
+对外提供简单的文件访问服务<br>
+通过 static_file 插件可以对外提供一个简单的基于 HTTP 的文件访问服务。<br>
+启动 frpc，启用 static_file 插件，配置如下：<div id="code1"><pre><code># frpc.ini<br>
+[common]<br>
+server_addr = x.x.x.x<br>
+server_port = 7000<br>
+<br>
+[test_static_file]<br>
+type = tcp<br>
+remote_port = 6000<br>
+plugin = static_file<br>
+# 要对外暴露的文件目录<br>
+plugin_local_path = /tmp/file<br>
+# 访问 url 中会被去除的前缀，保留的内容即为要访问的文件路径<br>
+plugin_strip_prefix = static<br>
+plugin_http_user = abc<br>
+plugin_http_passwd = abc</code></pre></div><strong>3.frp进行多次代理;</strong><br>
+通过代理连接 frps<br>
+在只能通过代理访问外网的环境内，frpc 支持通过 HTTP PROXY 和 frps 进行通信。<br>
+可以通过设置 HTTP_PROXY 系统环境变量或者通过在 frpc 的配置文件中设置 http_proxy 参数来使用此功能。<br>
+仅在 protocol = tcp 时生效。<div id="code2"><pre><code># frpc.ini<br>
+[common]<br>
+server_addr = x.x.x.x<br>
+server_port = 7000<br>
+http_proxy = http://user:<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c0b0b7a480f1f9f2eef1f6f8eef1eef1f2f8">[email&nbsp;protected]</a>:8080</code></pre></div><strong>4.通过tls和算法加密frp流量</strong><br>
+4.1加密与压缩<br>
+这两个功能默认是不开启的，需要在 frpc.ini 中通过配置来为指定的代理启用加密与压缩的功能，压缩算法使用 snappy：<div id="code3"><pre><code># frpc.ini<br>
+[ssh]<br>
+type = tcp<br>
+local_port = 22<br>
+remote_port = 6000<br>
+use_encryption = true<br>
+use_compression = true</code></pre></div>如果公司内网防火墙对外网访问进行了流量识别与屏蔽，例如禁止了 ssh 协议等，通过设置 use_encryption = true，将 frpc 与 frps 之间的通信内容加密传输，将会有效防止流量被拦截。<br>
+如果传输的报文长度较长，通过设置 use_compression = true 对传输内容进行压缩，可以有效减小 frpc 与 frps 之间的网络流量，加快流量转发速度，但是会额外消耗一些 cpu 资源。<br>
+4.2TLS<br>
+从 v0.25.0 版本开始 frpc 和 frps 之间支持通过 TLS 协议加密传输。通过在 frpc.ini 的 common 中配置 tls_enable = true 来启用此功能，安全性更高。<br>
+为了端口复用，frp 建立 TLS 连接的第一个字节为 0x17。<br>
+通过将 frps.ini 的 [common] 中 tls_only 设置为 true，可以强制 frps 只接受 TLS 连接。<br>
+<br>
+<br>
+<strong>5.把frpc.ini隐藏到应用里。</strong><br>
+这个功能frpc官方并没有进行实现,本菜对代码进行了粗糙的更改。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2006/2006160101d5710f228d04d71d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2006/2006160101d5710f228d04d71d.png" class="size-full visible animated" width="480px"></a></div><br>
+github地址:<a href="https://github.com/nbsp-null/frp/" target="_blank">https://github.com/nbsp-null/frp/</a><br>
+首先安装go环境,<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fgolang.org%2F" target="_blank">https://golang.org/</a> win环境下支持一键安装<br>
+然后把File_contet内的配置文件替换成自己的配置文件<br>
+最后在项目根目录运行:go build ./cmd/frpc<br>
+就生成了自带ini文件的frpc.exe</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13531.html"><span>flushx</span></a><span class="posts">17篇文章</span><span class="posts">109篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

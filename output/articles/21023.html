@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>[linux服务器]使用snmp+mrtg监控CPU、流量、磁盘空间、内存</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>[linux服务器]使用snmp+mrtg监控CPU、流量、磁盘空间、内存</h1>
+
+<div class="meta">
+
+作者：ty4z2008
+
+<br>
+
+发布时间：2012-11-05 14:25:39
+
+<br>
+
+浏览：4232
+
+&nbsp;&nbsp;
+
+评论：8
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">[linux服务器]使用snmp+mrtg监控CPU、流量、磁盘空间、内存</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-11-05 14:25:39</span>
+<span class="meta_comments"><a href="articles-21023.html#comments">8</a></span>
+                        <span class="meta_author"><a href="members-profile-5734.html" title="ty4z2008" rel="author" class="article-meta-data"><i class="fa fa-user"></i>ty4z2008</a></span>
+                        <span class="meta_eyes">4232</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+1、 安装snmp<br>
+<br>
+<div id="code0"><pre><code>yum install net-snmp* -y</code></pre></div><br>
+
+<br>
+2、 修改/etc/snmpd.conf(可直接清空内容)<br>
+<br>
+① 增加 rocommunity public<br>
+<br>
+②&nbsp; &nbsp;找到disk修改(df –k查看)可以有多个,看情况<br>
+<br>
+&nbsp; &nbsp;&nbsp;&nbsp;disk&nbsp; &nbsp; /&nbsp; &nbsp;$size&nbsp; &nbsp;&nbsp; &nbsp;<br>
+<br>
+disk&nbsp; &nbsp; /boot&nbsp; &nbsp;$size1<br>
+<br>
+[disk&nbsp; &nbsp; /home&nbsp;&nbsp;$size2…]<br>
+<br>
+3、 启动<br>
+<br>
+<div id="code1"><pre><code>/etc/init.d/snmpd restart</code></pre></div><br>
+
+<br>
+4、 安装mrtg<br>
+<br>
+<div id="code2"><pre><code>yum install mrtg* -y</code></pre></div><br>
+
+<br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">5</font><font face="宋体 ">将以下内容写到/etc/mrtg/mrtg.cfg,直接覆盖(红色部分需更改)</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">############################################################</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 "># Multi Router Traffic Grapher -- Example Configuration File</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">############################################################</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">#</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">#Minimal mrtg.cfg</font></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">HtmlDir: /var/www/mrtg</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">ImageDir: /var/www/mrtg</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">LogDir: /var/lib/mrtg</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">ThreshDir: /var/lib/mrtg</font></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">#####################################################</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">#moniting LAN interface</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">#####################################################</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Target[eth1_lan]: /<font color="#ff0000">10.0.0.99</font>:public@<font color="#ff0000">localhost</font>:&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <font color="#ff0000">//IP与主机名</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Options[eth1_lan]: growright</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Directory[eth1_lan]:<font color="#ff0000"> eth1&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;//网络连接名称</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">MaxBytes[eth1_lan]: 100000000</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Kmg[eth1_lan]: K,M,G</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">YLegend[eth1_lan]: Bytes per Second</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">ShortLegend[eth1_lan]: B/s</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Legend1[eth1_lan]: </font><font face="宋体 ">每秒流入量 (单位 Bytes)</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Legend2[eth1_lan]: </font><font face="宋体 ">每秒流出量 (单位 Bytes)</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">LegendI[eth1_lan]: </font><font face="宋体 ">流入：<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">LegendO[eth1_lan]: </font><font face="宋体 ">流出：<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Title[eth1_lan]: eth1</font><font face="宋体 ">网络流量[流入+流出]</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">PageTop[eth1_lan]: &lt;h1&gt;eth1</font><font face="宋体 ">网络流量[流入+流出]&lt;/h1&gt;</font></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">###################################################</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">#Moniting CPU Load[use+free]</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">###################################################</font></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Target[cpuload]: .1.3.6.1.4.1.2021.11.50.0&amp;.1.3.6.1.4.1.2021.11.53.0:public@localhost:</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Options[cpuload]: nopercent,growright</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Directory[cpuload]: cpu</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">MaxBytes[cpuload]: 100<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Unscaled[cpuload]: dwym</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">YLegend[cpuload]: CPU Utilization<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">ShortLegend[cpuload]: %</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Legend1[cpuload]: CPU</font><font face="宋体 ">使用负载(%)</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Legend2[cpuload]: CPU</font><font face="宋体 ">闲置(%)</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">LegendI[cpuload]: </font><font face="宋体 ">使用：<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">LegendO[cpuload]: </font><font face="宋体 ">闲置：<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Title[cpuload]: CPU</font><font face="宋体 ">负载[使用+闲置]</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">PageTop[cpuload]: &lt;h1&gt;CPU</font><font face="宋体 ">负载[使用+闲置]&lt;/h1&gt;</font></p><br>
+<br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">###################################################</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">#Moniting Used memory and Swap [Mem+Swap] free -k</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">###################################################</font></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Target[memory]: .1.3.6.1.2.1.25.2.3.1.6.1&amp;.1.3.6.1.2.1.25.2.3.1.6.3:public@localhost:</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Options[memory]: gauge,growright</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Directory[memory]: mem</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">MaxBytes1[memory]:<font color="#ff0000"> 327252</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">MaxBytes2[memory]: <font color="#ff0000">1023992&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;//内存</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">#MaxBytesX[memory]: <font color="#ff0000">1023992</font></font><font face="宋体 ">可多个，看情况<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Kmg[memory]: K,M,G</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Kilo[memory]: 1024</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Unscaled[memory]: dwym</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">YLegend[memory]: Mem Bytes<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">ShortLegend[memory]: B</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Legend1[memory]: </font><font face="宋体 ">已用Mem(Bytes)</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Legend2[memory]: </font><font face="宋体 ">已用Swap(Bytes)</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">LegendI[memory]: </font><font face="宋体 ">已用Mem ：<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">LegendO[memory]: </font><font face="宋体 ">已用Swap：<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Title[memory]: </font><font face="宋体 ">内存使用量[Mem+Swap]</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">PageTop[memory]: &lt;h1&gt;</font><font face="宋体 ">内存使用量[Mem+Swap]&lt;/h1&gt;</font></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">###################################################</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">#Moniting disk size [/+/boot]<br>
+df -k</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">###################################################</font></p><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Target[disk]: .1.3.6.1.4.1.2021.9.1.8.1&amp;.1.3.6.1.4.1.2021.9.1.8.2:public@localhost:</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Options[disk]: gauge,growright</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Directory[disk]: disk</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">MaxBytes1[disk]: <font color="#ff0000">11087104</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">MaxBytes2[disk]:<font color="#ff0000"> 495844</font></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Kmg[disk]: K,M,G</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Kilo[disk]: 1024</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Unscaled[disk]: dwym</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">YLegend[disk]: Disk Bytes<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">ShortLegend[disk]: B</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Legend1[disk]: </font><font face="宋体 ">根分区已用空间<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Legend2[disk]: boot</font><font face="宋体 ">分区已用空间<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">LegendI[disk]: </font><font face="宋体 ">根分区已用 ：<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">LegendO[disk]: boot</font><font face="宋体 ">分区已用：<br>
+</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">Title[disk]: </font><font face="宋体 ">硬盘空间[根分区+boot分区]</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">PageTop[disk]: &lt;h1&gt;</font><font face="宋体 ">硬盘空间[根分区+boot分区]&lt;/h1&gt;</font></p><br>
+<br>
+<font face="宋体 ">6、<br>
+</font><div id="code3"><pre><code>cp /etc/cron.d/mrtg /etc/mrtg/</code></pre></div><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">7</font><font face="宋体 ">、vi /etc/mrtg/mrtg，改为以下内容：<br>
+</font></p><br>
+<div id="code4"><pre><code>#!/bin/bashLANG=C LC_ALL=C /usr/bin/mrtg /etc/mrtg/mrtg.cfg --lock-file /var/lock/mrtg/mrtg_l --confcache-file /var/lib/mrtg/mrtg.ok<br>
+8、执行3次<br>
+/etc/mrtg/mrtg/etc/mrtg/mrtg/etc/mrtg/mrtg</code></pre></div><br>
+<p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">9</font><font face="宋体 ">、执行<br>
+</font></p><br>
+<font face="宋体 "><br>
+</font><div id="code5"><pre><code>Indexmaker --output /var/www/mrtg/index.html –title=”System state Monitor” /etc/mrtg/mrtg.cfg</code></pre></div><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">10</font><font face="宋体 ">、修改apache配置文件httpd.conf</font></p><br>
+<div id="code6"><pre><code>Alias /mrtg "/var/www/mrtg"&lt;Directory "/var/www/mrtg"&gt;<br>
+Options indexes<br>
+AllowOverride None<br>
+Order deny,allow<br>
+Deny from all<br>
+Allow from all&lt;/Directory</code></pre></div><br>
+<font face="宋体 ">&gt;</font><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">11</font><font face="宋体 ">、重启httpd</font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">12</font><font face="宋体 ">、访问<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Flocalhost%2Fmrtg%2F" target="_blank">http://localhost/mrtg/</a></font></p><p style="line-height: 30px; text-indent: 2em; text-align: left;"><font face="宋体 ">13</font><font face="宋体 ">、如出现乱码，则改变编码</font></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1211/1211051423e53458146f9b8293.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1211/1211051423e53458146f9b8293.gif" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+原文：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fmy.oschina.net%2Fpero%2Fblog%2F86883" target="_blank">http://my.oschina.net/pero/blog/86883</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/57/34_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5734.html"><span>ty4z2008</span></a><span class="posts">113篇文章</span><span class="posts">2062篇回复</span><span class="verify"><img src="/images/certification.png" alt="湖南理工学院 学生" title="湖南理工学院 学生"></span>
+        <p><span class="vcard author"><span class="fn">禁止发言</span></span></p>
+        <ul class="social_icons">
+                        <a href="http://weibo.com/ty4z2008" target="_blank"></a><li><a href="http://weibo.com/ty4z2008" target="_blank"><img src="/images/share/ico_qqweibo.png" alt="http://weibo.com/ty4z2008" style="vertical-align:text-top;"></a></li>        </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

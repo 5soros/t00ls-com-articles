@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【复现】Mysql任意读取客户端文件</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【复现】Mysql任意读取客户端文件</h1>
+
+<div class="meta">
+
+作者：0x_zmz
+
+<br>
+
+发布时间：2019-08-21 13:59:44
+
+<br>
+
+浏览：10524
+
+&nbsp;&nbsp;
+
+评论：27
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【复现】Mysql任意读取客户端文件</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-08-21 13:59:44</span>
+<span class="meta_comments"><a href="articles-52445.html#comments">27</a></span>
+                        <span class="meta_author"><a href="members-profile-11326.html" title="0x_zmz" rel="author" class="article-meta-data"><i class="fa fa-user"></i>0x_zmz</a></span>
+                        <span class="meta_eyes">10524</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h3>0x01 漏洞成因</h3>
+<p>该漏洞的核心原理在于<strong>MySQL服务端可以利用<code>LOAD DATA LOCAL</code>命令来读取MYSQL客户端的任意文件</strong></p>
+<p>根据MySQL的<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fdev.mysql.com%2Fdoc%2Finternals%2Fen%2Fconnection-phase.html" target="_blank">官方文档</a>，连接握手阶段中会执行如下操作：</p>
+<ul>
+<li>客户端和服务端交换各自功能</li>
+<li>如果需要则创建SSL通信通道</li>
+<li>服务端认证客户端身份</li>
+</ul>
+<p>身份认证通过后，客户端会在实际操作之前发送请求，等待服务器的响应。“Client Capabilities”报文中包括名为<code>Can Use LOAD DATA LOCAL</code>的一个条目：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/19082114190128a770dfeaece5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/19082114190128a770dfeaece5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>一旦客户端启用了这个功能（比如通过<code>--enable-local-infile</code>标志），文件就可以从运行MySQL客户端的那台主机中读取并传输到远程服务器上。</p>
+<p>正常示例：</p>
+<blockquote>
+<p>客户端 Win10  / 10.112.32.136</p>
+<p>服务端 Centos7 / 10.112.32.138</p>
+</blockquote>
+<pre><code class="language-bash">mysql -h10.112.32.138 -ufast -p --enable-local-infile</code></pre>
+<p>登录成功后输入</p>
+<pre><code class="language-bash">LOAD DATA LOCAL INFILE 'C:\\Windows\\System32\\drivers\\etc\\hosts' into table fast.test FIELDS TERMINATED BY "\n";
+select * from fast.test;</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/190821141782756358e314bb84.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/190821141782756358e314bb84.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>可以看到客户端 Win10 中的 hosts 文件成功被写入到服务端 Centos7 Mysql 数据库中。</p>
+<h3>0x02 漏洞利用</h3>
+<p>正常的请求逻辑如下</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/190821141999982d2c090a9b9d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/190821141999982d2c090a9b9d.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>示例：客户端 Win10 服务端 Centos7 </p>
+<pre><code class="language-bash">mysql -h10.112.32.138  -ufast -p --enable-local-infile</code></pre>
+<p>登录成功后输入</p>
+<pre><code class="language-bash">LOAD DATA LOCAL INFILE 'C:\\Windows\\System32\\drivers\\etc\\hosts' into table fast.test FIELDS TERMINATED BY "\n";
+select * from fast.test;</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/19082114180937373c15d82762.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/19082114180937373c15d82762.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>【客户端发送<code>load data infile</code> 请求】</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/19082114184433af05fc77860f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/19082114184433af05fc77860f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>【服务器回复<code>Response TABULAR</code>】</p>
+<p>这是正常的情况，即客户端发送一个<code>load data infile</code> 请求，服务器回复一个<code>Response TABULAR</code>，不会出现什么问题。</p>
+<p>但是Mysql允许服务端在任何时候发送<code>Response TABULAR</code>数据包， 此时就跳过了第一步，实现了任意文件读取的目的。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/19082114192b59c7d9af483d3c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/19082114192b59c7d9af483d3c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>恶意Mysql服务器只需要完成Mysql连接的握手包，然后发送出这个<code>Response TABULAR</code>包，即可收到客户端传来的文件。</p>
+<p>恶意示例：</p>
+<blockquote>
+<p>客户端 Win10  / 10.112.32.136</p>
+<p>恶意服务端 Ubuntu16 / 10.112.32.45</p>
+<p>恶意服务端POC  <a href="https://github.com/allyshka/Rogue-MySql-Server/blob/master/rogue_mysql_server.py" target="_blank">https://github.com/allyshka/Rogue-MySql-Server/blob/master/rogue_mysql_server.py</a></p>
+</blockquote>
+<pre><code class="language-bash">mysql -h10.112.32.45 -ufast -p --enable-local-infile</code></pre>
+<p>登录成功后，无需操作即可被攻击</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/190821141984e8c2f9adda8a9a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/190821141984e8c2f9adda8a9a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>分析数据包：可以看到，当客户端连接恶意服务端后，会直接发送一个</p>
+<pre><code class="language-mysql"> select @@version_comment limit 1 </code></pre>
+<p>请求，用于探测服务端的指纹信息，（大多数MySQL客户端以及程序库都会在握手之后至少发送一次该请求）</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/1908211419ff5f645a8fd51dc4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/1908211419ff5f645a8fd51dc4.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>此时恶意服务端会回复一个<code>Response TABULAR</code>请求，该请求中包含一个 LOCAL INFILE 地址，</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/1908211419569aea40c82ff4ec.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/1908211419569aea40c82ff4ec.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>接着客户端就回复给服务端本地<code>C:\Windows\System32\drivers\etc\hosts</code>中的内容。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/1908211419e4e9784129100535.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/1908211419e4e9784129100535.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>同时，可以在恶意服务端查看log日志，看是否成功获取到客户端信息，</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1908/1908211419fc7175384fd852b3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1908/1908211419fc7175384fd852b3.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>可以看到，客户端文件数据已被写到恶意服务端，至此，一个完整的攻击流程已展示完成。</p>
+<h3>0x03 漏洞思考</h3>
+<p>由于部分 cms 提供通过后台绑定数据库地址，那么可以考虑通过构造恶意服务端利用上述方式获取到一些敏感信息。 </p>
+<h3>0x04 参考引用</h3>
+<ul>
+<li><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.anquanke.com%2Fpost%2Fid%2F106488" target="_blank">https://www.anquanke.com/post/id/106488</a></li>
+<li><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.anquanke.com%2Fpost%2Fid%2F173039" target="_blank">https://www.anquanke.com/post/id/173039</a></li>
+<li><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpaper.seebug.org%2F998%2F" target="_blank">https://paper.seebug.org/998/</a></li>
+<li><a href="https://github.com/allyshka/Rogue-MySql-Server/blob/master/rogue_mysql_server.py" target="_blank">https://github.com/allyshka/Rogue-MySql-Server/blob/master/rogue_mysql_server.py</a></li>
+</ul>
+<h3>自评TCV：2</h3></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/13/26_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-11326.html"><span>0x_zmz</span></a><span class="posts">9篇文章</span><span class="posts">226篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

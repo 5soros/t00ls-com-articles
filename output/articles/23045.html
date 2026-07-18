@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>使用Connectify Hotspot+Wireshark抓安卓模拟器blueStack发出的数据包</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>使用Connectify Hotspot+Wireshark抓安卓模拟器blueStack发出的数据包</h1>
+
+<div class="meta">
+
+作者：该隐
+
+<br>
+
+发布时间：2013-06-04 12:38:14
+
+<br>
+
+浏览：10156
+
+&nbsp;&nbsp;
+
+评论：29
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">使用Connectify Hotspot+Wireshark抓安卓模拟器blueStack发出的数据包</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-06-04 12:38:14</span>
+<span class="meta_comments"><a href="articles-23045.html#comments">29</a></span>
+                        <span class="meta_author"><a href="members-profile-4774.html" title="该隐" rel="author" class="article-meta-data"><i class="fa fa-user"></i>该隐</a></span>
+                        <span class="meta_eyes">10156</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+最近由于工作需要，需要去研究一个安卓手机程序发出的tcp数据包。<br>
+模拟器找到了，安装了bluestack运行程序，尝试用WSExplorer等程序抓包，无法抓取（有一种说法是没有办法向程序注入dll，或者hook什么api，不准确）。<br>
+在网上找了好久，没找到合意的文章，花了几个大洋在土司也没搜到合意，或许在互联网某个角落已经有了吧，只是我没有缘分（打广告，福建基佬最喜欢说缘分，他们都喜欢说，yuan hunong）遇到。<br>
+也是缘分的问题，让我遇到了这篇文章<strong><a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.phonebaike.com%2Fapple%2F20130119_332.html" target="_blank">Windows系统用Wireshark抓包软件截获iPhone网络数据通讯</a></strong>，受到他的启发。<br>
+按照他的思路。弄了两台机器。<br>
+条件：台式机（带无线网卡），笔记本一台，一台开了无线网的路由。<br>
+笔记本 192.168.1.111<br>
+台式机 192.168.1.110<br>
+<br>
+过程：在台式机(192.168.1.110)安装bluestack,下载某个安卓程序 ***.apk，在笔记本(192.168.1.111)安装Connectify&nbsp;&nbsp;Hotspot,WireShark。<br>
+打开Connectify Hotspot，设置无线网热点名 WireShark-checkpoint,密码1234567890<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13060412206ccbe4dfe94843a1.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13060412206ccbe4dfe94843a1.jpg" class="size-full visible animated" width="345px"></a></div><br>
+到台式机寻找Wireshark-checkpoint无线网,<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13060412229b7153218bb43a7d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13060412229b7153218bb43a7d.jpg" class="size-full visible animated" width="260px"></a></div>,<br>
+输入密码连接到Wireshark-checkpoint。<br>
+在台式机(192.168.1.110)打开BlueStack，运行里面的程序。<br>
+根据<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13060412206ccbe4dfe94843a1.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13060412206ccbe4dfe94843a1.jpg" class="size-full visible animated" width="345px"></a></div>观察分析，推测是用Connectify Hotspot做了nat，nat后，台式机的地址是192.168.23.10的，台式机本地使用ipconfig查看，得到nat后地址<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306041227ab9770b92767929e.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306041227ab9770b92767929e.jpg" class="size-full visible animated" width="480px"></a></div>，<br>
+查看了一下IP6，地址是fe80::c806:3f4e:e279:dcb3%16，打开WireShark，菜单Capture--&gt;Interfaces，根据刚刚的ipv6地址选选择<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/1306041229673c3294066baca6.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/1306041229673c3294066baca6.jpg" class="size-full visible animated" width="480px"></a></div>，点start<br>
+wireshark抓包如下<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1306/13060412340bd31dbafcc04f1b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1306/13060412340bd31dbafcc04f1b.png" class="size-full visible animated" width="480px"></a></div>。<br>
+根据程序运行阶段连接的不同IP分别抓到***.apk的 aaaIP 1.1.1.1&nbsp;&nbsp;bbbIP 2.2.2.2<br>
+思路来自网络，感谢文章原作者的分享。<br>
+菜鸟，难免有专业术语运用不当，大牛看到了请指正，不要打脸。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/47/74_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4774.html"><span>该隐</span></a><span class="posts">55篇文章</span><span class="posts">1058篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">街头要饭的</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

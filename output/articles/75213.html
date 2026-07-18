@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Codex搭配BurpSuiteMCP辅助漏洞挖掘</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Codex搭配BurpSuiteMCP辅助漏洞挖掘</h1>
+
+<div class="meta">
+
+作者：JackChen
+
+<br>
+
+发布时间：2026-05-20 22:04:07
+
+<br>
+
+浏览：3522
+
+&nbsp;&nbsp;
+
+评论：34
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Codex搭配BurpSuiteMCP辅助漏洞挖掘</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2026-05-20 22:04:07</span>
+<span class="meta_comments"><a href="articles-75213.html#comments">34</a></span>
+                        <span class="meta_author"><a href="members-profile-12046.html" title="JackChen" rel="author" class="article-meta-data"><i class="fa fa-user"></i>JackChen</a></span>
+                        <span class="meta_eyes">3522</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>工具准备</h1>
+<ul>
+<li>BurpSuitePro(吾爱)</li>
+<li>Codex(官网)</li>
+<li>中转(自行寻找)</li>
+<li>BurpSuiteMCPServerPlugin(BP商店)</li>
+<li>[url=<a href="https://github.com/codexstar69/bug-hunter" target="_blank">https://github.com/codexstar69/bug-hunter</a>]bug-hunter-skill[/url]</li>
+<li>[url=<a href="https://github.com/farion1231/cc-switch" target="_blank">https://github.com/farion1231/cc-switch</a>]CC-switch[/url]</li>
+</ul>
+<h1>配置</h1>
+<h2>BPMCPServer</h2>
+<p>直接在BP插件商店中搜索MCP即可.</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605202205ffee4f05f25a4739.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605202205ffee4f05f25a4739.png" class="size-full visible animated" width="480px"></a></div>
+安装完成之后,下载MCP代理到本地,直接点击解压服务器代理jar保存到本地即可.记住保存的路径,一会儿再CCSwitch中需要用到.<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605202206b4fd9f25c82bf406.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605202206b4fd9f25c82bf406.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>CCSWICHT配置MCP</h2>
+<p>打开MCP管理</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/26052022078574038b52957b8d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/26052022078574038b52957b8d.png" class="size-full visible animated" width="480px"></a></div>
+输入名称和勾选自己的模型即可<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/260520220832d52cb9384e1a0f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/260520220832d52cb9384e1a0f.png" class="size-full visible animated" width="480px"></a></div>
+接着点击配置向导,配置MCP<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/26052022088eb00e85bdeb54a2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/26052022088eb00e85bdeb54a2.png" class="size-full visible animated" width="480px"></a></div>
+接着配置MCP,这里需要注意<p></p>
+<ul>
+<li>类型需要选择 <strong>stdio</strong> 因为 <strong>mcp-proxy.jar</strong> 相当于是一个网桥让AI工具通过标准输入输出 <code>stdio</code> 与它对话，再由它把流量转给 Burp 。</li>
+<li><strong>参数需要一行一行的写</strong>,第二行填写 <strong>mcp-proxy.jar</strong> 的完整路径</li>
+<li>端口默认为 9876,在BrupSuite中能改.</li>
+</ul>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/26052022099fde858d7dc76358.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/26052022099fde858d7dc76358.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修改完成之后应用配置保存即可.</p>
+<h1>业务测试</h1>
+<p>这时候可以打开网站随便点点,产生一些业务流量.</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605202210cbaa1910a471967d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605202210cbaa1910a471967d.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>BurpSuiteMCP配置完成之后打开一个新的CodexCLI窗口,输入 <code>/mcp</code>,如果配置正常的话,会出现配置好的BurpSuiteMCP</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/26052022103fdd1a7bdc802188.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/26052022103fdd1a7bdc802188.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>这里我已经安装好了,bug-hunterSkill,所以直接在窗口中跟AI进行交互即可.</p>
+<p>提示词: <code>使用 Burp MCP 工具读取当前的 get_proxy_http_history 流量，帮我审计里面有没有越权（IDOR）漏洞。</code></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605202210e993dfade2c459f0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605202210e993dfade2c459f0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p><strong>在实际的使用过程中,Codex在调用BrupSuite的时候会询问相关的授权,根据情况同意授权即可.</strong></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/260520221060cfd8a9a70cf61f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/260520221060cfd8a9a70cf61f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/260520221023b4414d0946cb7b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/260520221023b4414d0946cb7b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h1>数据流分析</h1>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2605/2605202213b10df724c8163f91.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2605/2605202213b10df724c8163f91.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>自评TCV1</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/20/46_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12046.html"><span>JackChen</span></a><span class="posts">15篇文章</span><span class="posts">146篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

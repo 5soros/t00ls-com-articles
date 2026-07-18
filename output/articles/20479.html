@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>TEXTCUBE鸡肋读取文件漏洞 顺便求突破</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>TEXTCUBE鸡肋读取文件漏洞 顺便求突破</h1>
+
+<div class="meta">
+
+作者：Rices
+
+<br>
+
+发布时间：2012-07-04 17:52:33
+
+<br>
+
+浏览：14514
+
+&nbsp;&nbsp;
+
+评论：19
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">TEXTCUBE鸡肋读取文件漏洞 顺便求突破</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-07-04 17:52:33</span>
+<span class="meta_comments"><a href="articles-20479.html#comments">19</a></span>
+                        <span class="meta_author"><a href="members-profile-5336.html" title="Rices" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Rices</a></span>
+                        <span class="meta_eyes">14514</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font color="Red">韩国的一个博客程序TEXTCUBE&nbsp;&nbsp;读了下发现个奇怪的问题&nbsp;&nbsp;技术有限 希望大家点拨下!</font><br>
+<br>
+<font color="Blue">\framework\Dispatcher.php (57行)</font><div id="code0"><pre><code class="php">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $part = strtok($uri['input'], '/');&nbsp; &nbsp;// $uri['input'] == resources/locale/messages.php.<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if (in_array($part, array('resources','plugins','cache','skin','attach','thumbnail'))) {&nbsp;&nbsp;//限制了读取目录 无法直接读根目录<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $part = ltrim(rtrim($part == 'thumbnail' ?<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;preg_replace('/thumbnail/', 'cache/thumbnail', $uri['input'], 1) :<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;$uri['input']), '/');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $part = (($qpos = strpos($part, '?')) !== false) ? substr($part, 0, $qpos) : $part;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(file_exists($part)) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; require_once ROOT.'/library/function/file.php';<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; dumpWithEtag($part); //读取<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; exit;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; } else {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; header("HTTP/1.0 404 Not Found");exit;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div><font color="Blue">\library\function\file.php(138行)</font><div id="code1"><pre><code class="php">function dumpWithEtag($path) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $path = urldecode($path);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $qIndex = strpos($path,'?');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if( $qIndex !== false ) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $path = substr($path,0,$qIndex);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; /* I think, it is a bad idea to check '..' and skip.<br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; but this is an annoyance to solve gracefully about whole HTTP request */<br>
+&nbsp; &nbsp; &nbsp; &nbsp; /* Kill them all requests with referencing parent directory */<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if( strpos( $path, "/.." ) !== false || <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; strpos( $path, "\\.." ) !== false || //卡在此处<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; strcasecmp( substr( $path, -3 ), "php" ) == 0 ||<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; !file_exists( $path ) ) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; header("HTTP/1.0 404 Not found");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; exit;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $fs = stat( $path );<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if( !$fs || !$fs['size'] ) { header('HTTP/1.1 404 Not Found');exit; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $etag = sprintf( "textcube-%x", (0x1234*$fs['size'])^$fs['mtime'] );<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $lastmodified = gmdate("D, j M Y H:i:s ", $fs['mtime']) . "GMT";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $length = $fs['size'];<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if( !headerEtag($etag,$length,$lastmodified) ) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //echo $path;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; //exit;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; header('Content-type: '.getMIMEType(null,$path)); <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $f =&nbsp;&nbsp;fopen($path,"r");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if( !$f ) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; header("HTTP/1.0 404 Not found");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; exit;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; while( ($content=fread($f,8192)) ){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; echo $content;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; fclose($f);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+}</code></pre></div><font color="Blue">我这里的提交格式是 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2Ftc%2Findex.php%3Fresources%2Flocale%2Fmessages.php." target="_blank">http://127.0.0.1/tc/index.php?resources/locale/messages.php.</a> 后面的resources/locale/messages.php.即是$uri['input']的值<br>
+测试环境是windows7+apache2.0+php5.2.14&nbsp;&nbsp;由于是windows下&nbsp;&nbsp;所以可以绕过strcasecmp( substr( $path, -3 ), "php" ) 这句的限制&nbsp;&nbsp;直接在php后面加个点即可</font><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1207/120704174943aa332ea5e42dd4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1207/120704174943aa332ea5e42dd4.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font color="Blue">下面问题来了, 程序中限制了读取文件的几个目录 array('resources','plugins','cache','skin','attach','thumbnail')&nbsp;&nbsp;所以要读取根目录的config肯定得跳到上层的<br>
+而dumpWithEtag函数里总共有3个过滤 分别是 /.. \\.. 以及后缀是否为php<br>
+<br>
+看样子很白痴的一个验证&nbsp;&nbsp;很轻松就能绕过的&nbsp;&nbsp;因为/..可以用\..替换&nbsp;&nbsp;\\..更是不用说了 , 所以构造了以下格式<br>
+<div class="quote"><blockquote>http://127.0.0.1/tc/index.php?resources/\..\config.php.</blockquote></div><br>
+因为最开头有一句$part = strtok($uri['input'], '/') 用来获取目录&nbsp;&nbsp;所以在白名单目录后必须有一个/号&nbsp;&nbsp;这格式看似是没问题的吧<br>
+但是却卡在了strpos( $path, "\\.." ) !== false 这里 百思不得其解</font><br>
+<br>
+<font color="Blue">随后分别用了以下格式:</font><br>
+<div class="quote"><blockquote>http://127.0.0.1/tc/index.php?resources/.\..\config.php.<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2Ftc%2Findex.php%3Fresources%2F1212" target="_blank">http://127.0.0.1/tc/index.php?resources/1212</a>\..\..\config.php.</blockquote></div><br>
+
+<br>
+<font color="Magenta"><strong><font size="5">通通都卡在那一句了&nbsp;&nbsp;明明没出现\\..字符串的&nbsp;&nbsp;为何不行呢?</font></strong></font>&nbsp;&nbsp;<img src="images/smilies/default/bq27.gif" smilieid="394" border="0" alt=""></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/53/36_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5336.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">Rices</span></a><span class="posts">154篇文章</span><span class="posts">2133篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

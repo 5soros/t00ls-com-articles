@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>从零起步开发Rootkit：内核空间初探</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>从零起步开发Rootkit：内核空间初探</h1>
+
+<div class="meta">
+
+作者：小飞不会飞
+
+<br>
+
+发布时间：2015-07-08 22:30:07
+
+<br>
+
+浏览：12831
+
+&nbsp;&nbsp;
+
+评论：21
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">从零起步开发Rootkit：内核空间初探</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-07-08 22:30:07</span>
+<span class="meta_comments"><a href="articles-30587.html#comments">21</a></span>
+                        <span class="meta_author"><a href="members-profile-6181.html" title="小飞不会飞" rel="author" class="article-meta-data"><i class="fa fa-user"></i>小飞不会飞</a></span>
+                        <span class="meta_eyes">12831</span>
+                        <span class="meta_thumbs_up">3</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">首发t00ls<br>
+作者 小飞<br>
+<br>
+<br>
+<font size="5"><font color="#ff0000"><br>
+</font></font><br>
+<font size="5"><font color="#ff0000">0x01 写在前面</font></font><font size="5"><font color="#ff0000"><br>
+</font></font>&nbsp; &nbsp; 相信大部分人和我一样，觉得但凡与内核或者是rootkit沾边的项目，都认为需要很深厚的系统功底和内核开发经验才能驾驭，加上有关windows系统ring0的API又总是生涩不堪，而大部分windows rootkit程序往往闭源 ，所以往往让我们与rootkit越来越远。至少在我写出属于我自己的rootkit之前是这样认为的，本文的目的就在于把rootkit推荐到各位面前，你就会发现，其实rootkit也不是那么高大上的玩意，跟随我的脚步一步步走，构建属于自己的rootkit木马，不再遥不可及。<br>
+&nbsp; &nbsp; rootkit一般来说分为两种，基于微软未公开函数（以Zw和以Nt开头的系统函数），以及基于系统未公开漏洞的的。前者在利用OS本身提供给开发者的API进行隐藏和侵入系统内核。所谓未公开，是指微软对于一些系统函数，并没有给出相关系统文档和函数说明和定义，（可能是这些函数功能太强大了，防止被一些别有用心的人利用）；而后者利用栈溢出，UAF等漏洞向内核空间加载代码。后者隐蔽性，稳定性更好，开发成本自然更高。<br>
+&nbsp; &nbsp; 本文要介绍的是基于SSDT挂钩的木马，属于前者。SSDT劫持原理实现相对简单，并且有较强的隐蔽性，适于入门，或快速开发自己需要的rootkit。<br>
+&nbsp; &nbsp; 代码中有很多引用的地方，尤为引用了一个人的SSDT框架。由于SSDT劫持技术已经比较成熟，所以可能网上有很多类似代码 (不过大部分都不能编译运行)。<br>
+&nbsp; &nbsp; 目前这个软件能在2003+360卫士无任何提示运行。<br>
+&nbsp; &nbsp; 当然，SSDT对于大牛们来说是绝对的老技术了，分享到这里，是希望和不懂这个或者没接触过内核但又希望了解的朋友一起交流下。<br>
+当然本文会将源代码一起发出来，以供学习讨论。<br>
+链接: <a href="https://pan.baidu.com/s/1gdH9P3X" target="_blank">http://pan.baidu.com/s/1gdH9P3X</a> 密码: yp5b<br>
+程序效果图：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/1507090752fd134360d9a25653.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/1507090752fd134360d9a25653.png" class="size-full visible animated" width="480px"></a></div><br>
+<font size="5"><font color="#ff0000">0x02 内核知识库：Windows调用过程篇</font></font><br>
+<font size="5"><font color="#ff0000"><br>
+</font></font>&nbsp; &nbsp; 想要构建一个SSDT rootkit ，我们首先要思考的问题就是要何时介入一个系统正常的调用，并且劫持它，<br>
+&nbsp; &nbsp; 众所周知，我们的系统里面有各种各样的“表”，也就是系统调用表。<br>
+比如：<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;IAT&nbsp; &nbsp; 用户态 模块导入的Windows DLL<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;IDT&nbsp; &nbsp; 内核态 硬件相关<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;GDT&nbsp; &nbsp;内核态 内存段信息<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;SSDT&nbsp;&nbsp;内核态 存储系统调用函数地址<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;IRP&nbsp; &nbsp;&nbsp;&nbsp;内核态 处理IRP驱动使用的函数<br>
+&nbsp; &nbsp; 这些表直观的说，就是一个一个数组，这些数组存储例程的地址，（所谓例程，例程的作用类似于函数，但含义更为丰富一些。例程是某个系统在ring0对外提供的功能接口或服务的集合。比如操作系统的API、服务等就是例程）。 <br>
+&nbsp; &nbsp; 而我们要做的事情，就是将我们设计的例程地址代替现有的，合法的调用表地址，（也就是挂钩），通过这样的手段钩住系统函数，这样每当这个系统函数被调用的时候，实际上先调用的是我们的函数，通过我们预设的逻辑篡改通过的信息，达到隐藏自己或是隐藏木马程序的目的。<br>
+&nbsp; &nbsp; 所以我们的逻辑的第一步应该是这样：<br>
+&nbsp; &nbsp; NtSystemFunc * NtQueryFile;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;//系统原有函数指针<br>
+&nbsp; &nbsp; NtQueryFile&nbsp;&nbsp;= TrojanNtQueryFile;&nbsp;&nbsp;//通过SSDT表替换成注入到内核空间的恶意函数<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/150709075237d1efc4e3e4201e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/150709075237d1efc4e3e4201e.png" class="size-full visible animated" width="480px"></a></div><br>
+&nbsp; &nbsp; 那么这张表到底怎么从内核“弄到”我们的驱动程序中呢？<br>
+&nbsp; &nbsp; 回答是：我们只需要一个声明和一个extern导出。<br>
+<br>
+<strong>我们先根据MSDN给出的结构声明一个SSDT表：</strong><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/15070907557aac96cacccafe4a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/15070907557aac96cacccafe4a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<strong>然后从ntoskrnl.exe将SSDT表“装”到我们的指针中就好</strong><br>
+&nbsp; &nbsp;&nbsp;&nbsp;//导出由 ntoskrnl.exe 所导出的 SSDT<br>
+&nbsp; &nbsp;&nbsp;&nbsp;extern PKSERVICE_TABLE_DESCRIPTOR KeServiceDescriptorTable;<br>
+<font size="5"><font color="#ff0000">0x03 混淆内核的黑手：劫持调用表篇</font></font><br>
+<font size="5"><font color="#ff0000"><br>
+</font></font>&nbsp; &nbsp; 而篡改一个系统调用表之前，我们<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;①需要去掉Windows的页保护，以便让我们修改SSDT表。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;②备份原有SSDT表。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;③安装钩子（SSDT表操作）。<br>
+&nbsp; &nbsp; 看起来很头痛呢！ 没关系，我们一步步来就好。<br>
+（感谢@小宝马的爸爸 他的博客实现了一个有关SSDT操作的框架，而我的rootkit调用了他的框架）。<br>
+<br>
+<font size="4"><font color="#ff0000">① 去页面保护</font></font><br>
+<br>
+&nbsp; &nbsp; 为了安全起见，Windows XP及其以后的系统将一些重要的内存页设置为只读属性，这样就算有权力访问该表也不能随意对其修改，例如SSDT、IDT等。但这种方法很容易被绕过，我们只要将这些部分修改为可写属性就可以了，不过当我们的事情做完后记得把它们恢复为只读属性，不然会造成一些很难预料到的后果。<br>
+&nbsp; &nbsp; cr0寄存器到486的处理器版本被加入了“写保护”（Write Protect，WP）位，WP位控制是否允许处理器向标记为只读属性的内存页写入数据。<br>
+&nbsp; &nbsp; 所有我们要做的是修改cr0寄存器。<br>
+&nbsp; &nbsp; 我们用汇编实现：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/15070907559404fe2bd3eee84d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/15070907559404fe2bd3eee84d.png" class="size-full visible animated" width="480px"></a></div><br>
+<font size="4"><font color="#ff0000"><br>
+</font></font><font size="4"><font color="#ff0000">② 备份正常SSDT表</font></font><br>
+<br>
+&nbsp; &nbsp; 前面提到，<strong><font color="#ff0000">SSDT表实际上就是数组</font></strong>，所以我们只需要以操作数组的方法操作这张表就好。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/15070907554cbc319db3e33cbb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/15070907554cbc319db3e33cbb.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp; 相信大家从上面的图片注意到，我们需要得到一个索引，并通过修改索引指向的内容达到劫持系统函数的目的。SSDThook框架的作者所用的算法 涉及到了以Zw和以Nt开头的系统函数，此处我们先来讲讲这两者的关系。<br>
+首先要说的是，windows系统里面有两组Zw&amp;Nt，分别位于ring3和ring0态。ring3态的Zw&amp;Nt位于Ntdll。我们直接让kd告诉我们两者的关系吧：<br>
+<br>
+kd&gt; u Ntdll! ZwCreateFile L4<br>
+ntdll!ZwCreateFile:<br>
+77f87cac b820000000&nbsp; &nbsp;&nbsp; &nbsp; mov&nbsp; &nbsp;&nbsp;&nbsp;eax,0x20<br>
+77f87cb1 8d542404&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; lea&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;edx,[esp+0x4]<br>
+77f87cb5 cd2e&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;int&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;2e<br>
+77f87cb7 c22c00&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ret&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x2c<br>
+<br>
+kd&gt; u Ntdll! NtCreateFile L4<br>
+ntdll!ZwCreateFile:<br>
+77f87cac b820000000&nbsp; &nbsp;&nbsp; &nbsp; mov&nbsp; &nbsp; eax,0x20<br>
+77f87cb1 8d542404&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;lea&nbsp; &nbsp;&nbsp;&nbsp;edx,[esp+0x4]<br>
+77f87cb5 cd2e&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; int&nbsp; &nbsp;&nbsp; &nbsp;2e<br>
+77f87cb7 c22c00&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;ret&nbsp; &nbsp;&nbsp; &nbsp;0x2c<br>
+<br>
+&nbsp; &nbsp; 可以看出，Zw和Nt在ring3下其实是一样的，按照网上面的说法叫做“Nt只是Zw的别名函数”。<br>
+&nbsp; &nbsp; 而在ring0态就不一样了。下面给出ring0的Zw实现：<br>
+<br>
+lkd&gt; u nt!ZwOpenProcess<br>
+nt!ZwOpenProcess:<br>
+804de044 b87a000000&nbsp; &nbsp; mov&nbsp; &nbsp;&nbsp;&nbsp;eax,7Ah<br>
+804de049 8d542404&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;lea&nbsp; &nbsp;&nbsp;&nbsp;edx,[esp+4]<br>
+804de04d 9c&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;pushfd<br>
+804de04e 6a08&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; push 8<br>
+804de050 e8dc150000&nbsp; &nbsp; call&nbsp; &nbsp;&nbsp;&nbsp;nt!KiSystemService (804df631)<br>
+804de055 c21000&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;ret&nbsp; &nbsp;&nbsp;&nbsp;10h<br>
+<br>
+&nbsp; &nbsp; 可以看到Zw函数在ring0下实际上就是把7Ah（OpenProcess函数的索引号）传递给SSDT表 KeServiceDescriptorTable[07Ah] 。而ring0中的Nt函数才是真正的函数实现。所以我们要篡改SSDT表，会导致调用了Zw函数去工作的进程被我们劫持和蒙骗，而直接调用Nt函数的驱动是不会被劫持的比如说冰刃（所幸绝大多数程序都是从Zw进行调用的）。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/15070907557b387dab62972e92.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/15070907557b387dab62972e92.png" class="size-full visible animated" width="480px"></a></div><br>
+那么通过如上两个宏定义函数，我们通过服务名称（NtQuerySystemInformation）计算得到SSDT索引号，再通过索引号得到在KeServiceDescriptorTable中函数的虚拟地址<br>
+<br>
+<strong><font color="#ff0000">③ 安装钩子</font></strong><br>
+<br>
+&nbsp; &nbsp; 第三个也就是我们的核心啦，安装SSDT钩子。<br>
+&nbsp; &nbsp; 前文里面我们备份了SSDT里面所有内容，又能计算出要劫持函数的索引号和真实地址，现在要做的事情就是替换掉他，也就是挂钩。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/1507090755e29e5c70a9fd89d2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/1507090755e29e5c70a9fd89d2.png" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+这里的oldService 和newService都是地址变量，唯一的区别在于oldService是Zw型，而newService是Nt型的，这很好理解。我们两个宏定义的目的就是通过Zw函数找到Nt函数的地址，并将newServie赋值到KeServiceDescriptorTable-&gt;ntoskrnl.ServiceTableBase[ZwFunc]，这样就实现了我们的SSDT表操作了。<br>
+<br>
+<font size="5"><font color="#ff0000">0x04 底层的叛徒：恶意内核钩子篇</font></font><br>
+<font size="5"><font color="#ff0000"><br>
+</font></font>&nbsp; &nbsp; 从刚才到现在，我们实现了已经实现了对SSDT表的自由操作，这使得我们能够自如地替换表内的任意内容。而我们现在需要做的，就是<strong><font color="#ff0000">构造我们自己的恶意函数，并且注入内核空间，并替换掉原有的函数！</font></strong><br>
+&nbsp; &nbsp; 接下来我将以ZwQueryDirectoryFile为例子 ，介绍该如何构造一个挂钩函数。<br>
+首先要介绍的是windows对文件，进程等信息的处理机制。WinNT下这些信息都被当做一个个结构体，也就是说当我们打开一个文件夹的时候，资源浏览器会调用QueryDirectoryFile来查询我们的文件内容，然后这一个个实体（Entry）就会进入这个函数，然后再通过指针操作的方式传递出来。<br>
+<br>
+<br>
+在下图中，我们想要隐藏的文件是那个红色的结构体：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/150709075582de114f6a115f45.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/150709075582de114f6a115f45.png" class="size-full visible animated" width="480px"></a></div><br>
+&nbsp; &nbsp;&nbsp; &nbsp;首先它会经过我们的hook函数，然后这个线性链表的红色文件会被减掉。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/1507090755520bf9b499e4cacc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/1507090755520bf9b499e4cacc.png" class="size-full visible animated" width="480px"></a></div><br>
+&nbsp; &nbsp; 这样进行正常调用的时候，内核API终于处理不到我们想要隐藏的文件。<br>
+&nbsp; &nbsp; 具体hook代码如下：<br>
+<br>
+/*<br>
+*<br>
+*&nbsp;&nbsp;Name: NTSTATUS NtQueryDirectoryFile()<br>
+*&nbsp;&nbsp;<br>
+*&nbsp;&nbsp;Descripion: 自定义的 NtQuerySystemInformation，用来实现 Hook Kernel API&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+*/<br>
+NTSTATUS HookNtQueryDirectoryFile(<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/1507090755147b92c7ac152891.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/1507090755147b92c7ac152891.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp; 代码中我作了很详细的注释。 可以看到实际上hook函数就是对FileInformation这个结构体进行修剪。<br>
+&nbsp; &nbsp; 同理，我们可以分别实现隐藏进程，进程防杀。<br>
+<br>
+<font size="5"><font color="#ff0000">0x05 在系统内横冲直撞的凶灵：木马功能篇</font></font><br>
+<font size="5"><font color="#ff0000"><br>
+</font></font>&nbsp;&nbsp;我们现在已经完成了驱动的编写，接下来我们要做的有这么三件事情：<br>
+&nbsp; &nbsp;&nbsp;&nbsp;①通过木马程序安装驱动 <br>
+&nbsp; &nbsp;&nbsp;&nbsp;②连接驱动<br>
+&nbsp; &nbsp;&nbsp;&nbsp;③与驱动通信，下达命令<br>
+&nbsp;&nbsp;我们来一件件完成<br>
+<br>
+<font size="4"><font color="#ff0000">① 通过木马程序安装驱动</font></font><br>
+<br>
+&nbsp;&nbsp;首先我们通过木马安装驱动：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/150709075526c6d6327189fefa.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/150709075526c6d6327189fefa.png" class="size-full visible animated" width="480px"></a></div>&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+<br>
+<font size="4"><font color="#ff0000">② 连接驱动</font></font><br>
+<br>
+&nbsp;&nbsp;连接驱动设备：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/1507090755b7f51dcdf4a901de.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/1507090755b7f51dcdf4a901de.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="4"><font color="#ff0000">③ 与驱动通信</font></font><br>
+<font size="4"><font color="#ff0000"><br>
+</font></font>&nbsp;&nbsp;<br>
+&nbsp; &nbsp; 这里我通过缓冲区通信(DeviceIoControl)向驱动下达指令。<br>
+&nbsp; &nbsp; 一个ROOTKIT除了能够隐藏自己以外，自启动也是很重要的，我通过服务的形式安装到windows：<br>
+<br>
+<br>
+<br>
+&nbsp; &nbsp; 这样一个rootkit初步就算是完成了。<br>
+程序示意图：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1507/150709075570391351088a1083.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1507/150709075570391351088a1083.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<font size="5"><font color="#ff0000">0x06 未知攻，焉知防？：劫持防御之探索篇</font></font><br>
+<font size="5"><font color="#ff0000"><br>
+</font></font>&nbsp; &nbsp; 其实做这个的目的，一方面想入门WINDOWS核心编程，看看内核的世界长啥模样。第二方面自然是初探内核安全。<br>
+&nbsp; &nbsp; 既然了解攻击的目的是更好地防御，那么怎么防止SSDT被劫持，或者说在劫持SSDT之后我们如何正常地找到木马，并且杀掉木马呢？<br>
+&nbsp; &nbsp; SSDT其实是在我们由ring0的Zw*调用到Nt*的时候发起的。也就是说ring3下如何调用都无法绕过ssdt hook 而ring0下通过驱动直接调用Nt函数则不会被hook拦截。<br>
+&nbsp; &nbsp; 不过我马上又去找怎么让直接访问Nt函数也不被发现的攻击手段了。。。<br>
+当然，这是后话<br>
+<br>
+<br>
+<br>
+<font size="5"><font color="#ff0000">参考文献</font></font><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2Fhongfei%2Farchive%2F2013%2F06%2F18%2F3142162.html" target="_blank">http://www.cnblogs.com/hongfei/archive/2013/06/18/3142162.html</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2FBoyXiao%2Farchive%2F2011%2F09%2F03%2F2164574.html" target="_blank">http://www.cnblogs.com/BoyXiao/archive/2011/09/03/2164574.html</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fbbs.pediy.com%2Fshowthread.php%3Ft%3D156865" target="_blank">http://bbs.pediy.com/showthread.php?t=156865</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2Fjack204%2Farchive%2F2011%2F12%2F06%2F2278392.html" target="_blank">http://www.cnblogs.com/jack204/archive/2011/12/06/2278392.html</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fbbs.pediy.com%2Fshowthread.php%3Ft%3D176477" target="_blank">http://bbs.pediy.com/showthread.php?t=176477</a><br>
+<a href="https://www.t00ls.com/" target="_blank">https://msdn.microsoft.com</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/61/81_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6181.html"><span>小飞不会飞</span></a><span class="posts">22篇文章</span><span class="posts">361篇回复</span><span class="verify"><img src="/images/certification.png" alt="武汉大学 信息安全专业 学生" title="武汉大学 信息安全专业 学生"></span>
+        <p><span class="vcard author"><span class="fn">离校学生</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

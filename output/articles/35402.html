@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>mysql注入天书（sqli-labs使用手册）-lcamry</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>mysql注入天书（sqli-labs使用手册）-lcamry</h1>
+
+<div class="meta">
+
+作者：lcamry
+
+<br>
+
+发布时间：2016-08-19 14:16:23
+
+<br>
+
+浏览：5787
+
+&nbsp;&nbsp;
+
+评论：43
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">mysql注入天书（sqli-labs使用手册）-lcamry</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2016-08-19 14:16:23</span>
+<span class="meta_comments"><a href="articles-35402.html#comments">43</a></span>
+                        <span class="meta_author"><a href="members-profile-8339.html" title="lcamry" rel="author" class="article-meta-data"><i class="fa fa-user"></i>lcamry</a></span>
+                        <span class="meta_eyes">5787</span>
+                        <span class="meta_thumbs_up">7</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">需要的朋友可以转发！（我是作者，并不介意这个）自评TCV的话写个25，会不会打我？！因为这个pdf文档一共耗时将近两个月才写完。个人也认为将现有的mysql使用手段基本包含。<br>
+sqli-labs操作平台为apache+mysql+php平台,我们依托sqli-labs平台进行了注入方面的学习.sqli-labs共有65关,整体分为四个部分.分别为基础模块,进阶模块,堆叠注入,挑战模块.四个模块基本涵盖了sql注入所有的知识点.其中:基础模块介绍了基于错误的sql注入,联合查询的注入,盲注的各种手法.进阶模块主要是如何绕过过滤的方法,堆叠注入模块具体介绍stacked injection方面的应用,进阶模块是综合应用.<br>
+ <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1608/16081914119a2e8c875f90b74b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1608/16081914119a2e8c875f90b74b.png" class="size-full visible animated" width="359px"></a></div><br>
+现文档共有112页,包含了sqli-labs的下载安装,65关的讲解以及8个背景知识介绍,例如盲注,文件导入导出介绍,堆叠注入等知识.仁者见仁，智者见智。希望能对有需要的朋友有所帮助。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1608/1608191411885f383276214335.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1608/1608191411885f383276214335.png" class="size-full visible animated" width="374px"></a></div><br>
+<br>
+<br>
+<div class="quote"><blockquote>请允许我叨叨一顿：<br>
+最初看到sqli-labs也是好几年之前了，那时候玩了前面的几个关卡，就没有继续下去了。最近因某个需求想起了sqli-labs，所以翻出来玩了下。从每一关卡的娱乐中总结注入的方式，这就是娱中作乐，希望能保持更大的兴趣学下去。而很多的东西不用就忘记了，有些小的知识点更是这样，网上搜了一下相关资料，基本上同仁前辈写的博客中讲解基础关。脑门一热决定给后面的人留下点东西（或许糟粕或许精华，全在你的角度），遂决定写blog。Blog写完了后决定总结成一个pdf文档，更方便查看。本来想着录制视频，可是时间要求太长了，所以只能先放下，此处看后期时间安排或者需求，可能的话对原作者的视频进行消音重新配音。最后希望能对后面参考该文档的人有帮助，不枉此作。<br>
+<br>
+为什么要写这个？<br>
+（1）sql的危害，多少的网站是被此攻破的，危害不必细讲，同样的今天网络安全形势一片大好，依旧有很多的网站存在漏洞。具体不表，可以去各大src看看。<br>
+（2）很多的人觉得sql是如此的简单，同时很多的人是华而不实，对sql注入的理解到底有多深，决定了你对此漏洞的利用方式有多么变幻莫测。个人就想着利用自己对sql注入的理解，来完成这一个游戏。当然了，sql注入的内容有很多，这个是真的！因为我写的手酸。。<br>
+（3）以前自己在学习的时候太过于痛苦，大部分的人入门的时候通过sql走进来。同时呢，sql注入的世界真的很精彩，当你看到别人用智慧构成的payload时，你会感触颇多。所有形成你自己的理解和使用方法，而不是生搬硬套。此处希望通过该文档帮助到正在学习的人。<br>
+<br>
+这项工作要怎么做？<br>
+现在大致的思路分为三个部分，但是不知道有没有时间和精力能够写完。确实写的过程比较耗费时间。<br>
+（1）、通过源码和手工的方式，将所有的注入方式和造成漏洞的原因找出来，并进行学习。此处要求是对每一个类型的注入进行“深刻”的了解，了解其原理和可能应用到的场景。<br>
+（2）通过工具进行攻击，我们此处推荐使用sqlmap。此过程中，了解sqlmap的使用方法，要求掌握sqlmap的流程和使用方法，精力较足的话，针对一些问题会附sqlmap的源码分析。<br>
+（3）自己实现自动化攻击，这一过程，我们根据常见的漏洞，自己写脚本来进行攻击。此处推荐python语言。同时，sql-labs系统是php写的，这里个人认为可以精读一下每关的源码，同时针对有些关卡，可以尝试着添加一些代码来增强安全性。<br>
+<br>
+Ps：工具注入和自动化注入可能延后，见第二个版本。请关注博客。<br>
+你该怎么去学？<br>
+（1）安装环境后，动手实验。实践中遇到问题才能更大的激发起兴趣。<br>
+（2）遇到不会查资料，可以在我的博客（<a href="https://www.t00ls.com/" target="_blank">www.cnblogs.com/lcamry</a>）中找到一些资料。或者可以请教别人，虚心请教，不耻下问。三人行必有我师焉！<br>
+（3）书山有路勤为径，勤奋是唯一的一条路。<br>
+<br>
+我的相关介绍<br>
+Blog：<a href="https://www.t00ls.com/" target="_blank">www.cnblogs.com/lcamry</a><br>
+联系QQ：646878467<br>
+课余时间和工作之外时间来写，时间仓促，同时个人实力有限，望各位批评指正</blockquote></div><br>
+
+<br>
+<strong>下载</strong><br>
+<br>
+<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ffiles.cnblogs.com%2Ffiles%2Flcamry%2Fmysql-injection.pdf" target="_blank">http://files.cnblogs.com/files/lcamry/mysql-injection.pdf</a><br>
+<br>
+下载地址二:百度网盘地址<a href="https://pan.baidu.com/s/1kUFxprD" target="_blank">https://pan.baidu.com/s/1kUFxprD</a>,密码x1x1<br>
+<br>
+<div id="frameid" style="overflow: auto;-webkit-overflow-scrolling:touch;width:100%;height:100%;"><iframe src="pdf.html?pdfid=35402" id="pdfIframe" pdftype="2" frameborder="0" scrolling="no" style="width:1px; min-width:100%; *width:100%;"></iframe></div><br></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="PDF-articles.html">甲方文档</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-8339.html"><span>lcamry</span></a><span class="posts">2篇文章</span><span class="posts">28篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">python|web|ips|</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

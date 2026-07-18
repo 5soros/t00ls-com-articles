@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Wordpress Remote Exploit - W3 Total Cache</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Wordpress Remote Exploit - W3 Total Cache</h1>
+
+<div class="meta">
+
+作者：Cond0r
+
+<br>
+
+发布时间：2012-12-27 19:18:42
+
+<br>
+
+浏览：3807
+
+&nbsp;&nbsp;
+
+评论：3
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Wordpress Remote Exploit - W3 Total Cache</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-12-27 19:18:42</span>
+<span class="meta_comments"><a href="articles-21424.html#comments">3</a></span>
+                        <span class="meta_author"><a href="members-profile-5210.html" title="Cond0r" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Cond0r</a></span>
+                        <span class="meta_eyes">3807</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">Hi all,<br>
+<br>
+From the developers' description [1], W3 Total Cache is:<br>
+<br>
+The most complete WordPress performance framework.<br>
+Recommended by web hosts like: MediaTemple, Host Gator, Page.ly and WP Engine and countless more.<br>
+Trusted by countless sites like: stevesouders.com, mattcutts.com, mashable.com, smashingmagazine.com, makeuseof.com, <br>
+yoast.com, kiss925.com, pearsonified.com, lockergnome.com, johnchow.com, ilovetypography.com, webdesignerdepot.com, <br>
+css-tricks.com and tens of thousands of others.<br>
+W3 Total Cache improves the user experience of your site by improving your server performance, caching every aspect <br>
+of your site, reducing the download times and providing transparent content delivery network (CDN) integration.<br>
+Downloads: 1,388,876<br>
+Ratings: 4.6 out of 5 stars<br>
+<br>
+Unfortunately, it's frequently incorrectly deployed. When I set it up<br>
+by going to the Wordpress panel and choosing "add plugin" and<br>
+selecting the plugin from the Wordpress Plugin Catalog (or whatever),<br>
+it left two avenues of attack open:<br>
+<br>
+1) Directory listings were enabled on the cache directory, which means<br>
+anyone could easily recursively download all the database cache keys,<br>
+and extract ones containing sensitive information, such as password<br>
+hashes. A simple google search of<br>
+"inurl:wp-content/plugins/w3tc/dbcache" and maybe some other magic<br>
+reveals this wasn't just an issue for me. As W3 Total Cache already<br>
+futzes with the .htaccess file, I see no reason for it not to add<br>
+"Options -Indexes" to it upon installation. I haven't read any W3<br>
+documentation, so it's possible this is a known and documented<br>
+misconfiguration, but maybe not.<br>
+<br>
+2) Even with directory listings off, cache files are by default<br>
+publicly downloadable, and the key values / file names of the database<br>
+cache items are easily predictable. Again, it seems odd that "deny<br>
+from all" isn't added to the .htaccess file. Maybe it's documented<br>
+somewhere that you should secure your directories, or maybe it isn't;<br>
+I'm not sure.<br>
+<br>
+If I had to categorize these holes, I'd say they're due to<br>
+"misconfiguration", but I figure it's relevant to write in to<br>
+full-disclosure &amp; webappsec because I'm usually not horrible with<br>
+configuring things and I made these mistakes several times without<br>
+realizing. I'm copying the author on this email, as he may want to<br>
+include a warning message where nieve folks like myself can see it, or<br>
+document these somewhere if they're not already, or at least apply the<br>
+two .htaccess tweaks mentioned above.<br>
+<br>
+Anyway I put together a short and simple shell script that works<br>
+pretty decently against my own various wordpress websites, and<br>
+exploits the configuration error in point (2) above. Exploiting point<br>
+(1) can be done with wget &amp; grep and is even more dull than the below<br>
+exploit.<br>
+<br>
+****************<br>
+W3 Total Fail<br>
+<br>
+Exploit for point (2):<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fgit.zx2c4.com%2Fw3-total-fail%2Ftree%2Fw3-total-fail.sh" target="_blank">http://git.zx2c4.com/w3-total-fail/tree/w3-total-fail.sh</a>&nbsp;&nbsp;(Read the<br>
+entire usage message.)<br>
+<br>
+Screencast for point (2):<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fgit.zx2c4.com%2Fw3-total-fail%2Fplain%2Fscreencast.ogv" target="_blank">http://git.zx2c4.com/w3-total-fail/plain/screencast.ogv</a> or<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DsqZ_zYLFDSo" target="_blank">https://www.youtube.com/watch?v=sqZ_zYLFDSo</a><br>
+<br>
+****************<br>
+<br>
+<br>
+Merry Christmas.<br>
+<br>
+<br>
+- Jason<br>
+&nbsp;&nbsp;zx2c4<br>
+<br>
+<br>
+<br>
+[1] <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwordpress.org%2Fextend%2Fplugins%2Fw3-total-cache%2F" target="_blank">http://wordpress.org/extend/plugins/w3-total-cache/</a><br>
+<br>
+_______________________________________________<br>
+Full-Disclosure - We believe in it.<br>
+Charter: <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Flists.grok.org.uk%2Ffull-disclosure-charter.html" target="_blank">http://lists.grok.org.uk/full-disclosure-charter.html</a><br>
+Hosted and sponsored by Secunia - <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fsecunia.com%2F" target="_blank">http://secunia.com/</a><br>
+<br>
+原文地址<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fseclists.org%2Ffulldisclosure%2F2012%2FDec%2F242" target="_blank">http://seclists.org/fulldisclosure/2012/Dec/242</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/52/10_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5210.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Cond0r</span></a><span class="posts">136篇文章</span><span class="posts">1277篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

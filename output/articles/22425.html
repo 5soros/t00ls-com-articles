@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>红头船企业网站系统HTCCMS 漏洞分析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>红头船企业网站系统HTCCMS 漏洞分析</h1>
+
+<div class="meta">
+
+作者：风之传说
+
+<br>
+
+发布时间：2013-04-10 13:32:22
+
+<br>
+
+浏览：3551
+
+&nbsp;&nbsp;
+
+评论：8
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">红头船企业网站系统HTCCMS 漏洞分析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-04-10 13:32:22</span>
+<span class="meta_comments"><a href="articles-22425.html#comments">8</a></span>
+                        <span class="meta_author"><a href="members-profile-5282.html" title="风之传说" rel="author" class="article-meta-data"><i class="fa fa-user"></i>风之传说</a></span>
+                        <span class="meta_eyes">3551</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">红头船企业网站系统HTCCMS 漏洞分析<br>
+<br>
+<br>
+BY:风之传说<br>
+<br>
+一年木有玩黑了，最近一个月又重新拾取。。挺想念大家。这篇文章，肯定会让大牛笑话。那就当个抛砖引玉吧。另外，由于时间关系，这个程序没有接着看。 先发一篇文章吧，我怕又被清理了。。<br>
+<br>
+<br>
+还有，那个啥漏洞板块我发不了文章，显示是没有权限的。。。我就发到这里了。。<br>
+<br>
+1.漏洞一，爆路径。<br>
+<br>
+首先，开始，安装这个程序，安装完毕。<br>
+<br>
+<br>
+显示：删除文件成功，但无法完全删除，因为本程序不能删除自身。剩下的文件不会对网站安全构成威胁，若要彻底删除，请手动删除install文件夹。<br>
+<br>
+<br>
+好吧，随手点了一下刷新，漏洞就出来了。。<br>
+<img src="https://www.t00ls.com/images/logo.jpg" onload="thumbImg(this)" alt=""><br>
+<br>
+爆路径，好吧我们来看看。代码。<div id="code0"><pre><code class="php">&lt;head&gt;<br>
+&lt;meta http-equiv="Content-Type" content="text/html; charset=utf-8" /&gt;<br>
+&lt;meta http-equiv="X-UA-Compatible" content="IE=EmulateIE7" /&gt;<br>
+&lt;meta http-equiv="pragma" content="no-cache" /&gt;<br>
+&lt;title&gt;HTCCMS 1.0 beta2 安装&lt;/title&gt;<br>
+&lt;/head&gt;<br>
+&lt;body&gt;<br>
+&lt;?php<br>
+unlink('#data.mdb');<br>
+unlink('deal.php');<br>
+unlink('index.php');<br>
+unlink('sit_index.php');<br>
+<br>
+?&gt;<br>
+删除文件成功，但无法完全删除，因为本程序不能删除自身。剩下的文件不会对网站安全构成威胁，若要彻底删除，请手动删除install文件夹<br>
+&lt;/body&gt;<br>
+&lt;/html&gt;</code></pre></div>大家看到了。代码其实很简单，就几行，因为第一次删除了那些文件，第二次没有找到那些文件所以报错。<br>
+<br>
+2.包含<br>
+<br>
+好吧，第一眼，我喜欢看index.php文件，为什么呢，因为主页他的功能很多，而且可以看出他写代码的格式，加载了哪些文件，其他的文件基本类似。。<br>
+然后看了下，漏洞又出来了。。<div id="code1"><pre><code class="php">&lt;?php<br>
+require('include#/common.php');<br>
+if(isset($_POST['cmd']))<br>
+{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $file = isset($_POST['file'])?$_POST['file']:'submit';<br>
+&nbsp; &nbsp; &nbsp; &nbsp; require('index#/'.$file.'.php');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; exit();<br>
+}<br>
+$url = $_SERVER['QUERY_STRING'];<br>
+if($url == '')<br>
+{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(S_FLASH != 1)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $path = 'index#/index.php';<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }else{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $path = 'index#/flash.php';<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+}else{<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $arr = explode('/',$url);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $path = 'index#/'.$arr[1].'.php';<br>
+}<br>
+require($path);<br>
+<br>
+//红头船<br>
+?&gt;</code></pre></div>漏洞利用：<br>
+<img src="https://www.t00ls.com/images/logo.jpg" onload="thumbImg(this)" alt=""><br>
+<br>
+为了方便测试，我本地建了一个1.php&nbsp;&nbsp;代码为 &lt;?php phpinfo();?&gt;<br>
+<br>
+<br>
+<br>
+在这里，下面还有一个包含，只是由于他是用 / 来分拆字符串，那么../../跳目录的话就会有影响，只能包含他index#里面的文件。那这也是他程序本身的意思吧，所以貌似也不算漏洞。<br>
+<br>
+<br>
+其他的文件估计也有包含，因为他写程序思路一样，所以不看了。</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/52/82_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5282.html"><span>风之传说</span></a><span class="posts">28篇文章</span><span class="posts">1890篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

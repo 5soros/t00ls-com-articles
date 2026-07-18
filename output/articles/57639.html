@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>arp获取https网站的用户名密码 (1)</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>arp获取https网站的用户名密码 (1)</h1>
+
+<div class="meta">
+
+作者：leishianquan
+
+<br>
+
+发布时间：2020-08-27 15:15:48
+
+<br>
+
+浏览：6458
+
+&nbsp;&nbsp;
+
+评论：21
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">arp获取https网站的用户名密码 (1)</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-08-27 15:15:48</span>
+<span class="meta_comments"><a href="articles-57639.html#comments">21</a></span>
+                        <span class="meta_author"><a href="members-profile-13308.html" title="leishianquan" rel="author" class="article-meta-data"><i class="fa fa-user"></i>leishianquan</a></span>
+                        <span class="meta_eyes">6458</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<strong><font size="5">背 景 </font></strong><br>
+<br>
+ <br>
+一天我在HW中闲着无事，看到绿盟的探针中爆出了弱口令登录，突然灵光一闪https的网站该如何获取用户名和密码呢？<br>
+<br>
+我果断的拿出自己的电脑开始了我的头脑风暴。<br>
+<br>
+<br>
+虚拟环境：<font color="Navy">kali</font><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<font color="Navy"> Windows</font><br>
+<br>
+<br>
+<br>
+Kali和windows要在同一局域网内<br>
+<br>
+<br>
+<strong><font size="5">一、用namp探测存活主机，找到我们需要的主机IP<br>
+</font></strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/200827151789fbe6fa97d33db5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/200827151789fbe6fa97d33db5.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<strong><font size="5">二、获取网关地址<br>
+</font></strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20082715170ca3a8e453018fa9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20082715170ca3a8e453018fa9.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<strong><font size="5">三、重定向数据<br>
+</font></strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20082715188b117a284413750b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20082715188b117a284413750b.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+<strong><font size="5">四、利用iptables进行端口转发<br>
+</font></strong><br>
+<br>
+把80端口的数据转发到8080端口上，注意看8080端口有没有被占用，然后用iptables -t nat -L 查看端口转发有没有成功<br>
+<br>
+<br>
+iptables -t nat -A PREROUTING -p tcp -dport 80 -j REDIRECT --to-port 8080<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271517a64d36907b73b00e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271517a64d36907b73b00e.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+<strong><font size="5">五、下载安装arpspoof<br>
+</font></strong><br>
+<br>
+<br>
+（注：arpspoof是用来进行ARP欺骗，是让目标主机的流量经过主机的网卡，再从网关出去，而网关也会把原本流入目标机的流量经过我，并替换传输中的数据）<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271518504daf742495d14a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271518504daf742495d14a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+查看arpspoof有没有安装成功<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20082715176f33fdf3ed000224.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20082715176f33fdf3ed000224.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+<strong><font size="5">六、利用arpspoof对目标主机进行欺骗<br>
+</font></strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/200827151703f967611964f149.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/200827151703f967611964f149.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+<strong><font size="5">七、在github下载<br>
+</font></strong><br>
+<br>
+<br>
+地址：<font color="Navy">https://github.com/moxie0/sslstrip<br>
+</font><br>
+下载sslstrip然后打开新的窗口，旧的窗口不要关闭，进入sslstrip目录下运行sslstrip（注：sslstrip是将页面中的 HTTPS 超链接全都替换成 HTTP 版本，让用户始终以明文的形式进行通信，这样就方便我们获取用户名密码了。）<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20082715188dfb3360154e0edd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20082715188dfb3360154e0edd.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<strong><font size="5">八、利用sslstrip欺骗<br>
+</font></strong><br>
+把https变成http<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20082715179f579f66f0befeca.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20082715179f579f66f0befeca.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<strong><font size="5">九、访问百度<br>
+</font></strong><br>
+这时可以看到百度是http，不是https，欺骗成功<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20082715171ed468c6c358f597.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20082715171ed468c6c358f597.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+<strong><font size="5">十、输入账号密码<br>
+</font></strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271517309b34535cd51c6a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271517309b34535cd51c6a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<strong><font size="5">十一、在kali打开终端进入sslstrip<br>
+</font></strong><br>
+<br>
+<br>
+查看sslstrip.log就可以看到用户名密码，但是密码加密了<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008271512274c4da71812a4bd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008271512274c4da71812a4bd.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+虽然密码是加密的，但在内网环境中这个不仅可以用来获取用户名和密码，也可以窥取浏览记录，善用往往可以起到意想不到效果。<br>
+<br>
+<br>
+<br>
+<br>
+TCV1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/33/08_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13308.html"><span>leishianquan</span></a><span class="posts">165篇文章</span><span class="posts">460篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">欢迎关注公众号@雷石安全实验室</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

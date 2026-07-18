@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>mysql 低权限读文件测试</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>mysql 低权限读文件测试</h1>
+
+<div class="meta">
+
+作者：lostwolf
+
+<br>
+
+发布时间：2014-05-22 17:41:59
+
+<br>
+
+浏览：12869
+
+&nbsp;&nbsp;
+
+评论：32
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">mysql 低权限读文件测试</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-05-22 17:41:59</span>
+<span class="meta_comments"><a href="articles-26813.html#comments">32</a></span>
+                        <span class="meta_author"><a href="members-profile-5653.html" title="lostwolf" rel="author" class="article-meta-data"><i class="fa fa-user"></i>lostwolf</a></span>
+                        <span class="meta_eyes">12869</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+相关文章：<a href="https://www.t00ls.com/redirect-26794.html#lastpost" target="_blank">https://www.t00ls.com/redirect-26794.html#lastpost</a><br>
+相关文章：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fbugscollector.com%2Ftricks%2F9%2F" target="_blank">http://bugscollector.com/tricks/9/</a><br>
+相关文章：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.58blo.com%2F%3Fp%3D163" target="_blank">http://www.58blo.com/?p=163</a><br>
+mysql&nbsp;&nbsp;LOAD DATA&nbsp;&nbsp;<font color="Red">读取本地文件</font><br>
+<br>
+<br>
+实验场景1：<br>
+administrator 帐号&nbsp;&nbsp;运行 mysql 客户端<br>
+mysql root 帐号 和 普通帐号admin 登录 <br>
+本地mysql服务(system权限启动)<br>
+<br>
+LOAD DATA LOCAL INFILE 'C:/mysql/data/mysql/user.MYD' INTO TABLE test fields terminated by '' LINES TERMINATED BY '\0';<br>
+<br>
+没有文件操作权限<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/140522173727b1438ce0cc5946.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/140522173727b1438ce0cc5946.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/140522172893e1fdba488215d1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/140522172893e1fdba488215d1.png" class="size-full visible animated" width="480px"></a></div><br>
+<font color="Red">读取本地文件成功！</font><br>
+乍一看似乎 是那么一回事儿。<br>
+<br>
+<br>
+实验场景2：<br>
+test 帐号登录 (系统帐号 user组) 运行mysql 客户端<br>
+mysql root帐号 登录<br>
+本地mysql 服务(system权限启动)<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/1405221740f9c203810021a684.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/1405221740f9c203810021a684.png" class="size-full visible animated" width="480px"></a></div><br>
+mysql root登录 <br>
+<font color="Red">读取失败！！！</font><br>
+所以看起来能读文件 实际上 是假象<br>
+<br>
+<br>
+<br>
+<br>
+模拟web权限<br>
+管理员权限启动web<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/14052303163ad10b22c8aecfd1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/14052303163ad10b22c8aecfd1.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+普通用户权限启动web<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1405/140523031658f879c4bb30b792.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1405/140523031658f879c4bb30b792.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong><font color="Red"><font size="4">证明：<br>
+LOAD DATA LOCAL INFILE 继承的是 执行客户端 用户权限 且只能读 mysql客户端 本地 文件<br>
+webshell 中如果能读取 user.MYD 文件 ，LOAD DATA LOCAL INFILE 就能读该文件<br>
+若webshell 中不能读取 user.MYD文件，LOAD DATA LOCAL INFILE&nbsp;&nbsp;就不能读该文件<br>
+</font></font></strong><br>
+<br>
+<font face="宋体 "><font color="Red">利用场景</font></font> phpmyadmin 或其它可执行sql 命令的 地方<br>
+ 并且站库同服务&nbsp;&nbsp;情况下<br>
+读取相关配置文件 ，或在权限配置不当情况下 读 user.MYD<br>
+<br>
+<br>
+<font color="Red">本人只是作了很粗浅的测试 如果您有不同的见解，欢迎讨论 </font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/56/53_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5653.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">lostwolf</span></a><span class="posts">152篇文章</span><span class="posts">2168篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

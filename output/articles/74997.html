@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>MicroWARP：一个超轻量、高性能的 Cloudflare WARP SOCKS5 Docker 代理</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>MicroWARP：一个超轻量、高性能的 Cloudflare WARP SOCKS5 Docker 代理</h1>
+
+<div class="meta">
+
+作者：whoami
+
+<br>
+
+发布时间：2026-03-24 10:53:38
+
+<br>
+
+浏览：2085
+
+&nbsp;&nbsp;
+
+评论：2
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">MicroWARP：一个超轻量、高性能的 Cloudflare WARP SOCKS5 Docker 代理</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2026-03-24 10:53:38</span>
+<span class="meta_comments"><a href="articles-74997.html#comments">2</a></span>
+                        <span class="meta_author"><a href="members-profile-7855.html" title="whoami" rel="author" class="article-meta-data"><i class="fa fa-user"></i>whoami</a></span>
+                        <span class="meta_eyes">2085</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>Github:<a href="https://github.com/ccbkkb/MicroWARP" target="_blank">https://github.com/ccbkkb/MicroWARP</a></p>
+<p>一个超轻量、高性能的 Cloudflare WARP SOCKS5 Docker 代理。
+完美平替 <code>caomingjun/warp</code> 的终极方案。</p>
+<h3>🌟 为什么选择 MicroWARP？</h3>
+<p>市面上流行的 WARP 镜像（例如 <code>caomingjun/warp</code>）绝大多数打包了 Cloudflare 官方的 <code>warp-cli</code> 守护进程。这会导致极高的内存占用（通常在 <strong>150MB 以上</strong>），并且在高并发下极易发生进程死锁和崩溃。</p>
+<p><strong>MicroWARP</strong> 采用了完全不同的极客底层架构：</p>
+<ol>
+<li><strong>内核级 WireGuard</strong>：彻底抛弃臃肿的官方客户端，直接调用 Linux 原生内核态的 <code>wg0</code> 网卡接管流量，CPU 损耗近乎为零。</li>
+<li><strong>MicroSOCKS 引擎</strong>：使用纯 C 语言编写的 <code>microsocks</code> 服务器替代繁重的 Go/Rust 代理引擎。</li>
+<li><strong>极致极低内存</strong>：高并发下内存占用依然 <strong>&lt; 5MB</strong>（实测常驻 800KB 左右）。专为 1C1G 的廉价小内存 VPS 打造的拯救者。</li>
+<li><strong>多架构支持</strong>：原生支持 <code>amd64</code> 和 <code>arm64</code>（完美兼容甲骨文免费 ARM 机器）。</li>
+</ol>
+<h3>📦 快速开始</h3>
+<p>你可以零成本无缝替换掉现有的 WARP 代理。只需映射 <code>1080</code> 端口并赋予容器 <code>NET_ADMIN</code> 网络管理权限。新建一个 <code>docker-compose.yml</code>：</p>
+<pre><code class="language-yaml">version: '3.8'
+
+services:
+  microwarp:
+    image: ghcr.io/ccbkkb/microwarp:latest
+    container_name: microwarp
+    restart: always
+    ports:
+      - "127.0.0.11080:1080" # 标准的无密码 SOCKS5 端口，仅监听本机
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes:
+      - warp-data:/etc/wireguard # 持久化保存账号凭证，防止重启触发风控
+
+volumes:
+  warp-data:</code></pre>
+<p>启动容器：</p>
+<pre><code class="language-bash">docker compose up -d</code></pre>
+<p>启动后，将你的应用（Telegram、v2ray、Xray、AIzaSy、Grok2API 等）的 SOCKS5 代理指向 <code>127.0.0.1:1080</code>，你的出站流量就已经被 Cloudflare 骨干网完美接管并洗白了！</p>
+<h3>🔥 进阶配置：自定义端口、密码认证与抗阻断</h3>
+<p>MicroWARP 支持极其强大的环境变量注入配置，并且开启这些功能后，内存依旧保持 <strong>800KB</strong> 的神话：</p>
+<pre><code class="language-yaml">    environment:
+      - BIND_ADDR=0.0.0.0     # 监听地址 (默认 0.0.0.0，请不要修改这里，除非你知道自己在做什么)
+      - BIND_PORT=1080        # 监听端口 (默认 1080)
+      - SOCKS_USER=admin      # SOCKS5 认证用户名 (留空则为无密码模式)
+      - SOCKS_PASS=123456     # SOCKS5 认证密码
+
+      # ⚠️ 针对香港/美西机房的防阻断绝杀：
+      - ENDPOINT_IP=162.159.193.10:2408 # 注入你扫出的优选 IP，完美绕过 CF 的 reserved 字节阻断！</code></pre>
+<h3>🚀 高级玩法：如何将其转换为 HTTP 代理？</h3>
+<p>MicroWARP 坚守 Unix 哲学（Do one thing and do it well）。为了保持 800KB 的极限内存，我们绝不会在底层内置臃肿的七层 HTTP 解析引擎。</p>
+<p>如果你需要 HTTP 代理，可以使用 <code>gost</code> 极其优雅地串联转换（L4 转 L7）：</p>
+<pre><code class="language-bash">nohup gost -F=socks5://admin:<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6a5b58595e5f5c2a5b585d445a445a445b">[email&nbsp;protected]</a>:1080 -L=http://:8081 &gt; /dev/null 2&gt;&amp;1 &amp;</code></pre>
+<p></p>
+<h3>📝 全自动免配置</h3>
+<p>你不需要手动提取任何密钥。首次启动时，MicroWARP 会在后台全自动向 Cloudflare 申请注册免费 WARP 账户，提取节点信息，并永久保存在本地的数据卷中。</p>
+<h3>📊 Performance Comparison (性能碾压对比)</h3>
+<p>Here is a real-world performance test on a 1C1G (1 vCPU, 1GB RAM) VPS, comparing MicroWARP with the widely used <code>caomingjun/warp</code>.</p>
+<p>以下是在 1C1G 廉价小鸡上的真实运行数据截图对比。你可以清楚地看到 MicroWARP 是如何榨干物理机极限的：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric (性能指标)</th>
+<th style="text-align: left;"><code>caomingjun/warp</code> (Official Daemon)</th>
+<th style="text-align: left;">🚀 <code>MicroWARP</code> (Our pure C + Kernel approach)</th>
+<th style="text-align: left;">碾压级提升 (Improvement)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Image Size</strong>&lt;br&gt;(Docker 镜像体积)</td>
+<td style="text-align: left;">201 MB</td>
+<td style="text-align: left;"><strong>9.08 MB</strong></td>
+<td style="text-align: left;">📉 <strong>直降 95%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RAM Usage</strong>&lt;br&gt;(日常内存占用)</td>
+<td style="text-align: left;">~150 MB</td>
+<td style="text-align: left;"><strong>800 KiB</strong> (&lt; 1MB)</td>
+<td style="text-align: left;">📉 <strong>暴降 99.4%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>CPU Overhead</strong>&lt;br&gt;(高并发 CPU 损耗)</td>
+<td style="text-align: left;">High (Userspace App)</td>
+<td style="text-align: left;"><strong>~0.25%</strong> (Kernel Space)</td>
+<td style="text-align: left;">⚡ <strong>近乎为零</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Core Engine</strong>&lt;br&gt;(底层核心引擎)</td>
+<td style="text-align: left;">Cloudflare <code>warp-cli</code> (Rust/Heavy)</td>
+<td style="text-align: left;">Linux <code>wg0</code> + Pure C <code>microsocks</code></td>
+<td style="text-align: left;">🛠️ <strong>极简硬核</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>🔥 Real <code>docker stats</code> output (真实的生产环境终端输出):</strong></p>
+<pre><code class="language-text">CONTAINER ID   NAME       CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O
+2fa58f84c517   warp       0.25%     800KiB / 967.4MiB     0.08%     48.8MB / 39.1MB   238kB / 36.9kB</code></pre>
+<p>
+</p>
+</blockquote></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="OSINT-articles.html">开源工具</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/78/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7855.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">whoami</span></a><span class="posts">119篇文章</span><span class="posts">187篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">勤快的搬运工。</span></span></p>
+        <ul class="social_icons">
+            <a href="whoaminicaibudao" target="_blank"></a><li><a href="whoaminicaibudao" target="_blank"><img src="/images/share/ico_sina.gif" alt="whoaminicaibudao" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>akcms代码执行漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>akcms代码执行漏洞</h1>
+
+<div class="meta">
+
+作者：唐门三少
+
+<br>
+
+发布时间：2012-09-21 16:41:47
+
+<br>
+
+浏览：4218
+
+&nbsp;&nbsp;
+
+评论：10
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">akcms代码执行漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-09-21 16:41:47</span>
+<span class="meta_comments"><a href="articles-20810.html#comments">10</a></span>
+                        <span class="meta_author"><a href="members-profile-5945.html" title="唐门三少" rel="author" class="article-meta-data"><i class="fa fa-user"></i>唐门三少</a></span>
+                        <span class="meta_eyes">4218</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+上周挖出的akcms的后台模版getshell感觉没什么新意，然后又仔细看了看代码，发现了一个比较有“前途”的洞，代码执行漏洞，而且出问题函数是作者提供给建站用户进行二次开发时使用的，也就是说这个问题放大的程度也会要大些。<br>
+&nbsp; &nbsp;&nbsp; &nbsp; <br>
+<strong><font size="4">0x01原理分析</font></strong><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;漏洞问题主要存在于include\common.func.php文件中的ak_if函数，先看下代码<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/12092116310145699965d7fab0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/12092116310145699965d7fab0.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp; eval函数参数中的变量$variable未作任何的处理变插入到了函数中。ak_if这个函数的主要用途是，提供给建站用户一个简单的逻辑判断功能的接口。对比一下4.1版本中的这段代码<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/1209211631935d2c657e61193a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/1209211631935d2c657e61193a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;可以发现，相差了eval函数调用的语句。在4.1.4之前的版本中，这个函数并没有调用eval函数，但是在4.1.4中，作者为了增加ak_if对复杂逻辑的判断，添加了这条语句。<br>
+这导致了，如果用户对于$variable变量可控，将会执行任意php代码。<br>
+<br>
+<strong><font size="4">0x02漏洞验证</font></strong><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp; 为了重现漏洞，我下载了作者基于akcms2.4.2的blog系统，在\cache\templates\%%7D^7D3^7D3A5C77%%comments.htm.php模板中调用了这个函数<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/12092116335de4d26ab5b3a371.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/12092116335de4d26ab5b3a371.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp; 经过跟踪变量发现，这个模版是在用户回复浏览者提问时用到的。所以，要利用这个漏洞需要有一个可以回复浏览者提问的后台账号。下图为利用过程<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/1209211633637b62059472f4ef.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/1209211633637b62059472f4ef.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1209/120921163334b1ae022422edcf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1209/120921163334b1ae022422edcf.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<strong><font size="4">0x03总结</font></strong><br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;漏洞函数是提供给建站者自行扩展的，如果，建站者将ak_if函数利用在前台用户交互的地方，后果将不堪设想<br>
+<br>
+<font color="Red"><font size="4">PS：上次写完akcms模版漏洞审计的帖子，好多童鞋回帖说，应当把整个审计过程写出来，方便大家借鉴经验。其实代码审计是一个很枯燥的过程，也许你可能努力地看了一周的源码，到最后说明的时候发现原来两三句就可以讲明白了。这两天我会自己总结下，自己学习代码审计的过程，发篇帖子，和大家共享下自己方法。</font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/59/45_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5945.html"><span>唐门三少</span></a><span class="posts">17篇文章</span><span class="posts">105篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                        <a href="http://weibo.com/iamtang3" target="_blank"></a><li><a href="http://weibo.com/iamtang3" target="_blank"><img src="/images/share/ico_qqweibo.png" alt="http://weibo.com/iamtang3" style="vertical-align:text-top;"></a></li>        </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

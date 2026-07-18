@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>ecshop的goods_attr和goods_attr_id两个二次注入漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>ecshop的goods_attr和goods_attr_id两个二次注入漏洞</h1>
+
+<div class="meta">
+
+作者：godblack
+
+<br>
+
+发布时间：2013-07-27 22:10:49
+
+<br>
+
+浏览：7126
+
+&nbsp;&nbsp;
+
+评论：30
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">ecshop的goods_attr和goods_attr_id两个二次注入漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-07-27 22:10:49</span>
+<span class="meta_comments"><a href="articles-23709.html#comments">30</a></span>
+                        <span class="meta_author"><a href="members-profile-4976.html" title="godblack" rel="author" class="article-meta-data"><i class="fa fa-user"></i>godblack</a></span>
+                        <span class="meta_eyes">7126</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">漏洞作者：BLUE<br>
+<br>
+<strong>一：goods_attr_id的二次注入</strong><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1307/13072722098b6a7f5ab2f56e67.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1307/13072722098b6a7f5ab2f56e67.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+注入利用过程：<br>
+<br>
+1.添加商品到购物车时，写入注入代码到商品属性id<br>
+<br>
+http://localhost/test/ecshop/flow.php?step=add_to_cart<div id="code6"><pre><code>POST: goods={"quick":1,"spec":["163","158'"],"goods_id":32,"number":"1","parent":0}</code></pre></div>注意，需要spec有两个或以上id<br>
+<br>
+2.在查看购物车页面，点击更新购物车，执行注入代码(二次注入嘛，单引号可用了)<br>
+<br>
+代码分析<br>
+1./includes/lib_goods.php 942行<div id="code0"><pre><code class="php">function spec_price($spec)<br>
+{<br>
+&nbsp; &nbsp; if (!empty($spec))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$where = db_create_in($spec, 'goods_attr_id');&nbsp;&nbsp;//这里是注入位置，能控制$spec就可以了<br>
+<br>
+$sql = 'SELECT SUM(attr_price) AS attr_price FROM ' . $GLOBALS['ecs']-&gt;table('goods_attr') . " WHERE $where";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$price = floatval($GLOBALS['db']-&gt;getOne($sql));<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; else<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$price = 0;<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; return $price;<br>
+}</code></pre></div>2./includes/lib_common.php 2266行get_final_price有spec_price的调用<br>
+<br>
+3.再看get_final_price方法的调用 在ecshop/flow.php flow_update_cart方法，2272行<div id="code1"><pre><code class="php">/* 处理普通商品或非优惠的配件 */<br>
+else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $attr_id&nbsp; &nbsp; = empty($goods['goods_attr_id']) ? array() : explode(',', $goods['goods_attr_id']); //看,$attr_id是读取的购物车商品的goods_attr_id字段，所以只要在添加商品到购物车时写入注入代码就可以了<br>
+$goods_price = get_final_price($goods['goods_id'], $val, true, $attr_id);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; //更新购物车中的商品数量<br>
+$sql = "UPDATE " .$GLOBALS['ecs']-&gt;table('cart').<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;" SET goods_number = '$val', goods_price = '$goods_price' WHERE rec_id='$key' AND session_id='" . SESS_ID . "'";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}</code></pre></div><strong>二：good_attr的二次注入</strong><br>
+1.插入注入代码(goods_attr)至订单商品(/wholesale.php可以插入,即商品批发页面，<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1307/13072722095745fe4da21c3c52.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1307/13072722095745fe4da21c3c52.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+2.将1生成的订单在用户中心订单查看页执行“放回购物车”操作。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1307/13072722096a79d98aa7d54e1b.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1307/13072722096a79d98aa7d54e1b.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+3.查看购物车页面，注入代码执行<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1307/1307272209f0bcad98bc2c18f0.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1307/1307272209f0bcad98bc2c18f0.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+代码分析：<br>
+1./includes/lib_order.php get_cart_goods()方法(读取购物车的商品)，1626行起<div id="code2"><pre><code class="php">/* 查询规格 */<br>
+if (trim($row['goods_attr']) != '')<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$sql = "SELECT attr_value FROM " . $GLOBALS['ecs']-&gt;table('goods_attr') . " WHERE goods_attr_id " .<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;db_create_in($row['goods_attr']); //goods_attr是购物车商品的属性，所以只要能控制注入代码进入购物车商品就ok了，这是二次注入的原因<br>
+$attr_list = $GLOBALS['db']-&gt;getCol($sql);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;foreach ($attr_list AS $attr)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $row['goods_name'] .= ' [' . $attr . '] '; //union select方式可以将数据库内容查询出来显示到页面上<br>
+}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}</code></pre></div>2. /wholesale.php 160行起(将商品提交到购物车，实际上是提交到了$_SESSION)<div id="code3"><pre><code class="php">/*------------------------------------------------------ */<br>
+//-- 加入购物车<br>
+/*------------------------------------------------------ */<br>
+elseif ($_REQUEST['act'] == 'add_to_cart')<br>
+{<br>
+&nbsp; &nbsp; /* 取得参数 */<br>
+&nbsp; &nbsp; $act_id&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;= intval($_POST['act_id']);<br>
+&nbsp; &nbsp; $goods_number&nbsp; &nbsp;= $_POST['goods_number'][$act_id];<br>
+&nbsp; &nbsp; $attr_id&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;= isset($_POST['attr_id']) ? $_POST['attr_id'] : array();<br>
+&nbsp; &nbsp; if(isset($attr_id[$act_id]))<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$goods_attr&nbsp; &nbsp;&nbsp;&nbsp;= $attr_id[$act_id];&nbsp;&nbsp;//可控，可以参考我在截图里构造的提交数据<br>
+}<br>
+…</code></pre></div>3./wholesale.php 380行起(act=='submit_order'), 将$_SESSION里的数据写入订单<div id="code4"><pre><code class="php">/* 插入订单商品 */<br>
+foreach ($_SESSION['wholesale_goods'] as $goods)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//如果存在货品<br>
+$product_id = 0;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (!empty($goods['goods_attr_id']))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$goods_attr_id = array();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;foreach ($goods['goods_attr_id'] as $value)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $goods_attr_id[$value['attr_id']] = $value['attr_val_id'];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;ksort($goods_attr_id);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$goods_attr = implode('|', $goods_attr_id);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$sql = "SELECT product_id FROM " . $ecs-&gt;table('products') . " WHERE goods_attr = '$goods_attr' AND goods_id = '" . $goods['goods_id'] . "'";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$product_id = $db-&gt;getOne($sql);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$sql = "INSERT INTO " . $ecs-&gt;table('order_goods') . "( " .<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"order_id, goods_id, goods_name, goods_sn, product_id, goods_number, market_price, ".<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"goods_price, goods_attr, is_real, extension_code, parent_id, is_gift) ".<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; " SELECT '$new_order_id', goods_id, goods_name, goods_sn, '$product_id','$goods[goods_number]', market_price, ".<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"'$goods[goods_price]', '$goods[goods_attr]', is_real, extension_code, 0, 0 ".<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; " FROM " .$ecs-&gt;table('goods') .<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; " WHERE goods_id = '$goods[goods_id]'";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;$db-&gt;query($sql);</code></pre></div>4.到3为止，已经可以将注入代码写到订单商品表(order_goods)里了，接下来就是进入购物车数据表，在用户中心查看订单时有个"放回购物车"操作，可以将订单商品放到购物车数据表(cart)里，<br>
+然后在查看购物车页面/flow.php即能看到注入结果了(见1的代码分析)<br>
+/includes/lib_transaction.php return_to_cart方法 854行起<div id="code5"><pre><code class="php">...<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;// 要返回购物车的商品&nbsp;&nbsp;//约923行<br>
+$return_goods = array(<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'goods_id'&nbsp; &nbsp;&nbsp; &nbsp;=&gt; $row['goods_id'],<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'goods_sn'&nbsp; &nbsp;&nbsp; &nbsp;=&gt; addslashes($goods['goods_sn']),<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'goods_name'&nbsp; &nbsp; =&gt; addslashes($goods['goods_name']),<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'market_price'&nbsp;&nbsp;=&gt; $goods['market_price'],<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'goods_price'&nbsp; &nbsp;=&gt; $goods['goods_price'],<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'goods_number'&nbsp;&nbsp;=&gt; $row['goods_number'],<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'goods_attr'&nbsp; &nbsp; =&gt; empty($row['goods_attr']) ? '' : addslashes($row['goods_attr']),&nbsp;&nbsp;//看过来，重点在这，$row是订单商品，虽然addslashes了，但这是二次注入，最终会从数据库里再出来进入查询（见1的代码分析）<br>
+'goods_attr_id'&nbsp; &nbsp; =&gt; empty($row['goods_attr_id']) ? '' : $row['goods_attr_id'],<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'is_real'&nbsp; &nbsp;&nbsp; &nbsp; =&gt; $goods['is_real'],<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'extension_code'=&gt; addslashes($goods['extension_code']),<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'parent_id'&nbsp; &nbsp;&nbsp;&nbsp;=&gt; '0',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'is_gift'&nbsp; &nbsp;&nbsp; &nbsp; =&gt; '0',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'rec_type'&nbsp; &nbsp;&nbsp; &nbsp;=&gt; CART_GENERAL_GOODS<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;);<br>
+...</code></pre></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/49/76_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4976.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">godblack</span></a><span class="posts">494篇文章</span><span class="posts">1209篇回复</span><span class="verify"><img src="/images/certification.png" alt="T00ls认证专家。" title="T00ls认证专家。"></span>
+        <p><span class="vcard author"><span class="fn">一个高尚的人，一个纯粹的人，一个有道德的人，一个脱离了低级趣味的人，一个有益于人民的人。</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

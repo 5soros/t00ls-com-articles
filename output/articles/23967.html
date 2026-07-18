@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>windows server 2008 DOS下抓hash</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>windows server 2008 DOS下抓hash</h1>
+
+<div class="meta">
+
+作者：nengdevil
+
+<br>
+
+发布时间：2013-08-24 22:28:30
+
+<br>
+
+浏览：9423
+
+&nbsp;&nbsp;
+
+评论：65
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">windows server 2008 DOS下抓hash</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-08-24 22:28:30</span>
+<span class="meta_comments"><a href="articles-23967.html#comments">65</a></span>
+                        <span class="meta_author"><a href="members-profile-4277.html" title="nengdevil" rel="author" class="article-meta-data"><i class="fa fa-user"></i>nengdevil</a></span>
+                        <span class="meta_eyes">9423</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+0x001 啰嗦篇<br>
+&nbsp;&nbsp;在参透的时候我们遇见windows server 2008都比较头疼，毕竟不熟悉的系统，提权也比较麻烦，成功率切低。<br>
+ 偶尔成功提权，但不见得能添加用户，又或者管路员经常在线的情况下我们首选抓HASH，这样安全且保险。<br>
+ 这样我们就必须用到工具抓hash 或者抓明文了。应允而生的工具就出现了 mimikatz 明文抓取利器（前提是管理员登陆且在线。）<br>
+0x002 测试<br>
+ 08下面抓取HASH一般用 pwdump和gsecdump 还有mimikatz另外还有wce（测试失败，貌似权限问题）<br>
+ 这里主要推荐的是mimikatz和REG导出这两种<br>
+ 论坛里面有mimikatz的bat版本 感谢作者。需要的朋友自己论坛搜索一下<br>
+ 先看下管理员是否在线。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1308/13082422055577e693426d3b5c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1308/13082422055577e693426d3b5c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1308/1308242208653bb67be21522b8.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1308/1308242208653bb67be21522b8.jpg" class="size-full visible animated" width="480px"></a></div><br>
+ 很明显的抓到了明文。<br>
+ 但问题是还有其他的用户没有登录的情况下如何抓呢。<br>
+<br>
+0x003 新方法<br>
+ 这里的新方法只能说是提供一点在shell下面的便捷而已，还是用的REG导出 命令如下：<div id="code0"><pre><code class="cpp">reg save hklm\sam c:\sam.hive<br>
+reg save hklm\system c:\system.hive<br>
+reg save hklm\security c:\security.hive</code></pre></div>但很多时候 导出成功以后 会看到一个文件相当的大 system.hive.这个时候要下载很麻烦，耗时长比如我的这个<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1308/13082422130ac9fcbea9b97dc5.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1308/13082422130ac9fcbea9b97dc5.jpg" class="size-full visible animated" width="480px"></a></div><br>
+ <br>
+300多M 对于网速一般的我们 很坑爹！<br>
+<br>
+ 这里我就推荐大家使用这个工具 GetSyskey效果相当不错。主要的功能是读取system.hive 生成一个32位的KEY 值<br>
+ 执行完以后会在当前目录下生成一个StartKey.key 的KEY文件 然后下载SAM.hive和这个StartKey.key 本地就好了<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1308/13082422191dff47985a9ecc83.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1308/13082422191dff47985a9ecc83.jpg" class="size-full visible animated" width="345px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1308/1308242220886f3f4aae51c932.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1308/1308242220886f3f4aae51c932.jpg" class="size-full visible animated" width="480px"></a></div><br>
+本地用GetHashes 执行命令就可以抓取到HASH了<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1308/130824222253c23b43a7b0ec55.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1308/130824222253c23b43a7b0ec55.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+这里的HASH可以去CMD5跑跑或者你有比较好的字典。<br>
+<br>
+结语：<br>
+&nbsp;&nbsp;第一次写这样的文章，比较累和啰嗦望大家理解。无外乎就是在菜刀简单的用软件导出了08的HASH。。<br>
+&nbsp;&nbsp;这里感谢 Twi1ight同学的大力支持和以往的帮忙。（钻研牛！）<br>
+&nbsp; &nbsp;工具下载 <br>
+&nbsp; &nbsp;&nbsp; &nbsp;</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/42/77_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-4277.html"><span>nengdevil</span></a><span class="posts">84篇文章</span><span class="posts">1980篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>[附PPT]XSS误区详解</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>[附PPT]XSS误区详解</h1>
+
+<div class="meta">
+
+作者：sfsgfr
+
+<br>
+
+发布时间：2013-01-26 07:56:58
+
+<br>
+
+浏览：5233
+
+&nbsp;&nbsp;
+
+评论：23
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">[附PPT]XSS误区详解</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-01-26 07:56:58</span>
+<span class="meta_comments"><a href="articles-21811.html#comments">23</a></span>
+                        <span class="meta_author"><a href="members-profile-5932.html" title="sfsgfr" rel="author" class="article-meta-data"><i class="fa fa-user"></i>sfsgfr</a></span>
+                        <span class="meta_eyes">5233</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+最近xss被童鞋们玩得很火.很多童鞋在寻找XSS时走进了一些误区<br>
+<br>
+【理论详解】00x00 什么是XSS攻击?<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1301/13012607474b9603a0f3591b7c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1301/13012607474b9603a0f3591b7c.png" class="size-full visible animated" width="480px"></a></div><br>
+00x01 详解误区<br>
+<br>
+<strong><font color="red">误区1:XSS,不是专门去“绕过”限制.</font></strong><br>
+打个简单的比方,一个已经被层层把守的大门,面前荆棘无数<br>
+而你又单枪匹马的,怎么闯的进去? 这个时候你要意识到,走大门是不可能的<br>
+其实我们要突破的城防,有很多小门可以进去的,甚至不需要任何手段就可以直接走进去.我们为什么不走呢? <br>
+XSS是很好防御的,不就是过滤一下么,所以我们不要太多寄希望与程序员错误的过滤逻辑,而应该把希望寄托于程序员的“忘记过滤”上 <br>
+<br>
+<strong><font color="red">误区2:XSS,不仅仅存在于你所看得见的位置</font></strong><br>
+大部分新手,在寻找XSS时,都会在一些评论框去输入XSS代码<br>
+然后看页面有没有弹窗.当然不是说这个方法没有用,而是这种方法<br>
+几乎很难“碰”到一个XSS.所以很多新手会觉得XSS怎么这么难找到<br>
+原因有几点：<br>
+A）：像评论框,个人资料这种,你所能想到的位置.稍微有一点安全意识的程序员也能想到,所以经常是被过滤掉的 <br>
+B）：你所填入的资料,并不总是以HTML标签的形式,输出到页面上.所以有时候并不是不能X,只是因为你填入的东西不对 <br>
+看不见有两个层面： <br>
+A) 输入看不见. <br>
+建议童鞋在提交请求的时候,使用抓包软件,然后对请求的参数逐个测试<br>
+B)&nbsp;&nbsp;输出看不见. <br>
+建议童鞋对返回的数据,也可以使用抓包软件抓取数据,然后对抓回的数据进行搜索<br>
+搜索你输入的数据,来定位看不见的输出.还有一种方式,在chrome中,可以搜索浏览器调试工具中的[resource] <br>
+<br>
+<strong><font color="red">误区3: XSS,绕过限制不是让你乱用字符去绕过,切忌盲目</font></strong><br>
+某人在看到代码是 &lt;a href="xxxx\u0022"&gt; 的时候,问童鞋：“为什么\u0022”不行啊? 这种绕过是盲目的<br>
+在测试初期,我们如果不愿意去看对方的代码逻辑,可以采用“盲目”的方式去测试（用各种特殊字符去试探）<br>
+这样可以节省很多时间.但是,当我们已经能够确定,数据输出位于哪个点时,比如上面这个 xxxx <br>
+我们已经知道是输出到了 href="之间"&nbsp;&nbsp;的时候.我们就不能盲目的去"绕过”,一定要有针对性.这个针对性主要是以下几点<br>
+A) 输出点,是直接输出,还是经过了DOM. <br>
+简单通俗点的说法是： <br>
+前者可以通过右键查看源代码,搜索到 <br>
+后者通过右键查看源代码是搜索不到的.<br>
+B) 直接输出点,是位于HTML标签里,还是位于Script脚本里,或者是Style里 <br>
+HTML标签又分为： <br>
+是在HTML标签之间： &lt;div&gt; 内容在这里 &lt;/div&gt; <br>
+还是在HTML属性之间： &lt;img alt="内容在这里"&gt; <br>
+还是在HTML事件之间:&nbsp;&nbsp;&lt;img&gt; <br>
+Script/style标签： <br>
+根据输出自己去构造闭合,保证语法正确即可<br>
+C)&nbsp;&nbsp;DOM输出点,这个需要一定的JS基础<br>
+C.1) 定位输出内容的JS代码段<br>
+C.2) 查看此代码段,是否存在过滤问题<br>
+C.3) 如果存在,制定绕过规则<br>
+D) 输出点,采用的什么过滤规则 <br>
+D.1)了解以上B)中<br>
+每个点该过滤什么字符<br>
+如果没过滤什么字符,该怎么去利用<br>
+D.2)逐个测试法,看看目标输出点,到底过滤了哪些字符 <br>
+D.3)测试服务器端的一些转换逻辑,比如有些服务器会先将"转换为" <br>
+D.4)确定是否可绕过,不能绕过的尽早放弃 <br>
+<br>
+00x03 总结<br>
+总之,首先要了解如何防御,你才能了解,如何绕过,不能盲目<br>
+其中,B+D的规则基本是死的,偶尔碰上些服务器端过滤逻辑有问题的,是可以绕过的<br>
+尤其是服务器端采用黑名单的方式时.C则较为灵活,所谓的“绕过”往往是针对这种<br>
+<br>
+【PPT下载(存储型Xss成因及挖掘方法)】<br>
+</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5932.html"><span>sfsgfr</span></a><span class="posts">14篇文章</span><span class="posts">415篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

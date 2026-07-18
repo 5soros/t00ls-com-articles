@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>apache2.2.8在windows2003下的安全设置</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>apache2.2.8在windows2003下的安全设置</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2008-06-13 12:19:32
+
+<br>
+
+浏览：2742
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">apache2.2.8在windows2003下的安全设置</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2008-06-13 12:19:32</span>
+<span class="meta_comments"><a href="articles-1260.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">2742</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">众所周知，在windows下当Apache第一次被安装为服务后，它会以用户“System”(本地系统账号)运行。如果web服务器的所有资源都在本地系统上，这样做会问题比较少，但是将会具有很大的安全权限来影响本地机器，因此千万不能开启System帐号的网络权限！<br>
+<br>
+于是要创建一个新的帐户来替代这个帐号启动apache并设置相应的权限：<br>
+<br>
+1.在计算机管理里的本地用户和组里面创建一个帐户，例如：apache，密码设置为apacheuser，加入guests组（如果出现问题，可以赋予user权限）；<br>
+<br>
+2.打开开始-&gt;管理工具-&gt;本地安全策略，在用户权限分配中选择“作为服务登陆”，添加apache用户；<br>
+<br>
+3.计算机管理里面选择服务，找到apache2.2，先停止服务，右击-&gt;属性，选择登陆，把单选框从本地系统帐户切换到此帐户，然后查找选择apache，输入密码apacheuser，然后点确定（这个时候apache还不能正常启动，一般情况肯定会报错：Apache2.2 服务因 1 (0x1) 服务性错误而停止。）；<br>
+<br>
+4.赋予apache安装目录（比如：D:/apache2.2）以及web目录（比如D:/wwwroot）apache帐号的可读写权限，去除各磁盘根目录除administror与system以外的所有权限，赋予apache安装目录所在的磁盘根目录apache帐户的可读取列目录权限（我开始觉得没必要，但后来发现：这是导致上面出错的关键。）<br>
+<br>
+5.启动apache，一切OK了。<br>
+<br>
+6.php.ini中指定的PHP临时上传目录和session保存目录，并给予目录apache完全控制权限，例如：<br>
+<br>
+<div class="quote"><blockquote>upload_tmp_dir = "D:/wwwroot/Tmp/uploadtmp/"<br>
+<br>
+session.save_path = "D:/wwwroot/Tmp/sessiontmp/"</blockquote></div><br>
+
+<br>
+7.给予D:/php目录读取与运行的权限；<br>
+<br>
+8.给予zend安装目录读取与运行的权限；<br>
+<br>
+9.限制读取访问的目录，修改apache安装目录下conf文件夹下的httpd.conf，加上：<br>
+<br>
+<div class="quote"><blockquote>php_admin_value open_basedir "D:/wwwroot"<br>
+<br>
+php_admin_value safe_mode On</blockquote></div><br>
+好了...这下应该基本问题都解决了。突然发现我很落后，网上apache+win的文章好少啊，说明大家都不会把apache用在windows下，我寒啊...以至于今天权限配置花费我好多时间...摸索加整理...</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

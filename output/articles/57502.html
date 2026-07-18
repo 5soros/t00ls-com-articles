@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>(已补图)渗透实战 | 简单的拿下项目的root权限</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>(已补图)渗透实战 | 简单的拿下项目的root权限</h1>
+
+<div class="meta">
+
+作者：Aw4ke
+
+<br>
+
+发布时间：2020-08-18 13:23:34
+
+<br>
+
+浏览：7473
+
+&nbsp;&nbsp;
+
+评论：38
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">(已补图)渗透实战 | 简单的拿下项目的root权限</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-08-18 13:23:34</span>
+<span class="meta_comments"><a href="articles-57502.html#comments">38</a></span>
+                        <span class="meta_author"><a href="members-profile-13505.html" title="Aw4ke" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Aw4ke</a></span>
+                        <span class="meta_eyes">7473</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p><strong>0x00</strong> <strong>前言</strong></p>
+<p>分享一个简单的项目，小有坎坷但仍旧几乎畅通无阻的最终拿下root权限。</p>
+<p>先说重要的事情：如有 <strong>漏码少码</strong> 导致能定位目标请各位师傅手下留情。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/200819111038655e9187c412df.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/200819111038655e9187c412df.png" class="size-full visible animated" width="199px"></a></div><p></p>
+<p><strong>0x01</strong> <strong>信息收集</strong></p>
+<p>过程略，收集到目标的主站、邮服、dns服务器，之后选择从主站入手。</p>
+<p><strong>0x02</strong> <strong>漏洞挖掘</strong></p>
+<p>先在域名后随手加一个 <strong>admin</strong> 找到后台。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911102eb900d631c735a6.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911102eb900d631c735a6.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>回到前台，随意点点，发现可疑参数 <strong>id</strong>
+</p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191110ac0335ce468d2314.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191110ac0335ce468d2314.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code>?id=125 and 1=0  页面变空白?id=125 and 1=1  
+页面恢复正常确认存在数字型注入，数字型注入的payload后面一般不用加注释
+(图略，打码太累了)</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191110113a5d9ab839c88b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191110113a5d9ab839c88b.png" class="size-full visible animated" width="196px"></a></div><p></p>
+<pre><code>?id=125 order by 7 页面正常?id=125 order by 8 
+页面报错确认注入点查询7列（图略，打码太累了）</code></pre>
+<pre><code>?id=125 union select 1,2,3,4,5,6,7  
+使用union联合查询注入确认回显点时存在问题，页面迟迟无响应。</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911103c9c1134815a08e0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911103c9c1134815a08e0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>猜想是有waf做了过滤，接下来逐步测试 <strong>waf</strong> 到底过滤了什么东西。</p>
+<p>每个waf都有自己的过滤特征(以前的安全狗是出现一只狗)，可以判断该waf的过滤特征就是页面无响应.</p>
+<p>所以出现其他情况（正常回显，数据库报错等）都可判断是 <strong>绕过waf成功</strong></p>
+<pre><code> ?id=125 union 页面报错而不是无响应，说明waf没有过滤un </code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191110ab556467147b6db7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191110ab556467147b6db7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code>?id=125 union select 页面无响应，说明过滤了select或union select</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/200819111014274b5ba5311133.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/200819111014274b5ba5311133.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code>?id=125 union sElecT 
+关键字大小写混用尝试绕过，页面依旧无响应，绕过失败（图略）
+
+?id=125union /*!sElecT*/ mysql内联注释尝试绕过过滤，页面报错，绕过成功</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911105cb8072b11f650e3.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911105cb8072b11f650e3.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code>?id=125 union /*!sElecT*/ 1,2,3,4,5,6,7 
+确认回显列，却没有在页面发现数字回显，依旧是正常显示着新闻。
+(图略，打码太累了)</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911104b04b30be473fc1f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911104b04b30be473fc1f.png" class="size-full visible animated" width="196px"></a></div><p></p>
+<pre><code>?id=0 union /*!sElecT*/ 1,2,3,4,5,6,7 
+怀疑是代码没有用循环输出，所以只能显示查询出的第一列，
+正常查询的结果干扰了我们注入的回显。
+于是更改前面的id为0，让程序查不出正常的数据，成功发现第2和第5列回显</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911101b2f0bed187c82cb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911101b2f0bed187c82cb.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>通过information_schema数据库找表找列的注入过程略，最终查出管理员账号密码的payload.</p>
+<p>如下 &lt;strong&gt;:&lt;/strong&gt;</p>
+<p><strong>(中间又被waf拦了一次，于是将内联注释做了一个升级，空格和union关键字也做了混淆最终绕过)</strong></p>
+<pre><code>id=0/**/UniOn/**//*!50000sEleCt*/1,2,3,4,group_concat(concat_ws(‘@’,username,pwd)separator ‘&lt;br&gt;’),6,7/**/From/**/admin</code></pre>
+<p>这里解释一下， <strong>concat_ws函数</strong> 是将多个列的结果合并返回，以第一个参数为分割符。 <strong>group_concat</strong> 则是多个行的结果合并返回，以 <strong>separator后面指定的参数</strong> (换行符)为分隔符，于是一条payload即可注出表中所有数据。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911188249d125a6765e9a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911188249d125a6765e9a.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>登陆后台找到编辑器功能。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191118aa7d6267d88f4e56.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191118aa7d6267d88f4e56.png" class="size-full visible animated" width="414px"></a></div><p></p>
+<p>上传图片处没有限制后缀也没有检测内容，上传webshell成功。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911188ac44993e5ef99ee.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911188ac44993e5ef99ee.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>右键查看图片地址，访问却404 Not Found了。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911183d754a179b0603f1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911183d754a179b0603f1.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>查看编辑器框架的源代码。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191118b3460cd2ce082588.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191118b3460cd2ce082588.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>发现可疑链接</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191118577052447e16f04f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191118577052447e16f04f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>尝试访问并测试成功，后面猜测 <strong>/resizeimage</strong> 里存放的是缩略图，上传的php文件无法处理成缩略图形式所以404，而 <strong>uploadfiles</strong> 里面存放的是原图。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911182ebfc742269d14af.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911182ebfc742269d14af.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>蚁剑连接成功，特别喜欢这个绿色的小框框。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911181da815d40b6639bb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911181da815d40b6639bb.png" class="size-full visible animated" width="402px"></a></div><p></p>
+<p>在隐蔽的目录下藏一个新的webshell，然后去后台把刚才的webshell删除，避免被轻易发现。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191118296473931e4b9287.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191118296473931e4b9287.png" class="size-full visible animated" width="326px"></a></div><p></p>
+<p><strong>0x03</strong> <strong>反弹shell</strong></p>
+<p>用户权限不高，接下来尝试提权</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191118b2707b141e82ff29.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191118b2707b141e82ff29.png" class="size-full visible animated" width="215px"></a></div><p></p>
+<p>因为webshell基于 <strong>http协议（无状态协议）</strong> ，</p>
+<p>前后操作没有关联，提权成功后下次操作还是会回到原点。所以要先反弹一个shell出来，这里用自己的vps，先关闭vps的防火墙。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191121ec03411ba061ba82.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191121ec03411ba061ba82.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>然后在vps上用nc监听9999端口。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911214f485ddf54f8a60d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911214f485ddf54f8a60d.png" class="size-full visible animated" width="344px"></a></div><p></p>
+<p>用webshell给目标服务器写入一个py的反弹脚本。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191127d92a6a04d54b32e9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191127d92a6a04d54b32e9.png" class="size-full visible animated" width="468px"></a></div><p></p>
+<p>在蚁剑上执行py脚本，可以看到vps上成功接收到shell。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911216f29fcff8fb06537.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911216f29fcff8fb06537.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>此时的shell仍然不是一个交互式shell，不能执行 <strong>交互性工作</strong> 和 <strong>su命令</strong> ，需要用 <strong>pty库</strong> 模拟一个终端出来，并用stty升级成完全交互式shell。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191121302f4899a888ed94.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191121302f4899a888ed94.png" class="size-full visible animated" width="479px"></a></div><p></p>
+<p>看图不清楚的，文字描述过程如下：</p>
+<blockquote>
+<p><strong></strong> </p>
+<p></p>
+<p> </p>
+<p><strong></strong> </p>
+<p><strong></strong> </p>
+<p> </p>
+<p><strong></strong> </p>
+<p><strong></strong> </p>
+<p><strong></strong> </p>
+<p><strong></strong> </p>
+</blockquote>
+<p><strong>0x04</strong> <strong>提升权限</strong></p>
+<p>开始提权，尝试使用 <strong>suid提权</strong> ：带有s标志的文件运行时会以创建者而非使用者的权限运行，一些敏感命令如果带有s属性可以用来提权。</p>
+<p>查找了所有s标志位文件，试图用ping命令提权失败（忘了截图了）。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/200819112100fc5c066507fe73.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/200819112100fc5c066507fe73.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>改变思路，利用linux内核漏洞CVE-2012-0056成功提权。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008191121d871bca96761657d.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008191121d871bca96761657d.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>后面没了，内网渗透？</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/20081911219d3e0e6228f89b47.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/20081911219d3e0e6228f89b47.jpeg" class="size-full visible animated" width="480px"></a></div><p></p>
+<p><strong>0x05</strong> <strong>总结</strong></p>
+<p><strong>攻击链：</strong> <strong>前台sql注入</strong> —— <strong>绕过waf</strong> —— <strong>后台文件上传</strong> —— <strong>找到真实上传路径</strong> —— <strong>反弹shell</strong> —— <strong>升级shell</strong> —— <strong>内核漏洞提权</strong> 。</p>
+<p>如有 <strong>漏码少码</strong> 导致能定位目标请各位师傅手下留情.</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/35/05_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13505.html"><span>Aw4ke</span></a><span class="posts">7篇文章</span><span class="posts">64篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

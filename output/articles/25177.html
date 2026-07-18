@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>利用堆首绕过微软的safeseh保护机制</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>利用堆首绕过微软的safeseh保护机制</h1>
+
+<div class="meta">
+
+作者：007007
+
+<br>
+
+发布时间：2013-12-16 14:04:41
+
+<br>
+
+浏览：12573
+
+&nbsp;&nbsp;
+
+评论：30
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">利用堆首绕过微软的safeseh保护机制</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-12-16 14:04:41</span>
+<span class="meta_comments"><a href="articles-25177.html#comments">30</a></span>
+                        <span class="meta_author"><a href="members-profile-6504.html" title="007007" rel="author" class="article-meta-data"><i class="fa fa-user"></i>007007</a></span>
+                        <span class="meta_eyes">12573</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+设计SafeSEH保护机制的目的，为了防止攻击者通过覆盖堆栈上的异常处理函数句柄，从而控制程序执行流程的攻击。<br>
+&nbsp; &nbsp;<font face="黑体 "><font color="Red">在突破safeseh的方法有多种，在此简单介绍一下利用堆突破safeseh的方法。</font></font><br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;微软在设计SafeSeh机制时，只会检测Seh Handler在不在栈里面而没检查在不在堆里面，所以我们可以利用这一点对safeseh进行突破。在利用中方法之前，程序中必须有一个栈溢出的机会，像平常一样把Handler的数据覆盖，不过这次是将Handler的数据覆盖成shellcode在堆中的地址。也就是说需要程序在栈中和堆中同时接收我们的shellcode。<br>
+　　　本实验中采取了《0day安全：软件漏洞分析技术（第二版）》中的shellcode进行，需要在DEP关闭的情况下进行。如下图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1312/131216140253900ecb3f530089.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1312/131216140253900ecb3f530089.png" class="size-full visible animated" width="480px"></a></div><br>
+&nbsp;&nbsp;接下来我们需要构造一个带有缓冲区溢出的函数，如下：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1312/13121614021da67ea8fa2f78b1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1312/13121614021da67ea8fa2f78b1.png" class="size-full visible animated" width="480px"></a></div><br>
+&nbsp; &nbsp; 为了让操作系统能顺利调用异常处理函数，我们需要在函数中构造一个异常语句，本次实验中利用“1/0”的方式构造异常。在操作系统遇到异常时，就会去调用异常出理函数。因为我们利用shellcode把异常处理函数的地址覆盖，所以操作系统就会去调用我们的shellcode。这样我们就可以顺利的控制EIP了（这也是所有黑客攻击的最终目的）。<br>
+&nbsp; &nbsp;在vs2010的release模式下编译后，利用OD加载生成的EXE文件，如图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1312/1312161402a9203597db11777e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1312/1312161402a9203597db11777e.png" class="size-full visible animated" width="480px"></a></div><br>
+接下来我们要对生成的EXE文件的wmain函数进行跟踪并在wmain处下断点（在此要求读者先熟悉OD的基本操作），当程序运行到004010B1处时，如图：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1312/1312161402564b6c5fa9c57814.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1312/1312161402564b6c5fa9c57814.png" class="size-full visible animated" width="480px"></a></div><br>
+这时我们看到已经成功申请到了一个500字节的堆空间，EAX中为堆空间的首地址（也就是我们用来覆盖Seh Handler的地址），随后我们需要跟进存在缓冲区溢出的test函数，待字符串拷贝完后，查看test函数的栈空间。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1312/13121614023975e2c3dc706611.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1312/13121614023975e2c3dc706611.png" class="size-full visible animated" width="480px"></a></div><br>
+接下来直接F9，奇迹出现了：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1312/1312161402f5d20a56046b1b09.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1312/1312161402f5d20a56046b1b09.png" class="size-full visible animated" width="480px"></a></div><br>
+在调试时，需要注意堆的首地址。在不同机子上，申请的堆的首地址不同，所以读者需要将shellcode末尾的出的地址改成申请的堆的首地址。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <font color="Red"><strong>（在此，感谢技术大神：宇兄、然哥、范哥的指导）</strong></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Reverse-articles.html">逆向破解</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6504.html"><span>007007</span></a><span class="posts">4篇文章</span><span class="posts">11篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>CMD命令混淆浅析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>CMD命令混淆浅析</h1>
+
+<div class="meta">
+
+作者：panda8
+
+<br>
+
+发布时间：2019-12-31 16:13:10
+
+<br>
+
+浏览：7267
+
+&nbsp;&nbsp;
+
+评论：16
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">CMD命令混淆浅析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-12-31 16:13:10</span>
+<span class="meta_comments"><a href="articles-54517.html#comments">16</a></span>
+                        <span class="meta_author"><a href="members-profile-12566.html" title="panda8" rel="author" class="article-meta-data"><i class="fa fa-user"></i>panda8</a></span>
+                        <span class="meta_eyes">7267</span>
+                        <span class="meta_thumbs_up">7</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font size="4"><font color="Red">0x00 简介</font></font><br>
+混淆技术，已经有很长的历史了：包括恶意有效载荷的加密和字符串的混淆，到JavaScript混淆。命令行混淆不是一个新问题 - 只是混淆的目标(Windows命令处理器 cmd.exe)相对较新。命令行解释器是一个单独的软件程序，它可以在用户和操作系统之间提供直接的通讯。非图形命令行解释器用户界面提供运行基于字符的应用程序和实用程序的环境。命令行解释器通过使用类似于 MS-DOS 命令解释程序 Command.com 的各个字符来执行程序并在屏幕上显示其输出。Windows 服务器操作系统命令行解释器使用命令解释程序 Cmd.exe（该程序加载应用程序并指示应用程序之间的信息流动）将用户输入转换为操作系统可理解的形式。<br>
+Cmd中有许多的特殊字符，都具备特殊的功能，“^”是常见的转义字符，我们把插入到命令当中，不影响命令执行，它们都有特定的功能，如果需要把它们作为字符输出的话，echo &gt;、echo |之类的写法就会出错——cmd解释器会把它们作为具有特殊功能的字符对待，而不会作为普通字符处理，这个时候，就需要对这些特殊字符做转义处理：在每个特殊字符前加上转义字符^。因此，要输出这些特殊字符，就需要用 echo ^&gt;、echo ^|、echo ^|^|、echo ^^之类的格式来处理。另外，此转义字符还可以用作续行符号。<br>
+<font size="4"><font color="Red">0x01 利用特殊字符进行混淆</font></font><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311601f5aefe05d83b7acb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311601f5aefe05d83b7acb.png" class="size-full visible animated" width="480px"></a></div><br>
+逗号“,”和分号 “;”可以互换，可以取代命令中的合法空格。多个空格也不影响命令执行。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311602e2b2f7db09756f60.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311602e2b2f7db09756f60.png" class="size-full visible animated" width="480px"></a></div><br>
+成对的圆括号（）也会出现在命令参数中，也不影响命令的执行。圆括号表示嵌入子命令组，同样被cmd.exe参数处理器进行解释。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311603860d3c2d0b2e7e4e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311603860d3c2d0b2e7e4e.png" class="size-full visible animated" width="480px"></a></div><br>
+当然也可以用&amp;&amp;进行命令组合<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311603db4594930002cc29.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311603db4594930002cc29.png" class="size-full visible animated" width="480px"></a></div><br>
+,%comspec% 是一个指向当前命令行外壳的环境变量。通过使用 %comspec%，您不必担心命令行外壳是 cmd.exe 还是 command.exe；%comspec% 会自动选择正确的一个。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123116043c457a601830850f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123116043c457a601830850f.png" class="size-full visible animated" width="480px"></a></div><br>
+添加空格<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123116047104aa0850c932b6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123116047104aa0850c932b6.png" class="size-full visible animated" width="480px"></a></div><br>
+添加逗号和分号<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311604cd4ea299020c222c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311604cd4ea299020c222c.png" class="size-full visible animated" width="480px"></a></div><br>
+添加括号<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123116052dc9b87fd6a55f87.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123116052dc9b87fd6a55f87.png" class="size-full visible animated" width="480px"></a></div><br>
+添加多个转义字符<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311605db09fbf48d8f8d50.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311605db09fbf48d8f8d50.png" class="size-full visible animated" width="480px"></a></div><br>
+<font size="4"><font color="Red">0x02 利用环境变量进行混淆</font></font><br>
+cmd.exe的环境变量分为系统已有的环境变量和自定义变量。利用环境变量的值中的字符或字符串，可以拼接成黑客需要的cmd命令，同时可以逃避静态检测。<br>
+我们可以自定义一个或者多个环境变量，利用环境变量值中的字符，提取并拼接出命令<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311606417621c97d04fb39.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311606417621c97d04fb39.png" class="size-full visible animated" width="480px"></a></div><br>
+也可以定义多个环境变量进行拼接命令串<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123116073645b7e9ef3c12c4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123116073645b7e9ef3c12c4.png" class="size-full visible animated" width="480px"></a></div><br>
+大多数对powershell使用简单连接的公共示例都依赖于执行子cmd.exe进程来扩展主进程中设置的自定义环境变量。但是，call命令将提供更安静的变量扩展方法，因为它不需要执行子进程。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123116079b753c67d716fb14.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123116079b753c67d716fb14.png" class="size-full visible animated" width="480px"></a></div><br>
+随机大小写和空格<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311608b8af004256cb1320.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311608b8af004256cb1320.png" class="size-full visible animated" width="480px"></a></div><br>
+添加逗号和分号<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/191231160856e24df66c782353.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/191231160856e24df66c782353.png" class="size-full visible animated" width="480px"></a></div><br>
+添加括号<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311608479f34c3a4a6e9d4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311608479f34c3a4a6e9d4.png" class="size-full visible animated" width="480px"></a></div><br>
+将配对双引号添加到输入命令以混淆其最终命令行参数<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123116096e142a926c41d0b5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123116096e142a926c41d0b5.png" class="size-full visible animated" width="480px"></a></div><br>
+用相邻的双引号替换不相邻的双引号<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311609b34cbd75eaed60af.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311609b34cbd75eaed60af.png" class="size-full visible animated" width="480px"></a></div><br>
+使用cmd.exe的/ V：ON参数启用延迟环境变量扩展<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123116104c41c3a543ae33cc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123116104c41c3a543ae33cc.png" class="size-full visible animated" width="480px"></a></div><br>
+使用包含相邻引号的变量的子字符串执行相邻双引号的字符串替换<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123116109c3cf5c9f1938879.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123116109c3cf5c9f1938879.png" class="size-full visible animated" width="480px"></a></div><br>
+编码混淆可以支持将随机生成的垃圾字符添加到唯一环境变量中并更新for循环中的索引值以使得在视觉上重新组装原始命令更加困难。 除了在循环索引值之间以任何正数量显式签名非负整数和可互换空格，逗号和分号分隔符字符之外，所有先前的插入混淆字符都可以添加到FORcoded命令中<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/191231161147eb814b0644788a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/191231161147eb814b0644788a.png" class="size-full visible animated" width="480px"></a></div><br>
+<font size="4"><font color="Red">0x03 参考</font></font><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.fireeye.com%2Fblog%2Fthreat-research%2F2018%2F11%2Fobfuscated-command-line-detection-using-machine-learning.html" target="_blank">https://www.fireeye.com/blog/threat-research/2018/11/obfuscated-command-line-detection-using-machine-learning.html</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.fireeye.com%2Fcontent%2Fdam%2Ffireeye-www%2Fblog%2Fpdfs%2Fdosfuscation-report.pdf" target="_blank">https://www.fireeye.com/content/dam/fireeye-www/blog/pdfs/dosfuscation-report.pdf</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fupdate.venuseye.com.cn%2Freports%2F1548417941041%2F%25E4%25BB%25A5Emotet%25E4%25B8%25BA%25E4%25BE%258B%25E6%25B7%25B1%25E5%2585%25A5%25E5%2588%2586%25E6%259E%2590CMD%25E5%2591%25BD%25E4%25BB%25A4%25E6%25B7%25B7%25E6%25B7%2586%25E6%258A%2580%25E6%259C%25AF20181212.html" target="_blank">https://update.venuseye.com.cn/reports/1548417941041/%E4%BB%A5Emotet%E4%B8%BA%E4%BE%8B%E6%B7%B1%E5%85%A5%E5%88%86%E6%9E%90CMD%E5%91%BD%E4%BB%A4%E6%B7%B7%E6%B7%86%E6%8A%80%E6%9C%AF20181212.html</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/25/66_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12566.html"><span>panda8</span></a><span class="posts">18篇文章</span><span class="posts">82篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

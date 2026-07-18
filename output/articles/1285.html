@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次艰辛的提权过程(旧文回发二)</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次艰辛的提权过程(旧文回发二)</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2008-09-04 17:42:42
+
+<br>
+
+浏览：4719
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次艰辛的提权过程(旧文回发二)</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2008-09-04 17:42:42</span>
+<span class="meta_comments"><a href="articles-1285.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">4719</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">此文写于三个月前，同样谈的是思路：<br>
+<br>
+下午随便访问一个服装集团的网站，无意间发现网站后台的弱口令，于是稍微搞了下，webshell到手了（与主题无关，简单略过），这个服务器是某某科技的虚拟主机，可是我asp的webshell权限居然蛮大的，我兴奋了下：有戏了！<br>
+<br>
+服务器是windows2000的系统，各个盘都可以访问，于是我一个盘一个盘的转悠，在c盘下看到了php文件夹，原来这服务器还支持php，不管怎样，php的权限应该比asp大吧，于是我上传了个php的webshell，开始想办法提权了。<br>
+<br>
+一、&nbsp; &nbsp; &nbsp; &nbsp; Serv-U提权：<br>
+我在服务器的M盘(管理员蛮有意思，D、E盘是光驱，C、M、N盘是本地磁盘)里的Program Files下发现了Serv-U，一看version，是6.0的，高兴了下，那还不轻松搞定…于是用webshell自带的Serv-U提权工具提权，显示如下图：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/1705111603c43ed28389d0a211.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/1705111603c43ed28389d0a211.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+Recv: 200 EXEC command successful (TID=33).意思是成功了，可是命令下行下net user一下，却没有见到我应该看见的oldjun…<br>
+<br>
+我无语了，难道说传说中RP有问题，再试了下，依旧显示成功却无效果…百度了下Serv-U提权，网上很多说不成功的都是因为版本问题或者就是Serv-U的默认管理密码被修改了，我这个版本肯定是满足的，难道默认密码被修改了（虽然webshell的回显告诉我是正确的）？<br>
+<br>
+于是我把ServUDaemon.exe与ServUAdmin.exe下回来，用UltraEdit检查了下，可是密码确确实实是原始密码：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/170511160354f90b5f97d71936.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/170511160354f90b5f97d71936.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+看来人品真的有问题，好运落不到我身上，再试了一次无果之后我决定放弃Serv-U，想其他办法了…<br>
+<br>
+二、&nbsp; &nbsp; &nbsp; &nbsp; mysql提权：<br>
+浪费了好长时间之后我决定不能吊死在一棵树上，这台服务器有mysql，只要有root权限，也是可以提权的啊，我去C盘winnt目录下看了下，发现了装mysql留下的配置文件：my.ini，于是得到了root的口令：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/170511160357dc317a43a767b4.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/170511160357dc317a43a767b4.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+有了root口令，我还有早已准备好的mysql下提权的工具mysql.php，直接上传上去输入信息连接成功，接下来就简单啦，先导出udf.dll到C:\Winnt\下面。然后执行：<br>
+create function cmdshell returns string soname 'udf.dll'<br>
+提示成功后接着执行：<br>
+select cmdshell('net user oldjun oldjun /add')<br>
+返回成功：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/1705111603b4fab667a61ffed5.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/1705111603b4fab667a61ffed5.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+接下来执行：select cmdshell('net localgroup administrators oldjun /add')同样返回完成。<br>
+<br>
+一切OK后我习惯的net user了下，我傻眼了，居然还是原来的那几个用户…提权又失败了？难道我RP差到极端了？难道创建的cmdshell函数有问题，不能执行命令？NND的那几个帐户我越看越不顺眼，顺手执行了个（download是系统的一个帐户名）：<br>
+select cmdshell('net user download /del')<br>
+<br>
+再回头net user一看，download用户果然没了，难道只能del不能add？我不信这个邪了，又换个用户名oldjun$试了下，依旧没效果，看来这个管理员功夫深厚啊…<br>
+ <br>
+当然，这么点困难难不倒我啦，既然有这么大的权限，我干什么不行啊…究竟是什么问题，待会就晓得啦。<br>
+<br>
+三、&nbsp; &nbsp; &nbsp; &nbsp; 反向木马提权：<br>
+因为手头上没免杀的鸽子，于是找个黑防的Pcshare凑合凑合，配置好客户端aa.exe以后，上传到服务器的C盘，再在cmdshell中执行下，成功了：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/1705111603d147ebeab5cb4072.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/1705111603d147ebeab5cb4072.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+几秒钟后，我的小肉鸡就上线了，我迫不及待的打开超级终端，输入：<br>
+Net user oldjun oldjun /add 后出现如下提示：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/17051116038e526bb9c423c1ed.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/17051116038e526bb9c423c1ed.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+于是，我一下子清醒了，难怪这么多次显示成功却没成功，看来不是我人品不济啊，再试试：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/1705111603680117664a635b41.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/1705111603680117664a635b41.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+试了这么多次，终于成功了，这管理员也太变态了，不好好的设置服务器权限，居然在组策略里启用了“密码必须符合复杂性要求。”这分明是为难自己人么？那么长的密码不嫌难记啊:-)<br>
+<br>
+什么是密码必须符合复杂性要求？组策略里有说明：<br>
+<div class="quote"><blockquote>此安全设置确定密码是否必须符合复杂性要求。<br>
+如果启用此策略，密码必须符合下列最低要求:<br>
+不能包含用户的帐户名，不能包含用户姓名中超过两个连续字符的部分<br>
+至少有六个字符长<br>
+包含以下四类字符中的三类字符:<br>
+英文大写字母(A 到 Z)<br>
+英文小写字母(a 到 z)<br>
+10 个基本数字(0 到 9)<br>
+非字母字符(例如 !、$、#、%)<br>
+在更改或创建密码时执行复杂性要求。</blockquote></div><br>
+
+<br>
+总结：<br>
+<br>
+一个下午的研究多少也有点收获…感觉要写点给大家，一是告诉大家提权不要吊死在一棵树上，条条大道通罗马；二是大家提权的时候一定得注意这些细节别急躁，不然本来的成功也变成失败啦；第三，对于系统的防护来讲，启用“密码必须符合复杂性要求。”还是蛮对的，至少可以防住一些菜菜…</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

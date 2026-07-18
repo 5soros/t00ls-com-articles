@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>螳螂捕蝉黄雀在后</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>螳螂捕蝉黄雀在后</h1>
+
+<div class="meta">
+
+作者：yiz
+
+<br>
+
+发布时间：2013-03-05 15:44:18
+
+<br>
+
+浏览：5660
+
+&nbsp;&nbsp;
+
+评论：22
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">螳螂捕蝉黄雀在后</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-03-05 15:44:18</span>
+<span class="meta_comments"><a href="articles-22219.html#comments">22</a></span>
+                        <span class="meta_author"><a href="members-profile-3649.html" title="yiz" rel="author" class="article-meta-data"><i class="fa fa-user"></i>yiz</a></span>
+                        <span class="meta_eyes">5660</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">首先题目我是乱取的，文化水平差，不知道咋用词。呵呵<br>
+<br>
+<br>
+一次逛Pentester 大牛博客，发现<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.pentesting.cc%2Fosmosis-kr-a-shopping-mall-systems-official-website.html" target="_blank">osmosis-kr-a-shopping-mall-systems-official-website</a>此篇文章。pent是大牛啊，看题目是啥kr商城官网。于是就有了此文。虽然博主对图片都打了马赛克，但还是没有逃过我的火眼金睛。这里我提下我怎么分析出的ip。<br>
+<br>
+<strong>0x01 获取蝉之IP</strong><br>
+<br>
+首先博主文章下面有人提问用的啥扫描软件，博主的回答是&nbsp;&nbsp;御剑1.5初恋，我就下了个 御剑1.5然后 输入0-9 截图，下载博主打马赛克的图片，同时放大，分析可能的值。尝试几次成功得到了ip，这里我用<a href="https://www.t00ls.com/" target="_blank">www.xxooo.com</a>来代替。<br>
+<br>
+<strong>0x02 尝试螳螂之漏洞</strong><br>
+<br>
+找到了目标，就是根据博主提供的信息，下载任意文件：<br>
+Google搜索site:xxoo.com inurl:file.php<br>
+得到了许多连接。<br>
+<br>
+1.<br>
+通过下载任意文件 找到数据库文件<br>
+但是通过数据库文件的账号密码 在本地连接不上 也许是不允许其他ip连接了<br>
+到这里 博主所说的后台登陆 截断拿shell 此路不好进<br>
+<br>
+2.<br>
+对网站进行目录扫描<br>
+根目录下有 uplpoad1.php 和upload2.php，文件被破坏了。 <br>
+<br>
+<strong>0x03 分析新漏洞拿到demo站Webshell</strong><br>
+<br>
+得到admin目录下有个editor.php可以上传文件<br>
+下载过来分析<div id="code0"><pre><code class="php">&lt;?php<br>
+&nbsp; &nbsp; &nbsp; &nbsp; include_once "../lib/misc.class.php";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; /**<br>
+&nbsp; &nbsp; &nbsp; &nbsp; * 泅犁 admin 叼泛配府俊辑 龋免且 版快父 叼泛配府啊 嘎酒 沥惑利栏肺 悼累茄促..<br>
+&nbsp; &nbsp; &nbsp; &nbsp; */<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $save_dir = "../../files";&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; //&nbsp; &nbsp; &nbsp; &nbsp; $dir = ereg_replace($_SERVER[DOCUMENT_ROOT], '',&nbsp;&nbsp;__FILE__);<br>
+&nbsp;&nbsp;//&nbsp; &nbsp; &nbsp; &nbsp; $web_dir = ereg_replace('admin/popups/upload_image.php', '', $dir) . 'files/';&nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;if (is_uploaded_file($_FILES[url][tmp_name])) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if (!Misc::isImageExt($_FILES[url][name])) {&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // 判断文件后缀<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Misc::jvAlert("捞固瘤 拳老父 啊瓷钦聪促.", "history.go(-1)");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; exit;&nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $saveFile = Misc::uploadFileUnsafely($_FILES[url][tmp_name], $_FILES[url][name], $save_dir);&nbsp; &nbsp;//保存文件名<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $img1 = "/files/" . $saveFile[savedName];&nbsp;&nbsp;//此处为文件名<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; <br>
+?&gt;<br>
+&lt;script&gt;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; parent.resetImgUrl("&lt;?= $img1 ?&gt;");<br>
+&lt;/script&gt;<br>
+------------------------------<br>
+<br>
+function isImageExt($fileName) {<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $imgExt = array("jpg", "jpeg", "gif", "png");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $isImg = false;<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $ext = Misc::getFileExtension($fileName, true);// 只是简单判断第一次出现”.”后缀。<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if (in_array($ext, $imgExt)) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $isImg = true;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return $isImg;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+<br>
+// 颇老诀肺靛 犬厘磊 官操瘤 臼澜<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; function uploadFileUnsafely($attachFile, $attachFileName, $saveDir = '.'){<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $saveDir = ereg_replace("/$", "", $saveDir);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $saveDir .= '/';<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $ext = strrchr($attachFileName, '.');&nbsp;&nbsp;//第一次出现“.”的地方<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $tName = substr($attachFileName, 0, strlen($attachFileName) - strlen($ext));&nbsp;&nbsp;//主要还是这里 这里可以用到apache解析漏洞<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $saveFileName = $tName . $ext;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $i = 0;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; while (file_exists($saveDir . $saveFileName)) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $i++;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $saveFileName =&nbsp;&nbsp;$tName . $i . $ext;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(!is_dir($saveDir)){&nbsp; &nbsp; &nbsp; &nbsp; // 颇老 历厘叼泛配府啊 粮犁窍瘤 臼栏搁<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; @mkdir($saveDir, 0755);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; move_uploaded_file($attachFile, $saveDir . $saveFileName);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; chmod($saveDir . $saveFileName, 0744);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $attc[size] = filesize($saveDir . $saveFileName);&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; //byte<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $attc[savedName] = $saveFileName;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // 历厘登绰 颇老 捞抚<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $attc[upName] = $attachFileName;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; // 诀肺靛矫 颇老匙烙<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return $attc;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+<br>
+function getFileExtension($fileName, $toLower = false) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $ext = strrchr($fileName, '.');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $ext = substr($ext, 1);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if ($toLower) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $ext = strtolower($ext);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return $ext;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div>大概看了下， php后缀不行 用1.php.jpg成功上传 并且得到shell<br>
+<br>
+<strong>0x04 demo站跟主站不是一台服务器</strong><br>
+<br>
+此时得到的ip为1.1.1.162<br>
+Uanme- a <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1303/1303051540c44675a69a93004c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1303/1303051540c44675a69a93004c.png" class="size-full visible animated" width="464px"></a></div><br>
+<br>
+博主提示的是 164 难道漏洞补了 <br>
+难道博主和我找的demo ip不同<br>
+重新开始 同样的方法得到 ip为1.1.1.161<br>
+万恶的308<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1303/1303051541807301c147974508.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1303/1303051541807301c147974508.png" class="size-full visible animated" width="480px"></a></div><br>
+提权是不可能了，看了n遍博主的文章 有个master用户 <br>
+通过组合密码为：域名@数字 没有成功<br>
+在这两个ip看了下 cat /etc/passwd<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1303/13030515414915603521334bda.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1303/13030515414915603521334bda.png" class="size-full visible animated" width="314px"></a></div><br>
+/var/dev_source<br>
+访问此目录 居然有权限<br>
+查看.bash_history文件 没有找到敏感信息此时想起 博主所说 域名 难道这个master是 dev测试的网站 看到目录 也很相似<br>
+<br>
+<strong>0x04 柳暗花明，dev站跟主站是一台服务器</strong><br>
+<br>
+直接 dev.xxoo.com 居然显示页面 而且是上面两个网站的一样的程序 ping下dev.xxoo.com ip 居然在官网上。<br>
+同样方法 上传 得到shell 进去<br>
+直接拿到官网网站<br>
+Uname -a<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1303/1303051541fd2cf4cda8359e1a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1303/1303051541fd2cf4cda8359e1a.png" class="size-full visible animated" width="447px"></a></div><br>
+此时就是164 <br>
+然后就是 反弹 提权 直接得到root权限<br>
+至此 成功拿下官网！<br>
+<br>
+写此文时，已通知博主将图片重新打码！</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/36/49_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-3649.html"><span>yiz</span></a><span class="posts">32篇文章</span><span class="posts">607篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">但知行好事，莫要问前程</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>ThinPHP5.1 代码执行漏洞简单分析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>ThinPHP5.1 代码执行漏洞简单分析</h1>
+
+<div class="meta">
+
+作者：Cond0r
+
+<br>
+
+发布时间：2018-12-10 23:51:10
+
+<br>
+
+浏览：31969
+
+&nbsp;&nbsp;
+
+评论：80
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">ThinPHP5.1 代码执行漏洞简单分析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-12-10 23:51:10</span>
+<span class="meta_comments"><a href="articles-48931.html#comments">80</a></span>
+                        <span class="meta_author"><a href="members-profile-5210.html" title="Cond0r" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Cond0r</a></span>
+                        <span class="meta_eyes">31969</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>ThinPHP5.1 代码执行漏洞</h1>
+<h2>0x1 漏洞分析</h2>
+<p>补丁文件所在位置：/thinkphp/library/think/route/dispatch/Url.php
+56-66行</p>
+<pre><code class="language-php">
+
+        if ($this-&gt;param['auto_search']) {
+            $controller = $this-&gt;autoFindController($module, $path);
+        } else {
+            // 解析控制器
+            $controller = !empty($path) ? array_shift($path) : null;
+        }
+
+        if (!preg_match('/^[A-Za-z](\w|\.)*$/', $controller)) { patch fix vuls
+            throw new HttpException(404, 'controller not exists:' . $controller);
+        }
+
+        // 解析操作</code></pre>
+<p>具体操作文件：/thinkphp/library/think/route/dispatch/Module.php</p>
+<pre><code class="language-php">&lt;?php
+
+        parent::init();
+
+        $result = $this-&gt;dispatch;
+        /*
+        $result完整被请求的url
+        thinkphp正常支持 
+        index.php/index/index/index
+        index.php?s=index/index/index
+        俩种模式的路由
+        $result="index/index/index"
+        */
+        if (is_string($result)) {
+            $result = explode('/', $result);
+        }
+
+        if ($this-&gt;rule-&gt;getConfig('app_multi_module')) {
+            // 多模块部署
+            $module    = strip_tags(strtolower($result[0] ?: $this-&gt;rule-&gt;getConfig('default_module')));
+            $bind      = $this-&gt;rule-&gt;getRouter()-&gt;getBind();
+            $available = false;
+
+            if ($bind &amp;&amp; preg_match('/^[a-z]/is', $bind)) {
+                // 绑定模块
+                list($bindModule) = explode('/', $bind);
+                if (empty($result[0])) {
+                    $module = $bindModule;
+                }
+                $available = true;
+            } elseif (!in_array($module, $this-&gt;rule-&gt;getConfig('deny_module_list')) &amp;&amp; is_dir($this-&gt;app-&gt;getAppPath() . $module)) {
+                $available = true;
+            } elseif ($this-&gt;rule-&gt;getConfig('empty_module')) {
+                $module    = $this-&gt;rule-&gt;getConfig('empty_module');
+                $available = true;
+            }
+
+            // 模块初始化
+            // echo $this-&gt;app-&gt;getAppPath() . $module."&lt;br&gt;";
+            // var_dump(is_dir($this-&gt;app-&gt;getAppPath() . $module));
+
+            //echo $module,$available;die();
+            if ($module &amp;&amp; $available) {
+                // 初始化模块
+                //echo 123123;
+                $this-&gt;request-&gt;setModule($module);
+                $this-&gt;app-&gt;init($module);
+            } else {
+                throw new HttpException(404, 'module not exists:' . $module);
+            }
+        }
+
+        // 是否自动转换控制器和操作名
+        var_dump($result);
+        $convert = is_bool($this-&gt;convert) ? $this-&gt;convert : $this-&gt;rule-&gt;getConfig('url_convert');
+        // 获取控制器名
+        $controller = strip_tags($result[1] ?: $this-&gt;rule-&gt;getConfig('default_controller')); //分割了/之后取第二个参数
+
+        $this-&gt;controller = $convert ? strtolower($controller) : $controller;
+
+        // 获取操作名
+        $this-&gt;actionName = strip_tags($result[2] ?: $this-&gt;rule-&gt;getConfig('default_action')); //分割了/之后取第三个参数
+        echo 'init:'.$this-&gt;controller."&lt;br&gt;";
+        // 设置当前请求的控制器、操作
+        $this-&gt;request
+            -&gt;setController(Loader::parseName($this-&gt;controller, 1))
+            -&gt;setAction($this-&gt;actionName);
+
+        return $this;
+    }
+
+    public function exec()
+    {
+        // 监听module_init
+        $this-&gt;app['hook']-&gt;listen('module_init');
+
+        try {
+            // 实例化控制器
+            echo 'exec:'.$this-&gt;controller."&lt;br&gt;";
+            $instance = $this-&gt;app-&gt;controller($this-&gt;controller,
+                $this-&gt;rule-&gt;getConfig('url_controller_layer'),
+                $this-&gt;rule-&gt;getConfig('controller_suffix'),
+                $this-&gt;rule-&gt;getConfig('empty_controller'));
+
+         ...
+            //echo 123;die();
+            $data = $this-&gt;app-&gt;invokeReflectMethod($instance, $reflect, $vars);
+
+...
+</code></pre>
+<p>在看 $this-&gt;app-&gt;controller函数原型
+/thinkphp/library/think/App.php</p>
+<pre><code class="language-php">  public function controller($name, $layer = 'controller', $appendSuffix = false, $empty = '')
+    {   
+        echo $name, $layer, $appendSuffix."&lt;br&gt;";
+        list($module, $class) = $this-&gt;parseModuleAndClass($name, $layer, $appendSuffix); //重点调用了parseModuleAndClass
+        var_dump(class_exists($class));
+        echo 'class:'.$class."&lt;br&gt;";
+        if (class_exists($class)) {
+            echo 'class_exists&lt;br&gt;';
+            return $this-&gt;__get($class);
+        } elseif ($empty &amp;&amp; class_exists($emptyClass = $this-&gt;parseClass($module, $layer, $empty, $appendSuffix))) {
+            return $this-&gt;__get($emptyClass);
+        }
+
+        throw new ClassNotFoundException('class not exists:' . $class, $class);
+    }
+
+    protected function parseModuleAndClass($name, $layer, $appendSuffix)
+    {   echo 'parseModuleAndClass:'.$name."&lt;br&gt;";
+        if (false !== strpos($name, '\\')) { //如果name种包含\则赋值给class
+            $class  = $name;
+
+            $module = $this-&gt;request-&gt;module();
+
+        } else {
+            if (strpos($name, '/')) {
+                list($module, $name) = explode('/', $name, 2);
+            } else {
+                $module = $this-&gt;request-&gt;module();
+            }
+
+            $class = $this-&gt;parseClass($module, $layer, $name, $appendSuffix);
+        }
+
+        return [$module, $class];
+    }</code></pre>
+<h2>0x2 漏洞利用</h2>
+<p>看到这里基本就能理解了
+如果我访问</p>
+<pre><code>http://127.0.0.1:8023/index.php?s=index/think\Loader/esss&amp;a=1asdasd</code></pre>
+<p>就可以调用think\Loader 这个namespace下面的esss函数，为了方便测试，我在loader中加了一个esss函数，截图如下
+</p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18121023586d94d480d6f64954.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18121023586d94d480d6f64954.jpg" class="size-full visible animated" width="480px"></a></div>
+下面只要找到一个点能代码执行即可
+刚准备找点exploit就出来了？你们是魔鬼吗？<p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812102356b255cce5fc9659da.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812102356b255cce5fc9659da.png" class="size-full visible animated" width="480px"></a></div><p></p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/52/10_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5210.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Cond0r</span></a><span class="posts">136篇文章</span><span class="posts">1277篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

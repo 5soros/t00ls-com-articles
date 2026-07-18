@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>利用burpsuite去掉AWVS标识</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>利用burpsuite去掉AWVS标识</h1>
+
+<div class="meta">
+
+作者：js2012
+
+<br>
+
+发布时间：2017-02-07 16:26:54
+
+<br>
+
+浏览：14245
+
+&nbsp;&nbsp;
+
+评论：33
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">利用burpsuite去掉AWVS标识</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2017-02-07 16:26:54</span>
+<span class="meta_comments"><a href="articles-38059.html#comments">33</a></span>
+                        <span class="meta_author"><a href="members-profile-10865.html" title="js2012" rel="author" class="article-meta-data"><i class="fa fa-user"></i>js2012</a></span>
+                        <span class="meta_eyes">14245</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">好久没来论坛了发个帖子冒个泡泡.....<br>
+<br>
+<br>
+Tips：<br>
+&nbsp; &nbsp;在用AWVS扫描的时候,有时候网站有防火墙或者WAF的时候,AWVS就扫不出来任何东西了或者直接就死掉了。这时候也就是说WAF或者防火墙的规则中有能识别AWVS的标识,于是设置了一下AWVS的代理抓取下数据包看看数据包中有哪些特征字段:<br>
+&nbsp; &nbsp;(1)AWVS设置代理<br>
+<br>
+Configuration-&gt;Scanning-&gt;Options-&gt;LAN Settings<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1702/17020716231c28fae9d152ef01.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1702/17020716231c28fae9d152ef01.png" class="size-full visible animated" width="480px"></a></div><br>
+(2)试用AWVS扫描任意一个站点,burp截取数据包.<br>
+<br>
+通过分析数据宝发现特征字段:<br>
+<br>
+Acunetix-Aspect: enabled<br>
+Acunetix-Aspect-Password: 082119f75623eb7abd7bf357698ff66c<br>
+Acunetix-Aspect-Queries: filelist;aspectalerts<br>
+(3)接下里可利用burpsuite正则的功能在每一次发包时都将特征字典替换为空.<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1702/17020716252d164a1bfed939bf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1702/17020716252d164a1bfed939bf.png" class="size-full visible animated" width="480px"></a></div><br>
+(4)替换完成后将Intercept置为off开启自动代理模式.<br>
+<br>
+这个时候在在看数据包,每一次的发包中已经不存在AWVS的特征字段了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1702/17020716262800cf1f06a0c048.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1702/17020716262800cf1f06a0c048.png" class="size-full visible animated" width="480px"></a></div><br>
+当然这个WAF或者防火墙的规则可能更复杂,比如监控你发包的速度等,所以效果可能不是很明显,不过在绕过某些低防护规则的时候是非常好用的.<br>
+自评TCV：1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/08/65_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-10865.html"><span>js2012</span></a><span class="posts">60篇文章</span><span class="posts">582篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

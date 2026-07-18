@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Vpn断开自动断网小程序[windows]</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Vpn断开自动断网小程序[windows]</h1>
+
+<div class="meta">
+
+作者：Cond0r
+
+<br>
+
+发布时间：2015-01-01 17:48:25
+
+<br>
+
+浏览：16273
+
+&nbsp;&nbsp;
+
+评论：44
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Vpn断开自动断网小程序[windows]</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-01-01 17:48:25</span>
+<span class="meta_comments"><a href="articles-28916.html#comments">44</a></span>
+                        <span class="meta_author"><a href="members-profile-5210.html" title="Cond0r" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Cond0r</a></span>
+                        <span class="meta_eyes">16273</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+很简单的一个小程序，连接ppp的vpn之后在ipconfig会有一个<div id="code0"><pre><code class="php">PPP 适配器 VPN 连接:<br>
+<br>
+&nbsp; &nbsp;连接特定的 DNS 后缀 . . . . . . . :<br>
+&nbsp; &nbsp;IPv4 地址 . . . . . . . . . . . . : 172.16.36.2<br>
+&nbsp; &nbsp;子网掩码&nbsp;&nbsp;. . . . . . . . . . . . : 255.255.255.255<br>
+&nbsp; &nbsp;默认网关. . . . . . . . . . . . . : 0.0.0.0</code></pre></div>这样的内容，那么写个程序定时执行ipconfig然后判断里面是否存在VPN关键词<br>
+若不存在就执行 ipconfig /release<br>
+禁用所有网卡<br>
+保存为xx.py 双击运行<br>
+大概运行结果如图<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1501/1501011751d4036b62d92b9b15.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1501/1501011751d4036b62d92b9b15.png" class="size-full visible animated" width="413px"></a></div><div id="code1"><pre><code class="py">#coding=utf-8<br>
+import msvcrt <br>
+import time<br>
+import os<br>
+x=0<br>
+print "按[q]键退出"<br>
+vpn=os.popen("ipconfig |find \"VPN\"").read()<br>
+if vpn=="":<br>
+&nbsp; &nbsp; &nbsp; &nbsp; print "还未连接vpn"<br>
+else:<br>
+&nbsp; &nbsp; &nbsp; &nbsp; x=1<br>
+while x:<br>
+&nbsp; &nbsp; &nbsp; &nbsp; key=""<br>
+&nbsp; &nbsp; &nbsp; &nbsp; time.sleep(0.1)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if msvcrt.kbhit():<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; key=msvcrt.getch()<br>
+&nbsp; &nbsp; &nbsp; &nbsp; vpn=os.popen("ipconfig |find \"VPN\"").read()<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if(vpn==""):&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; os.popen("ipconfig /release").read()<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print "Vpn已断开！！"<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; opt=raw_input("网卡已禁止,是否需要启用?(y/n):")<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if opt=='y':<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; os.popen("ipconfig /renew").read()<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print "网卡已启用"<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; exit(1)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; else:<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print "第%d次检测：VPN状态OK!"%(x)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; x+=1<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if key=="q":<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; print "Exiting..."<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; exit(1)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; #os.system("ipconfig /renew")<br>
+&nbsp; &nbsp; &nbsp; &nbsp; <br>
+&nbsp; &nbsp; &nbsp; &nbsp; </code></pre></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Code-articles.html">代码学习</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/52/10_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5210.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Cond0r</span></a><span class="posts">136篇文章</span><span class="posts">1277篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

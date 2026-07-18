@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>DZ6.0的前台用户名自修改插件</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>DZ6.0的前台用户名自修改插件</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2008-07-06 01:37:30
+
+<br>
+
+浏览：3050
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">DZ6.0的前台用户名自修改插件</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2008-07-06 01:37:30</span>
+<span class="meta_comments"><a href="articles-1275.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">3050</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">最近一直在改论坛，于是写个这个页面，其实不算插件了，根本不是当成插件来写的，就是一个简单页面而已。<br>
+<br>
+说过程：<br>
+<br>
+1.进后台创建一个changename的模板，贴上代码后提交：<div id="code0"><pre><code class="php">{template header}<br>
+<br>
+&lt;div id="nav"&gt;<br>
+&lt;a href="index.php"&gt;$bbname&lt;/a&gt; &lt;b&gt;&amp;raquo;&lt;/b&gt; 用户名修改系统<br>
+&lt;/div&gt;<br>
+<br>
+&lt;div class="mainbox"&gt;<br>
+&lt;h1 align="left"&gt;修改须知&lt;/h1&gt;<br>
+<br>
+&lt;table cellspacing="0" cellpadding="4px" border="0" align="center"&gt;<br>
+&lt;div align="left"&gt;<br>
+a.如果没有特别需要，请勿修改用户名；&lt;br&gt;<br>
+<br>
+b.修改用户名需要花费5000论坛币的手续费，请三思而后行；&lt;br&gt;<br>
+<br>
+c.修改完请重新登陆，如果有问题，请及时与管理员联系！<br>
+&lt;/div&gt;<br>
+<br>
+&lt;/table&gt;<br>
+<br>
+&lt;/div&gt;<br>
+<br>
+&lt;table cellspacing="0" cellpadding="4px" border="0" align="center"&gt;<br>
+&lt;form action='?action=changename' method=post&gt;<br>
+&lt;font color=blue&gt;新用户名：&lt;/font&gt;<br>
+&lt;input type=text name=usernamenew maxlength=16 size=60&gt;<br>
+&lt;button type="submit" name="submit" value="" class="submit" <br>
+onclick="if(confirm('确定要修改用户名么?')) {return true;}return false;"&gt;确 定&lt;/button&gt;&nbsp; &nbsp; <br>
+&lt;font color=red&gt;(修改用户名&lt;b&gt;需要花费5000论坛币&lt;/b&gt;，请谨慎！)&lt;/font&gt;<br>
+&lt;/form&gt;<br>
+&lt;/table&gt;<br>
+<br>
+{template footer}</code></pre></div>2.将如下代码保存为changename.php,放到论坛根目录下：<div id="code1"><pre><code class="php">&lt;?php<br>
+require_once('./include/common.inc.php');<br>
+if(!defined('IN_DISCUZ')){exit('Access Denied');}<br>
+if($discuz_uid==0 || $discuz_user==""){showmessage("请先登陆！","index.php");}<br>
+function writepetlog($filename,$logtxt){<br>
+@$fp = fopen(DISCUZ_ROOT.'./log/'.$filename,'a');<br>
+@flock($fp, 2);<br>
+@fwrite($fp, $logtxt);<br>
+@fclose($fp);<br>
+}<br>
+if (!isset($action)) include template('changename');<br>
+if ($action== 'changename' &amp;&amp; $discuz_user!='' &amp;&amp; $discuz_uid!=0){<br>
+$usernameold = addslashes($discuz_user);<br>
+if($usernamenew &amp;&amp; $usernameold != $usernamenew) {<br>
+$query=$db-&gt;get_one("select extcredits2 from {$tablepre}members where username='$discuz_user'");<br>
+$money=$query?$query['extcredits2']:0;<br>
+if($money&lt;5000){<br>
+showmessage("您的论坛币不够修改用户名费用，修改用户名需要5000论坛币！",'changename.php');<br>
+}else{<br>
+$query = $db-&gt;query("SELECT uid FROM {$tablepre}members WHERE username='$usernamenew'");<br>
+if(($db-&gt;result($query, 0)) &amp;&amp; ($db-&gt;result($query, 0)) != $discuz_uid) {<br>
+showmessage("新用户名与现有用户重复，请返回修改。",'changename.php');<br>
+}<br>
+//DZ，不包含管理员<br>
+$db-&gt;query("UPDATE {$tablepre}announcements SET author='$usernamenew' WHERE author='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}forums SET lastpost=REPLACE(lastpost, '\t$usernameold', '\t$usernamenew')");<br>
+$db-&gt;query("UPDATE {$tablepre}members SET username='$usernamenew' WHERE uid='$discuz_uid'");<br>
+$db-&gt;query("UPDATE {$tablepre}pms SET msgfrom='$usernamenew' WHERE msgfromid='$discuz_uid'");<br>
+$db-&gt;query("UPDATE {$tablepre}posts SET author='$usernamenew' WHERE authorid='$discuz_uid'");<br>
+$db-&gt;query("UPDATE {$tablepre}threads SET author='$usernamenew' WHERE authorid='$discuz_uid'");<br>
+$db-&gt;query("UPDATE {$tablepre}threads SET lastposter='$usernamenew' WHERE lastposter='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}threadsmod SET username='$usernamenew' WHERE uid='$discuz_uid'");<br>
+//无心宠物<br>
+$db-&gt;query("UPDATE {$tablepre}wxfamily SET username='$usernamenew' WHERE username='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}wxfamilyrecord SET username='$usernamenew' <br>
+WHERE username='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}wxpetdata SET username='$usernamenew' WHERE username='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}wxpetmagic SET username='$usernamenew' WHERE username='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}wxrose SET username='$usernamenew' WHERE username='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}wxstorage SET username='$usernamenew' WHERE username='$usernameold'");<br>
+//结婚系统<br>
+$db-&gt;query("UPDATE {$tablepre}jie SET username='$usernamenew' WHERE username='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}jie SET thename='$usernamenew' WHERE thename='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}qiuhun SET username='$usernamenew' WHERE username='$usernameold'");<br>
+$db-&gt;query("UPDATE {$tablepre}qiuhun SET tousername='$usernamenew' WHERE tousername='$usernameold'");<br>
+//扣修改用户名手续费5000<br>
+$db-&gt;query("UPDATE {$tablepre}members SET extcredits2=extcredits2-5000 WHERE uid='$discuz_uid'");<br>
+//写入日志<br>
+$givelog="&lt;?PHP exit('Access Denied'); ?&gt;\t".htmlspecialchars($usernameold)."\t".htmlspecialchars($usernamenew)."\t$timestamp\n";<br>
+writepetlog('namelog.php',$givelog);<br>
+showmessage("成功修改用户名，消耗论坛币5000，最好请重新登陆！",'index.php');<br>
+}<br>
+}<br>
+else{<br>
+showmessage("新用户名不能为空，且不能与旧用户名相同！",'changename.php');<br>
+}<br>
+}<br>
+?&gt;</code></pre></div>代码很简单，但是还是蛮实用的~~~<br>
+<br>
+以前搞站，经历没舍得写，结果都忘干净了，于是好久没写blog，用这个小代码凑篇日志！</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

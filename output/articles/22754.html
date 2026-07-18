@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>HDWiki V5.1百科系统越权管理漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>HDWiki V5.1百科系统越权管理漏洞</h1>
+
+<div class="meta">
+
+作者：deelcn
+
+<br>
+
+发布时间：2013-05-08 13:35:35
+
+<br>
+
+浏览：5770
+
+&nbsp;&nbsp;
+
+评论：22
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">HDWiki V5.1百科系统越权管理漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-08 13:35:35</span>
+<span class="meta_comments"><a href="articles-22754.html#comments">22</a></span>
+                        <span class="meta_author"><a href="members-profile-6265.html" title="deelcn" rel="author" class="article-meta-data"><i class="fa fa-user"></i>deelcn</a></span>
+                        <span class="meta_eyes">5770</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">HDWiki V5.1网站前台可直接通过词条编辑用户看到用户所在组,该设计存在安全隐患，为社工账号提供了方便。<br>
+<img src="https://www.t00ls.com/www.deel.cn/1/1.png" onload="thumbImg(this)" alt=""><br>
+<br>
+社工管理员账号进入后台会发现权限很低，无大部份统管理权限，网上流传的HDWiki后台拿shell也行不通<br>
+<img src="https://www.t00ls.com/www.deel.cn/1/2.png" onload="thumbImg(this)" alt=""><br>
+<br>
+用管理员帐号在后台到处看了一下，发现两个程序逻辑错误<br>
+1）、普通管理员可以创建超级管理员帐户<br>
+<img src="https://www.t00ls.com/www.deel.cn/1/3.png" onload="thumbImg(this)" alt=""><br>
+在用户管理外添加有户，用户组选择超级管理员，一样会提示成功<br>
+事实证明新建账号无需审核，一样可以登录，且有超级管理员权限<br>
+<br>
+2）普通管理员重置超级管理员账号密码<br>
+问题出在普通管理员可以对网站的邮箱配置处进行设置。<br>
+该外邮箱为网站找回密码用的发信邮箱。<br>
+通过查看源码可以看到邮箱的密码或是修改成自已的邮箱。<br>
+<img src="https://www.t00ls.com/www.deel.cn/1/4.png" onload="thumbImg(this)" alt=""><br>
+<br>
+先在用户管理处找到超级管理员找回密码的邮箱<br>
+<img src="https://www.t00ls.com/www.deel.cn/1/5.png" onload="thumbImg(this)" alt=""><br>
+再去前台<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.xxx.com%2Findex.php%3Fuser-getpass" target="_blank">http://www.xxx.com/index.php?user-getpass</a>提交找回密码申请<br>
+<img src="https://www.t00ls.com/www.deel.cn/1/6.png" onload="thumbImg(this)" alt=""><br>
+提示成功后通过在邮箱配置处找到的邮箱账号密码登录邮箱<br>
+在发件箱中可以看到找回密码的链接<br>
+<img src="https://www.t00ls.com/www.deel.cn/1/7.png" onload="thumbImg(this)" alt=""><br>
+这样普通管理员就重置了超级管理员的帐号.<br>
+<br>
+这套程序是不是有点太坑了<img src="images/smilies/default/bq70.gif" smilieid="442" border="0" alt=""> ？？？<br>
+<br>
+没有什么技术性的东西，大牛轻踩</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/62/65_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6265.html"><span>deelcn</span></a><span class="posts">9篇文章</span><span class="posts">223篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

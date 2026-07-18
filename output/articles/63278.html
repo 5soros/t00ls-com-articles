@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次站库分离从注入到拿下web server</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次站库分离从注入到拿下web server</h1>
+
+<div class="meta">
+
+作者：ma4ter
+
+<br>
+
+发布时间：2021-11-06 09:55:38
+
+<br>
+
+浏览：16198
+
+&nbsp;&nbsp;
+
+评论：12
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次站库分离从注入到拿下web server</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2021-11-06 09:55:38</span>
+<span class="meta_comments"><a href="articles-63278.html#comments">12</a></span>
+                        <span class="meta_author"><a href="members-profile-14093.html" title="ma4ter" rel="author" class="article-meta-data"><i class="fa fa-user"></i>ma4ter</a></span>
+                        <span class="meta_eyes">16198</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+<font color="Red">以下测试均在取得授权后进行 现漏洞已经报告给负责人 系统已经下线</font><br>
+在一次测试中遇到了一个mssql的注入点<br>
+开启xp_cmdshell之后执行命令为system权限<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2111/21110609466642b48e31fbfa99.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2111/21110609466642b48e31fbfa99.png" class="size-full visible animated" width="480px"></a></div><br>
+当我准备先上一个shell的时候发现web盘符不存在<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2111/2111060946fe20dee0b367af1f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2111/2111060946fe20dee0b367af1f.png" class="size-full visible animated" width="480px"></a></div><br>
+然后netstat看了下网络链接<br>
+202.202.xxx.133:1433 202.202.xxx.135:xxxxx<br>
+判断为站库分离<br>
+然后看了下是不出网的<br>
+但是dns可以出网<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2111/2111060948638996a5674eec15.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2111/2111060948638996a5674eec15.png" class="size-full visible animated" width="480px"></a></div><br>
+没有杀软直接准备使用dns beacon上线cs<br>
+然后在上线木马的时候被卡住了<br>
+这里不能直接在xpcmdshell输入powershell命令上线木马 可能是太长了的原因导致直接返回404<br>
+考虑落地木马 想起y4神的之前的这篇文章<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fy4er.com%2Fpost%2Fcertutil-powershell-write-file%2F" target="_blank">https://y4er.com/post/certutil-powershell-write-file/</a><br>
+但是这里的单双引号和|管道符导致执行sql报错<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2111/211106104702b43cfa1e1fafc9.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2111/211106104702b43cfa1e1fafc9.png" class="size-full visible animated" width="480px"></a></div><br>
+查了一下和y4那个方法一样的但是不用管道符的powershell写法<br>
+<div id="code0"><pre><code>powershell -c "add-content C:\1.bat -value \"test\""</code></pre></div><br>
+然后使用这个命令就能去除换行<br>
+<div id="code1"><pre><code>powershell "-join((gc -LiteralPath \"c:\1.bat\"))"</code></pre></div><br>
+配合burp成功落地木马<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2111/211106104714637f2ed8c00fe8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2111/211106104714637f2ed8c00fe8.png" class="size-full visible animated" width="480px"></a></div><br>
+将其写到新的bat里面然后运行静待上线<br>
+<div id="code2"><pre><code>powershell "-join((gc -LiteralPath \"c:\1.bat\"))"&gt;c:\2.bat</code></pre></div><br>
+进入beacon后输入checkin强制回连主机<br>
+收集了下信息 发现为工作组环境 无域<br>
+随后发现为系统为2012抓不到明文 先dump下hash<br>
+hash无法解密 然后去查了下sa的hash 也解不出来 收集了一下密码文件 感觉作用都不是很大<br>
+但是直接运气爆棚 直接用这个hash去wmi横向 搭个socks代理出来打<br>
+代理没问题后直接用wmiexec打失败了 估计是关闭了445端口 后面扫了下端口确实没开<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2111/2111091018c1c94237afdeb749.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2111/2111091018c1c94237afdeb749.png" class="size-full visible animated" width="480px"></a></div><br>
+加个-nooutput就直接通过135端口去执行无回显命令<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2111/2111091018f9db6b94a3d46cfa.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2111/2111091018f9db6b94a3d46cfa.png" class="size-full visible animated" width="480px"></a></div><br>
+运气不错:)<br>
+certutil看了下 没收到http请求 应该是也不出网<br>
+直接运行ps命令dns上线cs 最后成功上线web server<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2111/2111091018b7ae4d62c166f39a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2111/2111091018b7ae4d62c166f39a.png" class="size-full visible animated" width="480px"></a></div><br>
+dns beacon太慢了太慢了 而且流量明显 还容易掉 <br>
+重新补了一下图片 管理员帮忙删一下之前的那个帖吧<br>
+有师傅在这种网络环境下更好的打内网的方法可以交流交流 自评TCV=1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/40/93_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-14093.html"><span>ma4ter</span></a><span class="posts">11篇文章</span><span class="posts">68篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

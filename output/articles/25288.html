@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>raspbian下安装与设置openvpn</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>raspbian下安装与设置openvpn</h1>
+
+<div class="meta">
+
+作者：getshell
+
+<br>
+
+发布时间：2013-12-26 11:32:30
+
+<br>
+
+浏览：6279
+
+&nbsp;&nbsp;
+
+评论：10
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">raspbian下安装与设置openvpn</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-12-26 11:32:30</span>
+<span class="meta_comments"><a href="articles-25288.html#comments">10</a></span>
+                        <span class="meta_author"><a href="members-profile-5536.html" title="getshell" rel="author" class="article-meta-data"><i class="fa fa-user"></i>getshell</a></span>
+                        <span class="meta_eyes">6279</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">文章作者：<a href="/cdn-cgi/l/email-protection#92e2e6a2a2a5d2e4fbe2bce1fbfcf3bcf1fdff"><span class="__cf_email__" data-cfemail="86f6f2b6b6b1c6f0eff6a8f5efe8e7a8e5e9eb">[email&nbsp;protected]</span></a><br>
+信息来源：邪恶八进制信息安全团队(<a href="https://www.t00ls.com/" target="_blank">www.eviloctal.com</a>)<br>
+<br>
+注：文章首发I.S.T.O信息安全团队，后由原创作者友情提交到邪恶八进制信息安全团队技术讨论组。I.S.T.O版权所有，转载需注明作者。<br>
+<br>
+1、更新系统及安装openvpn软件：<br>
+sudo -s //切换到root权限<br>
+apt-get update //更新系统<br>
+sudo apt-get install openvpn<br>
+sudo apt-get install locate<br>
+updatedb<br>
+locate easy-rsa <br>
+<br>
+2、生成plublic key:<br>
+sudo -s //一定要切换到root进行安装<br>
+cd /usr/share/doc/openvpn/examples/easy-rsa<br>
+cp -R /usr/share/doc/openvpn/examples/easy-rsa /etc/openvpn<br>
+cd /etc/openvpn/easy-rsa/2.0<br>
+vi vars //一般不需要修改配置文件<br>
+source vars<br>
+./clean-all&nbsp;&nbsp;<br>
+./build-ca<br>
+<br>
+//下面生成server key:<br>
+./build-key-server server<br>
+<br>
+//下面生成client1 key、client2 key:<br>
+./build-key client1<br>
+./build-key client2 <br>
+./build-key client3<br>
+<br>
+//生成dh1024位加密：<br>
+./build-dh<br>
+<br>
+<br>
+3、设置配置文件：<br>
+cd /etc/openvpn/easy-rsa/2.0/keys<br>
+cp ca.crt ca.key dh1024.pem server.crt server.key /etc/openvpn<br>
+<br>
+cp /usr/share/doc/openvpn/examples/sample-config-files/server.conf.gz /etc/openvpn<br>
+gunzip /etc/openvpn/server.conf.gz<br>
+vi /etc/openvpn/server.conf<br>
+;local a.b.c.d<br>
+local 192.168.1.186&nbsp;&nbsp;// 这行是服务器的内网IP 地址<br>
+<br>
+port 53 //端口，客户端配置文件和服务器保持一致就行了，也可以放到TCP 443端口用来过一些公司的限制<br>
+<br>
+;proto tcp<br>
+proto udp // 这两个二选一，默认是 udp，同样客户端和服务器端保持一致，但是用 tcp 的时候下载与在线看视频非常慢，所以推荐使用 udp协议，VPN走UDP可以流畅的看在线高清视频<br>
+<br>
+;dev tap<br>
+dev tun&nbsp;&nbsp;//LINUX下使用默认 tun （tunnel）模式<br>
+<br>
+ca&nbsp; &nbsp;/etc/openvpn/ca.crt<br>
+cert /etc/openvpn/server.crt<br>
+key&nbsp;&nbsp;/etc/openvpn/server.key&nbsp;&nbsp;# This file should be kept secret<br>
+dh&nbsp;&nbsp;/etc/openvpn/dh1024.pem //证书和 dh 文件的位置<br>
+<br>
+server 192.168.2.0 255.255.255.0 //给客户端分配的 IP 段，千万不要和现有网段冲突，网关此时为192.168.2.1<br>
+<br>
+push "redirect-gateway def1 bypass-dhcp" //把openvpn 服务器作为网关<br>
+<br>
+push "dhcp-option DNS 192.168.1.1" //设为本地的DNS地址<br>
+push "dhcp-option DNS 8.8.8.8" //推送 Google DNS 服务器到客户端<br>
+<br>
+;duplicate-cn&nbsp;&nbsp;// 每个用户只允许一个链接<br>
+<br>
+;max-clients 100 // 最多客户端数<br>
+<br>
+;user nobody<br>
+;group nogroup // 启动所用用户组<br>
+<br>
+log openvpn.log //启用VPN连接日志<br>
+;log-append&nbsp;&nbsp;openvpn.log // 单独的日志，会出现在 /etc/openvpn ，第二种是追加模式<br>
+//启动服务，端口开到udp 53：<br>
+/etc/init.d/openvpn start <br>
+cat /etc/openvpn/openvpn.log //查看openvpn启动日志<br>
+<br>
+4、配置允许转发forwarding：<br>
+sudo vi /etc/sysctl.conf<br>
+net.ipv4.ip_forward=1<br>
+sudo sysctl -p //应用改变<br>
+netstat -anp|grep 53 //OPENVPN端口开在53<br>
+<br>
+<br>
+5、NAT配置以允许VPN客户端连公网：<br>
+要使用NAT表时，必须首先载入相关模块:<br>
+sudo modprobe ip_tables //iptable_nat 模块会在运行时自动载入<br>
+//打开eth0网卡的NAT功能：<br>
+sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE <br>
+//保存iptables配置并开机自启动：<br>
+sudo sh -c "iptables-save &gt; /etc/iptables.ipv4.nat" <br>
+sudo vi /etc/rc.local&nbsp;&nbsp;//自动启动程序，在底部(在exit 0前)新增一行<br>
+/etc/init.d/openvpn start<br>
+iptables-restore &lt; /etc/iptables.ipv4.nat<br>
+sudo iptables -L -n -t nat //查看iptables配置<br>
+<br>
+6、VPN客户端配置：<br>
+在客户端安装完成之后，需要将 ca.crt client2.crt client2.key 这三个文件拷贝到d:\Program Files\openvpn\key目录下，这三个文件由服务端生成，所以，连接谁的服务器，就需要跟谁索取这三个文件.<br>
+然后，编辑一个 client.ovpn的配置文件存放到d:\Program Files\openvpn\config目录下，客户端就可以进行连接了。<br>
+<br>
+客户端文件示例：(client.ovpn)<br>
+client<br>
+dev tun #windows下面用tap,LINUX下用tun<br>
+proto udp #走UDP协议，proto tcp-client<br>
+remote pt007.dnsdynamic.com 53&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;#服务器域名/IP 和端口<br>
+resolv-retry infinite<br>
+nobind<br>
+#http-proxy 192.168.1.1 80&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;#这里填入你的代理服务器地址和端口<br>
+mute-replay-warnings<br>
+ca "d:/Program Files/OPENVPN/KEY/ca.crt"<br>
+cert "d:/Program Files/OPENVPN/KEY/client2.crt"&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;#这里改成每个客户端相应的证书<br>
+key "d:/Program Files/OPENVPN/KEY/client2.key"&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;#这里改成每个客户端相应的密钥<br>
+comp-lzo<br>
+verb 4<br>
+status openvpn-status.log<br>
+rcvbuf 65536 #Windows UDP套接字的接收缓冲区大小<br>
+mssfix 1472&nbsp;&nbsp;#for UDP<br>
+<br>
+7、设置固定IP地址：<br>
+参见：D:/树莓派相关/文章收集/树莓派配置网络.mht<br>
+sudo vi /etc/network/interfaces<br>
+auto lo<br>
+<br>
+iface lo inet loopback<br>
+#iface eth0 inet dhcp<br>
+iface eth0 inet static<br>
+address 192.168.1.186<br>
+netmask 255.255.255.0<br>
+gateway 192.168.1.1<br>
+allow-hotplug wlan0<br>
+iface wlan0 inet manual<br>
+wpa-roam /etc/wpa_supplicant/wpa_supplicant.conf<br>
+iface default inet dhcp<br>
+<br>
+<br>
+sudo vi /etc/resolv.conf //配置DNS<br>
+nameserver 192.168.1.1<br>
+nameserver 8.8.8.8<br>
+nameserver 210.73.64.1<br>
+nameserver 210.73.88.1<br>
+<br>
+ping pt007.dnsdynamic.com <br>
+#解锁root账户：<br>
+sudo passwd root<br>
+执行此命令后系统会提示输入两遍的root密码，输入你想设的密码即可，然后在执行<br>
+sudo passwd --unlock root<br>
+sudo shutdown -h now //关机<br>
+参考：Raspberry Pi • View topic - OpenVPN tutorial.mht<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fopenvpn.se%2Fdevelopment.html" target="_blank">http://openvpn.se/development.html</a> //openvpn软件下载地址</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/55/36_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5536.html"><span>getshell</span></a><span class="posts">31篇文章</span><span class="posts">252篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>IAmAntimalware：将代码注入到防病毒软件进程的工具</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>IAmAntimalware：将代码注入到防病毒软件进程的工具</h1>
+
+<div class="meta">
+
+作者：TravelToTheEnd
+
+<br>
+
+发布时间：2025-10-15 00:50:15
+
+<br>
+
+浏览：1199
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">IAmAntimalware：将代码注入到防病毒软件进程的工具</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2025-10-15 00:50:15</span>
+<span class="meta_comments"><a href="articles-74319.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-13496.html" title="TravelToTheEnd" rel="author" class="article-meta-data"><i class="fa fa-user"></i>TravelToTheEnd</a></span>
+                        <span class="meta_eyes">1199</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font size="4">1. 介绍</font><br>
+<br>
+IAmAntimalware 是一个可以将代码注入到防病毒软件进程的工具。通过克隆合法的防病毒服务（例如 Bitdefender 或 Avast 的服务）来运行，以创建继承提升权限而不会触发警报的相同进程。<br>
+<br>
+该工具修改 HKLM\SOFTWARE\Microsoft\Cryptography\Defaults\Provider 下的 Windows Cryptography API 注册表以劫持加密提供程序，加载用户控制的 DLL 来代替受信任的模块。用户提供原始服务名称、新克隆名称、签名克隆的证书路径和绝对 DLL 路径等参数；可选的“P”标志启用受保护进程轻量级 (PPL) 支持以增强规避能力。为了避免加密劫持的情况，该工具支持 COM 对象 CLSID 操作，需要 TrustedInstaller 权限来欺骗组件加载。签名克隆依赖于配套工具 CertClone，它可以复制有效的 Windows 证书（例如来自 Sysmon 的证书），确保注入的 DLL 在完整性检查中看起来合法。这种多层方法绕过了常见的防病毒保护措施，包括进程自省、提升权限监控和代码签名验证，从而允许注入的代码在受保护的目录中写入文件或执行命令。<br>
+<br>
+<font size="4">2. 命令行语法</font><div id="code0"><pre><code>IAmAntimalware.exe &lt;originalSVName&gt; &lt;newSVName&gt; &lt;certPath&gt; &lt;dllPath&gt;</code></pre></div>通过Cryptographic Provider劫持技术<div id="code1"><pre><code>IAmAntimalware.exe &lt;originalSVName&gt; &lt;newSVName&gt; &lt;certPath&gt; &lt;dllPath&gt; &lt;P&gt;</code></pre></div>P：如果服务支持，则启用 PPL（Protected Processes Light）。<div id="code2"><pre><code>IAmAntimalware.exe &lt;originalSVName&gt; &lt;newSVName&gt; &lt;certPath&gt; &lt;dllPath&gt; &lt;CLSID&gt;</code></pre></div>CLSID：如果不使用通过Cryptographic Provider进行劫持的技术，则为要劫持的 COM 对象的 CLSID。<strong>需要使用 TrustedInstaller 权限执行。</strong><br>
+注意： dllPath是绝对路径。<br>
+<br>
+<font size="4">3. GitHub Link</font><br>
+<a href="https://github.com/TwoSevenOneT/IAmAntimalware" target="_blank">https://github.com/TwoSevenOneT/IAmAntimalware</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="OSINT-articles.html">开源工具</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13496.html"><span>TravelToTheEnd</span></a><span class="posts">14篇文章</span><span class="posts">175篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

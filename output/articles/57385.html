@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【Fofa会员的爬虫版工具】</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【Fofa会员的爬虫版工具】</h1>
+
+<div class="meta">
+
+作者：meng56392
+
+<br>
+
+发布时间：2020-08-06 15:03:35
+
+<br>
+
+浏览：15355
+
+&nbsp;&nbsp;
+
+评论：13
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【Fofa会员的爬虫版工具】</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-08-06 15:03:35</span>
+<span class="meta_comments"><a href="articles-57385.html#comments">13</a></span>
+                        <span class="meta_author"><a href="members-profile-12800.html" title="meng56392" rel="author" class="article-meta-data"><i class="fa fa-user"></i>meng56392</a></span>
+                        <span class="meta_eyes">15355</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h3>0x01 场景</h3>
+<p>比如编写扫描器时，需要验证某个POC或者复现某个漏洞，但环境受限于企业版、不公开源码等原因无法搭建，目标漏洞在搜索引擎内又大部分已修复，这里搜索引擎使用Fofa,使用API获取会有大量冗余的问题，因为API获取的url貌似都是固定的，我获取多少数量的url，前面的都一样，导致我认为这些url存在漏洞的可能性较低，所以我需要搜索引擎靠后位置的一些目标URL来学习，可能靠后位置的url我验证100个就可以找到所需要的，而靠前位置的我需要验证1000个才能找到需要的</p>
+<h3>0x02 思路</h3>
+<ul>
+<li>1.加工自某位师傅(感谢)的脚本，忘记在哪看到的了 0.0! , 完善了一个bug，Fofa的某些搜索结果的url存在有小锁链和没有的情况(就是URL旁边点击后直接访问目标的小锁链)，这时的标签是不同的，所以需要特别处理</li>
+<li>2.获得URL是使用python的PyQuery模块加工网页源代码，获取标签内容<pre><code>PyQuery模块用到的语法
+from pyquery import PyQuery as pq  #导入PyQuery模块
+req = requests.get(url=url,headers=headers,cookies=cookies)
+doc=pq(req.text)   #将获得的源代码进行标签化
+doc('div.results_content .list_mod_t').items()  #针对多个标签时，获得的标签集合在一起，后续获得标签内容为遍历集合后获得
+relDoc('.ip-no-url').text() #针对1个标签时，获得标签的class为ip-no-url的标签内容
+doc.find('a').eq(0).attr.href  #查找标签下的a标签并获得href属性内容</code></pre>
+</li>
+<li>3.获得总页数是使用正则提取的PyQuery处理过的标签内容（看到这的师傅，推荐去简单了解一下python的这个pq库或者那个beautifulsoup库，对以后获取自己需要的信息会有帮助，有思路的时候就会有想法嘛，对吧~）<pre><code>pattern = re.compile(u'获得 (.*?) 条匹配结果')  #使用(.*?)大法，强迫症师傅饶我一命~
+result  = re.findall(pattern,page)
+result  = result[0].replace(',','')</code></pre>
+</li>
+<li>4.然后根据实际情况来输入从哪页开始，共获得多少页,最后加工一下交互就完成了,代码简单，能解决我的小需求就好 -.- 。<pre><code>startPage = input("[+ 搜索结果共有{}页，请输入从第几页开始收集地址(例:5):".format(allPage))
+page      = input("[+ 搜索结果共有{}页，请输入准备收集页数(例:20):".format(allPage))</code></pre>
+</li>
+<li>5.顺带说下Fofa开个普通会员蛮实用的(界面友好，交互友好)，大不了就跟认识的朋友，同事，同学几个人或者这个帖子评论区找找有没有想买的一起买，毕竟账号没那么多登录限制的</li>
+</ul>
+<h3>0x03 使用</h3>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008061448f6bc1191cb1bd359.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008061448f6bc1191cb1bd359.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<ul>
+<li>Usage: python3 X-Fofa.py 'app="CouchDB"' CouchDB  94bbbb177c4a564feddb8c7d413d5d61</li>
+<li>Usage: python3 X-Fofa.py Fofa搜索语法 搜索结果文件名 Fofa的Cookie的_fofapro_ars_session值</li>
+<li>按照需求输入 从哪页开始 和 获取多少页数 即可</li>
+<li>获得_fofapro_ars_session值</li>
+</ul>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2008/2008061448d90c39d3690727d4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2008/2008061448d90c39d3690727d4.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>0x04 源码</h3>
+<ul>
+<li>Github: <a href="https://github.com/sv3nbeast/X-Fofa" target="_blank">https://github.com/sv3nbeast/X-Fofa</a></li>
+</ul>
+<pre><code>#!/usr/bin/python3
+
+import requests,time,random,os,re,sys,base64,urllib.parse
+from pyquery import PyQuery as pq
+
+banner = '''
+ __   __           ______            __         
+ \ \ / /          |  ____|          / _|        
+  \ V /   ______  | |__      ___   | |_    __ _ 
+   &gt; &lt;   |______| |  __|    / _ \  |  _|  / _` |
+  / . \           | |      | (_) | | |   | (_| |
+ /_/ \_\          |_|       \___/  |_|    \__,_|
+
+                                by 斯文
+'''
+
+def usera():
+    #user_agent 集合
+    user_agent_list = [
+     'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) '
+      'Chrome/45.0.2454.85 Safari/537.36 115Browser/6.0.3',
+     'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; en-us) AppleWebKit/534.50 (KHTML, like Gecko) Version/5.1 Safari/534.50',
+     'Mozilla/5.0 (Windows; U; Windows NT 6.1; en-us) AppleWebKit/534.50 (KHTML, like Gecko) Version/5.1 Safari/534.50',
+     'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.0; Trident/4.0)',
+     'Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.0)',
+     'Mozilla/5.0 (Windows NT 6.1; rv:2.0.1) Gecko/20100101 Firefox/4.0.1',
+     'Opera/9.80 (Windows NT 6.1; U; en) Presto/2.8.131 Version/11.11',
+     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_7_0) AppleWebKit/535.11 (KHTML, like Gecko) Chrome/17.0.963.56 Safari/535.11',
+     'Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 5.1; Trident/4.0; SE 2.X MetaSr 1.0; SE 2.X MetaSr 1.0; .NET CLR 2.0.50727; SE 2.X MetaSr 1.0)',
+     'Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; Trident/5.0',
+     'Mozilla/5.0 (Windows NT 6.1; rv:2.0.1) Gecko/20100101 Firefox/4.0.1',
+    ]
+    #随机选择一个
+    user_agent = random.choice(user_agent_list)
+    #传递给header
+    headers = { 'User-Agent': user_agent }
+    return headers
+
+def getPage(cookie,search):
+
+    url='https://classic.fofa.so/result?page=1&amp;qbase64={}'.format(search)
+    cookies = {'_fofapro_ars_session':cookie}
+    req = requests.get(url=url,headers=usera(),cookies=cookies)
+    pageHtml = pq(req.text)
+    page = (pageHtml('div.list_jg')).text()
+    # page = page.find('')
+
+    pattern = re.compile(u'获得 (.*?) 条匹配结果')
+    result  = re.findall(pattern,page)
+    result  = result[0].replace(',','')
+
+    if (int(result) % 10) &gt;0:
+        allPage = int(result) // 10 + 1
+    else:
+        allPage = int(result) // 10
+
+    return allPage
+
+def start(search,file,cookie):
+
+    search=search.encode(encoding="utf-8")
+    search=base64.b64encode(search).decode()
+    search=urllib.parse.quote(search)
+    # if os.path.exists("result.txt"): #删除存在的文件
+        # os.remove("result.txt")
+    # cookie = input("请输入Fofa的Cookie的_fofapro_ars_session值:")
+    allPage = getPage(cookie,search)
+    print(banner)
+    startPage = input("[+ 搜索结果共有{}页，请输入从第几页开始收集地址(例:5):".format(allPage))
+    page      = input("[+ 搜索结果共有{}页，请输入准备收集页数(例:20):".format(allPage))
+    endPage   = int(startPage) + int(page)
+
+    cookies={'_fofapro_ars_session':cookie}#这里是你的fofa账号登录后的cookie值
+    url='https://fofa.so/result?qbase64={}'.format(search)
+    # doc=pq(url)
+    print("[+ 正在向{}.txt文件写入结果".format(file))
+    with open('%s.txt'%file,'a+',encoding='utf-8') as f:
+        for i in range(int(startPage),endPage):
+            url='https://classic.fofa.so/result?page={}&amp;qbase64={}'.format(i,search)
+            req = requests.get(url=url,headers=usera(),cookies=cookies)
+            if '游客使用高级语法' in req.text:
+                print('[- Cookie已失效，请重新填写https://classic.fofa.so的Cookie,不是https://fofa.so的Cookie')
+                break
+            print("[+ 正在读取第{}页   状态码:{}".format(i,req.status_code))
+            doc=pq(req.text)
+
+            url=doc('div.results_content .list_mod_t').items()
+            title=doc('div.list_mod_c ul').items()
+
+            for u,t in zip(url,title):
+                t.find('i').remove()
+                relUrl   = u.find('a').eq(0).attr.href
+                relTitle = t.find('li').eq(0).text()
+
+                if 'result?qbase64=' in relUrl:
+                    relDoc  = pq(u)
+                    relIp   = relDoc('.ip-no-url').text()
+                    relPort = (relDoc('.span')).find('a').eq(0).text()
+                    relUrl  = 'http://{}:{}'.format(str(relIp),relPort)
+                if relTitle == '':
+                    relTitle = '空'
+                print("Url: %s  Title: %s"%(relUrl, relTitle))
+                f.write("%s\n"%(relUrl))
+                f.flush()
+
+            time.sleep(3)
+
+
+if __name__ == '__main__':
+    if len(sys.argv)==1:
+        print(banner)
+        print('''Usage:请输入参数\n例如:python X-Fofa.py 'app="Solr"' Solr  94bbbb177c4a564feddb8c7d413d5d61\n例如:python FofaCrawler.py 'app="Solr"'(Fofa搜索语法) Solr(搜索结果文件名)  94bbbb177c4a564feddb8c7d413d5d61(Fofa的Cookie的_fofapro_ars_session值)''')
+        sys.exit(0)
+
+    search=sys.argv[1]
+    file=sys.argv[2]
+    cookie = sys.argv[3]
+    start(search,file,cookie)
+</code></pre></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Research-articles.html">安全研究</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/28/00_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-12800.html"><span>meng56392</span></a><span class="posts">13篇文章</span><span class="posts">198篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

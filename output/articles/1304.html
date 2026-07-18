@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>查询某关键词在MSSQL数据库位置的ASP脚本</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>查询某关键词在MSSQL数据库位置的ASP脚本</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2009-05-12 01:16:06
+
+<br>
+
+浏览：3121
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">查询某关键词在MSSQL数据库位置的ASP脚本</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2009-05-12 01:16:06</span>
+<span class="meta_comments"><a href="articles-1304.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">3121</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">晚上皇子(<a href="https://www.t00ls.com/" target="_blank">http://www.2chuizi.com</a>)丢给我一段SQL语句，功能是：以一个关键字为索引，搜索整个数据库，然后返回那个关键字所在的表名和列名。（很赞...特别是入侵的时候找不到用户名与密码所在的表的时候，如果能直接通过输入admin这个关键词找出字段...省得一个表一个表的看了。）于是根据那段语句，写了个asp的脚本，方便大家以后搜寻数据库。<br>
+<br>
+整体而言，这段SQL只适宜用在小型数据库上，ASP中的循环也没效率，大库还是别用了，小库可以考虑。如果是大库的话，请联系皇子要另外一份牛人写的SQL查询语句。<br>
+<br>
+代码如下：<div id="code0"><pre><code class="vb">&lt;%<br>
+<br>
+'Confirm a keyword's position of a database(which table &amp; which column)<br>
+'By oldjun([url]http://www.oldjun.com[/url])<br>
+'Based on huangzi([url]http://www.2chuizi.com[/url])'s sql<br>
+<br>
+Server.ScriptTimeout=999999999<br>
+Response.Buffer =true<br>
+On Error Resume Next<br>
+keyword=request("keyword")<br>
+if keyword="" then<br>
+response.write "Need keyword!"<br>
+response.End<br>
+End if<br>
+dim conn<br>
+Set conn = Server.CreateObject("ADODB.Connection")<br>
+Dim ConnStr<br>
+'ConnectionString,Pls change!<br>
+ConnStr="Driver={SQL SERVER};Server=localhost;UID=sa;PWD=sa;Database=master"<br>
+Conn.open ConnStr<br>
+conn.execute("CREATE TABLE huangzi_table(id int identity(1,1),biaoid int,biaoname nvarchar(1000))")<br>
+conn.execute("insert huangzi_table select [id],[name] from sysobjects where xtype='U'")<br>
+<br>
+set rs =conn.execute("select count(id) as tnum from huangzi_table")<br>
+tnum=rs("tnum")<br>
+rs.close<br>
+set rs=nothing<br>
+for i=1 to tnum<br>
+<br>
+set rsbiao =conn.execute("select biaoid from huangzi_table where id="&amp;i&amp;"")<br>
+biaoid=rsbiao("biaoid")<br>
+set rst =conn.execute("select [biaoname] from huangzi_table where biaoid="&amp;biaoid&amp;"")<br>
+tname=rst("biaoname")<br>
+<br>
+set rsl=conn.execute("select count([name]) as lnum from syscolumns where id="&amp;biaoid&amp;"")<br>
+lnum=rsl("lnum")<br>
+<br>
+for j=1 to lnum<br>
+<br>
+topnum=j-1<br>
+set rslie=conn.execute("select top 1 [name] from syscolumns where id="&amp;biaoid&amp;" and [name] not in <br>
+(select top "&amp;topnum&amp;" [name] from syscolumns where id="&amp;biaoid&amp;")")<br>
+liename=rslie("name")<br>
+set rsresult=conn.execute("select top 1 ["&amp;liename&amp;"] from ["&amp;tname&amp;"] where CAST(["&amp;liename&amp;"] AS NVARCHAR(1000))='"&amp;keyword&amp;"'")<br>
+<br>
+if rsresult.bof or rsresult.eof then<br>
+'response.write "Nothing-"&amp;tname&amp;":"&amp;liename<br>
+'response.write "&lt;br&gt;"<br>
+else<br>
+result=rsresult(liename)<br>
+response.write result&amp;"("&amp;tname&amp;":"&amp;liename&amp;")"<br>
+response.write "&lt;br&gt;"<br>
+End if<br>
+<br>
+rslie.close<br>
+set rslie=nothing<br>
+rsresult.close<br>
+set rsresult=nothing<br>
+next<br>
+<br>
+rsbiao.close<br>
+set rsbiao=nothing<br>
+rst.close<br>
+set rst=nothing<br>
+rsl.close<br>
+set rsl=nothing<br>
+next<br>
+<br>
+conn.execute("DROP TABLE huangzi_table")<br>
+%&gt;</code></pre></div>注：效率很差，使用时可能出现假死， 请耐心等待，大库还是别用了；代码简单，实现的简单功能，没技术含量，留着以后备用；换连接语句的时候有个缓存问题，建议重启下浏览器！</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>DualWAN+PHP+DNSPOD实现域名自动解析</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>DualWAN+PHP+DNSPOD实现域名自动解析</h1>
+
+<div class="meta">
+
+作者：Rices
+
+<br>
+
+发布时间：2014-10-09 08:45:52
+
+<br>
+
+浏览：5616
+
+&nbsp;&nbsp;
+
+评论：11
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">DualWAN+PHP+DNSPOD实现域名自动解析</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-10-09 08:45:52</span>
+<span class="meta_comments"><a href="articles-28077.html#comments">11</a></span>
+                        <span class="meta_author"><a href="members-profile-5336.html" title="Rices" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Rices</a></span>
+                        <span class="meta_eyes">5616</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+去年折腾的一个小玩意, 出发点是电脑上搭了一个php程序, 需要实现外网实时访问然后路由是用的dualwan, tomato的固件, 其实固件里已经内置了解析功能, 可以直接解析3322和花生壳, <br>
+但是由于几个动态域名服务商都不太稳定的原因 (其实就是他妈闲的蛋疼瞎折腾), 所以就想用用dnspod来动态解析.<br>
+首先dnspod自己就提供了一套动态解析的服务端, (地址:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fsupport.dnspod.cn%2FKb%2Fshowarticle%2Ftsid%2F19" target="_blank">https://support.dnspod.cn/Kb/showarticle/tsid/19</a>)<br>
+但是由于是软件模式的, 你还得搞个开机启动, 还得装个服务才能用, 还是很不爽, 如果直接在路由上实现就不会有这些问题了.<br>
+<br>
+好了不废话了, dnspod官方有提供域名解析相应的api (地址: <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.dnspod.cn%2Fdocs%2Frecords.html%23record-modify" target="_blank">https://www.dnspod.cn/docs/records.html#record-modify</a>)<div id="code2"><pre><code>接口地址：&nbsp;&nbsp;https://dnsapi.cn/Record.Modify<br>
+HTTP请求方式：&nbsp;&nbsp;POST<br>
+请求参数：&nbsp;&nbsp;<br>
+公共参数<br>
+&nbsp;&nbsp;domain_id 域名ID，必选<br>
+&nbsp;&nbsp;record_id 记录ID，必选<br>
+&nbsp;&nbsp;sub_domain 主机记录，默认@，如 www，可选<br>
+&nbsp;&nbsp;record_type 记录类型，通过API记录类型获得，大写英文，比如：A，必选<br>
+&nbsp;&nbsp;record_line 记录线路，通过API记录线路获得，中文，比如：默认，必选<br>
+&nbsp;&nbsp;value 记录值, 如 IP:200.200.200.200, CNAME: cname.dnspod.com., <br>
+&nbsp;&nbsp;MX: mail.dnspod.com.，必选<br>
+&nbsp;&nbsp;mx {1-20} MX优先级, 当记录类型是 MX 时有效，范围1-20, mx记录必选<br>
+&nbsp;&nbsp;ttl {1-604800} TTL，范围1-604800，不同等级域名最小值不同，可选<br>
+<br>
+响应代码：&nbsp;&nbsp;共通返回<br>
+&nbsp;&nbsp;-15 域名已被封禁<br>
+&nbsp;&nbsp;-7 企业账号的域名需要升级才能设置<br>
+&nbsp;&nbsp;-8 代理名下用户的域名需要升级才能设置<br>
+&nbsp;&nbsp;6 域名ID错误<br>
+&nbsp;&nbsp;7 不是域名所有者或没有权限<br>
+&nbsp;&nbsp;8 记录ID错误<br>
+&nbsp;&nbsp;21 域名被锁定<br>
+&nbsp;&nbsp;22 子域名不合法<br>
+&nbsp;&nbsp;23 子域名级数超出限制<br>
+&nbsp;&nbsp;24 泛解析子域名错误<br>
+&nbsp;&nbsp;25 轮循记录数量超出限制<br>
+&nbsp;&nbsp;26 记录线路错误<br>
+&nbsp;&nbsp;27 记录类型错误<br>
+&nbsp;&nbsp;29 TTL 值太小<br>
+&nbsp;&nbsp;30 MX 值错误，1-20<br>
+&nbsp;&nbsp;31 URL记录数超出限制<br>
+&nbsp;&nbsp;32 NS 记录数超出限制<br>
+&nbsp;&nbsp;33 AAAA 记录数超出限制<br>
+&nbsp;&nbsp;34 记录值非法<br>
+&nbsp;&nbsp;35 添加的IP不允许<br>
+&nbsp;&nbsp;36 @主机的NS纪录只能添加默认线路<br>
+&nbsp;&nbsp;82 不能添加黑名单中的IP</code></pre></div>其实这里就已经很简单了, 一个curl就可以搞定, but蛋疼的是路由并没有预装这个curl类<br>
+也不想手动的去装他, 所以就另辟蹊径, curl不能用, 我用wget还不行嘛! 所以就有了后面结合php的想法<br>
+<br>
+好了开始说正题吧, api有两个比较重要的参数需要获取, 那就是<div id="code3"><pre><code>&nbsp;&nbsp;domain_id 域名ID，必选<br>
+&nbsp;&nbsp;record_id 记录ID，必选</code></pre></div>这两个参数值我发现dnspod官方并没有给出获取方法, google了一下发现可以用以下方法获取,<br>
+第一, 安装dnspod官方的动态解析软件 (<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.dnspod.cn%2Fclient%2FDNSPodClientLite.zip" target="_blank">https://www.dnspod.cn/client/DNSPodClientLite.zip</a>), 登录你的帐号 如图<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1410/141009081592e43887b9e9d3a4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1410/141009081592e43887b9e9d3a4.png" class="size-full visible animated" width="428px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1410/1410090815af9c3ca0e2041723.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1410/1410090815af9c3ca0e2041723.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+然后选择要解析的域名点击"动态解析", 之后选择对应的记录添加到启动动态解析:<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1410/14100908222b642b70baf5a3c1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1410/14100908222b642b70baf5a3c1.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+设置好以后再看软件目录下的config.xml文件就可以找到你域名的id(domain_id)和记录id(record_id):<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1410/14100909037e3d688e0334331a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1410/14100909037e3d688e0334331a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+有了这些参数以后再用php来提交就可以了, 这里用了一个dnspod开发人员写的api类, 直接调用一下就可以了, <br>
+index.php里修改一下对应的参数即可:<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1410/141009082931ef1b87e7f2db7d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1410/141009082931ef1b87e7f2db7d.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+classh.php(api提交类), index.php(功能) 两个文件代码文末会贴出<br>
+之后放到web目录下, 比如我本地访问地址为 <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2F127.0.0.1%2FDNSPOD%2Findex.php" target="_blank">http://127.0.0.1/DNSPOD/index.php</a><br>
+而我本机对应的内网ip为192.168.1.210<br>
+<br>
+然后进入"tomato - 系统管理 - 定时任务", 开启一个脚本, 命令代码如下:<div id="code4"><pre><code>rm -rf /tmp/dnspod/<br>
+mkdir /tmp/dnspod/<br>
+wget "http://192.168.1.210/DNSPOD/?ip=$(nvram get wan_ipaddr)|^$(nvram get wan2_ipaddr)|^$(nvram get wan3_ipaddr)|^$(nvram get wan4_ipaddr)" -O /tmp/dnspod/log.txt<br>
+rm -rf /tmp/dnspod/log.txt</code></pre></div>这里记得写你的内网地址, 别写127.0.0.1, 如图:<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1410/141009083486a56239c0bdcd00.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1410/141009083486a56239c0bdcd00.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+设置完成后保存设置就大功告成了! <br>
+<br>
+最后说一下为什么我这里是提交的4个ip, 因为我是设置的4条多拨, 入过没有设置多拨就是单拨的黑客直接把wget地址修改成<div id="code5"><pre><code>http://192.168.1.210/DNSPOD/?ip=$(nvram get wan_ipaddr)</code></pre></div>即可, 如果是两拨或者三拨设置相应的参数就行了, 以 |^ 为分隔符, 如下:<div id="code6"><pre><code>两拨:<br>
+http://192.168.1.210/DNSPOD/?ip=$(nvram get wan_ipaddr)|^$(nvram get wan2_ipaddr)<br>
+三拨<br>
+http://192.168.1.210/DNSPOD/?ip=$(nvram get wan_ipaddr)|^$(nvram get wan2_ipaddr)|^$(nvram get wan3_ipaddr)<br>
+四拨:<br>
+http://192.168.1.210/DNSPOD/?ip=$(nvram get wan_ipaddr)|^$(nvram get wan2_ipaddr)|^$(nvram get wan3_ipaddr)|^$(nvram get wan4_ipaddr)</code></pre></div>这里不需要再设置当wan联机的脚本了, 反正这个任务也是每分钟就执行一次, 设置好以后等个一分钟可以去dnspod控制面板看ip是否已经更新成功<br>
+其实很简单, 这个问题也有很多人在各种地方问, 大部分人就卡在不能用curl那了, 各种不能安装, 其实有时候多转转脑子问题就解决了<br>
+<br>
+最后贴代码 index.php:<div id="code0"><pre><code class="php">&lt;?php<br>
+require './class.php';<br>
+$dnspod = new dnspod();<br>
+$ip = explode("|^",$_GET['ip']);<br>
+<br>
+if( count($ip) &gt;= 1 &amp;&amp; is_array($ip) ){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;foreach($ip as $k=&gt;$v){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(ip_check($v)){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$value = $v;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;break;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+}else<br>
+{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(ip_check($v)){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $value = $v;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; break;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}else{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; exit();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+}<br>
+<br>
+$dnspod-&gt;api_call("Record.Modify",<br>
+array('login_email'=&gt;'DNSPOD登录名',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'login_password'=&gt;'DNSPOD密码',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'format'=&gt;'json',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'domain_id'=&gt;'看文中先获取',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'record_id'=&gt;'看文中先获取',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'value'=&gt;$value,<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'record_type'=&gt;'A',<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;'record_line'=&gt;'默认')<br>
+);<br>
+<br>
+<br>
+function ip_check($value){&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//验证ip是否非法<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;preg_match_all("/[.]/i",$value,$matches);&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//取点号<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if(count($matches[0])==3 &amp;&amp; strlen($value)&lt;=15){&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//判断IP是否正确<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if(is_numeric(substr($value, strlen($value)-1, 1)) &amp;&amp; is_numeric(substr($value, 0, 1))){&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;//判断IP是否正确<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return true;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}else{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return false;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+}<br>
+?&gt;</code></pre></div>class.php:<div id="code1"><pre><code class="php">&lt;?php<br>
+/*<br>
+ * DNSPod API PHP Web 示例<br>
+ * [url=http://www.zhetenga.com/]http://www.zhetenga.com/[/url]<br>
+ *<br>
+ * Copyright 2011, Kexian Li<br>
+ * Released under the MIT, BSD, and GPL Licenses.<br>
+ *<br>
+ */<br>
+<br>
+class dnspod {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;public function api_call($api, $data) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if ($api == '' || !is_array($data)) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;exit('内部错误：参数错误');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $api = 'https://dnsapi.cn/' . $api;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; //$data = array_merge($data, array('login_email' =&gt; $_SESSION['login_email'], 'login_password' =&gt; $_SESSION['login_password'], 'format' =&gt; 'json', 'lang' =&gt; 'cn', 'error_on_empty' =&gt; 'no'));<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $result = $this-&gt;post_data($api, $data);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if (!$result) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;exit('内部错误：调用失败');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $results = @json_decode($result, 1);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if (!is_array($results)) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;exit('内部错误：返回错误');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if ($results['status']['code'] != 1) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;exit($results['status']['message']);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return $results;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;private function post_data($url, $data) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if ($url == '' || !is_array($data)) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return false;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $ch = @curl_init();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if (!$ch) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;exit('内部错误：服务器不支持CURL');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; curl_setopt($ch, CURLOPT_URL, $url);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; curl_setopt($ch, CURLOPT_POST, 1);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; curl_setopt($ch, CURLOPT_HEADER, 0);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; curl_setopt($ch, CURLOPT_USERAGENT, 'DNSPod API PHP Web Client/0.1 ([url=mailto:<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9deef5fcf1f1eaf8f9fcf3fef8ddacafabb3fef2f0">[email&nbsp;protected]</a>]<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1d6e757c71716a78797c737e785d2c2f2b337e7270">[email&nbsp;protected]</a>[/url])');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; $result = curl_exec($ch);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; curl_close($ch);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return $result;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+}<br>
+?&gt;</code></pre></div>两个文件记住放同一目录下</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/53/36_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5336.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">Rices</span></a><span class="posts">154篇文章</span><span class="posts">2133篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

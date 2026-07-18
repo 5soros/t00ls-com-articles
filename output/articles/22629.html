@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>DEDECMS 鸡肋2次安装漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>DEDECMS 鸡肋2次安装漏洞</h1>
+
+<div class="meta">
+
+作者：冰封
+
+<br>
+
+发布时间：2013-05-01 17:10:21
+
+<br>
+
+浏览：9185
+
+&nbsp;&nbsp;
+
+评论：68
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">DEDECMS 鸡肋2次安装漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-01 17:10:21</span>
+<span class="meta_comments"><a href="articles-22629.html#comments">68</a></span>
+                        <span class="meta_author"><a href="members-profile-5770.html" title="冰封" rel="author" class="article-meta-data"><i class="fa fa-user"></i>冰封</a></span>
+                        <span class="meta_eyes">9185</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+我怕ban。。。。。。<br>
+<font color="Red"><font size="5">黑阔们 51 快乐</font></font><br>
+测试版本：5.7<br>
+漏洞文件1<br>
+dede/login.php<div id="code0"><pre><code class="php">//检测安装目录安全性<br>
+if( is_dir(dirname(__FILE__).'/../install') )<br>
+{<br>
+&nbsp; &nbsp; if(!file_exists(dirname(__FILE__).'/../install/install_lock.txt') )<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;$fp = fopen(dirname(__FILE__).'/../install/install_lock.txt', 'w') or die('安装目录无写入权限，无法进行写入锁定文件，请安装完毕删除安装目录！');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;fwrite($fp,'ok');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;fclose($fp);<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; //为了防止未知安全性问题，强制禁用安装程序的文件<br>
+&nbsp; &nbsp; if( file_exists("../install/index.php") ) { //问题就出现在这里 如果 install/index.php 文件存在<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;@rename("../install/index.php", "../install/index.php.bak"); //就重命名 index.php 为 index.php.bak 到这里你应该明白了点什么吧（apache 某些版本会解析 index.php.bak）<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; if( file_exists("../install/module-install.php") ) { //同上<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;@rename("../install/module-install.php", "../install/module-install.php.bak");<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $fileindex = "../install/index.html";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if( !file_exists($fileindex) ) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $fp = @fopen($fileindex,'w');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; fwrite($fp,'dir');<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; fclose($fp);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+}</code></pre></div>漏洞文件2<br>
+install/index.php.bak<div id="code1"><pre><code class="php">@set_time_limit(0);<br>
+//error_reporting(E_ALL);<br>
+error_reporting(E_ALL || ~E_NOTICE);<br>
+<br>
+$verMsg = ' V5.7 UTF8SP1';<br>
+$s_lang = 'utf-8';<br>
+$dfDbname = 'dedecmsv57utf8sp1';<br>
+$errmsg = '';<br>
+$install_demo_name = 'dedev57demo.txt';<br>
+$insLockfile = dirname(__FILE__).'/install_lock.txt';<br>
+$moduleCacheFile = dirname(__FILE__).'/modules.tmp.inc';<br>
+<br>
+define('DEDEINC',dirname(__FILE__).'/../include');<br>
+define('DEDEDATA',dirname(__FILE__).'/../data');<br>
+define('DEDEROOT',preg_replace("#[\\\\\/]install#", '', dirname(__FILE__)));<br>
+header("Content-Type: text/html; charset={$s_lang}");<br>
+<br>
+require_once(DEDEROOT.'/install/install.inc.php');<br>
+require_once(DEDEINC.'/zip.class.php');<br>
+<br>
+foreach(Array('_GET','_POST','_COOKIE') as $_request)<br>
+{<br>
+&nbsp; &nbsp; foreach($$_request as $_k =&gt; $_v) ${$_k} = RunMagicQuotes($_v); //变量覆盖。。。。<br>
+}<br>
+/*<br>
+/install/install.inc.php 文件的<br>
+function RunMagicQuotes(&amp;$str)<br>
+{<br>
+&nbsp; &nbsp; if(!get_magic_quotes_gpc()) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if( is_array($str) )<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;foreach($str as $key =&gt; $val) $str[$key] = RunMagicQuotes($val);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;$str = addslashes($str);<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; return $str;<br>
+}<br>
+<br>
+*/<br>
+require_once(DEDEINC.'/common.func.php');<br>
+<br>
+if(file_exists($insLockfile)) // 覆盖前面定义的$insLockfile 成功绕过file_exists的检测&nbsp;&nbsp;install/index.php.bak?insLockfile=1&amp;<br>
+{<br>
+&nbsp; &nbsp; exit(" 程序已运行安装，如果你确定要重新安装，请先从FTP中删除 install/install_lock.txt！");<br>
+}</code></pre></div>附上几张图吧<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/130501170754fb75a22a7dba94.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/130501170754fb75a22a7dba94.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1305/1305011707f4d7b7ff45a0005d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1305/1305011707f4d7b7ff45a0005d.jpg" class="size-full visible animated" width="480px"></a></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/57/70_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5770.html"><span>冰封</span></a><span class="posts">35篇文章</span><span class="posts">787篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

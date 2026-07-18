@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【审核】论终端机内网的出与入（HID做入口）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【审核】论终端机内网的出与入（HID做入口）</h1>
+
+<div class="meta">
+
+作者：cloud
+
+<br>
+
+发布时间：2014-11-30 23:31:48
+
+<br>
+
+浏览：10907
+
+&nbsp;&nbsp;
+
+评论：29
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【审核】论终端机内网的出与入（HID做入口）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-11-30 23:31:48</span>
+<span class="meta_comments"><a href="articles-28650.html#comments">29</a></span>
+                        <span class="meta_author"><a href="members-profile-6891.html" title="cloud" rel="author" class="article-meta-data"><i class="fa fa-user"></i>cloud</a></span>
+                        <span class="meta_eyes">10907</span>
+                        <span class="meta_thumbs_up">6</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+论终端机内网的出与入（HID做入口）<br>
+<br>
+作者：云逸<br>
+T00ls学生成员审核贴<br>
+<br>
+审核期马上就过了，赶在最后一天终于写好了审核贴，希望能过，能有继续向大牛们学习的机会。。。<br>
+<br>
+<img src="images/smilies/default/bq77.gif" smilieid="449" border="0" alt=""> <img src="images/smilies/default/bq77.gif" smilieid="449" border="0" alt=""> <img src="images/smilies/default/bq77.gif" smilieid="449" border="0" alt=""> <br>
+<br>
+0x00 前言<br>
+<br>
+自从badusb在黑帽大会出现过后，就被炒得很火，带着连之前不太被看重的HID入侵也渐渐浮了起来。而目前国内能直接找到的相关资料非常少，所以这里我把过程也贴了一些上来，希望大牛们不要见怪。<br>
+<br>
+在看到null_whoami牛的帖子之后，果断冒着砍手的风险在某宝买了一块teensy2.0++开发板来high一把。<br>
+先来铺一张图，<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411302350d95d0436d529bbde.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411302350d95d0436d529bbde.jpg" class="size-full visible animated" width="480px"></a></div><br>
+{<br>
+顺便说一下我对HID入侵和badusb的理解，如有不对请大牛们指正:HID入侵是将手中的硬件模拟为键盘鼠标之类的人体学输入设备，然后通过发出与物理输入设备相同的信号给操作系统使得预先编译在其中的代码得以执行，整个过程是在前台完成的；而badusb是将usb设备的固件驱动进行修改，使其被识别为其他设备以达成目的，是静默进行的，而且不受设备类型限制，使用方式也更灵活，但是现在还没有成型的exp公布出来。相比之下各有优劣。<br>
+}<br>
+<br>
+准备的工具如下：<br>
+系统环境：kali、win8；<br>
+硬件：Teenst2.0++开发板；<br>
+软件：arduino 1.0.5（用于将代码写入开发板）<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 官方下载地址1.0.6：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Farduino.cc%2Fen%2FMain%2FSoftware" target="_blank">http://arduino.cc/en/Main/Software</a>；<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Teensyduino（用于使arduino支持teensy系列设备）<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 下载地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.pjrc.com%2Fteensy%2Ftd_download.html" target="_blank">http://www.pjrc.com/teensy/td_download.html</a>；<br>
+文件：49-teensy.rules（与Teensyduino在同一页面下载）<br>
+<br>
+0x01 先砍自己磨把刀<br>
+<br>
+Kali本来是自带有arduino 1.0.4的，可是版本却低于找到的teensyduino支持的版本（1.0.5以上），于是就只能自己重新下载了，话说这里还有点奇妙的事情发生（arduino的官网在翻墙前能上而翻墙后却不能上）。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411302349639134d6d383a6cf.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411302349639134d6d383a6cf.png" class="size-full visible animated" width="480px"></a></div><br>
+（官网下载其实是个坑，几个下载链接都下不了，最后面的source跳到github得编译安装，麻烦麻烦真麻烦）<br>
+于是我翻山越岭终于找到一个1.0.5的包。。。要不要贴上来，好紧张好紧张，第一次发帖不知道规矩怎么办。。。<br>
+在心爱的kali里面安装好arduino之后再拷贝49-teensy.rules到/etc/udev/rules.d/<br>
+sudo cp 49-teensy.rules /etc/udev/rules.d/<br>
+然后再安装Teensyduino就OK了，安装时要选择的文件夹是arduino的安装文件夹。<br>
+<br>
+之后要准备的就是pde或者ino来编译进去了，这里有几个途径，一个是自己写（这尼玛不是废话么），使用的是arduino单片机编程语言；第二就是使用kali自带的setoolkit生成，里面提供了部分攻击向量；第三还可以用国外大牛做的生成程序Kautilya-master来生成，这个程序里面提供了更多的功能，也比setoolkit支持的平台更多，带有linux和mac os x的攻击向量。<br>
+<br>
+测试时我使用setoolkit生成pde，<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411302349c8cd80e369289561.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411302349c8cd80e369289561.png" class="size-full visible animated" width="389px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411302349f893adbb1b4129bc.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411302349f893adbb1b4129bc.png" class="size-full visible animated" width="382px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14113023497c72558779c7b7ca.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14113023497c72558779c7b7ca.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411302349d1c3d08f3696b4ce.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411302349d1c3d08f3696b4ce.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+然后将pde拖到arduino里面，注意这里拖进arduino里面的时候名字要改掉，因为arduino不允许名字中有空格。最后将pde编译到teensy，这个过程大家可以参考一下null_whoami的帖子。（传送门：<a href="https://www.t00ls.com/thread-28471-1-1.html" target="_blank">https://www.t00ls.com/thread-28471-1-1.html</a>）<br>
+然后把teensy拔下再重新插到自己电脑上，就可以默默的看它砍自己电脑了。<br>
+<br>
+这里大概介绍一下在终端机上比较好用的几个反弹shell的攻击向量。<br>
+1、&nbsp; &nbsp; &nbsp; &nbsp; Powershell HTTP GET MSF Payload(in setoolkit):通过powershell下载执行可执行文件；<br>
+2、&nbsp; &nbsp; &nbsp; &nbsp; WSCRIPT HTTP GET MSF Payload(in setoolkit):通过写一个vbs下载执行可执行文件；<br>
+3、&nbsp; &nbsp; &nbsp; &nbsp; Binary 2 Teensy Attack(Deploy MSF payloads)(in setoolkit):唔。。meterpreter神器，其中还有针对不同环境的选择项，就不一一列举了。<br>
+4、&nbsp; &nbsp; &nbsp; &nbsp; Kautilya下的众多小型攻击向量如粘滞键后门，加用户，灵活运用起来效果也很不错，详见null大牛的帖子。<br>
+5、&nbsp; &nbsp;这个是一种方法，搭建一个WEB服务器，给teensy烧入相关下载执行代码，这个方法在可行的时候因为修改方便所以达成目的的速度远超前面的几个。<br>
+<br>
+0x02 先礼于人<br>
+<br>
+为了能顺利从外网攻入内网，我先在teensy上烧录了个小后门，带去图书馆踩点看看。<br>
+<br>
+杂志浏览终端ABC：<br>
+ <br>
+LED大显示屏（装逼、求交往神器）：<br>
+<br>
+小显示屏AB：<br>
+ <br>
+借阅终端AB:<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14113023497efe95ec1d70f9b6.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14113023497efe95ec1d70f9b6.jpg" class="size-full visible animated" width="480px"></a></div><br>
+在杂志浏览终端那边随便翻了翻，发现需要下载杂志，脑测和外网有直接通信，插上teensy完全无响应，限制这么死我真是需要安慰。。。<br>
+不过后面的电源露出来了，拔掉再插上可以直接重启，重启后会有几秒的空隙。 <br>
+然后插LED屏和小显示屏，能弹出窗口正常写代码，但是被前面的内容挡住了，这不是不让装逼不让求交往吗！还让不让人找好朋友了！<br>
+幸好最后借阅终端给了我些许自信，直截了当前台走起~<br>
+然后，呵呵~~~~小显示屏和它都有这破玩意儿<br>
+ <div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/141130234981934cc7a1387ac3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/141130234981934cc7a1387ac3.jpg" class="size-full visible animated" width="480px"></a></div><br>
+这间接把我吓尿了。。。I need AAV！！！！！！！！！！！！！<br>
+能直接接触usb的差不多就这些东西了，收拾收拾回家。<br>
+<br>
+整理下收集到的信息<br>
+1、&nbsp; &nbsp; &nbsp; &nbsp; 杂志浏览终端是个难啃的骨头，下次从重启到开杂志程序中间的空隙找突破；<br>
+2、&nbsp; &nbsp; &nbsp; &nbsp; 借阅终端和小显示屏以及LED可以直接插，可是360令人蛋疼，下次用Veil生成meterpreter再干掉360种远控；<br>
+<br>
+0x03 上刀，表哥帮我砍它<br>
+<br>
+新的一天到来了，激情满满的我带上我的teensy小刀上路了。<br>
+进门第一个是杂志浏览终端，就跟着之前设想的步伐上吧，利用重启后那个空隙。<br>
+首先拔掉电源再插回去，终端开始重启<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411302349cc54e20b1dc3cdaa.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411302349cc54e20b1dc3cdaa.jpg" class="size-full visible animated" width="480px"></a></div><br>
+重启完成后自己弹出来一个日志文件t.log，顺手点住其标题栏卡住，成功卡下。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411302354f1ba9897e224f192.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411302354f1ba9897e224f192.jpg" class="size-full visible animated" width="480px"></a></div><br>
+然后翻翻菜单栏找一下能不能有运行的地方。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/14113023497217172888b017fb.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/14113023497217172888b017fb.jpg" class="size-full visible animated" width="480px"></a></div><br>
+用打开运行不了EXE，直接以文本形式加载了。<br>
+翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1412/1412010017c92160eacc708ec7.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1412/1412010017c92160eacc708ec7.jpg" class="size-full visible animated" width="480px"></a></div><br>
+打印机这里不能显示所有文件，也运行不了。<br>
+翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻翻<br>
+噢，字体这里有个姿势可以摆，点下显示更多字体。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411302349df340ffbf1b4ef54.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411302349df340ffbf1b4ef54.jpg" class="size-full visible animated" width="480px"></a></div><br>
+哇喔，可以直接跳到资源管理器，然后就愉快的打开cmd，然后插入teensy小刀执行命令咯，小刀里面带的是一个利用vbs下载执行meterpreter的代码。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/1411302349aa7ff7b69c92cbc1.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/1411302349aa7ff7b69c92cbc1.jpg" class="size-full visible animated" width="480px"></a></div><br>
+可是结果我悲伤的发现它竟然报错了。。。报错是说第五行，也就是XMTHTTP.send()需要的一个dll没有。<br>
+我这个大白菜又不懂vbs。。只有先搁着了。。<br>
+来显示屏这边看看吧，显示屏没有触控，只有完全靠小刀了。写个代码看看ip，发现是完全内网。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1411/141130234953637d3ae8bf2c21.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1411/141130234953637d3ae8bf2c21.jpg" class="size-full visible animated" width="480px"></a></div><br>
+然后我就想到了一个极其猥琐的做法：先去楼下的杂志浏览终端，在后面把网线拔下来插自己电脑上配置好后用小刀插到显示屏让显示屏msf连接自己电脑，然后种远控利用杂志终端把远控转发到外网，这样就可以愉快回宿舍来爆图书馆的菊了。<br>
+说干就干，这里还要感谢一下机油的帮忙，一直在终端后面帮我插线拔线看电脑。<br>
+一切准备完毕后，在自己电脑上配一个内网的HTTP服务器，把刚下的Veil生成的Payload放进去，小刀上写上下载链接，我就快乐的跑出去到处乱插了。<br>
+<br>
+插遍各个usb后回来，发现没有上线，真是郁闷伤心，本机测试了下发现是Veil生成的Payload连不上我在虚拟机里的kali，具体原因还没弄清楚。<br>
+<br>
+此贴未完待续，今天是审核最后一天了，先放现在的进度出来，希望管理能宽容一天，让我把贴更完。最后，大牛们求不喷，希望审核能过！<br>
+我下的64位linux的arduino1.0.5本来准备上传的，结果土司有大小限制，又不允许外链。。。大家就自己找一下吧。。<br>
+有几个图弄丢了，明天去补个。。。。<br>
+sorry,因为我的失败，答应的结果可能会延迟上传。<br>
+<br>
+49-teensy.rules 下载：<br>
+<br>
+arduino-1.0.5-linux64 ： <a href="https://www.t00ls.com/downloads/28650/arduino-1.0.5-linux64.zip" target="_blank">下载</a><br>
+<br>
+arduino-1.0.6-windows ： <a href="https://www.t00ls.com/downloads/28650/arduino-1.0.6-windows.exe" target="_blank">下载</a><br>
+<br>
+teensyduino.64bit ： <a href="https://www.t00ls.com/downloads/28650/teensyduino.64bit.rar" target="_blank">下载</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6891.html"><span>cloud</span></a><span class="posts">5篇文章</span><span class="posts">81篇回复</span><span class="verify"><img src="/images/certification.png" alt="武汉大学 信息安全专业 学生" title="武汉大学 信息安全专业 学生"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

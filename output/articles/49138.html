@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>HTTP协议bypass WAF(狗/盾)</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>HTTP协议bypass WAF(狗/盾)</h1>
+
+<div class="meta">
+
+作者：J0k3r
+
+<br>
+
+发布时间：2018-12-22 21:57:01
+
+<br>
+
+浏览：7880
+
+&nbsp;&nbsp;
+
+评论：35
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">HTTP协议bypass WAF(狗/盾)</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2018-12-22 21:57:01</span>
+<span class="meta_comments"><a href="articles-49138.html#comments">35</a></span>
+                        <span class="meta_author"><a href="members-profile-10497.html" title="J0k3r" rel="author" class="article-meta-data"><i class="fa fa-user"></i>J0k3r</a></span>
+                        <span class="meta_eyes">7880</span>
+                        <span class="meta_thumbs_up">14</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>HTTP协议bypass WAF</h1>
+<hr>
+<h2>0x00 前言</h2>
+<pre><code>1.最近在整理并总结bypass WAF的一些方法，大概几个板块：注入绕过、漏洞exp绕过、上传绕过以及HTTP协议绕过。期间通过学习
+  很多国内外好的资源收获了不少，也给大家分享些方法。
+2.这里仅以HTTP协议其中一部分来bypass WAF来测试并编写sqlmap 的Tamper 发文当天仅测试了安全狗、D盾其他没有测试。</code></pre>
+<p>总结的手段大概如下（截图）：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18122222300fcfed1d844af509.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18122222300fcfed1d844af509.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>0x01 HTTP协议</h2>
+<ol>
+<li>协议版本。首先HTTP协议从开始的HTTP0.9版本--&gt;1.0---&gt;1.1--&gt;逐步到现在的2.0。不断的在完善，也不断的有特性的改变，所以在进行bypass WAF的时候也可以利用版本的不用同来对WAF进行测试，利用WAF可能没有完全包含全HTTP协议版本的特性点进行fuzz.</li>
+<li>HTTP 头部参数。http头参数平时并没有很仔细研究，在阅读相关资料后，你会发现每个头部甚至参数都还有其他特性用法。过WAF的时候也是利用其特性来绕过，常规的样式WAF早就记录，但是可能遗漏很多其他特性。</li>
+</ol>
+<p>常见的HTP请求头（如图）：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812222152bb816a11f0ee4bf6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812222152bb816a11f0ee4bf6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>这个是最普通的头部字段，其中还有很多没有字段没有体现，有些字段稍微的变化甚至会影响整个payload的样貌，具体更多HTTP头部的介绍可以参考官网的文档：RFC2068、RFC2616、RFC7230、RFC7540等等。</p>
+<p>这里举例过WAF的用的是2个HTTP的头参数：Transfer-Encoding、Content-Type等</p>
+<hr>
+<h2>0x02 Transfer-Encoding</h2>
+<p>分块传输编码（Chunked transfer encoding）是超文本传输协议（HTTP）中的一种数据传输机制，允许HTTP由网页服务器（客户端）发送给客户端的数据可以分成多个部分。利用点就是把我们攻击代码进行分块传输，WAF不能直接规则匹配到。数据到服务端后会自动根据http头获知是chunked的会自动组合来进行后续的资源响应。</p>
+<p>类似于（如图）：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812222151bcbdd0d447978d56.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812222151bcbdd0d447978d56.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<hr>
+<h2>0x03 Content-Type</h2>
+<p>这个参数平时查看HTTP头部的时候 肯定都看到多。其实在这个头部的参数里还有个参数:charset 。这个值平时我们看到是没有后面的值，默认是utf-8，没有显示的。其实它还有很多很多的编码。这个参数的含义是给内容进行编码。试想下你客户端提交的数据是不常用的编码且服务端的容器是支持的话，WAF可能不会包含所有的编码还自动解码在判断在编码发给服务端的。这样就达到一个绕过WAF的一种手段。</p>
+<p>如图():</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/1812222153ea0ecf3444885ee6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/1812222153ea0ecf3444885ee6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>由于本次测试的环境是：2008+IIS7 
+IIS支持的编码有：IBM037, IBM500, IBM870, cp875, IBM1026,
+IBM01047, IBM01140, IBM01141, IBM01142,
+IBM01143, IBM01144, IBM01145, IBM01146,
+IBM01147, IBM01148, IBM01149, utf-16,
+unicodeFFFE, utf-32, utf-32BE, IBM273,
+IBM277, IBM278, IBM280, IBM284, IBM285,
+IBM290, IBM297, IBM420,IBM423, IBM424, xEBCDIC-KoreanExtended, IBM-Thai, IBM871,
+IBM880, IBM905, IBM00924, cp1025</p>
+<p>脚本编写选择用的编码是：ibm037</p>
+<hr>
+<h2>0x04 编写sqlmap tamper过WAF脚本</h2>
+<p>1.首先是编写chunked 分块传输的编码，根据协议的标准，把数据进行每行分块的传输，我这里设置分块的大小是2。即2个字符就分块。</p>
+<p>如图：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181222215333f07242b53aa163.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181222215333f07242b53aa163.png" class="size-full visible animated" width="422px"></a></div><p></p>
+<p>2 然后就是charset自动编码的代码。功能简单，就是把payload全部进行指定的编码进行编码。
+如图：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18122221542d422f95e90b6cc0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18122221542d422f95e90b6cc0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>3.sqlmap tamper的修改。因为修改了2个HTTP头部参数，需要在tamper中制定头部中添加一个分块传输，以及指定编码。</p>
+<p>如图：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/181222215497ef2c0457ebfa59.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/181222215497ef2c0457ebfa59.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>这里最折腾我就是我明明代码指明了要分快传输头部chunked, 但是实际发包却没有。。。一直没有找到原因。如果哪位老哥知道我错在哪里，请教我一招。。3q</p>
+<p>我的解决办法就是直接执行sqlmap的时候强制加上头部：--headers="Transfer-Encoding: chunked"。然后坑又来了，我加上头部后使用proxy=<a href="https://www.t00ls.com/" target="_blank">http://127.0.0.1:8080</a> 发现发包不出去，没有数据通讯（折腾了好久。。）主要是通过BP来看看数据包，这样比较直观数据发送是否正常、样貌方便各位看的明白舒服。后来就只能使用wireshark来跟数据给大家展示。</p>
+<h2>0x05 动态效果</h2>
+<p>动态图中参数增加了： --data "*" --dbms mssql --dbs --headers="Transfer-Encoding: chunked" --tamper 666666.py --skip-urlencode（不要url编码）
+由于代码功底差，代码很乱。一般代码功能实现了，就懒得去优化了。不贴上来丢人了。原理就是这样，大佬们可造最优脚本。</p>
+<p>首先是撸安全狗的动态图：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18122221560d61349ec0d6e7ed.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18122221560d61349ec0d6e7ed.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>然后是D盾的动态图：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1812/18122221569606628bf887b158.gif" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1812/18122221569606628bf887b158.gif" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>0x06 总结</h2>
+<p>欠缺的还有很多，需要更加学习和实战</p>
+<p>TCV : 0</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/04/97_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-10497.html"><span>J0k3r</span></a><span class="posts">20篇文章</span><span class="posts">385篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

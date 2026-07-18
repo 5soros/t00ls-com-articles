@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>xss暴力秒杀十万Webshell，非批量，非万人骑</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>xss暴力秒杀十万Webshell，非批量，非万人骑</h1>
+
+<div class="meta">
+
+作者：cimoom
+
+<br>
+
+发布时间：2015-06-26 16:08:28
+
+<br>
+
+浏览：18462
+
+&nbsp;&nbsp;
+
+评论：59
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">xss暴力秒杀十万Webshell，非批量，非万人骑</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-06-26 16:08:28</span>
+<span class="meta_comments"><a href="articles-30428.html#comments">59</a></span>
+                        <span class="meta_author"><a href="members-profile-7105.html" title="cimoom" rel="author" class="article-meta-data"><i class="fa fa-user"></i>cimoom</a></span>
+                        <span class="meta_eyes">18462</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+首先再次强调一下，本文说得并不是批量或万人骑（也许有少数人有这些站的权限，毕竟黑阔千千万）<br>
+内有大量gov、edu、高权重站以及各种电影，小说等收录多的网站权限<br>
+具体我也不知道有多牛逼，只有写个爬虫批量采集下来慢慢看吧!<br>
+并且不能批量修改木马密码！为什么呢？因为他妈的不是菜刀链接啊！<br>
+先爆张权10的图稳一下逼。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1506/15062616034ab2dfc9ac16d39c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1506/15062616034ab2dfc9ac16d39c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+再来张越南政府的（话说越南政府挂了是不是就叫什么宰相了？呵呵）<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1506/150626160335c2940149c3aa1a.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1506/150626160335c2940149c3aa1a.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+再来张国内的gov？<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1506/1506261603f010cd236aac1c22.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1506/1506261603f010cd236aac1c22.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+下面开始正文：<br>
+由于图片并不是高清的，图会很模糊，看得懂得一眼就懂<br>
+首先搭建本地环境，打开shell，F12懂吧？抓包，然后随便输入密码，发现有一个get请求<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1506/1506261603b0016ec75049fad0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1506/1506261603b0016ec75049fad0.png" class="size-full visible animated" width="322px"></a></div><br>
+<br>
+一下子就看到是个后门，是通过get请求发送我们的Webshell地址以及密码<br>
+我们可以利用这个请求插入我们的xss代码<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1506/15062616032b0b0f2f745c0830.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1506/15062616032b0b0f2f745c0830.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+然后就是漫长的等待，等待什么？等待打来的cookies啊<br>
+在xxs平台创建项目，一般会有收信功能<br>
+xss平台截图一枚：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1506/1506261603c55be16b7178cb3e.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1506/1506261603c55be16b7178cb3e.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+cookies收到了<br>
+我们打开中国菜刀，找到上图xss项目中toplocation：后面的url地址<br>
+复制后进入那个地址，就得到下图这个效果<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1506/1506261603c8f8c80510aaf0fb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1506/1506261603c8f8c80510aaf0fb.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+接着咱们右键，点击扩展功能。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1506/15062616030d6a7609f7ac1b8c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1506/15062616030d6a7609f7ac1b8c.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+就达到这个效果了，然后把项目中打来的cookies复制进那里面，点击修改cookies。<br>
+然后关闭，右键点击重新载入<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1506/15062616039cb6ba3d125d5c94.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1506/15062616039cb6ba3d125d5c94.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+第一次发帖&nbsp;&nbsp;谢谢大家支持</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7105.html"><span>cimoom</span></a><span class="posts">篇文章</span><span class="posts">篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

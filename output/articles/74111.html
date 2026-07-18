@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>用aspx打包tar.gz</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>用aspx打包tar.gz</h1>
+
+<div class="meta">
+
+作者：guage
+
+<br>
+
+发布时间：2025-08-27 15:51:19
+
+<br>
+
+浏览：2700
+
+&nbsp;&nbsp;
+
+评论：14
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">用aspx打包tar.gz</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2025-08-27 15:51:19</span>
+<span class="meta_comments"><a href="articles-74111.html#comments">14</a></span>
+                        <span class="meta_author"><a href="members-profile-18030.html" title="guage" rel="author" class="article-meta-data"><i class="fa fa-user"></i>guage</a></span>
+                        <span class="meta_eyes">2700</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">有时候环境中无法执行命令，但又需要打包文件，可以用这个脚本aspx打包<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2508/250827154817dcf9bb52f0e6aa.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2508/250827154817dcf9bb52f0e6aa.png" class="size-full visible animated" width="480px"></a></div><br>
+<div id="code0"><pre><code>&lt;%@ Page Language="C#" %&gt;<br>
+&lt;%@ Import Namespace="System" %&gt;<br>
+&lt;%@ Import Namespace="System.IO" %&gt;<br>
+&lt;%@ Import Namespace="System.IO.Compression" %&gt;<br>
+&lt;%@ Import Namespace="System.Collections.Generic" %&gt;<br>
+&lt;%@ Import Namespace="System.Text" %&gt;<br>
+&lt;%@ Import Namespace="System.Web" %&gt;<br>
+<br>
+&lt;script runat="server"&gt;<br>
+&nbsp; &nbsp; protected void Page_Load(object sender, EventArgs e)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (IsPostBack)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;errorLabel.Text = "";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;statusLabel.Text = "";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;string sourceDirectory = this.sourceDirectory.Text;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;string outputPath = this.outputPath.Text;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;string patternsText = filePatterns.Text;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (string.IsNullOrEmpty(sourceDirectory) || string.IsNullOrEmpty(outputPath))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; errorLabel.Text = "Directory and output file path cannot be empty";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (!Directory.Exists(sourceDirectory))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; errorLabel.Text = "Source directory does not exist";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; return;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;string[] patterns = patternsText.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;try<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; CreateTarGz(sourceDirectory, outputPath, patterns);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; statusLabel.Text = "Compression completed! File saved to: " + outputPath;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;catch (Exception ex)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; errorLabel.Text = "Error: " + ex.Message;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; public static void CreateTarGz(string sourceDirectory, string outputPath, string[] includePatterns)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;using (var outputStream = File.Create(outputPath))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;using (var gzipStream = new GZipStream(outputStream, CompressionMode.Compress))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;var files = GetFilesRecursive(sourceDirectory, includePatterns);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;foreach (var file in files)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; var relativePath = file.Substring(sourceDirectory.Length + 1).Replace('\\','/');<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; AddFileToTar(gzipStream, file, relativePath);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;var endBlock = new byte[1024];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;gzipStream.Write(endBlock, 0, endBlock.Length);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; private static List&lt;string&gt; GetFilesRecursive(string directory, string[] patterns)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var result = new List&lt;string&gt;();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;foreach (var pattern in patterns)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;try<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; result.AddRange(Directory.GetFiles(directory, pattern, SearchOption.AllDirectories));<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;catch<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return result;<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; private static void AddFileToTar(Stream tarStream, string filePath, string entryName)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var fileInfo = new FileInfo(filePath);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var header = CreateTarHeader(entryName, fileInfo.Length, fileInfo.LastWriteTime);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;tarStream.Write(header, 0, header.Length);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;using (var fileStream = File.OpenRead(filePath))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;fileStream.CopyTo(tarStream);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;var remaining = 512 - (fileInfo.Length % 512);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if (remaining != 512)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; var padding = new byte[remaining];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; tarStream.Write(padding, 0, padding.Length);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; private static byte[] CreateTarHeader(string fileName, long fileSize, DateTime lastModified)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var header = new byte[512];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var ascii = Encoding.ASCII;<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var nameBytes = ascii.GetBytes(fileName);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Array.Copy(nameBytes, header, Math.Min(nameBytes.Length, 100));<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var modeBytes = ascii.GetBytes("0000777");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Array.Copy(modeBytes, 0, header, 100, modeBytes.Length);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var uidBytes = ascii.GetBytes("0000000");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Array.Copy(uidBytes, 0, header, 108, uidBytes.Length);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Array.Copy(uidBytes, 0, header, 116, uidBytes.Length);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var sizeStr = Convert.ToString(fileSize, 8).PadLeft(11, '0') + " ";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var sizeBytes = ascii.GetBytes(sizeStr);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Array.Copy(sizeBytes, 0, header, 124, sizeBytes.Length);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var timestamp = (long)(lastModified - new DateTime(1970, 1, 1)).TotalSeconds;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var timeStr = Convert.ToString(timestamp, 8).PadLeft(11, '0') + " ";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var timeBytes = ascii.GetBytes(timeStr);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Array.Copy(timeBytes, 0, header, 136, timeBytes.Length);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;header[156] = (byte)'0';<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;CalculateChecksum(header);<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;return header;<br>
+&nbsp; &nbsp; }<br>
+<br>
+&nbsp; &nbsp; private static void CalculateChecksum(byte[] header)<br>
+&nbsp; &nbsp; {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for (int i = 148; i &lt; 156; i++)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;header[i] = (byte)' ';<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;uint checksum = 0;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;for (int i = 0; i &lt; 512; i++)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;checksum += header[i];<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var checksumStr = Convert.ToString(checksum, 8).PadLeft(6, '0') + "\0 ";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;var checksumBytes = Encoding.ASCII.GetBytes(checksumStr);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Array.Copy(checksumBytes, 0, header, 148, checksumBytes.Length);<br>
+&nbsp; &nbsp; }<br>
+&lt;/script&gt;<br>
+<br>
+&lt;!DOCTYPE html&gt;<br>
+&lt;html xmlns="http://www.w3.org/1999/xhtml"&gt;<br>
+&lt;head runat="server"&gt;<br>
+&nbsp; &nbsp; &lt;title&gt;Directory Compression Tool&lt;/title&gt;<br>
+&nbsp; &nbsp; &lt;style&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;.container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;.form-group { margin-bottom: 15px; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;label { display: inline-block; width: 120px; font-weight: bold; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;input[type="text"] { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;.btn { background-color: #4CAF50; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;.btn:hover { background-color: #45a049; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;.error { color: #d9534f; margin-top: 10px; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;.success { color: #5cb85c; margin-top: 10px; }<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;small { color: #666; }<br>
+&nbsp; &nbsp; &lt;/style&gt;<br>
+&lt;/head&gt;<br>
+&lt;body&gt;<br>
+&nbsp; &nbsp; &lt;div class="container"&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&lt;h1&gt;Directory Compression Tool&lt;/h1&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&lt;form id="form1" runat="server"&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;div class="form-group"&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &lt;label for="sourceDirectory"&gt;Source Directory:&lt;/label&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &lt;asp:TextBox ID="sourceDirectory" runat="server" placeholder="Example: C:\myfolder"&gt;&lt;/asp:TextBox&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;/div&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;div class="form-group"&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &lt;label for="outputPath"&gt;Output File:&lt;/label&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &lt;asp:TextBox ID="outputPath" runat="server" placeholder="Example: C:\output.tgz"&gt;&lt;/asp:TextBox&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;/div&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;div class="form-group"&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &lt;label for="filePatterns"&gt;File Patterns:&lt;/label&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &lt;asp:TextBox ID="filePatterns" runat="server" Text="*.as*,*.dll,*.config"&gt;&lt;/asp:TextBox&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &lt;small&gt;(Multiple patterns separated by commas)&lt;/small&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;/div&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;div class="form-group"&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; &lt;asp:Button ID="compressButton" runat="server" Text="Compress Directory" CssClass="btn" /&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;/div&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;asp:Label ID="statusLabel" runat="server" CssClass="success"&gt;&lt;/asp:Label&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&lt;asp:Label ID="errorLabel" runat="server" CssClass="error"&gt;&lt;/asp:Label&gt;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&lt;/form&gt;<br>
+&nbsp; &nbsp; &lt;/div&gt;<br>
+&lt;/body&gt;<br>
+&lt;/html&gt;</code></pre></div><br>
+<font color="#24292e"><font face="-apple-system, system-ui, BlinkMacSystemFont, &amp;quot "><font style="font-size: 16px">自评TCV 1</font></font></font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Code-articles.html">代码学习</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/80/30_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-18030.html"><span>guage</span></a><span class="posts">2篇文章</span><span class="posts">20篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">半块西瓜皮</span></span></p>
+        <ul class="social_icons">
+            <a href="SCT235327Ticn8Pxg9FvM7i8x2RYLvuZiO" target="_blank"></a><li><a href="SCT235327Ticn8Pxg9FvM7i8x2RYLvuZiO" target="_blank"><img src="/images/share/ico_sina.gif" alt="SCT235327Ticn8Pxg9FvM7i8x2RYLvuZiO" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

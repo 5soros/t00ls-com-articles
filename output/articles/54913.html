@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>投稿文章：记一次打HTB靶机过程</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>投稿文章：记一次打HTB靶机过程</h1>
+
+<div class="meta">
+
+作者：Beauty
+
+<br>
+
+发布时间：2020-02-04 14:13:09
+
+<br>
+
+浏览：3520
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">投稿文章：记一次打HTB靶机过程</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-02-04 14:13:09</span>
+<span class="meta_comments"><a href="articles-54913.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-13432.html" title="Beauty" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Beauty</a></span>
+                        <span class="meta_eyes">3520</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h1>Bank-10.10.10.29</h1>
+<p>Datetime:2019/12/29</p>
+<p>Author:Beauty</p>
+<p>致力于开新坑</p>
+<p><strong>涉及知识</strong></p>
+<p>DNS域传送</p>
+<p>Linux文件权限与属性之 SUID</p>
+<h2>1.信息收集</h2>
+<p>nmap常规跑</p>
+<pre><code>nmap -sC -sV 10.10.10.29
+22端口：openSSH    Ubuntu
+53端口:53端口为DNS(Domain Name Server，域名服务器)服务器所开放，主要用于域名解析，DNS服务在NT系统中使用的最为广泛。通过DNS服务器可以实现域名与IP地址之间的转换，只要记住域名就可以快速访问网站。
+端口漏洞:如果开放DNS服务，可以通过分析DNS服务器而直接获取Web服务器等主机的IP地址，再利用53端口突破某些不稳定的防火墙，从而实施攻击。
+80端口:Apache/2.4.7      </code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/191231131081e7c60e6e8ee884.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/191231131081e7c60e6e8ee884.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>访问80端口------Apache默认页面</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113115ee7c4cb4dcb425d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113115ee7c4cb4dcb425d.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>dirbuster 跑目录，没发现什么。</p>
+<h2>2.开始</h2>
+<p>考虑从53 端口入手。dns作为将域名和IP地址相互映射的一个分布式数据库，能够使人更方便地访问互联网。</p>
+<p>使用dig或者nslookup命令。
+<strong>使用nslookup命令</strong></p>
+<pre><code>nslookup
+SERVER 10.10.10.29
+bank.htb</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311312a8e4187458ab5628.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311312a8e4187458ab5628.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>其中 bank.htb 为常识，师父：一般靶机叫什么名，网站就叫什么名。   佩服.jpg</p>
+<p>检测到bank.htb 确实存在。</p>
+<p><strong>使用dig命令</strong>
+刚开始使用dig命令时，不知道bank.htb，所以未成功</p>
+<p>纠正后</p>
+<pre><code>dig axfr bank.htb @10.10.10.29</code></pre>
+<p>可以清楚的看到整个域下的域名解析信息，从而将整个域暴漏无遗</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113132b8ad803c9f11b3b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113132b8ad803c9f11b3b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修改resolv.conf
+该文件是DNS客户机配置文件，用于设置DNS服务器的IP地址及DNS域名</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113143e3fccad65442061.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113143e3fccad65442061.png" class="size-full visible animated" width="286px"></a></div><p></p>
+<p>nameserver表示解析域名时使用该地址指定的主机为域名服务器。</p>
+<p>最主要是nameserver关键字，如果没指定nameserver就找不到DNS服务器</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311315d55da292f00e2319.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311315d55da292f00e2319.png" class="size-full visible animated" width="452px"></a></div><p></p>
+<p>修改后可通过ping域名来检测是否修改成功</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113157f40c8fe91990cf1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113157f40c8fe91990cf1.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>修改成功。</p>
+<p>浏览器访问[url]<a href="https://www.t00ls.com/" target="_blank">http://bank.htb</a>[/url]</p>
+<p>发现登录页面，尝试弱口令失败。</p>
+<p>由于修改了DNS配置文件，所访问的域也就不同。</p>
+<p>再次进行目录扫描</p>
+<p>dirsearch工具</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113170c1fe7c82113ca09.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113170c1fe7c82113ca09.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>字典不够强大~</p>
+<p>发现最近扫目录，别的老板都可以扫出自己想要的东西，而我不能。o(╥﹏╥)o</p>
+<p>突然发现自己的kali有点迷，在resolv.conf里添加nameserver的时候，必须要将10.10.10.29添加在最上面一行，他才会解析。</p>
+<p>balance-transfer目录发现许多acc文件。找到最突出的那个。257（师出反常必有妖）</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311318990f0664a30c3055.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311318990f0664a30c3055.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>发现账户以及密码</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/191231131831835ca7ff6183fe.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/191231131831835ca7ff6183fe.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code>--ERR ENCRYPT FAILED
++=================+
+| HTB Bank Report |
++=================+
+
+===UserAccount===
+Full Name: Christos Christopoulos
+Email: [email]<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="3a59524853497a585b545114524e58">[email&nbsp;protected]</a>[/email]
+Password: !##HTBB4nkP4ssw0rd!##
+CreditCards: 5
+Transactions: 39
+Balance: 8842803 .
+===UserAccount===</code></pre>
+<p>用这个账户登录进去发现有上传文件的地方</p>
+<p>support.php</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113193834d1783af9c7ec.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113193834d1783af9c7ec.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>习惯性地查看前端代码，发现一句注释，大概意思就是，会把后缀为.htb的文件当php解析。有点傻</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311320a7cd32691b404819.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311320a7cd32691b404819.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>上传冰蝎php脚本，burp抓包，修改后缀，repeater发现上传成功。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113204cb5966eada68806.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113204cb5966eada68806.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113216f187b078a766075.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113216f187b078a766075.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>点击上传的文件，用冰蝎连接对应路径，出现phpinfo,成功。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113216dbf3396c71f8d4c.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113216dbf3396c71f8d4c.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>whoami后，不出意外的果然是普通权限</p>
+<p>开始漫漫提权路。</p>
+<h2>3.提权</h2>
+<p>冰蝎“给我连”结合   msf paload 进行监听</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311322e313e17d94f7de74.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311322e313e17d94f7de74.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>到home 目录下，htb的user flag 一般都在home目录下。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113234319a84d6de73b33.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113234319a84d6de73b33.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>user.txt     user flag具体是啥就不透露了    </p>
+<p>接下来要找到root.flag，尝试进一下root目录，被拒绝。</p>
+<p>准备先在本机搭建一个小型服务器，以传输提权脚本</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/191231132481fe8a7f60120f06.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/191231132481fe8a7f60120f06.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>shell进入目标机，获取本机的提权建议脚本</p>
+<p>其中要注意获取文件的路径</p>
+<p>这里我是直接在提权脚本所在文件处搭建的小型服务器</p>
+<p>所以wget的时候就难得再加路径了，简单点</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/191231132547c473b8e21fc059.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/191231132547c473b8e21fc059.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311326102a080f29654971.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311326102a080f29654971.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>提权脚本给出了很多提权建议，其中还包括脏牛提权脚本，图中没列出来</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311326e934bec1ccf24042.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311326e934bec1ccf24042.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>先试一试“eBPF_verifier“</p>
+<p>下载它</p>
+<p>我是在本机下载的，所以再把目标机上使用相同的方式获取该脚本-----45010.c</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/1912311327e82b590cc104fde2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/1912311327e82b590cc104fde2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>.c文件可以使用gcc命令进行编译。但是在这台目标机上，该提权脚本失败了。还是换回脏牛。</p>
+<p>upset，o(╥﹏╥)o 这台机器所给的权限都很低。找不到能执行文件的有效目录。很难受</p>
+<p>转战LinEnum，使用LinEnum.sh</p>
+<p>同样的方法传到目标机上，运行后，会发现该脚本给出了目标机很多信息</p>
+<p>LinEnum列出了一串SUID files</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113289e05b22d86fae094.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113289e05b22d86fae094.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>SetUID(或者 s 权限）：当一个具有执行权限的文件设置SetUID权限后，用户执行这个文件时将以文件所有者的身份执行。</p>
+<p>在此“文件所有者”的第三位是s权限</p>
+<p>进入到 /var/htb/bin 里面</p>
+<p>执行emergency文件时，其他用户可以获取所有者身份，只是有时间限制。</p>
+<p>然后cd /root    </p>
+<p>找到root.txt    get flag!</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/191231132985fea17322472831.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/191231132985fea17322472831.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1912/19123113299f45716615ccbb94.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1912/19123113299f45716615ccbb94.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>4.总结</h2>
+<h3>Linux 文件权限</h3>
+<p>借鉴  [url]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2FJimmy1988%2Fp%2F7260215.html" target="_blank">https://www.cnblogs.com/Jimmy1988/p/7260215.html</a>[/url] 的博客。学习学习</p>
+<h3>交互式shell</h3>
+<p>在目标主机里，很多键和命令都不好使用
+用以下命令。使目标主机有交互式shell</p>
+<pre><code>$ which python
+/usr/bin/python
+$ python -c 'import pty;pty.spawn("/bin/bash")'
+$ ctrl + z
+$ stty raw -echo &amp;&amp; fg
+$ export TERM=screen</code></pre>
+<p>HTB 是一个很好的练习平台，要考OSCP的老板们可以多打打这上面的机器，有退休机（出了攻略的），也有活跃机（没攻略，也不允许在退休前透露机子的攻略）</p>
+<p>第一次投稿，老板们轻喷~当然，文中还有许多不足之处，望各位老板指正。</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/34/32_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13432.html"><span>Beauty</span></a><span class="posts">4篇文章</span><span class="posts">38篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>关于CDN获取真实ip</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>关于CDN获取真实ip</h1>
+
+<div class="meta">
+
+作者：outman
+
+<br>
+
+发布时间：2014-05-30 23:26:19
+
+<br>
+
+浏览：15987
+
+&nbsp;&nbsp;
+
+评论：84
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">关于CDN获取真实ip</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-05-30 23:26:19</span>
+<span class="meta_comments"><a href="articles-26883.html#comments">84</a></span>
+                        <span class="meta_author"><a href="members-profile-6685.html" title="outman" rel="author" class="article-meta-data"><i class="fa fa-user"></i>outman</a></span>
+                        <span class="meta_eyes">15987</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">0x1 cdn介绍<br>
+cdn：内容分发网络 <br>
+cdn优点：主要功能就是提高服务品质和访问速度，减少相关的安全问题<br>
+cdn原理：百度说了半天其实说的缓存技术&nbsp;&nbsp;<br>
+0x2 获取真实ip的方法&nbsp;&nbsp;<br>
+1. 拿CDN服务器 找出真实IP<br>
+cache_peer 1.1.1.1 parent 80 0 no-query originserver<br>
+cache_peer_domain 1.1.1.1 <a href="https://www.t00ls.com/" target="_blank">www.xxoo.com</a><br>
+2. 判断HTTP_X_FORWARDED_FOR是否为空，不为空把这个作为IP地址，否则取得REMOTE_ADDR作为IP地址。<br>
+如果服务器可以上传文件，可上传文件加如下代码：<br>
+Request.ServerVariables(“LOCAL_ADDR”)’得到服务器的IP地址<br>
+Request.ServerVariables(“REMOTE_ADDR”)’得到客户端的IP地址/这个有可能是代理<br>
+request.ServerVariables(“HTTP_X_FORWARDED_FOR”)’得到请求客户端真实IP地址<br>
+3. 可以找二级域名查下<br>
+<img src="images/smilies/default/bq47.gif" smilieid="416" border="0" alt="">上面那些基本网上都可以查阅到说一下其他的吧<br>
+4. 通过快照（比如没有安装cdn加速时候的ip） <br>
+5. 通过 国外ping 和&nbsp;&nbsp;nslookup 还有dns记录等 <br>
+6. 如果是dz论坛，可以采用注册论坛--发验证到你的邮箱--去查看邮件的原文件上的ip<br>
+7.CloudFlare定位真实ip的脚本<br>
+代码如下<div id="code0"><pre><code>import socket<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+class CloudFlare:<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;def __init__(self):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;print '''<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;+ Compilation By :Barrett&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;+ Thanks for&nbsp; &nbsp;&nbsp;&nbsp;:MecTruy&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;+ Our site&nbsp; &nbsp;&nbsp; &nbsp; :bbs.blackbap.org&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;'''<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;subdomain_listesi = ["cpanel.","ftp.","mail.","webmail.","direct.","direct-connect.", "record.","status.","server."]<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;site_url=raw_input("[+] Site Url (Example : xx.com) : ")<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;print "\n"<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;for deneyici in subdomain_listesi:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; try:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;ip_al = socket.gethostbyname(deneyici + site_url)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;print "[#] " + deneyici + site_url +&nbsp;&nbsp;", " + ip_al + " --Over...\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; except Exception, e:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;e = "";<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+x = CloudFlare()</code></pre></div>不对的地方请大神指正<br>
+基友们还有什么好的方法 分享一下</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/66/85_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6685.html"><span>outman</span></a><span class="posts">10篇文章</span><span class="posts">675篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

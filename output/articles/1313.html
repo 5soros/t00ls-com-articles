@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Discuz! 7.0 若干插件存在不同程度的漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Discuz! 7.0 若干插件存在不同程度的漏洞</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2009-05-22 16:38:10
+
+<br>
+
+浏览：3387
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Discuz! 7.0 若干插件存在不同程度的漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2009-05-22 16:38:10</span>
+<span class="meta_comments"><a href="articles-1313.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">3387</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">----------------------------------------------------------------------------<br>
+<br>
+# oldjun注：帮朋友打下广告，希望大家不要介意。这本书是 冰的原点 写的，lcx写的序。<br>
+<br>
+官方连接：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.nohack.cn%2Fbbs%2Fthread-96363-1-1.html" target="_blank">http://www.nohack.cn/bbs/thread-96363-1-1.html</a><br>
+<br>
+新书预告＜黑客渗透笔记＞快赏<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/1705112330cc14bf0c84961334.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/1705112330cc14bf0c84961334.jpg" class="size-full visible animated" width="350px"></a></div><br>
+<br>
+淘宝预定地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fitem.taobao.com%2Fauction%2Fitem_detail.jhtml%3Fitem_id%3Dde6ba2f55b15dc35ee4cbe41b5d98c44%26amp%3Bx_id%3D0db2" target="_blank">http://item.taobao.com/auction/item_detail.jhtml?item_id=de6ba2f55b15dc35ee4cbe41b5d98c44&amp;x_id=0db2</a><br>
+<br>
+----------------------------------------------------------------------------<br>
+<br>
+Discuz!是国内第一大论坛，在经历了多年的风风雨雨后，安全可以说也是数一数二了。不过我发现，越来越多的非Discuz！官方提供的插件存在安全漏洞，如果不及时修复，可能会影响整个站点的安全。<br>
+<br>
+这里我随便透露几个出来，仅供大家参考，非Exp，究竟能用不能用以及怎么利用我不说了，透露出来只是希望诸位插件制作者以及使用者请注重插件的安全性：<br>
+<br>
+1.【DST】社区竞拍中心 V1.0 GBK For Discuz!7.0 注入：<br>
+<br>
+DST的一个竞拍插件，官方地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.17dst.com%2Fthread-409-1-1.html" target="_blank">http://www.17dst.com/thread-409-1-1.html</a><br>
+<br>
+好了看源码：<div id="code0"><pre><code class="php">//sql未初始化<br>
+if($ob=='my'){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $sql=" and a.uid='$discuz_uid'";<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if($list!='race'){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if($list){<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $navigation.=" &amp;raquo; $auction_lang[once_goods]";<br>
+//这里带进来查询<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $count=$db-&gt;result($db-&gt;query("select count(*) from {$tablepre}auctions a where gmode='1' $sql"),0);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ......&nbsp; &nbsp; &nbsp; &nbsp; <br>
+}</code></pre></div>利用测试：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/17051123303f168ce7fda3ca7e.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/17051123303f168ce7fda3ca7e.jpeg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+2.竞拍中心3.0 [ + SD01] -- 柒瑞精品discuz6/7商业插件 注入：<br>
+<br>
+柒瑞出品的一个商业插件，收费的，DZ官方的链接：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.discuz.net%2Fthread-1201439-1-1.html" target="_blank">http://www.discuz.net/thread-1201439-1-1.html</a><br>
+<br>
+这个插件我百度了下，没找到源码，不过随便测试了一下：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/17051123304ab2ae455af713e6.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/17051123304ab2ae455af713e6.jpeg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+3.[DST]团队展示Flash1.0版本插件 注入：<br>
+<br>
+DST出的一个团队展示插件，官方链接：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.17dst.com%2Fthread-142-1-1.html" target="_blank">http://www.17dst.com/thread-142-1-1.html</a><br>
+<br>
+这个有源码，看一下：<div id="code1"><pre><code class="php">.....<br>
+//这里<br>
+$query = $db-&gt;query("SELECT * FROM `{$tablepre}members` WHERE `groupid` =$agid ");<br>
+if ($db-&gt;num_rows($query) &gt; 0) {<br>
+......<br>
+}</code></pre></div>漏洞太明显了，不多说了，测试了一下官方，49个字段：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/170511233071c9f3e06389b974.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/170511233071c9f3e06389b974.jpeg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+4.某一个帐号发放系统 注入：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/1705112330c62c2eac3dbdb862.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/1705112330c62c2eac3dbdb862.jpeg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+5.社区茶坊 for DZ7.0(带后台聊天室) XSS：<br>
+<br>
+DZ官方的地址：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.discuz.net%2Fviewthread.php%3Ftid%3D1148904%26amp%3Bhighlight%3D%25B2%25E8%25B7%25BB" target="_blank">http://www.discuz.net/viewthread.php?tid=1148904&amp;highlight=%B2%E8%B7%BB</a>，没下源码审计，只是稍微测试了下，发现发送图片中的图片地址缺乏有效过滤，示范站测试了下：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1705/1705112330b23b03c18b65758b.jpeg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1705/1705112330b23b03c18b65758b.jpeg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+6.很多插件写cache的地方太大意了，可能导致意想不到的问题，正如某婚恋插件，管理员权限下可以轻松拿shell的，这个就不多说了。<br>
+<br>
+好了，先发这么多，DZ的插件很多，没时间细看，最近维护自己的一个论坛时无意中遇到就检测下，还是希望各位作者有点安全意识~</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

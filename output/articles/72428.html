@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>FCIS 2023白帽论坛议题：如何在src中挖掘高危漏洞（钟北山）</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>FCIS 2023白帽论坛议题：如何在src中挖掘高危漏洞（钟北山）</h1>
+
+<div class="meta">
+
+作者：whoami
+
+<br>
+
+发布时间：2024-09-09 16:45:57
+
+<br>
+
+浏览：3374
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">FCIS 2023白帽论坛议题：如何在src中挖掘高危漏洞（钟北山）</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2024-09-09 16:45:57</span>
+<span class="meta_comments"><a href="articles-72428.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-7855.html" title="whoami" rel="author" class="article-meta-data"><i class="fa fa-user"></i>whoami</a></span>
+                        <span class="meta_eyes">3374</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">如何在src中挖掘高危漏洞<br>
+<br>
+钟北山<br>
+About Me<br>
+自由职业，全职赏金猎人<br>
+2021年教育src网络安全专家<br>
+2022年百度应急响应中心年榜第八<br>
+2022年百度大学生挖洞比赛个人第二<br>
+2023年美团src年榜第五<br>
+2023年双十一保卫战师长<br>
+北山安全团队负责人<br>
+<br>
+01 半回显ssrf的深入利用<br>
+02 cookie的缺陷<br>
+03 四舍五入的利用<br>
+04 js的提取与利用<br>
+<br>
+从业务的方向挖掘逻辑漏洞<br>
+<br>
+半回显ssrf的深入利用<br>
+SSRF（Server-Side Request Forgery，服务器端请求伪造）是一种网络安全漏洞，它使攻击者能够迫使服务器端的应用程序对攻击者控制的外部服务器进行HTTP请求。这种漏洞可以用来绕过防火墙，访问内网服务，进行端口扫描，甚至在某些情况下，执行远程代码<br>
+全回显：SSRF（Server-Side Request Forgery）漏洞中的“全回显”是指当服务器端应用程序执行了一个由攻击者控制的URL请求后，将该请求的完整响应（包括响应头和响应体）返回给攻击者。在这种情况下，攻击者不仅能够使服务器向一个由他们指定的目标发起请求，而且能够完整地看到这个请求的响应内容<br>
+半回显：攻击者只能看到对其控制的请求的部分响应，比如仅状态码或某些响应头。虽然信息有限，但在某些情况下仍可能足以进行有效的攻击<br>
+无回显：：攻击者不能直接看到他们发起的请求的任何响应。这种类型的SSRF更难以利用，因为攻击者缺乏直接的反馈来调整他们的攻击策略<br>
+<br>
+ssrf挖掘技巧<br>
+插件autorepeater+burp自带的dnslog<br>
+burp自带的dnslog<br>
+技巧：利用这个组合可以自动化发现各种类型的ssrf，我们在挖掘ssrf的时候经常错过半回显ssrf或者不会继续深入的利用<br>
+<br>
+cookie的缺陷<br>
+网站的安全性是一个复杂的领域，涉及多个组件和因素。Cookie是其中的一个重要组件，它们经常被用作会话管理和用户身份验证的机制。如果攻击者能够获得或预测一个用户的cookie，他们可能就可以冒充该用户访问网站<br>
+存储缺陷：<br>
+非持久性：某些类型的Cookies（如会话Cookies）在浏览器关闭时就会消失，这限制了它们的使用范围。<br>
+易于修改：由于存储在客户端，Cookies容易被用户或攻击者修改<br>
+会话劫持：如果Cookie中存储了会话标识（如会话ID），且未正确设置安全属性（如HttpOnly和Secure标志），则容易受到跨站脚本攻击（XSS）和会话劫持的威胁。<br>
+跨站点请求伪造（CSRF）：如果Cookie没有正确使用SameSite属性，它可能会在跨站点请求中发送，这可能导致CSRF攻击。<br>
+Cookie欺骗：用户或攻击者可能篡改存储在Cookie中的数据，如果应用程序未对这些数据进行适当的验证和过滤，可能导致安全风险。<br>
+<br>
+cookie的缺陷 案例2<br>
+cookie的缺陷 我们通过有效参数的选择发现memer 参数是决定性参数：<br>
+cookie的缺陷 同理我们选择不相同的地方进行爆破cookie参数，随后可以看见返回的数据发现改变，直接修改后即可登录账户<br>
+cookie的缺陷 案例三：这也是另一家的存储网盘，我们可以通过第一个案例的手法进行数据包分析<br>
+cookie的缺陷 通过有效性参数的选择 我们发现参数subp和 sup是有效参数，同理 的对比后我们发现supb 参数的规律，是用一个点来分割。<br>
+<br>
+四舍五入<br>
+<br>
+“四舍五入”是处理小数的常见方法，但在金融场景中，不恰当的处理可能导致漏洞。这种漏洞，特别是在充钱或提现操作中，可能导致资金的损失或不正当的获利<br>
+<br>
+但是在我们挖掘的时候，这个思路可以用于很多地方，比如我们购买商品的时候，或者是在需要消耗资源增加商品或者删除评论等地方的时候也可以利用四舍五入的技巧<br>
+<br>
+我们可以看见当我们选择两个商品进行购买的时候，我们需要支付4298的金额，但是当我们抓数据包看见参数num=2时我们进行修改为1.5放包后，看看有什么画面产生<br>
+<br>
+可以看见产品数量是2但是我们付款的金额却是3198，那么我们就可以进行1.5倍的价格购买两个商品<br>
+<br>
+js的提取与利用<br>
+<br>
+后台的挖掘常用的手法就是爆破、弱口令、sql注入、抓包改包的思路，但是我在挖掘后台的 时候，我喜欢进行查看系统的js，因为js里面经常隐藏着许多信息<br>
+<br>
+js文件查找有用信息：翻阅app.sasdasdasdasd.js这个文件的时候我们可以发现很多api接口的调用方法，其中有一个register接口，是一个组册的接口，我们尝试是否可以通过构造后，进行账户注册，进入后台<br>
+<br>
+通过js文件的构造，我们构造数据包后进行请求，可以发现返回包报错，缺少请求参数，继续查看js，发现要进行传入有效的参数才行，继续构造<br>
+<br>
+任意传入参数后，我们发现，数据包饭后了重要的信息，我们缺少的参数，他都会通过每一次的报错告知我们缺少什么参数，我们在一一进行构造<br>
+<br>
+通过一次有一次的报错后，我们成功构造出完整的数据包成功组册账户， 进行登录进入后台<br>
+<br>
+进入后台后，没有数据，我们再次回到js文件，发现有返回数据的信息，在没有账户的时候我们请求该接口是没有权限的，但是我们成功注册账户再去请求此接口看看是否又返回<br>
+<br>
+通过我们自己组册的账 户，在去访问接口，我们可以看好成功返回用户信息。<br>
+<br>
+我们可以看见此接口上面user/7/这样的数据，那么通过前面返回的数据信息，我们可以猜测管理员id是1， 那么我们user/1去修 改密码是否可以修改管理的密码<br>
+<br>
+<div id="frameid" style="overflow: auto;-webkit-overflow-scrolling:touch;width:100%;height:100%;"><iframe src="pdf.html?pdfid=72428" id="pdfIframe" pdftype="1" frameborder="0" scrolling="no" style="width:1px; min-width:100%; *width:100%;"></iframe></div><br></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="PDF-articles.html">甲方文档</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/78/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7855.html"><span class="gif_csc" style="color: #9400D3; text-shadow: 2px 2px 5px #9400D3; font-weight: 800;">whoami</span></a><span class="posts">119篇文章</span><span class="posts">187篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">勤快的搬运工。</span></span></p>
+        <ul class="social_icons">
+            <a href="whoaminicaibudao" target="_blank"></a><li><a href="whoaminicaibudao" target="_blank"><img src="/images/share/ico_sina.gif" alt="whoaminicaibudao" style="vertical-align:text-top;"></a></li>                    </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

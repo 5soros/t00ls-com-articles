@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>一次穿墙渗透测试,利用IPC跨域</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>一次穿墙渗透测试,利用IPC跨域</h1>
+
+<div class="meta">
+
+作者：Agile
+
+<br>
+
+发布时间：2012-10-30 11:36:40
+
+<br>
+
+浏览：8025
+
+&nbsp;&nbsp;
+
+评论：44
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">一次穿墙渗透测试,利用IPC跨域</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-10-30 11:36:40</span>
+<span class="meta_comments"><a href="articles-20998.html#comments">44</a></span>
+                        <span class="meta_author"><a href="members-profile-5836.html" title="Agile" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Agile</a></span>
+                        <span class="meta_eyes">8025</span>
+                        <span class="meta_thumbs_up">4</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font color="Red">Shell是怎么拿下的我们就不纠结了。<br>
+<br>
+博客:<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fhi.baidu.com%2Fnew%2Fantisecmet" target="_blank">http://hi.baidu.com/new/antisecmet</a> 求关注，求交流<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/12103011251dd2cf2cdf90573f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/12103011251dd2cf2cdf90573f.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+我们来上传菜刀一句话，来仔细分析分析。<br>
+先来看看内网环境把。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/1210301126103908967b77cb21.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/1210301126103908967b77cb21.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/1210301126f7276d1c98d5b637.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/1210301126f7276d1c98d5b637.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/1210301126f5addba8e39b26a3.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/1210301126f5addba8e39b26a3.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+很高兴的是现在管理员在线。可以抓去文明密码。<br>
+<br>
+但是很悲催的又是。服务器不支持走TCP协议。HTTP协议不能走。估计可能是数据不能往外走。<br>
+<br>
+来看下环境把：<br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/12103011288c2c83c1bbeac46a.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/12103011288c2c83c1bbeac46a.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+看把，ICMP包都封了。如此以来几个判断就如下了：<br>
+<br>
+1：系统防火墙过滤了。常用端口肯定是被屏蔽了。<br>
+<br>
+2：可能第三方设备。<br>
+<br>
+3：代理上网。<br>
+<br>
+至于怎么看代理上网这里就不废话了。相信大家都知道。<br>
+<br>
+我们来继续往里走。（其实是可以突破的）<br>
+<br>
+那怎么往里头走呢？前面我们已经抓到HASH了。我们利用共享来走把。<br>
+<br>
+因为抓密码那一步我忽略了。直接WCE就能抓了。<br>
+<br>
+我们利用这个密码和其他机器来进行IPC连接。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/1210301128bf93c5618ce4debe.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/1210301128bf93c5618ce4debe.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+我们写BAT利用PSEXEC来看环境。<br>
+<br>
+好把 我们写BAT过去。<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/12103011298d049158b3c13a90.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/12103011298d049158b3c13a90.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/12103011294677f14c42a8762c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/12103011294677f14c42a8762c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+好把，能够PING通。我们直接走ICMP协议 嘿嘿。<br>
+<br>
+写BAT 传ICMP后门<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/1210301130e1a7390c1186308b.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/1210301130e1a7390c1186308b.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+现在已经得到了我们利用ICMP后门得到的SHELL了。呵呵。<br>
+<br>
+我们继续走<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/12103011320d4ac4ce9d52ea24.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/12103011320d4ac4ce9d52ea24.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+我们接下来是干啥呢？<br>
+<br>
+测试数据倍。既然能够走ICMP 我们来试试走HTTP<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/121030113250a6c8dad83865f7.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/121030113250a6c8dad83865f7.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+上图不需要解释了。<br>
+<br>
+那接下来咋办呢？ 嘿嘿。肯定就是走协议额。<br>
+<br>
+至于走HTTP协议大家都知道把？<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/12103011336037b75e9a9ebd7c.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/12103011336037b75e9a9ebd7c.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1210/121030113499a6685eabb40496.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1210/121030113499a6685eabb40496.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+今天的文章就到这里了。 谢谢大家。<br>
+<br>
+小菜技术不行，请别丢白菜。<br>
+<br>
+欢迎喜欢讨论技术的朋友加我QQ <a href="/cdn-cgi/l/email-protection#b4c3d5dad3ceddf48d84c7d1d79adbc6d3"><span class="__cf_email__" data-cfemail="9ee9fff0f9e4f7dea7aeedfbfdb0f1ecf9">[email&nbsp;protected]</span></a> 或者<a href="/cdn-cgi/l/email-protection#6e0f001a071d0b0d030b1a2e09030f0702400d0103"><span class="__cf_email__" data-cfemail="dfbeb1abb6acbabcb2baab9fb8b2beb6b3f1bcb0b2">[email&nbsp;protected]</span></a>来与我进行交流学习。大家一起进步。谢谢了。<br>
+<br>
+伸手党请别来。谢谢大家了。<br>
+<br>
+文章没技术含量。请别踩。小菜一直在努力为t00ls写文章。</font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/58/36_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5836.html"><span>Agile</span></a><span class="posts">178篇文章</span><span class="posts">1495篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

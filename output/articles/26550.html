@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>记一次渗透过程</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>记一次渗透过程</h1>
+
+<div class="meta">
+
+作者：getone
+
+<br>
+
+发布时间：2014-04-25 13:16:23
+
+<br>
+
+浏览：5962
+
+&nbsp;&nbsp;
+
+评论：33
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">记一次渗透过程</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-04-25 13:16:23</span>
+<span class="meta_comments"><a href="articles-26550.html#comments">33</a></span>
+                        <span class="meta_author"><a href="members-profile-6411.html" title="getone" rel="author" class="article-meta-data"><i class="fa fa-user"></i>getone</a></span>
+                        <span class="meta_eyes">5962</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">1.信息收集<br>
+<br>
+目标是 ecmall的 试了很多漏洞 都不行(木有0day啊)。<br>
+服务器是 nginx的 旁站有使用个 多多返利程序的,先使用扫描器 看看有没有什么敏感文件 扫描到了一个 phpmyadmin 试了弱口令无果<br>
+找到域名注册人 放进裤子里查下 有几条结果 不过 只有前台用户能上去 后台组合了密码怎么组合也不行。（多多返利）<br>
+目标站ecmall的后台也不是默认的,也没有扫描到敏感的东西<br>
+<br>
+2.审计程序<br>
+<br>
+没办法了 跑到多多官网上下了份程序 虽然我审计是个渣 不过还是得试试<br>
+看他安装的时候 只是把install.php改名为install.php.lock 在apache上还能试试 不过目标是ng的<br>
+找到几个注入但是 有个过滤的东西 <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/1404251130d4cb1865d43b4b08.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/1404251130d4cb1865d43b4b08.jpg" class="size-full visible animated" width="480px"></a></div><br>
+看着好像360的那个,无奈 我只能获取 user()或者其他信息,获取不了敏感信息...<br>
+陷入沉思中..然后输入 /data/conn.php.bak 人品大爆发了..默默加入字典中.<br>
+虽然有mysql账号密码但是phpmyadmin登录不上 应该是改了<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/14042511313e0682cfeb655d02.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/14042511313e0682cfeb655d02.jpg" class="size-full visible animated" width="460px"></a></div><br>
+看到DDKEY我心中一阵狂喜..因为他前台都是用的cookie验证的 cookie经过 authcode加密 密匙就是DDKEY.<br>
+有了这个我就可以注入了..木有限制 <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/1404251216c826f1e568e5c601.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/1404251216c826f1e568e5c601.jpg" class="size-full visible animated" width="480px"></a></div>（验证账号密码）<br>
+<br>
+我们只需要把恶意代码序列化再重新加密 然后替换cookie就能达到目的了.<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/140425130990acc7b85dc196e1.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/140425130990acc7b85dc196e1.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1404/14042513095e353ea72120ed13.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1404/14042513095e353ea72120ed13.jpg" class="size-full visible animated" width="480px"></a></div><br>
+到此我才发现他的后台密码加密方式是如此的坑<div id="code0"><pre><code class="php">function deep_jm($val,$key=DDKEY){<br>
+&nbsp; &nbsp; return md5(md5($key.$val).$key);<br>
+}</code></pre></div>这样就后台基本无解了<br>
+<br>
+3.最后一击<br>
+ <br>
+把mysql.user查出来了 幸好是可以解密的 登陆上了phpmyadmin,开始是加了一条管理号上去了 可是怎么也拿不到shell.<br>
+用into outfile 提示没权限了, 最后用load_file() 找到了日志文件读了出来 ,（表示卡爆了）,顺利的找到目标站的后台,密码解密之,顺利拿到shell</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/64/11_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6411.html"><span>getone</span></a><span class="posts">10篇文章</span><span class="posts">208篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

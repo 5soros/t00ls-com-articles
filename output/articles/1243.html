@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>也谈WordPress 2.5 Cookie伪造漏洞及利用方法</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>也谈WordPress 2.5 Cookie伪造漏洞及利用方法</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2008-05-09 02:51:21
+
+<br>
+
+浏览：3551
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">也谈WordPress 2.5 Cookie伪造漏洞及利用方法</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2008-05-09 02:51:21</span>
+<span class="meta_comments"><a href="articles-1243.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">3551</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">最近忙很多东西，几天前看到这个漏洞时没怎么在意，晚上突然想起来了，因为老婆那blog是WordPress 2.5的，所以我回头看了看这是个什么漏洞，看了才知道这个漏洞的博大精深（很无语的说），其实很简单...<br>
+<br>
+先看看wp_generate_auth_cookie这个设置cookie的函数（在wp-includes目录下的pluggable.php中）：<div id="code0"><pre><code class="php">function wp_generate_auth_cookie($user_id, $expiration) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $user = get_userdata($user_id);//取得用户名<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $key = wp_hash($user-&gt;user_login . $expiration);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $hash = hash_hmac('md5', $user-&gt;user_login . $expiration, $key);//用户名连接过期时间得到的变量进行md5得到hash<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $cookie = $user-&gt;user_login . '|' . $expiration . '|' . $hash;//cookie的组成：用户名|过期时间|hash<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return apply_filters('auth_cookie', $cookie, $user_id, $expiration);<br>
+}</code></pre></div>再看看wp_validate_auth_cookie这个验证cookie的函数：<div id="code1"><pre><code class="php">function wp_validate_auth_cookie($cookie = '') {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if ( empty($cookie) ) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if ( empty($_COOKIE[AUTH_COOKIE]) )<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return false;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $cookie = $_COOKIE[AUTH_COOKIE];<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $cookie_elements = explode('|', $cookie);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if ( count($cookie_elements) != 3 )<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return false;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; list($username, $expiration, $hmac) = $cookie_elements;//通过explode'|'得到cookie中的hmac<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $expired = $expiration;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if ( defined('DOING_AJAX') || 'POST' == $_SERVER['REQUEST_METHOD'] )<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; $expired += 3600;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if ( $expired &lt; time() )<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return false;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $key = wp_hash($username . $expiration);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $hash = hash_hmac('md5', $username . $expiration, $key);//同上，获得hash<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if ( $hmac != $hash )//比较hash跟hmac的值<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return false;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $user = get_userdatabylogin($username);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if ( ! $user )<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return false;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; return $user-&gt;ID;<br>
+}</code></pre></div>OK了，不仔细看应该看不出问题的所在，于是我们来看看发布的漏洞说明：<br>
+<br>
+<div class="quote"><blockquote>从2.5版本开始Wordpress使用加密保护的cookie认证登录用户。新的cookie形式为：<br>
+<br>
+"wordpress_".COOKIEHASH = USERNAME . "|" . EXPIRY_TIME . "|" . MAC<br>
+<br>
+MAC是由USERNAME和EXPIRY_TIME所生成的密钥计算得出的。由于USERNAME和EXPIRY_TIME在MAC计算中没有分隔开，因此如果USERNAME和EXPIRY_TIME连接后没有变化的话，攻击者就可以未经改变MAC便修改cookie。成功利用这个漏洞的攻击者可能以admin开始的用户名创建帐号，然后控制登录这个帐号所返回的cookie，导致获得管理帐号的控制。</blockquote></div><br>
+
+<br>
+这段其实是个翻译（原文见附录），点拨后应该知道该怎么利用了吧？<br>
+<br>
+1.打开domain（手头就这个改cookie方便了）进入目标站点，比如：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.xxxx.cn%2Fblog" target="_blank">http://www.xxxx.cn/blog</a>，注册了个新用户：admin1，登陆进去，我们可以看到cookie如下所示：<br>
+<br>
+<div class="quote"><blockquote>wordpress_96682eb09995fe161857abce8032f142=admin1%7C1210439650%7Cf0f9cee02f2fae3bb62885fa3fa6c1cc</blockquote></div><br>
+
+<br>
+（其中，%7C是|字符的URL-encoded，96682eb09995fe161857abce8032f142这是站点url的md5hash，f0f9cee02f2fae3bb62885fa3fa6c1cc是用户名+过期时间形成的字符串的md5hash）<br>
+<br>
+可以看到 用户名+过期时间形成的字符串 是：admin11210439650<br>
+<br>
+2.修改cookie如下所示：<br>
+<br>
+<div class="quote"><blockquote>wordpress_96682eb09995fe161857abce8032f142=admin%7C11210439650%7Cf0f9cee02f2fae3bb62885fa3fa6c1cc</blockquote></div><br>
+
+<br>
+字符串仍是：admin11210439650，可是username确实admin<br>
+<br>
+3.已经是管理员啦，拥有至高无上的权利啦:)<br>
+<br>
+其实都不要用cookie修改工具，直接打开：<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.xxxxx.cn%2Fblog%2Fwp-admin%2Fasync-upload.php%3Fauth_cookie%3Dwordpress_96682eb09995fe161857abce8032f142%3Dadmin%257C11210439650%257Cf0f9cee02f2fae3bb62885fa3fa6c1cc" target="_blank">http://www.xxxxx.cn/blog/wp-admin/async-upload.php?auth_cookie=wordpress_96682eb09995fe161857abce8032f142=admin%7C11210439650%7Cf0f9cee02f2fae3bb62885fa3fa6c1cc</a><br>
+<br>
+就自动生成需要的cookie啦，如果PHP的request能执行内部函数那该多好，于是又一个漏洞形成...<br>
+<br>
+真的很无语的漏洞，就是没耐心看代码，没本事发现，寒...google下WordPress 2.5，往后多翻翻，你会发现很多值得你玩的站...That'S ALL!<br>
+<br>
+解决方法就是升级到WordPress 2.5.1，我已经把<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.xxxxx.cn%2Fblog" target="_blank">http://www.xxxxx.cn/blog</a>给升级了...<br>
+<br>
+升级后的WP代码：<div id="code2"><pre><code class="php">$key = wp_hash($username . '|' . $expiration);<br>
+$hash = hash_hmac('md5', $username . '|' . $expiration, $key);</code></pre></div>附录一个原始文档：<br>
+<br>
+<div class="quote"><blockquote>Wordpress 2.5 Cookie Integrity Protection Vulnerability<br>
+<br>
+Original release date: 2008-04-25<br>
+<br>
+Last revised: 2008-04-25<br>
+<br>
+Latest version: <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cl.cam.ac.uk%2Fusers%2Fsjm217%2Fadvisories%2Fwordpress-cookie-integrity.txt" target="_blank">http://www.cl.cam.ac.uk/users/sjm217/advisories/wordpress-cookie-integrity.txt</a><br>
+<br>
+CVE ID: CVE-2008-1930<br>
+<br>
+Source: Steven J. Murdoch &lt;<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cl.cam.ac.uk%2Fusers%2Fsjm217%2F" target="_blank">http://www.cl.cam.ac.uk/users/sjm217/</a>&gt;<br>
+<br>
+Systems Affected:<br>
+<br>
+Wordpress 2.5<br>
+<br>
+Overview:<br>
+<br>
+An attacker, who is able to register a specially crafted username on<br>
+<br>
+a Wordpress 2.5 installation, is able to generate authentication<br>
+<br>
+cookies for other chosen accounts.<br>
+<br>
+This vulnerability exists because it is possible to modify<br>
+<br>
+authentication cookies without invalidating the cryptographic<br>
+<br>
+integrity protection.<br>
+<br>
+If a Wordpress blog is configured to freely permit account creation,<br>
+<br>
+a remote attacker can gain Wordpress-administrator access and then<br>
+<br>
+elevate this to arbitrary code execution as the web server user.<br>
+<br>
+The vulnerability is fixed in Wordpress 2.5.1<br>
+<br>
+I. Description<br>
+<br>
+Since version 2.5, Wordpress authenticates logged-in users through a<br>
+<br>
+cryptographically protected cookie, based on papers by Fu et al [1]<br>
+<br>
+and Liu et al [2]. This measure was introduced partly in response to<br>
+<br>
+vulnerability CVE-2007-6013 [3,4].<br>
+<br>
+The new cookies are of the form:<br>
+<br>
+"wordpress_".COOKIEHASH = USERNAME . "|" . EXPIRY_TIME . "|" . MAC<br>
+<br>
+Where:<br>
+<br>
+COOKIEHASH:&nbsp;&nbsp;MD5 hash of the site URL (to maintain cookie uniqueness)<br>
+<br>
+USERNAME:&nbsp; &nbsp; The username for the authenticated user<br>
+<br>
+EXPIRY_TIME: When cookie should expire, in seconds since start of epoch<br>
+<br>
+MAC:&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;HMAC-MD5(USERNAME . EXPIRY_TIME) under a key derived<br>
+<br>
+from a secret and USERNAME . EXPIRY_TIME.<br>
+<br>
+The flaw in this scheme is that USERNAME and EXPIRY_TIME are not<br>
+<br>
+delimited in the MAC calculation. Hence the cookie may be modified,<br>
+<br>
+without altering MAC, provided that the concatenation of USERNAME and<br>
+<br>
+EXPIRY_TIME remains unchanged.<br>
+<br>
+This class of vulnerability, the cryptographic splicing attack, was<br>
+<br>
+commented on by Fu et al [1], but Wordpress does not employ their<br>
+<br>
+recommended defence.<br>
+<br>
+An attacker wishing to exploit this vulnerability would therefore<br>
+<br>
+create an unprivileged account with its username starting with<br>
+<br>
+"admin". The cookie returned on logging into this account can then be<br>
+<br>
+manipulated so as to be valid for the administrator account.<br>
+<br>
+II. Impact<br>
+<br>
+A remote attacker, who can create an account with specially crafted<br>
+<br>
+username, is able to gain administrator level access to the Wordpress<br>
+<br>
+installation. Through standard techniques, this can be escalated to<br>
+<br>
+arbitrary PHP code execution as the web server system user.<br>
+<br>
+III. Solution<br>
+<br>
+Upgrade to Wordpress 2.5.1<br>
+<br>
+Workarounds:<br>
+<br>
+- De-select "Anyone can register" in the Membership section of<br>
+<br>
+General Settings to disable account creation.<br>
+<br>
+References:<br>
+<br>
+[1] Dos and Don'ts of Client Authentication on the Web,<br>
+<br>
+Kevin Fu, Emil Sit, Kendra Smith, Nick Feamster<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fpdos.csail.mit.edu%2Fpapers%2Fwebauth%3Atr.pdf" target="_blank">http://pdos.csail.mit.edu/papers/webauth:tr.pdf</a><br>
+<br>
+[2] A Secure Cookie Protocol,<br>
+<br>
+Alex X. Liu, Jason M. Kovacs, Chin-Tser Huang, Mohamed G. Gouda<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cse.msu.edu%2F%7Ealexliu%2Fpublications%2FCookie%2Fcookie.pdf" target="_blank">http://www.cse.msu.edu/~alexliu/publications/Cookie/cookie.pdf</a><br>
+<br>
+[3] Wordpress Cookie Authentication Vulnerability: CVE-2007-6013<br>
+<br>
+Steven J. Murdoch,<br>
+<br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cl.cam.ac.uk%2Fusers%2Fsjm217%2Fadvisories%2Fwordpress-cookie-auth.txt" target="_blank">http://www.cl.cam.ac.uk/users/sjm217/advisories/wordpress-cookie-auth.txt</a><br>
+<br>
+[4] <a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ftrac.wordpress.org%2Fticket%2F5367" target="_blank">http://trac.wordpress.org/ticket/5367</a><br>
+<br>
+Timeline:<br>
+<br>
+2008-04-22: <a href="/cdn-cgi/l/email-protection#21524442545348555861564e534551534452520f424e4c"><span class="__cf_email__" data-cfemail="a4d7c1c7d1d6cdd0dde4d3cbd6c0d4d6c1d7d78ac7cbc9">[email&nbsp;protected]</span></a> notified<br>
+<br>
+Confirmation of receipt received<br>
+<br>
+2008-04-25: Wordpress 2.5.1 released incorporating patch<br>
+<br>
+Vulnerability notice published</blockquote></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

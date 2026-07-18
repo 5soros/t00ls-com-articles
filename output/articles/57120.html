@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>win10 2004 WSL2安装重塑你的linux渗透环境</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>win10 2004 WSL2安装重塑你的linux渗透环境</h1>
+
+<div class="meta">
+
+作者：别叫我老王
+
+<br>
+
+发布时间：2020-07-14 23:43:23
+
+<br>
+
+浏览：10056
+
+&nbsp;&nbsp;
+
+评论：46
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">win10 2004 WSL2安装重塑你的linux渗透环境</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2020-07-14 23:43:23</span>
+<span class="meta_comments"><a href="articles-57120.html#comments">46</a></span>
+                        <span class="meta_author"><a href="members-profile-13565.html" title="别叫我老王" rel="author" class="article-meta-data"><i class="fa fa-user"></i>别叫我老王</a></span>
+                        <span class="meta_eyes">10056</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><p>win10 2004 WSL2安装重塑你的linux渗透环境</p>
+<p>本文为原创公开文章，在个人公众号也有同步发布，如有违规，请管理删帖~</p>
+<h6>Author：别叫我老王</h6>
+<h6>Date：20200713</h6>
+<h6>0x00 背景介绍</h6>
+<p>本文博主是一个没有技术且低危时长两年半的渗透练习生，自己上大学时买了个游戏本，也不是为了打游戏，就是瞅着配置高、抗造，果然在大内存以及整个盘都换为固态的加持下依旧还是日不穿内网，哈哈，好了不能让你看出我是为了增加字数而在故意吹水，归于正题，<code>win10 version 2004</code>下<code>WSL2</code>打造真香级<code>Linux</code>子系统。</p>
+<h6>0x01 再扯一点</h6>
+<p><code>WSL(Windows Subsystem for Linux)</code>即适用于<code>Linux</code>的<code>Windows</code>子系统，是<code>win10</code>新增的功能，使用它可以直接在<code>Windows</code>执行<code>Linux</code>命令，虽然微软一直极力打造的<code>PowerShell</code>已经很强大了，但是直接运行<code>Linux</code>啪啪敲命令还是挺帅（装13）的，关键是相比<code>WSL</code>来说，<code>WSL2</code>基于<code>Hyper-V</code>子集支持完整的<code>Linux</code>内核极大的解决了兼容性的问题，而且启动速度更快，同时也支持<code>win10</code>家庭版。<code>WSL2</code>就是不支持使用<code>systemctl</code>、<code>systemd</code>命令，可以直接执行<code>service</code></p>
+<p><code>win + r</code>输入<code>dxdiag</code>查看当前操作系统版本</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142346c3a1ac687be77c97.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142346c3a1ac687be77c97.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>当然也是可以在设置里面找到系统版本，那为啥还要用花里胡哨的<code>dxdiag</code>？？？害，不要问，问就是为了酷（装13）</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142347d2bbf8c80ee47945.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142347d2bbf8c80ee47945.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>目前<code>win10 version 2004</code>还没有开始正式推送，据微软说快了（信你个鬼），大家可以直接到<code>MSDN</code>下载纯净系统</p>
+<h6>0x02 开整</h6>
+<p>1.首先操作系统必须是<code>win10 version 2004</code>或者最新预览版本，然后需要安装<code>适用于Linux的Windows子系统</code>、<code>虚拟机平台</code>这俩组件，可以直接通过管理员身份打开<code>PowerShell</code>或<code>cmd</code>来分别运行以下命令自动安装（建议首先直接在<code>windows</code>应用商店搜索下载<code>Windows Termininal</code>一款力荐的<code>Windows</code>终端管理器，后面详细介绍:）：</p>
+<pre><code>dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/20071423476c7850e0939224d4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/20071423476c7850e0939224d4.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code>dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/20071423479210fecc75f297b8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/20071423479210fecc75f297b8.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>2.接着安装<code>Linux</code>内核，直接到微软官网下载[url=<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fdocs.microsoft.com%2Fen-us%2Fwindows%2Fwsl%2Fwsl2-kernel" target="_blank">https://docs.microsoft.com/en-us/windows/wsl/wsl2-kernel</a>]<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fdocs.microsoft.com%2Fen-us%2Fwindows%2Fwsl%2Fwsl2-kernel" target="_blank">https://docs.microsoft.com/en-us/windows/wsl/wsl2-kernel</a>[/url]</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142347070f6ec7eaef4f2f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142347070f6ec7eaef4f2f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>3.然后双击安装一路<code>yes</code>即可，报错？？</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142347cfbb4c71e13fb0b7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142347cfbb4c71e13fb0b7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>4.参考官方说明排除问题就行，其实人家说的是上面执行完<code>PowerShell</code>那俩命令后需要重启电脑，害，是不是你也被俺带偏了？？看啥呢，重启吧......</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/20071423473363167a75d52d0d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/20071423473363167a75d52d0d.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>5.继续安装，完成后是这样式滴</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/200714234712436e65f5efaf61.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/200714234712436e65f5efaf61.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>6.接下来<code>PowerShell</code>或<code>cmd</code>执行以下命令，将<code>WSL</code>默认版本设置为<code>WSL2</code>以保证后续安装的<code>Linux</code>子系统都默认安装在最新的<code>WSL2</code>上</p>
+<pre><code>wsl --set-default-version 2</code></pre>
+<p>执行<code>wsl -l -v</code>看到当前还没有安装<code>Linux</code>发行版</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/20071423473da1863146c933db.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/20071423473da1863146c933db.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>7.直接在<code>Windows</code>应用商店安装你喜欢（如果不是为了生活，又有谁愿意说喜欢呢，淦）的<code>Linux</code>发行版就行，在这里我自己安装的是<code>Kali Linux</code>、<code>Ubuntu 20.04</code>，不要问为啥说好的<code>Ubuntu 20.04</code>咋不选第三个？？？不要抬杠，没有那么多为什么？？你是小朋友？？问号倒是不少啊，那第一个就是<code>Ubuntu 20.04</code> <code>Giao Giao</code></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/200714234756dd098f9f87ac0f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/200714234756dd098f9f87ac0f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>8.安装好直接打开就行，稍等片刻，输入新的用户名和密码就行</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142347e7248c0fbb80ec29.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142347e7248c0fbb80ec29.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>9.如果在输入用户过程中报了如下错误，管理员权限打开<code>PowerShell</code>或<code>cmd</code>运行<code>netsh winsock reset</code>重置<code>winsock</code>即可</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/20071423472e464f44d3490d85.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/20071423472e464f44d3490d85.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>10.关闭子系统重新打开即可，可以看到<code>Windows</code>本地磁盘都被挂载到了子系统下，可以通过<code>/mnt/</code>查看，比较方便</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142347c42123c1e66372a2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142347c42123c1e66372a2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142347b0d9219376a6eb95.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142347b0d9219376a6eb95.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>※装完系统再次执行<code>wsl -l -v</code>可以看到我们的<code>Linux</code>子系统都是装在<code>WSL2</code>上面的，目的已达到</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/20071423474630cb64afcd4702.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/20071423474630cb64afcd4702.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>11.接下来就是获取并更新至最新版了，一个漫长的过程，<code>apt-get update &amp;&amp; apt-get dist-upgrade -y</code></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142347d161284441c3ba07.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142347d161284441c3ba07.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>12.<code>Kali</code>下执行<code>apt-get install kali-linux-everything</code>最大化安装<code>Kali</code>，可能又是因为喜欢吧（为了生活）</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/200714234756ad69d37d5dce03.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/200714234756ad69d37d5dce03.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>13.<code>Ubuntu</code>下平时就是装个<code>docker</code>起一些虚拟机可以搭建靶机或者复现环境啥的，有个有意思的现象就是无论你装了多少不同类型的<code>Linux</code>子系统发行版，<code>ifconfig</code>得到的地址都是一样的，而且每次所有子系统都关闭然后再次重启的时候，这个地址会变，获取到的地址是类比于<code>VMWare</code>虚拟机中<code>NAT</code>模式的</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/20071423474669b4bb66ff6b32.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/20071423474669b4bb66ff6b32.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>14.你当然也可以打造你的专属<code>bash</code>，比如流行的<code>zsh</code>然后使用<code>ohmyzsh</code>进行美化，简直不要太炫酷，淦</p>
+<pre><code>apt-get update &amp;&amp; apt-get install zsh -y
+git clone [url=https://github.com/ohmyzsh/ohmyzsh.git]https://github.com/ohmyzsh/ohmyzsh.git[/url]
+cd ohmyzsh/tools
+./install.sh</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142348322b315d552d5682.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142348322b315d552d5682.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>15.然后如果你要访问<code>Linux</code>子系统中的图形化应用，直接配合一个支持<code>X</code>协议的<code>SSH</code>客户端即可，在这里我采用的是<code>MobaXterm</code>免费真香，还阔以进行多种终端管理、隧道搭建以及网络发现、端口扫描等热门功能</p>
+<p>可以看到我们本地的<code>Linux</code>子系统已经被识别出来了</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142348fef3e85a0a0f0cf6.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142348fef3e85a0a0f0cf6.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>我们直接子系统开启<code>ssh</code>服务，然后使用<code>X</code>协议连接，访问那些需要图形化展示的应用</p>
+<pre><code>service ssh start</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/20071423486a4b51791a358b78.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/20071423486a4b51791a358b78.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code>ssh -X [url=mailto:<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d8aab7b7ac98a0a0a0f6a0a0a0f6a0a0a0f6a0a0a0">[email&nbsp;protected]</a>]<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a4d6cbcbd0e4dcdcdc8adcdcdc8adcdcdc8adcdcdc">[email&nbsp;protected]</a>[/url]</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142348513aa919e96dfaad.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142348513aa919e96dfaad.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code>wireshark</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142348295574285cf9eec2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142348295574285cf9eec2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>16.哦，对了，就是刚才推荐的<code>Windows Terminal</code>终端管理器，虽然没有<code>MobaXterm</code>强大，但是如果只是做终端管理来使用，还是不错的</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142348cefe2335a0581ea0.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142348cefe2335a0581ea0.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>17.还有个问题就是，就是在使用<code>WSL2</code>中的<code>Linux</code>子系统时，需要将当前网络改为专用网络，而且如果当前登录用户不是<code>Administrator</code>的话，会存在<code>Linux</code>虚拟机无法与本地<code>Windows</code>通信，这样如果<code>Linux</code>子系统想通过<code>proxychains</code>用<code>Windows</code>指定端口进行代理是无法访问到的（这点其实是猜的，因为自己就是两台电脑，一台本地<code>Administrator</code>代理啥的一切正常，另外那台登录微软账户的，也就是写本文档的机器，就出现虚拟机与<code>Windows</code>通信问题，其实可以通过修改防火墙入站规则来实现，也可以直接关闭防火墙，直接裸奔，最后实测结果是一切正常）</p>
+<p><code>Kali</code>执行<code>ifconfig</code>获取虚拟机<code>IP</code>，然后执行<code>python3 -m http.server 9989</code>再然后<code>win10</code>主机执行<code>curl.exe "http://&lt;IP:PORT&gt;/ssasdsads"</code>发现正常访问（微软账户登录，仅仅是修改防火墙允许<code>ICMP</code>协议入站）</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142348cd715eaacfa2a532.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142348cd715eaacfa2a532.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142348bb80e7bbd6136c68.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142348bb80e7bbd6136c68.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>18.限制内存使用，在<code>C:\Users\&lt;user_name&gt;</code>下创建<code>.wslconfig</code>保存以下内容</p>
+<pre><code>[wsl2]
+memory=4GB
+swap=0
+localhostForwarding=true</code></pre>
+<p>19.解决<code>root</code>用户<code>bash shell</code>高亮，首先创建用户<code>useradd -m kali</code>，用户名随意，然后<code>passwd kali</code>输入两次密码即可，然后直接<code>su kali</code>，用户切换成功后执行<code>bash</code>发现<code>kali</code>用户下高亮，我们需要执行<code>cp /home/kali/.bashrc ~/.bashrc</code>将用户的终端配置文件<code>.bashrc</code>复制到<code>root</code>用户下执行<code>source ~/.bashrc</code>让其生效即可</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2007/2007142347b47c2e3e9392248f.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2007/2007142347b47c2e3e9392248f.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p>
+<h6>0x03 结束</h6>
+<p>其它关于<code>WSL2</code>、<code>Kali linux</code>、<code>Windows Termininal</code>、<code>ohmyzsh</code>、<code>MobaXtearm</code>等更多<code>DIY</code> sao姿势期待大家一起交流探索<code>ヽ(￣ω￣(￣ω￣〃)ゝ</code></p>
+<p>为了早日突破401，冲冲冲！Giao! Giao! Giao!</p>
+<p>自评TCV：2</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13565.html"><span>别叫我老王</span></a><span class="posts">3篇文章</span><span class="posts">72篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

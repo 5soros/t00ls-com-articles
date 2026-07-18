@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Bit-flipping Attack 笔记</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Bit-flipping Attack 笔记</h1>
+
+<div class="meta">
+
+作者：Ricter
+
+<br>
+
+发布时间：2015-03-19 12:43:19
+
+<br>
+
+浏览：14089
+
+&nbsp;&nbsp;
+
+评论：4
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Bit-flipping Attack 笔记</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-03-19 12:43:19</span>
+<span class="meta_comments"><a href="articles-29459.html#comments">4</a></span>
+                        <span class="meta_author"><a href="members-profile-6861.html" title="Ricter" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Ricter</a></span>
+                        <span class="meta_eyes">14089</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+Bit-flippting attack 是针对于 CBC 加密模式的一类攻击。攻击的意图也很直接：修改某一组密文的某个字节，导致另外一组解密出来的明文发生变化。<br>
+<br>
+<font size="6">Introduction</font><br>
+首先要理解 CBC（cipher-block chaining）加密模式是如何工作的。贴上高大上的维基百科：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FBlock_cipher_mode_of_operation" target="_blank">http://en.wikipedia.org/wiki/Block_cipher_mode_of_operation</a><br>
+大体流程如下：<br>
+首先将明文分组（比如 16 个字节一组），位数不足的时候加以填充；<br>
+产生一个随机的初始化向量（叫做 IV）以及一个密钥；<br>
+将 IV 和第一组明文进行异或操作（XOR）；<br>
+用密钥将第 3 步中 XOR 后的密文进行加密；<br>
+取第 4 步中加密后的密文，对第二组明文进行 XOR 操作；<br>
+用密钥将第 5 步产生的的密文加密；<br>
+重复 4-7，直到最后一组明文；<br>
+将 IV 和加密后的密文块按顺序拼接，得到加密的最终结果。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/1503191244d7a4133437231359.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/1503191244d7a4133437231359.png" class="size-full visible animated" width="480px"></a></div><br>
+解密的流程正相反：<br>
+将 IV 从密文中取出，然后将密文进行分组；<br>
+利用密钥将第一组密文解密，同时用 IV 进行 XOR 操作得到明文；<br>
+利用密钥将第二组密文解密，同时用第 1 步中的密文进行 XOR 操作得到明文；<br>
+重复 1-4，直到最后一组密文。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/1503191244943c8b3068f200f4.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/1503191244943c8b3068f200f4.png" class="size-full visible animated" width="480px"></a></div><br>
+CBC 模式加密的一个主要特点是完全依靠前面的密码文段来译码后面的内容。因此，整个过程的正确性决定于前面的部分。<br>
+这里就牵扯到一个问题，当我们更改了 IV 后，我们得到的第一组的明文会发生怎样的变化？ <br>
+<br>
+<font size="6">Example</font><br>
+我们首先来举个例子：<br>
+我们知道三个值，A、B，令M = A XOR B。由于M = A XOR B，所以M XOR A = B；<br>
+若让X XOR M = C，则 X 为X = A XOR B XOR C。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1503/1503191245c9a88490855dc067.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1503/1503191245c9a88490855dc067.png" class="size-full visible animated" width="480px"></a></div><br>
+这样，我们带入上述 CBC 模式加密中。我们可以更改初始化向量 IV 中某一个字节 A，导致解密出来的 XOR 异或后的密文中某一个字节 M，再经过和（更改过的）IV 异或操作后（原应该得到的明文的某一个字节 B）改变为 C。 <br>
+就是这么简单的样子。下面来具体实践一下：<div id="code0"><pre><code class="py">from Crypto.Cipher import AES<br>
+from Crypto import Random<br>
+import os<br>
+<br>
+SECRET_KEY = os.urandom(8).encode('hex').upper()<br>
+IV = Random.new().read(16)<br>
+plaintext = '0123456789ABCDEFRICTERISNOTBAKA!'<br>
+<br>
+BS = AES.block_size<br>
+pad = lambda s: s + (BS - len(s) % BS) * chr(BS - len(s) % BS) <br>
+unpad = lambda s : s[0:-ord(s[-1])]</code></pre></div>PS：这里利用了 Python 的 Crypto 库，可以用pip install Crypto安装喵。<br>
+我们随机产生了一个密钥和一个初始化变量 IV，然后随便打了一段明文_(:3」∠)_。<br>
+接下来我们对其进行 AES 加密，利用 CBC 加密模式：<div id="code1"><pre><code class="py">aes = AES.new(SECRET_KEY, AES.MODE_CBC, IV)<br>
+ciphertext = IV + aes.encrypt(pad(plaintext))</code></pre></div>这里我产生的密文为（base64 编码后..不然不能看233）：<div id="code2"><pre><code class="py">thcREg6a8a4hPGiz/kgTsr5hei07uot05ab0+ov3iwkj9zPobh9vs/KJZmrIj4XGsrv92mIpaVbh\n6DSuPDltcA==</code></pre></div>然后我们来替换 IV 中某个字节，让我们的明文中第三个字节从 2 变成 R。<br>
+经过上述公式X = A XOR B XOR C的计算，我们可以知道，要想让 2 变成 R，我们需要将 IV 中第三个字节从 0x17 变为 0x71。<div id="code3"><pre><code class="py">chr(ord(ciphertext[2]) ^ ord(plaintext[2]) ^ ord('R'))</code></pre></div>由于 Python 不能直接更改字符串的某个值，我们只能分割成数组更改完后再拼接：<div id="code4"><pre><code class="py">ciphertext = list(ciphertext)<br>
+ciphertext[2] = chr(ord(ciphertext[2]) ^ ord(plaintext[2]) ^ ord('R'))<br>
+ciphertext = ''.join(ciphertext)</code></pre></div>然后我们进行 AES 解密：<div id="code5"><pre><code class="py">IV = ciphertext[:BS]<br>
+ciphertext = ciphertext[BS:]<br>
+aes = AES.new(SECRET_KEY, AES.MODE_CBC, IV)<br>
+plaintext = aes.decrypt(ciphertext)<br>
+plaintext = unpad(plaintext)</code></pre></div>这样得到的结果就为：<div id="code6"><pre><code class="py">01R3456789ABCDEFRICTERISNOTBAKA</code></pre></div>值得注意的是，我们更改 IV 的时候不会影响接下来其他密文块的解密，只会影响第一组密文的结果，但是如果我们想更改第二组密文的某个值的结果的时候，就需要改变第一组密文的值，会导致第一组密文的解密结果坏掉。<br>
+我在 Github 上写了一段测试脚本如下，有兴趣可以看一看： <br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fgist.github.com%2FRicterZ%2F676e4d36192ee4b3b46f" target="_blank">https://gist.github.com/RicterZ/676e4d36192ee4b3b46f</a><br>
+最后，如有错误，欢迎指出。因为没学过密码学，所以很害怕误人子弟就对了.._(:3」∠)_<br>
+<br>
+<font size="6">References</font><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fresources.infosecinstitute.com%2Fcbc-byte-flipping-attack-101-approach%2F" target="_blank">http://resources.infosecinstitute.com/cbc-byte-flipping-attack-101-approach/</a><br>
+<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.cnblogs.com%2Fhappyhippy%2Farchive%2F2006%2F12%2F23%2F601353.html" target="_blank">http://www.cnblogs.com/happyhippy/archive/2006/12/23/601353.html</a></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/68/61_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6861.html"><span>Ricter</span></a><span class="posts">3篇文章</span><span class="posts">50篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

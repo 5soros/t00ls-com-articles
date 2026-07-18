@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>简单说明一下KFC的WiFi原理及渗透思路和方法</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>简单说明一下KFC的WiFi原理及渗透思路和方法</h1>
+
+<div class="meta">
+
+作者：Sonar
+
+<br>
+
+发布时间：2015-01-24 20:43:35
+
+<br>
+
+浏览：26651
+
+&nbsp;&nbsp;
+
+评论：66
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">简单说明一下KFC的WiFi原理及渗透思路和方法</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-01-24 20:43:35</span>
+<span class="meta_comments"><a href="articles-29155.html#comments">66</a></span>
+                        <span class="meta_author"><a href="members-profile-6921.html" title="Sonar" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Sonar</a></span>
+                        <span class="meta_eyes">26651</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+两个月前，和朋友出来搞终端机，搞着搞着发现拿到权限后没啥意思了。就跑去KFC吃了一顿KFC。<br>
+<br>
+当然手没闲着，打开笔记本进入kali就是一顿扫。发现几个有意思的。<br>
+<br>
+果然和基友双剑合璧天下无敌啊！不出几分钟一堆东西都出来了，当时忘记拍照了，所以大家勉强看看吧。。。<br>
+<br>
+首先发现KFC的WiFi是很普遍的AP无缝漫游，在KFC外也可以连接到信号，但是工程师对用户分配的IP地址规划的不太好，导致部分用户无法获取到IP地址。<br>
+<br>
+那么 攻击思路1<br>
+<br>
+利用 # dhcpx -v -i eth0 -D ******* -t 100<br>
+可大量占用DHCP地址，导致用户无法获取到IP地址无法上网。当然这个虽然拿不到可实用的东西，但毕竟是一个思路嘛。<br>
+<br>
+浪费了N多的时间连接到了WiFi后，进入网页发现被302到KFC自己的WiFi认证界面，恩。大家都见过吧，输入手机号，他会给你发回验证码。<br>
+<br>
+这里有一个思路但是没做过实战测试。<br>
+<br>
+# 用nmap扫出WiFi的网关地址 然后ettercap监听该网关地址所发出的的数据包，利用蓝鲨鱼抓包应该可以发现用户手机号和对应验证码。。。只是一个思路。<br>
+<br>
+经过一大堆的繁琐认证后，终于进入到了WiFi <br>
+果断开nmap全网段扫可用主机，结果扫出来一堆。并且都没有做用户隔离，这危害大大的！！！<br>
+<br>
+要给这个工程师炒了。<br>
+<br>
+#利用ettercap嗅探全网cookie 你懂得，我和我朋友在内网实战过，确实可以拿到cookie而且可以登录，例子就是百度云。恩，没错，他利用cookie登录了我的百度云。<br>
+<br>
+<br>
+<br>
+思路就这么多。<br>
+<br>
+下面将防范。<br>
+<br>
+尽量不要使用公共WiFi，如果使用公共WiFi，切记不要进行任何登录行为。因为cookie你懂得。<br>
+<br>
+手机WiFi功能关闭，以免自动连接到钓鱼WiFi<br>
+<br>
+ps：这工程师真应该炒了，用户隔离怎么可以不做呢？</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Wireless-articles.html">手机无线</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/69/21_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-6921.html"><span>Sonar</span></a><span class="posts">25篇文章</span><span class="posts">343篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">喷子</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

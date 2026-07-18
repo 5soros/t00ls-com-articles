@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>BCTF 选拔赛一道蛋疼的题目：真假难辨</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>BCTF 选拔赛一道蛋疼的题目：真假难辨</h1>
+
+<div class="meta">
+
+作者：faust
+
+<br>
+
+发布时间：2014-03-10 11:48:31
+
+<br>
+
+浏览：9642
+
+&nbsp;&nbsp;
+
+评论：57
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">BCTF 选拔赛一道蛋疼的题目：真假难辨</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-03-10 11:48:31</span>
+<span class="meta_comments"><a href="articles-26015.html#comments">57</a></span>
+                        <span class="meta_author"><a href="members-profile-5996.html" title="faust" rel="author" class="article-meta-data"><i class="fa fa-user"></i>faust</a></span>
+                        <span class="meta_eyes">9642</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+BCTF里web板块有一道很有趣的题目，当时在做题的时候绕了点弯子，直到做出来的一刻才倍感蛋疼。这里就把流程记录一下，供各位看官一笑。<br>
+　　题目的描述是“唯有游戏与美食不可辜负。米特尼克拿到Alice的资料之后接着在BAT内网游荡，他发现了一个被限制的游戏，只有管理员Alice自己才能玩，但区区一个管理员的限制怎么能挡住米特尼克爱游戏的心！”然后给出了个链接，点进去发现就一个按钮，提示“此游戏只能在本机运行!”点击按钮后弹出提示“You must login at host computer ”。要绕过这一步很简单，打开burpsuite，刷新下页面后查看拦截的内容，发现有个ip的字段，修改为127.0.0.1 后提交，此时错误提示不见了，取而代之的是一个基础认证登录框。试了几次发现<font color="Red">admin admin</font>（先前是笔误，现在改好了）可以顺利登录进去（别问我怎么做到的，我猜的！真的！）<br>
+　　登录进去后跳转到了一个画风极其拙劣的游戏界面，如图<br>
+&nbsp; &nbsp;<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1403/140310114623e314dea314c47f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1403/140310114623e314dea314c47f.jpg" class="size-full visible animated" width="480px"></a></div><br>
+　　一个绿衣服绿帽子的小人捧着枪打僵尸的剧情。这种游戏对于我这样一个骨灰级职业玩家根本就是小菜一碟有没有！于是在我发现了主角只有五点血、小怪根本打不死、后期小怪各种打鸡血加速移动的逆天bug之下，我放弃了-。-&nbsp;&nbsp;甚至一度怀疑这个游戏就是个坑爹的存在！因为题目名字本身就是“真假难辨”然后我开始找别的入口点但都以失败告终。<br>
+　　整理下思路回到这个游戏，看看源代码发现游戏本身全部都是依靠agint1.js来控制的，包括人物的血量，移动速度，小怪的血量（尼玛小怪的血量要打20枪才死啊！玩到后面四五个小怪疯了一样扑过来怎么玩！）在代码里搜一下life关键字，果然发现了受伤害掉血的函数：<div id="code0"><pre><code>　　player.prototype.hurt=function(){<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; var now=(new Date()).getTime();<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; var floorY=this.y+this.height;<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; if(now-this.lastHurtTime&gt;=this.hurtDuration){<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; this.life--;&nbsp; &nbsp;//关键在这里，把life--改成life++ 小怪撞到你就加血了，蛤蛤~<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(isToLeft(this)){<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; this.setCurrentAnimation("playerHurtLeft");&nbsp; &nbsp; &nbsp; &nbsp; <br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; else if(isToRight(this)){<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; this.setCurrentAnimation("playerHurtRight");<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; this.index(0);<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; this.isHurt=true;<br>
+　　<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(this.life&lt;=0){<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; this.die();&nbsp; &nbsp; &nbsp; &nbsp; <br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; this.y=floorY-this.height;<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; this.lastHurtTime=now;<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div>修改好了试验一下，果然弱鸡变洛基啊！任他雄兵百万，我自金枪不倒！但是这样还是没意义啊，一路打通关后弹出个提示“once again”。那我就once again吧。结果第二把，第三把还是once again。。。。这样可不行，再看看代码。发现了下面这个关键点<div id="code1"><pre><code>if(cnGame.collision.col_Between_Rects(this.player.getRect(),this.end.getRect())){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;if(this.deadghost == 10){<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; this.key = authnum(this.key, this.deadghost);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; alert("The Key is:" + this.key);<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;else{<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; alert("once again!");<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;cnGame.loop.end();<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;return;<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+　　</code></pre></div>大概意思就是，通关十次后，通过这个验证函数authnum就可以得到解密的key了。但是我不会傻乎乎的玩十次的。简单的修改下，改成<div id="code2"><pre><code>　　update:function(duration){<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(cnGame.collision.col_Between_Rects(this.player.getRect(),this.end.getRect())){<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; if(1){<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; this.key = authnum(this.key, 10);<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; alert("The Key is:" + this.key);<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; else{<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; alert("once again!");<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; cnGame.loop.end();<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; return;<br>
+　　&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }</code></pre></div>这样一来就可以一次过关就能得到答案了。果不其然，洛基在一大群丧尸的追捧下到达了终点，得到了答案。Game over。<br>
+　　最后有的同学可能会问为什么不在chrome里的console功能直接运行authnum函数得到答案呢？因为key是和整个游戏关联的，具体的方法没有细看，但是能肯定的是要通过口算得到key的值是要花一点功夫的，还不如直接作弊打通关一轮游戏来得快。蛤蛤</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="CTF-articles.html">CTF交流</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/59/96_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5996.html"><span>faust</span></a><span class="posts">11篇文章</span><span class="posts">997篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

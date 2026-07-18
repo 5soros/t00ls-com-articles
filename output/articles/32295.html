@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>权限丢失之时，getshell之日</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>权限丢失之时，getshell之日</h1>
+
+<div class="meta">
+
+作者：狂魔是2B
+
+<br>
+
+发布时间：2015-12-02 17:24:46
+
+<br>
+
+浏览：4364
+
+&nbsp;&nbsp;
+
+评论：19
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">权限丢失之时，getshell之日</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2015-12-02 17:24:46</span>
+<span class="meta_comments"><a href="articles-32295.html#comments">19</a></span>
+                        <span class="meta_author"><a href="members-profile-7064.html" title="狂魔是2B" rel="author" class="article-meta-data"><i class="fa fa-user"></i>狂魔是2B</a></span>
+                        <span class="meta_eyes">4364</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><strong> 前言：</strong><br>
+当初手头有个站，jsp的，root权限运行，轻而易举拿到了root，然后做了bugscan的节点..就这么过了几个月吧。<br>
+某一天发现bugscan节点掉了，只依稀记得IP地址，但是忘了怎么撸下来的。为了避免自己当节点的麻烦，决定再撸一次。<br>
+以下图片打码尽量严谨，若有露点之处，还请指出。<br>
+<br>
+<strong>0x01</strong><br>
+<br>
+终于理解为什么都用0x01 而不是用1 一 这种序号了，果然是0x01看起来舒服些。<img src="images/smilies/default/bq72.gif" smilieid="444" border="0" alt=""> <br>
+<br>
+首先，通过IP反查一下域名，发现域名做的类似泛解析，即多个二级域名解析在了同一个IP上。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1512/1512021643837fc697328354c2.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1512/1512021643837fc697328354c2.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+拿到域名之后，挨个访问下，发现皆为此类登陆口：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1512/1512021649402df5d72ab3f635.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1512/1512021649402df5d72ab3f635.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+思考了以下，此类网站，内容应该大部分都在登录之后才可见。由于网站提供服务的对象为特殊群体，猜想应该会有很多弱口令。于是通过google搜索下，果然有了结果：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1512/15120216569bfe313fa8cd9317.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1512/15120216569bfe313fa8cd9317.jpg" class="size-full visible animated" width="480px"></a></div><br>
+期间试过多个关键词，终于在“默认密码” 时发现好玩的东西了。<br>
+根据如上提示，猜想肯定存在弱口令的情况。通过Burpsuite，将示例的学号递加，密码字段设置为000000进行爆破。肯定会有成功的！<br>
+然后，我就被墙了。后来一想，应该burp速度太快，估计被防火墙当做CC攻击给屏蔽IP了..<br>
+<br>
+不管了，挂个代理继续搞。<br>
+本来想写个脚本的，虽然也花不了多久，但总是要费劲儿。还是手动试试好了。<br>
+终于，我进去了...（由于写文章时代理已经断开，我就不截图了）。在登录后发现一个任意文件上传，成功getshell。<br>
+<br>
+上菜刀：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1512/1512021707cbae8c5ec52213de.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1512/1512021707cbae8c5ec52213de.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+看看权限：<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1512/151202170824c7d4a3a4249a8d.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1512/151202170824c7d4a3a4249a8d.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+OK，添加账号：<div id="code0"><pre><code class="php">useradd -u 0 -g root daemen<br>
+echo 123aaaccc!!! | passwd --stdin daemen</code></pre></div>然后SSH连接之。<br>
+<br>
+上去之后发现以前添加的bugscan的进程被kill掉了。于是乎，su 切换到root（此时切换至root用户不需要root密码）。<br>
+在/usr/bin下面新建一个文件，命名的话，反正看起来就像系统文件。<br>
+<br>
+在里面添加上bugscan节点需要执行的那条命令，并加上执行权限后，nohup bash 新建的文件 &amp; &gt;&gt; /dev/null <br>
+估摸着这次管理员上来不好发现了吧<img src="images/smilies/default/bq66.gif" smilieid="437" border="0" alt=""> <br>
+后续擦屁股的东西就不再写了，通过简单查看网站可以判断出管理员并不上心，所以...我懒得擦了。<br>
+<br>
+总结了一下，感觉很多时候渗透的思路，要从网站本身功能入手可能会有收获。<br>
+<br>
+自评 TCV 1</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/70/64_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-7064.html"><span>狂魔是2B</span></a><span class="posts">28篇文章</span><span class="posts">677篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

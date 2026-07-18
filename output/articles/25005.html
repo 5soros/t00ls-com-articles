@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>动手编写自己的专属蜜罐(.NET序列之VB.NET)</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>动手编写自己的专属蜜罐(.NET序列之VB.NET)</h1>
+
+<div class="meta">
+
+作者：遇见孤独
+
+<br>
+
+发布时间：2013-11-26 14:00:35
+
+<br>
+
+浏览：6477
+
+&nbsp;&nbsp;
+
+评论：9
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">动手编写自己的专属蜜罐(.NET序列之VB.NET)</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-11-26 14:00:35</span>
+<span class="meta_comments"><a href="articles-25005.html#comments">9</a></span>
+                        <span class="meta_author"><a href="members-profile-5652.html" title="遇见孤独" rel="author" class="article-meta-data"><i class="fa fa-user"></i>遇见孤独</a></span>
+                        <span class="meta_eyes">6477</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">大家都知道，蜜罐的主要作用是用来迷惑或者诱捕攻击者的攻击行为。通过蜜罐，我们可以清楚的知道攻击者是如何对我们实施攻击的。 一个好的蜜罐应该具备高度的交互性和真实性，要不然会比较容易被攻击者发现他们在做一些没有意义的事情！下面，我们通过例子来讲解一个最简单的蜜罐是如何编写出来的（主要是模拟HTTP服务）<br>
+<br>
+代码主要实现：建立一个SOCKET套接字，用于侦听指定端口的数据，然后按着HTTP协议的规范发送报文和实体内容即可！<br>
+<br>
+下面是一个简单的蜜罐编写例子，采用VB.NET语言编写<br>
+<br>
+Button1_Click&nbsp;&nbsp;按钮事件：创建一个新的线程来启动蜜罐的HTTP服务<br>
+StartHttpservice&nbsp;&nbsp;蜜罐的主要工作过程代码，循环侦听以模拟响应HTTP服务<br>
+GetBytes&nbsp;&nbsp;把字符串转换成二进制数组，在套接字当中所有的数据传输都是以二进制进行的<div id="code0"><pre><code class="vb">Imports System.Net<br>
+Imports System.Net.Sockets<br>
+<br>
+Public Class Form1<br>
+<br>
+&nbsp; &nbsp; Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Dim g As New Threading.Thread(AddressOf StartHttpservice)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;g.IsBackground = True<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;g.Start()<br>
+&nbsp; &nbsp; End Sub<br>
+<br>
+&nbsp; &nbsp; Private Sub StartHttpservice()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Dim buffer(4095) As Byte<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Dim length As Integer<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Do<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;Dim socket As New Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;socket.Bind(New IPEndPoint(IPAddress.Loopback, 8080))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;socket.Listen(100)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;While True<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; '为当前连接创建一个新的客户端<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Dim client As Socket = socket.Accept<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; '取得客户端请求数据长度<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; length = client.Receive(buffer, buffer.Length, SocketFlags.None)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; '打印出客户端的请求HTTP头内容<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Debug.Print(System.Text.Encoding.Default.GetString(buffer, 0, length))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; '定义回复HTML实体内容，可以根据自己的情况做一些自定义的事情<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Dim responsebody As String = "&lt;html&gt;&lt;head&gt;&lt;title&gt;form socket server&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;hello,world&lt;br&gt;System Time:" &amp; DateString &amp; " " &amp; TimeString &amp; "&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;"<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; '定义HTTP响应头报文内容<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Dim SendHeads As New System.Text.StringBuilder<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; SendHeads.AppendLine("HTTP/1.1 200 OK")<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; SendHeads.AppendLine("Content-Type:text/html;charset=UTF-8")<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; SendHeads.AppendLine("Host:localhost")<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; SendHeads.AppendLine("Content-Length:" &amp; responsebody.Length)<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; SendHeads.AppendLine("")<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; '向客户端发送HTTP头状态信息<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; client.Send(GetBytes(SendHeads.ToString))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; '向客户端发送内容部分<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; client.Send(GetBytes(responsebody))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; '断开当前的客户连接<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; client.Close()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; Exit While<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;End While<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;socket.Close()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Loop<br>
+&nbsp; &nbsp; End Sub<br>
+<br>
+&nbsp; &nbsp; Private Function GetBytes(text As String) As Byte()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;Return System.Text.Encoding.Default.GetBytes(text)<br>
+&nbsp; &nbsp; End Function<br>
+End Class</code></pre></div>下面是我在浏览器输入蜜罐的地址的测试结果<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/1311261343b16ed82096973e7f.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/1311261343b16ed82096973e7f.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/1311261343cef1a0df4a8e98f6.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/1311261343cef1a0df4a8e98f6.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1311/1311261343243ec09e89a30174.jpg" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1311/1311261343243ec09e89a30174.jpg" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+这样，我们就实现了一个最简单的蜜罐，这个蜜罐可以记录下攻击者发送的请求。<br>
+<br>
+如果我们扩散一下自己的思维，我们可以在本地放一些静态页面，从蜜罐接收的请求当中把路径分离出来用于本地文件的请求，就可以实现一个基本的交互<br>
+<br>
+如果需要高度的交互，又不想自己写太多的代码，则可以在本地建立一个真实的WEB环境，然后在蜜罐中分离出攻击者的请求URL用于本地的请求获取结果后，返回给攻击者，就可以实现一个真实的WEB动态交互。<br>
+<br>
+由于我不太擅长文字表达太多东西，蜜罐的编写就简单描述到这里！！！</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Web-articles.html">Web安全</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/56/52_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5652.html"><span>遇见孤独</span></a><span class="posts">51篇文章</span><span class="posts">301篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">愿御剑之人，从此不再孤独！</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

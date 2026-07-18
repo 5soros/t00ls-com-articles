@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>某金融app的加解密hook+rpc+绕过SSLPinning抓包</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>某金融app的加解密hook+rpc+绕过SSLPinning抓包</h1>
+
+<div class="meta">
+
+作者：Adminxe
+
+<br>
+
+发布时间：2023-03-07 21:57:51
+
+<br>
+
+浏览：24786
+
+&nbsp;&nbsp;
+
+评论：65
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">某金融app的加解密hook+rpc+绕过SSLPinning抓包</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2023-03-07 21:57:51</span>
+<span class="meta_comments"><a href="articles-68689.html#comments">65</a></span>
+                        <span class="meta_author"><a href="members-profile-13465.html" title="Adminxe" rel="author" class="article-meta-data"><i class="fa fa-user"></i>Adminxe</a></span>
+                        <span class="meta_eyes">24786</span>
+                        <span class="meta_thumbs_up">11</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="markdown-body"><h2>0x01 抓包</h2>
+<h3>1.1 burp抓包测试(抓不到)</h3>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/230307213471be9a80f98d22e7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/230307213471be9a80f98d22e7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>1.2 httpcanary</h3>
+<p>HttpCanary可以抓到包，可以看到有请求包有加密。可以看到报文有显著的特征：params</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/230307213467f5f2f57eb0e628.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/230307213467f5f2f57eb0e628.png" class="size-full visible animated" width="408px"></a></div><p></p>
+<h2>0x02 代码分析</h2>
+<p>直接将app拖到Jadx-gui中，可以看到没有加壳：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030721342d53e202545e55ef.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030721342d53e202545e55ef.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>然后搜索报文中的：“params”，然后定位到了加解密的地方，有报文的参数进行搜索，找加解密还是比较快的。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303072134e0b4294cd31a2c89.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303072134e0b4294cd31a2c89.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>下面是加解密的核心代码：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/230307213470134135727363c2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/230307213470134135727363c2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>小tips：jadx-gui中，可以在类或方法名称上右键——复制为frida片段，便可以自动生成frida hook代码了。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030721342e9fce53a21c7e04.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030721342e9fce53a21c7e04.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>使用objection对加密和解密的方法进行验证：</p>
+<pre><code>android hooking watch class_methon [方法的完整路径] --dump-args --dump-backtrace --dump-return</code></pre>
+<p>通过hook的结果，可以判断该处代码就是报文的加解密代码。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/230308131924b85699a4a5b9df.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/230308131924b85699a4a5b9df.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303081319624248da9f63131b.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303081319624248da9f63131b.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h2>0x03 编写hook+rpc代码</h2>
+<p>aaa.js</p>
+<pre><code>function main(){
+    Java.perform(function(){
+        console.log("正在注入")
+        var data = Java.use('com.xxxx.http.HttpEncrypt');
+        data.encryptParams.implementation = function(json,signdata){
+            console.log("===========================加密算法==========================");
+            send(json.toString());//因为是json类型数据，所以需要转换为string类型，否则转发不到burp
+            var tmp;
+            var op = recv('send',function (value) {
+                tmp = value.payload;
+                console.log("请求篡改后-----&gt;: ", tmp);
+                return tmp;               
+            });
+            op.wait();
+            return this.encryptParams(tmp,signdata);
+        }
+
+        var shuju = Java.use('com.xxxx.http.HttpEncrypt');
+        data.decryptReponse.implementation = function(content,i){
+            console.log("==========================解密算法==============================");
+            var ret = this.decryptReponse(content,i);
+            send(ret);
+            var tmp;
+            var op = recv('send',function (value) {
+                tmp = value.payload;
+                console.log("请求篡改后-----&gt;: ", tmp);
+                return tmp;
+
+            });
+            op.wait();
+            return tmp;
+        }
+    });
+}
+setTimeout(main,5000);</code></pre>
+<p>启动handle_server.py</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030721353bf7f8de542a9431.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030721353bf7f8de542a9431.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<pre><code>from http.server import HTTPServer, BaseHTTPRequestHandler
+
+class RequestHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        print('Recving request connction...')
+        request_headers = self.headers
+        content_length = request_headers.get('content-length')
+        length = int(content_length[0]) if content_length else 0
+        print(self.headers)
+        self.send_response(200)
+        self.end_headers()
+        self._send_cors_headers()
+        self.wfile.write(self.rfile.read(length))
+    def do_POST(self):
+        print('Recving request connction...')
+        req_datas = self.rfile.read(int(self.headers['content-length']))
+        # print(self.headers)
+        # print(req_datas)
+        self.send_response(200)
+        self._send_cors_headers()
+        self.end_headers()
+        self.wfile.write(req_datas)
+    def _send_cors_headers(self):
+        self.send_header('Content-type', 'application/json')
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "*")
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+    def do_OPTIONS(self):
+        self.send_response(200)
+        self._send_cors_headers()
+        self.end_headers()
+def main(ECHO_PORT):
+    print('Listening on localhost: %d' % ECHO_PORT)
+    server = HTTPServer(('127.0.0.1', ECHO_PORT), RequestHandler)
+    server.serve_forever()
+if __name__ == '__main__':
+    main(8889)</code></pre>
+<p>burp监听127.0.0.1:8888端口</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303072205f9e2aafdd817a8bb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303072205f9e2aafdd817a8bb.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>然后使用adb转发端口：</p>
+<pre><code>adb forward tcp:27042 tcp:27042</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030721356c4d1fe754b600fb.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030721356c4d1fe754b600fb.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>启动<a href="https://www.t00ls.com/" target="_blank">toBurp.py</a></p>
+<p>启动前需要修改里面的一些内容：</p>
+<pre><code>'''
+python toBurp.py
+中转至burp，动态修改请求
+
+'''
+import os
+import time
+import sys
+import frida
+import requests
+import json
+
+def on_message(message, data):
+    if isinstance(message, dict): 
+        if message['type'] == 'send':
+            payload = message['payload']
+            if '{' in payload:
+                data = toburp(message["payload"].encode('utf-8'))
+                data = {'type': 'send', 'payload': data}
+                script.post(data)
+                #script.post({'type': 'send', 'payload': json.loads(data)})
+
+        elif message['type'] == 'error':
+            print(message['stack'])
+    else:
+        if message.has_key("payload"):
+            print(message["payload"])
+
+
+#获取设备应用名
+def get_application_name(device, identifier):
+    for p in device.enumerate_applications():
+        if p.identifier == identifier:
+            return p.name
+
+# 中转到burp
+def toburp(data):
+    proxies = {'http':'http://127.0.0.1:8888'}
+    url = 'http://127.0.0.1:8889/Hook'
+    response=requests.post(url,data=data,proxies=proxies)
+    return(response.text)
+def main():
+    #连接设备
+    device = frida.get_remote_device()
+    #需要attach的apk包名
+    pid = device.spawn('com.xxxx.xxxx') #修改为包名
+    try:
+        #attach目标进程
+        session = device.attach(pid)
+        device.resume(pid)
+        #加载javaScript脚本
+        # 修改此处： aaa.js为hook脚本
+        script_content = open("aaa.js",encoding='utf-8').read()
+        global script
+        script = session.create_script(script_content)
+        script.on("message", on_message)
+        script.load()
+        sys.stdin.read()
+    except KeyboardInterrupt as e:
+        if session is not None:
+            session.detach()
+            device.kill(pid)
+        sys.exit(0)
+
+if __name__ == "__main__":
+    main()</code></pre>
+<p>这是burp可以接收到参数，但是提交的时候会失败，就是提交到服务器，服务器并不认识。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303072134dd4acc43b031d5a8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303072134dd4acc43b031d5a8.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>通过下图可以看到，参数是被正常打印出来了，但是提示重载，后来我写了重载也是不行。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/230307213520b4ad5ab8640553.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/230307213520b4ad5ab8640553.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>仔细分析了一波后得出结论：</p>
+<p>加密代码没有其他参数类型的方法了，只有</p>
+<p><strong>public</strong> <strong>final</strong> String encryptParams(JSONObject json, String signData)这一个。</p>
+<p>而我们在将JSONObject json发送到burp的时候，将JSONObject json类型转换为了String，导致调用encryptParams方法进行加密的时候，JSONObject json这个参数转换为了string类型的，所以匹配不到，故提示要重载。</p>
+<p>所以我们还需要将String类型的数据转换为Json类型。</p>
+<p>我自己尝试了几种方法，都不行：</p>
+<p>第一种：</p>
+<pre><code>var ret = JSON.stringify(tmp);</code></pre>
+<p>第二种：</p>
+<pre><code>function strToJson(str){
+
+var json = eval('(' + str + ')');
+
+return json;
+
+}</code></pre>
+<p>后来找了许多资料没有找到好办法，于是乎~~~~人工智能</p>
+<p>在这里我就不得不表扬一下ai同学了：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303072135153b70266e777702.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303072135153b70266e777702.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303072143d70f1824421afdd1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303072143d70f1824421afdd1.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>最終修改后的js代码：</p>
+<pre><code>function main(){
+    Java.perform(function(){
+        console.log("正在注入")
+        var data = Java.use('com.xxxx.http.HttpEncrypt');
+        data.encryptParams.implementation = function(json,signdata){
+            console.log("===========================加密算法==========================");
+            send(json.toString());//因为是json类型数据，所以需要转换为string类型，否则转发不到burp
+            var tmp;
+            var op = recv('send',function (value) {
+                tmp = value.payload;
+                console.log("请求篡改后-----&gt;: ", tmp);
+                return tmp;               
+            });
+            op.wait();
+            return this.encryptParams(tmp,signdata);
+        }
+
+        var shuju = Java.use('com.xxxx.HttpEncrypt');
+        data.decryptReponse.implementation = function(content,i){
+            console.log("==========================解密算法==============================");
+            var ret = this.decryptReponse(content,i);
+            send(ret);
+            var tmp;
+            var op = recv('send',function (value) {
+                tmp = value.payload;
+                console.log("请求篡改后-----&gt;: ", tmp);
+                return tmp;
+
+            });
+            op.wait();
+            return tmp;
+        }
+    });
+}
+setTimeout(main,5000);</code></pre>
+<p>修改好代码后，重新运行，burp也能够抓到包了。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303072134099a1ced366828d5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303072134099a1ced366828d5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303072134b40abea963982927.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303072134b40abea963982927.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>通过测试发现，加解密的报文只是针对登录、点击功能按钮跳转时生成token等生效，经过测试，没发现什么漏洞，而内部页面其实还是h5，还是需要用传统的抓包方式进行测试。</p>
+<h2>0x04 app内部H5抓包</h2>
+<p>由于刚开始测试了burp是抓不到包的，而httpcanary使用起来又不方便，所以尝试使用charles。charles抓包的时候app显示无法连接到服务器，charles提示证书的问题，怀疑可能是SSLPinning，使用抓包工具抓包时，抓包工具拦截了服务端返回的内容并重新发给客户端的时候的证书不是服务器端原来的证书了，抓包工具将原本服务器的证书替换成自己的证书，于是就构成了中间人攻击，触发SSL Pinning导致连接中断，所以就抓不到包了。尝试使用objection的SSL Pinning disable进行绕过。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303072134f9dffec91660edbe.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303072134f9dffec91660edbe.png" class="size-full visible animated" width="405px"></a></div>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030721352448faaeb03935e7.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030721352448faaeb03935e7.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>启动objection并注入app，输入命令：</p>
+<pre><code>android sslpinning disable</code></pre>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303081322951eecce5085bb3d.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303081322951eecce5085bb3d.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303081322d20d84e8fa332fb1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303081322d20d84e8fa332fb1.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>运行命令后，charles也成功抓到包了，而且没有加密，就很nice。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030721342a02b6516e136fcd.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030721342a02b6516e136fcd.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>但是问题来了，charles改包、重放啥的不是很方便，所以联动一下burp。</p>
+<h2>0x05 charles联动burp</h2>
+<h3>5.1 charles设置</h3>
+<p>Proxy-——External Proxy Settings</p>
+<p>将Web Proxy和Secure Web Proxy均设置为127.0.0.1:8080</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030721359be09709a69df8e5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030721359be09709a69df8e5.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>5.2 burp设置</h3>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030722041d32f6aecc3a6407.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030722041d32f6aecc3a6407.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<h3>5.3 成功转发</h3>
+<p>这样手机代理连接charles，charles转发到burp，就实现使用burp的抓包改包操作了。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/2303072134e6e41e85338fca94.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/2303072134e6e41e85338fca94.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>这个app权限限制的很死，没找到越权类的漏洞，代码也很规范，最后只找到几个中低危的洞。放一个文件上传的洞吧：</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030721347de77903de17e045.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030721347de77903de17e045.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>通过修改MIME类型，可以突破文件上传。</p>
+<p></p><div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2303/23030721359e51680ba8d464a2.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2303/23030721359e51680ba8d464a2.png" class="size-full visible animated" width="480px"></a></div><p></p>
+<p>自评TCV:1</p></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/01/34/65_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-13465.html"><span class="gif_rain" style="color: #FF0478; text-shadow: 2px 2px 5px #007CFF; font-weight: 800;">Adminxe</span></a><span class="posts">6篇文章</span><span class="posts">605篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

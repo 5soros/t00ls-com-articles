@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Emet软件保护研究</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>Emet软件保护研究</h1>
+
+<div class="meta">
+
+作者：t00ls管理团队02
+
+<br>
+
+发布时间：2012-08-28 09:21:52
+
+<br>
+
+浏览：4497
+
+&nbsp;&nbsp;
+
+评论：7
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">Emet软件保护研究</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2012-08-28 09:21:52</span>
+<span class="meta_comments"><a href="articles-20709.html#comments">7</a></span>
+                        <span class="meta_author"><a href="members-profile-5873.html" title="t00ls管理团队02" rel="author" class="article-meta-data"><i class="fa fa-user"></i>t00ls管理团队02</a></span>
+                        <span class="meta_eyes">4497</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">什么是Emet：<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;EMET（增强减灾体验工具）是Enhanced Mitigation Experience Toolkit的缩写。该软件是微软为应对互联网中层出不穷的漏洞而推出的一款安全工具。它通过数据执行保护（DEP）、结构化异常处理覆盖保护（SEHOP）和随机地址空间分配（ASLR）等技术使用户即使在未安装补丁的情况下也可以免受攻击。 <br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;简单的说， Emet是微软开发的一款工具，该工具可以对系统里指定的进程进行保护，防止其被恶意溢出攻击。<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;官方链接：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fblogs.technet.com%2Fb%2Fsrd%2Farchive%2F2012%2F05%2F15%2Fintroducing-emet-v3.aspx" target="_blank">http://blogs.technet.com/b/srd/archive/2012/05/15/introducing-emet-v3.aspx</a><br>
+<br>
+<br>
+Emet自调用研究：<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;Emet毕竟是第三方程序，如果能实时配置在自己程序内，则可以实时保护自己的程序免遭第三方恶意攻击。Emet对软件的保护过程很简单，需要将自带的EMET.dll注入到目标进程内，按照事先设定的规则启动相关保护即可。明白了这个道理，我们就可以自己调用了。<br>
+&nbsp; &nbsp;&nbsp; &nbsp;首先，将EMET.dll内的一个节点处理掉，强制其开启保护：<br>
+<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 下面这里修改为nop<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 003E7767&nbsp; &nbsp;&nbsp;&nbsp;sub&nbsp; &nbsp;&nbsp;&nbsp;esp, 20C<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 003E776D&nbsp; &nbsp;&nbsp;&nbsp;mov&nbsp; &nbsp;&nbsp;&nbsp;eax, dword ptr [3EED18]<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 003E7772&nbsp; &nbsp;&nbsp;&nbsp;xor&nbsp; &nbsp;&nbsp;&nbsp;eax, ebp<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 003E7774&nbsp; &nbsp;&nbsp;&nbsp;mov&nbsp; &nbsp;&nbsp;&nbsp;dword ptr [ebp-4], eax<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 003E7777&nbsp; &nbsp;&nbsp;&nbsp;cmp&nbsp; &nbsp;&nbsp;&nbsp;dword ptr [3EF168], 0<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 003E777E&nbsp; &nbsp;&nbsp;&nbsp;nop<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 003E777F&nbsp; &nbsp;&nbsp;&nbsp;nop<br>
+&nbsp; &nbsp; &nbsp; &nbsp; 003E7780&nbsp; &nbsp;&nbsp;&nbsp;call&nbsp; &nbsp; dword ptr [&lt;&amp;KERNEL32.GetCurrent&gt;; [GetCurrentProcessId<br>
+<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;上面的2个nop是我们修改的，目的是强制其开启保护。<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;下面是调用代码，把这段代码放在自己程序里执行，便可以达到被保护的目的：<br>
+<br>
+&nbsp; &nbsp; &nbsp; &nbsp; HMODULE hMod = LoadLibrary("EMET.dll");<br>
+&nbsp; &nbsp; &nbsp; &nbsp; int (__stdcall * NotifyShims)(int a, int b);<br>
+&nbsp; &nbsp; &nbsp; &nbsp; (FARPROC &amp; )NotifyShims = GetProcAddress(hMod, "NotifyShims" );<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if (NotifyShims)<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; NotifyShims(1, 0);</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Reverse-articles.html">逆向破解</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5873.html"><span class="gif_starfall" style="color: #FF0000; text-shadow: 2px 2px 5px #DB8ED2; font-weight: 800;">t00ls管理团队02</span></a><span class="posts">19篇文章</span><span class="posts">47篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

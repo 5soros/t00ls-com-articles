@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>在Github Action上使用T00ls签到脚本</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>在Github Action上使用T00ls签到脚本</h1>
+
+<div class="meta">
+
+作者：p1at0x
+
+<br>
+
+发布时间：2024-04-27 14:44:07
+
+<br>
+
+浏览：4469
+
+&nbsp;&nbsp;
+
+评论：30
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">在Github Action上使用T00ls签到脚本</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2024-04-27 14:44:07</span>
+<span class="meta_comments"><a href="articles-71625.html#comments">30</a></span>
+                        <span class="meta_author"><a href="members-profile-16449.html" title="p1at0x" rel="author" class="article-meta-data"><i class="fa fa-user"></i>p1at0x</a></span>
+                        <span class="meta_eyes">4469</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">由于我对服务器的依赖程度较低，连博客都是静态的，加之腾讯云函数免费计划有所变更，更不想用云函数来跑签到脚本，所以心生一计用Github Actions来跑脚本。<br>
+之前有师傅已经做过Actions版的签到脚本了，Google找得到，但是我看国光师傅的脚本多了一个域名扫描，折腾完才发现脚本内对站长之家的域名检测失效了，我技术力不够就不多言语，看哪位师傅再出手改改吧。<br>
+<br>
+新建repo和上传脚本的过程略过······<br>
+上传完成后，修改脚本的相关信息点击repo上的Actions选择 `set up a workflow yourself `，粘贴如下代码<div id="code0"><pre><code class="py">name: t00ls-sign<br>
+<br>
+on:<br>
+&nbsp;&nbsp;push:<br>
+&nbsp; &nbsp; branches: <br>
+&nbsp; &nbsp;&nbsp; &nbsp;- main<br>
+&nbsp;&nbsp;schedule:<br>
+&nbsp; &nbsp; - cron: '0 17 * * *'<br>
+<br>
+permissions:<br>
+&nbsp;&nbsp;contents: read<br>
+<br>
+jobs:<br>
+&nbsp;&nbsp;build:<br>
+&nbsp; &nbsp; runs-on: ubuntu-latest<br>
+&nbsp; &nbsp; steps:<br>
+&nbsp; &nbsp; - uses: actions/checkout@v4<br>
+&nbsp; &nbsp; - name: Set up Python 3.10<br>
+&nbsp; &nbsp;&nbsp; &nbsp;uses: actions/setup-python@v3<br>
+&nbsp; &nbsp;&nbsp; &nbsp;with:<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;python-version: "3.10"<br>
+&nbsp; &nbsp; - name: Install dependencies<br>
+&nbsp; &nbsp;&nbsp; &nbsp;run: |<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;python -m pip install --upgrade pip<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;pip install requests<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;pip install beautifulsoup4<br>
+&nbsp; &nbsp; - name: py<br>
+&nbsp; &nbsp;&nbsp; &nbsp;run: python tools.py</code></pre></div>而后commit changes即可自动运行<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_2404/2404271443a7362a2050ee88d1.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_2404/2404271443a7362a2050ee88d1.png" class="size-full visible animated" width="480px"></a></div><br>
+域名查询失败的错误查询是我自己加的，国光师傅原来的脚本里没有</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-16449.html"><span>p1at0x</span></a><span class="posts">2篇文章</span><span class="posts">46篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

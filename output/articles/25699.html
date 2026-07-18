@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>渗透进内网后的一些信息收集脚本</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>渗透进内网后的一些信息收集脚本</h1>
+
+<div class="meta">
+
+作者：linquid
+
+<br>
+
+发布时间：2014-02-12 14:17:19
+
+<br>
+
+浏览：9380
+
+&nbsp;&nbsp;
+
+评论：69
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">渗透进内网后的一些信息收集脚本</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2014-02-12 14:17:19</span>
+<span class="meta_comments"><a href="articles-25699.html#comments">69</a></span>
+                        <span class="meta_author"><a href="members-profile-5647.html" title="linquid" rel="author" class="article-meta-data"><i class="fa fa-user"></i>linquid</a></span>
+                        <span class="meta_eyes">9380</span>
+                        <span class="meta_thumbs_up">1</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><br>
+<br>
+前段时间路过了一个小站，发现内部结果及其复杂。所以自己写了个小脚本来帮助信息收集。由于跳板主机是linux，所以使用python和shell脚本异常方便了。<br>
+首先ping存活主机，并将主机结果导入文件中，然后使用端口扫描脚本读取该文件，并进行端口扫描。<br>
+1、扫描存活主机脚本<br>
+<strong>使用方法 ./xxx.sh 192.168.10 &gt; IP</strong><div id="code1"><pre><code>is_alive_ping()<br>
+{<br>
+&nbsp;&nbsp;ping -c 1 $1 &gt; /dev/null<br>
+&nbsp;&nbsp;[ $? -eq 0 ] &amp;&amp; echo $i<br>
+}<br>
+read -p "IP[1.2.3]" IP<br>
+for i in $IP.{1..254} <br>
+do<br>
+is_alive_ping $i &amp; disown<br>
+done</code></pre></div>2.端口扫描脚本<br>
+使用方法是直接运行该python程序， 比如保存为test.py ，直接运行 python test.py <strong>，不过前提是你需要有IP文件，即就是第一步中你用shell脚本生成的IP列表</strong><div id="code0"><pre><code class="py">import threading,os,time<br>
+def ncDetect(IP):<br>
+&nbsp; &nbsp; command = "nc -v -z " + IP +" 21-9000 2&gt;&amp;1| grep succeed"<br>
+&nbsp; &nbsp; f = os.system(command)<br>
+&nbsp; &nbsp; <br>
+<br>
+IPHandle = open("IP","r")<br>
+test = IPHandle.readline()<br>
+test = test.strip('\n')<br>
+while test:<br>
+&nbsp; &nbsp; for i in range(5):<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;t = threading.Thread(target=ncDetect,args=(test,))<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;t.start()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;test = IPHandle.readline()<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;test = test.strip('\n')<br>
+&nbsp; &nbsp; time.sleep(5)<br>
+&nbsp; &nbsp; test = IPHandle.readline()<br>
+&nbsp; &nbsp; test = test.strip('\n')<br>
+exit(0)</code></pre></div>当然，成果还是斐然的。吼吼<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1402/1402121419dc9991eb59887164.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1402/1402121419dc9991eb59887164.png" class="size-full visible animated" width="480px"></a></div></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-5647.html"><span>linquid</span></a><span class="posts">4篇文章</span><span class="posts">42篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

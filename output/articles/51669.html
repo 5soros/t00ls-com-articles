@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>关于Burp Intruder模块的小技巧</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>关于Burp Intruder模块的小技巧</h1>
+
+<div class="meta">
+
+作者：雷楼某
+
+<br>
+
+发布时间：2019-06-30 13:34:04
+
+<br>
+
+浏览：10998
+
+&nbsp;&nbsp;
+
+评论：62
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">关于Burp Intruder模块的小技巧</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2019-06-30 13:34:04</span>
+<span class="meta_comments"><a href="articles-51669.html#comments">62</a></span>
+                        <span class="meta_author"><a href="members-profile-9318.html" title="雷楼某" rel="author" class="article-meta-data"><i class="fa fa-user"></i>雷楼某</a></span>
+                        <span class="meta_eyes">10998</span>
+                        <span class="meta_thumbs_up">10</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">0x01:<br>
+&nbsp; &nbsp; 也算不上什么高大上的技巧，只是之前自己在渗透测试过程中学习到的，分享出来，希望对像我这样的新手有所帮助~<br>
+&nbsp; &nbsp; 在一些渗透测试的教程中，用Intruder模块爆破或fuzz的时候，他们只讲到了通过返回包的长度或者状态码来识别是否爆破成功。<br>
+&nbsp; &nbsp; 其实已经有前辈写的很好了，链接：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Ft0data.gitbooks.io%2Fburpsuite%2Fcontent%2Fchapter8.html" target="_blank">https://t0data.gitbooks.io/burpsuite/content/chapter8.html</a><br>
+<br>
+0x02:<br>
+&nbsp; &nbsp; 在一些渗透测试的教程中，用Intruder模块爆破或fuzz的时候，他们只讲到了通过返回包的长度或者状态码来识别是否爆破成功/是否fuzz出我们想要的内容。<br>
+&nbsp; &nbsp; 其实在Intruder-&gt;Option-&gt;Grep-Match中提供了返回包匹配内容的功能，可以通过简单的字符串或正则表达式进行内容匹配。<br>
+<br>
+0x03:<br>
+&nbsp; &nbsp; 图解： <br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1906/190630130907c355f07b1b1719.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1906/190630130907c355f07b1b1719.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp; 匹配内容后，效果如下：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1906/1906301309879d9409aa7d3c08.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1906/1906301309879d9409aa7d3c08.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp; 在一些情况下需要匹配<strong>中文</strong>，可以使用正则表达式匹配十六进制，操作如下：&nbsp; &nbsp; 先用python把中文转成十六进制（不局限于此方法）<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1906/1906301316080dfddbc077d5a8.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1906/1906301316080dfddbc077d5a8.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp; 然后设置正则匹配模式，把十六进制添加进去<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1906/19063013205cc8834b70bf91a5.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1906/19063013205cc8834b70bf91a5.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+&nbsp; &nbsp; 结果：<br>
+<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1906/190630132140e408b8693cb072.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1906/190630132140e408b8693cb072.png" class="size-full visible animated" width="480px"></a></div><br>
+<br>
+<br>
+<br>
+0x04:<br>
+&nbsp; &nbsp; 如果存在不对的地方，希望前辈指出，我及时更正，避免误导他人~<img src="images/smilies/default2/xiudou (17).gif" smilieid="476" border="0" alt=""><font style="font-size: 12px">有其他技巧也希望前辈能分享一些。</font></div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/93/18_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-9318.html"><span>雷楼某</span></a><span class="posts">10篇文章</span><span class="posts">325篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn">我于杀戮之中绽放犹如黎明中的花朵</span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>【转载】win7的多用户登录方法和补丁收集</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>【转载】win7的多用户登录方法和补丁收集</h1>
+
+<div class="meta">
+
+作者：n90secs
+
+<br>
+
+发布时间：2013-10-15 09:15:27
+
+<br>
+
+浏览：5520
+
+&nbsp;&nbsp;
+
+评论：16
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">【转载】win7的多用户登录方法和补丁收集</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2013-10-15 09:15:27</span>
+<span class="meta_comments"><a href="articles-24556.html#comments">16</a></span>
+                        <span class="meta_author"><a href="members-profile-2169.html" title="n90secs" rel="author" class="article-meta-data"><i class="fa fa-user"></i>n90secs</a></span>
+                        <span class="meta_eyes">5520</span>
+                        <span class="meta_thumbs_up">2</span>                                            </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap"><font size="5">分享发帖，大牛勿踩。</font><br>
+<br>
+之前遇到一台英文win7主机，想给它多开，四处搜刮了一下。<br>
+<br>
+win7的多用户登录方法和补丁，几乎所有方法原理都差不多，就是替换C:\Windows\System32\termsrv.dll<br>
+收集了以下，大概有以下这么几种：<br>
+<br>
+先分享老外的两个补丁，原帖<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.techjam.gr%2F2012%2Fos-tricks%2Fenable-multiple-remote-desktop-user-logins-windows-7%2F" target="_blank">http://www.techjam.gr/2012/os-tricks/enable-multiple-remote-desktop-user-logins-windows-7/</a><br>
+<br>
+<strong>1.采用该文的Win7RDP.zip压缩包的补丁。</strong>（只适用于win7 build7600版本，sp1不适用，在英文版win7 professional和win7 ultimate测试可用，中文版可自测试试）<br>
+这个补丁的好处是不用重启，cmd运行（需要管理员权限）。<br>
+方法就是解压文件，运行install.cmd即可。<br>
+<br>
+<strong>2.采用该文的Concurrent RDP Patcher</strong>（适用于各版本，英文win7 professional,ultimate,home basic均测试可用）<br>
+这个补丁好处是home basic都可以用，另外可以勾选空密码登陆（相当于后门了）。缺点是不能cmd下用。<br>
+<div class="wp-caption aligncenter"><a href="https://www.t00ls.com/attachments/month_1310/1310150914089ce04de8ad7d62.png" class="hover-img popup_link" title=""><img src="https://www.t00ls.com/attachments/month_1310/1310150914089ce04de8ad7d62.png" class="size-full visible animated" width="307px"></a></div><br>
+<br>
+其余的补丁和方法还有如下：<br>
+<br>
+<strong>1.打补丁UniversalTermsrvPatch</strong><br>
+首先需要下载微软的远程服务器管理工具（<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fwww.microsoft.com%2Fdownloads%2Fzh-cn%2Fdetails.aspx%3Fdisplaylang%3Dzh-cn%26amp%3BFamilyID%3D7d2f6ad7-656b-4313-a005-4e344e43997d" target="_blank">http://www.microsoft.com/downloads/zh-cn/details.aspx?displaylang=zh-cn&amp;FamilyID=7d2f6ad7-656b-4313-a005-4e344e43997d</a>），之后采取破解多用户登录限制的补丁UniversalTermsrvPatch。根据系统运行对应的程序（UniversalTermsrvPatch-x86.exe;UniversalTermsrvPatch-x64.exe）。需要管理员权限。破解后需重启。<br>
+具体方法参见：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fblog.sina.com.cn%2Fs%2Fblog_a5aab0740101cioi.html" target="_blank">http://blog.sina.com.cn/s/blog_a5aab0740101cioi.html</a><br>
+<br>
+<strong>2.自行修改termsrv.dll</strong>（修改前记得备份）<br>
+用uedit32修改C:\Windows\System32\termsrv.dll：<br>
+x86（32位系统） 版本：<br>
+替换 3B86200300000F84574B01<br>
+&nbsp; &nbsp; 为 B800010000908986200300<br>
+-------------------------<br>
+替换 85E0FEFFFF43<br>
+&nbsp; &nbsp; 为 85E0FEFFFF90<br>
+-------------------------<br>
+替换 7C34397DF874<br>
+&nbsp; &nbsp; 为 7C34397DF8EB<br>
+ <br>
+x64 （64位系统）版本：<br>
+替换&nbsp;&nbsp;8B873806000039873C0600000F849ACE0000<br>
+&nbsp; &nbsp; 为 B80001000090898738060000909090909090<br>
+-------------------------<br>
+替换 488D4C2460BB01<br>
+&nbsp; &nbsp; 为 488D4C2460BB00<br>
+-------------------------<br>
+替换 1F837C24500074<br>
+&nbsp; &nbsp; 为 1F837C245000EB<br>
+-------------------------<br>
+具体方法参见：<a href="https://www.t00ls.com/link.html?url=https%3A%2F%2Fblog.sina.com.cn%2Fs%2Fblog_7e5da5b101014fc4.html" target="_blank">http://blog.sina.com.cn/s/blog_7e5da5b101014fc4.html</a><br>
+<br>
+<br>
+<br>
+老外的两个补丁：<br>
+<br>
+</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="../images/uc_server/images/noavatar_middle.gif" class="dzavatar"><div class="description"><a class="bio" href="members-profile-2169.html"><span>n90secs</span></a><span class="posts">2篇文章</span><span class="posts">302篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>

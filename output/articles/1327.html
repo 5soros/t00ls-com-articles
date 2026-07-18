@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>XOOPS 2.2.6 鸡肋本地包含漏洞</title>
+
+<style>
+
+body{
+
+    max-width:960px;
+
+    margin:40px auto;
+
+    font-family:Arial,sans-serif;
+
+    line-height:1.8;
+
+}
+
+img{
+
+    max-width:100%;
+
+}
+
+pre{
+
+    overflow:auto;
+
+}
+
+code{
+
+    background:#f5f5f5;
+
+    padding:2px 5px;
+
+}
+
+.meta{
+
+    color:#666;
+
+    margin-bottom:20px;
+
+}
+
+hr{
+
+    margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<p>
+
+<a href="../index.html">← 返回首页</a>
+
+</p>
+
+<h1>XOOPS 2.2.6 鸡肋本地包含漏洞</h1>
+
+<div class="meta">
+
+作者：oldjun
+
+<br>
+
+发布时间：2009-10-29 04:34:53
+
+<br>
+
+浏览：4915
+
+&nbsp;&nbsp;
+
+评论：0
+
+</div>
+
+<hr>
+
+
+                  <!-- Entry content -->
+                    <div class="entry_content">
+<h1 class="entry_title entry-title">XOOPS 2.2.6 鸡肋本地包含漏洞</h1>
+</div>
+ <!-- Full meta -->
+                    <div class="full_meta clearfix">
+                        <span class="meta_format"><i class="fa fa-file-text"></i></span>
+<span class="meta_date date updated">2009-10-29 04:34:53</span>
+<span class="meta_comments"><a href="articles-1327.html#comments">0</a></span>
+                        <span class="meta_author"><a href="members-profile-55.html" title="oldjun" rel="author" class="article-meta-data"><i class="fa fa-user"></i>oldjun</a></span>
+                        <span class="meta_eyes">4915</span>
+                                                                    </div><!-- End Full meta -->
+<div class="entry_content">
+
+                    <div class="dropcap">不经意的遇到这个国外的CMS系统：XOOPS 2.2.6，google了下，版本比较老了，没发现有什么已知漏洞，于是下源码自己看，还是没发现有啥可以利用了，只不过看到了几个鸡肋，于是发出来。<br>
+<br>
+<div class="quote"><blockquote>XOOPS is a web application platform written in PHP for the MySQL database.Its object orientation makes it an ideal tool for developing small or large community websites, intra company and corporate portals, weblogs and much more.</blockquote></div>(Reference : <a href="https://www.t00ls.com/" target="_blank">http://www.xoops.org</a>).<br>
+<br>
+1.Local File Inclusion Vulnerabilities：<br>
+<br>
+/*<br>
+works with:<br>
+magic_quotes_gpc = Off<br>
+*/<br>
+<br>
+现在能遇到这个php配置的，简直可以去买彩票了，所以够鸡肋的。<br>
+<br>
+Local File Include vulnerability found in scripts:<br>
+modules/system/admin.php<br>
+<br>
+看源码：<div id="code0"><pre><code class="php">&lt;?php<br>
+if (isset($_POST['fct'])) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $fct = trim($_POST['fct']);<br>
+}<br>
+if (isset($_GET['fct'])) {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; $fct = trim($_GET['fct']);<br>
+}<br>
+$xoopsOption['pagetype'] = "admin";<br>
+include "../../mainfile.php";<br>
+//利用时需要注册用户并登陆<br>
+if (!$xoopsUser) {<br>
+&nbsp; &nbsp; redirect_header(XOOPS_URL."/user.php", 3, _AD_NORIGHT);<br>
+}<br>
+include XOOPS_ROOT_PATH."/include/cp_functions.php";<br>
+<br>
+include_once XOOPS_ROOT_PATH."/modules/system/constants.php";<br>
+$error = false;<br>
+if (isset($fct) &amp;&amp; $fct != '') {<br>
+&nbsp; &nbsp; if (file_exists(XOOPS_ROOT_PATH."/modules/system/admin/".$fct."/xoops_version.php")) {<br>
+<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;if (file_exists(XOOPS_ROOT_PATH."/modules/system/language/".$xoopsConfig['language']."/admin/".$fct.".php")) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;include XOOPS_ROOT_PATH."/modules/system/language/".$xoopsConfig['language']."/admin/".$fct.".php";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;} elseif (file_exists(XOOPS_ROOT_PATH."/modules/system/language/english/admin/".$fct.".php")) {<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;include XOOPS_ROOT_PATH."/modules/system/language/english/admin/".$fct.".php";<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;}<br>
+&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;include XOOPS_ROOT_PATH."/modules/system/admin/".$fct."/xoops_version.php";<br>
+...<br>
+?&gt;</code></pre></div>If magic_quotes_gpc is disabled, it's possible to control the "$fct" variable content and inject an arbitrary filename (followed by a NULL byte (%00) to make file_exists() function ignore the<br>
+following "/xoops_version.php"), resulting in file content inclusion in application response.<br>
+<br>
+构造fct，基本如果gpc为off，拿shell不成问题。<br>
+<br>
+Example:<br>
+http://[server]/[installdir]/modules/system/admin.php?fct=../../../../../../../boot.ini%00<br>
+http://[server]/[installdir]/modules/system/admin.php?fct=../../../../../../../etc/passwd%00<br>
+<br>
+2.路径泄露：<br>
+<br>
+很多文件直接访问可以泄露路径：<br>
+/class/uploader.php<br>
+/class/theme.php<br>
+<br>
+其实在gpc为off下，有第一个漏洞就可以拿下了，但gpc为off太难了，鸡肋鸡肋。<br>
+<br>
+想说一下的是XOOPS系统整体还是很安全的，我看的这个版本已经够老的了，但安全却一点都没马虎，milw0rm上搜了下，XOOPS系统出问题的基本都是modules，各种模块可能有问题，但主系统却没~<br>
+<br>
+现在的程序越来越安全了，大家有0day的藏着深深的，千万别透露出来...</div>
+</div>
+<!-- End Entry content -->
+<div class="bottom_wrapper">
+                    <!-- Entry categories -->
+            	<div class="entry_tags categories">
+                	<span><i class="fa fa-folder-open"></i> 类别</span>
+<a href="Penetration-articles.html">渗透测试</a></div>
+<!-- End Entry categories -->
+                </div>
+    <div>
+<!-- Panel title -->
+<div class="panel_title">
+        <h4>关于作者</h4>
+    </div>
+</div>
+<!-- Author box -->
+<div class="author_box"><img src="https://www.t00ls.com/uc_server/data/avatar/000/00/00/55_avatar_middle.jpg" class="dzavatar"><div class="description"><a class="bio" href="members-profile-55.html"><span class="gif_sparkles" style="color: #000000; text-shadow: 2px 2px 5px #00FF00; font-weight: 800;">oldjun</span></a><span class="posts">132篇文章</span><span class="posts">575篇回复</span><span class="verify"></span>
+        <p><span class="vcard author"><span class="fn"></span></span></p>
+        <ul class="social_icons">
+                                </ul>
+    </div>
+</div>
+
+
+</body>
+
+</html>
